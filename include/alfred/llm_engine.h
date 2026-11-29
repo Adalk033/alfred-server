@@ -17,6 +17,8 @@
 #include <memory>
 #include <functional>
 #include <mutex>
+#include <atomic>
+#include <optional>
 
 // Forward declarations de llama.cpp
 struct llama_model;
@@ -30,6 +32,7 @@ struct LLMConfig {
     std::string model_path;
     int n_ctx           = 2048;
     int n_gpu_layers    = 20;
+    int configured_gpu_layers = -1;
     int n_batch         = 128;   // batch logico (tokens por llama_decode)
     int n_ubatch        = 0;     // micro-batch (0 = usar n_batch)
     int n_threads       = 0;     // 0 = auto (cores fisicos)
@@ -62,8 +65,25 @@ struct LLMResult {
     int tokens_generated = 0;
     int tokens_prompt = 0;
     double generation_time_ms = 0.0;
+    double tokenize_time_ms = -1.0;
+    double prefill_time_ms = -1.0;
+    double decode_time_ms = -1.0;
+    double first_token_time_ms = -1.0; // sin primer token
+    double decode_tokens_per_second = 0.0;
+    int tokens_reused = 0;
     bool success = true;
     std::string error;
+    std::string error_code;
+};
+
+struct LLMRuntimeInfo {
+    int n_ctx = 0;
+    int n_batch = 0;
+    int n_ubatch = 0;
+    int gpu_layers_requested = 0;
+    int gpu_layers_estimated = 0;
+    std::string mode;
+    std::string fallback_reason;
 };
 
 // Callback para streaming de tokens
@@ -81,7 +101,7 @@ public:
     LLMEngine& operator=(LLMEngine&& other) noexcept;
 
     // Cargar modelo GGUF
-    bool load_model(const LLMConfig& config);
+    bool load_model(const LLMConfig& config, const std::atomic<bool>* cancel = nullptr);
 
     // Descargar modelo de memoria
     void unload_model();
@@ -90,10 +110,12 @@ public:
     bool is_loaded() const;
 
     // Generar respuesta completa
-    LLMResult generate(const std::string& prompt);
+    LLMResult generate(const std::string& prompt, bool enforce_output_reserve = false);
 
     // Generar con streaming (callback recibe cada token)
-    LLMResult generate_streaming(const std::string& prompt, TokenCallback callback);
+    LLMResult generate_streaming(const std::string& prompt, TokenCallback callback,
+                                 const std::atomic<bool>* cancel = nullptr,
+                                 bool enforce_output_reserve = false);
 
     // Obtener info del modelo cargado
     std::string model_name() const;
@@ -102,6 +124,7 @@ public:
     // Intentar leer estado rapido sin bloquear. Devuelve false si el engine
     // esta ocupado (p.ej. inferencia en curso) y no pudo tomar el lock.
     bool try_get_status(bool& loaded, std::string& model_name) const;
+    std::optional<LLMRuntimeInfo> try_runtime_info() const;
 
     // Cuenta tokens reales usando el tokenizer del modelo cargado.
     // Devuelve -1 si no hay modelo. No agrega BOS ni tokens especiales salvo
@@ -112,6 +135,9 @@ public:
     std::string last_error() const;
 
     // Cambiar parametros de sampling sin recargar modelo
+    // Aplica todos los ajustes de muestreo bajo un unico bloqueo.
+    void apply_sampling_config(const LLMConfig& config);
+    LLMResult warmup(const std::atomic<bool>* cancel = nullptr);
     void set_temperature(float temp);
     void set_top_p(float top_p);
     void set_max_tokens(int max_tokens);

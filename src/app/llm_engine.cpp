@@ -10,6 +10,7 @@
 #include "llama.h"
 
 #include <chrono>
+#include <cstdint>
 #include <cstring>
 #include <algorithm>
 #include <thread>
@@ -128,8 +129,16 @@ void LLMEngine::cleanup() {
     last_tokens_.clear();
 }
 
-bool LLMEngine::load_model(const LLMConfig& config) {
-    std::lock_guard<std::recursive_mutex> lock(state_mutex_);
+bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* cancel) {
+    std::unique_lock<std::recursive_mutex> lock(state_mutex_, std::defer_lock);
+    if (!cancel) lock.lock();
+    else {
+        while (!lock.try_lock()) {
+            if (cancel->load()) return false;
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+    }
+    if (cancel && cancel->load()) return false;
     cleanup();
     config_ = config;
     last_error_.clear();
@@ -167,14 +176,24 @@ bool LLMEngine::load_model(const LLMConfig& config) {
 
     // Parametros del modelo
     auto model_params = llama_model_default_params();
-    model_params.n_gpu_layers = config.n_gpu_layers;
-    model_params.use_mmap     = config.use_mmap;
-    model_params.use_mlock    = config.use_mlock;
+    model_params.n_gpu_layers = gpu_offload_supported ? config.n_gpu_layers : 0;
+    if (config.use_mmap) {
+        model_params.load_mode = config.use_mlock ? LLAMA_LOAD_MODE_MMAP_MLOCK : LLAMA_LOAD_MODE_MMAP;
+    } else {
+        model_params.load_mode = config.use_mlock ? LLAMA_LOAD_MODE_MLOCK : LLAMA_LOAD_MODE_NONE;
+    }
+    if (cancel) {
+        model_params.progress_callback = [](float, void* data) {
+            return !static_cast<const std::atomic<bool>*>(data)->load();
+        };
+        model_params.progress_callback_user_data = const_cast<std::atomic<bool>*>(cancel);
+    }
 
     auto start = std::chrono::steady_clock::now();
 
     model_ = llama_model_load_from_file(config.model_path.c_str(), model_params);
     if (!model_) {
+        if (cancel && cancel->load()) { last_error_ = "Carga cancelada"; return false; }
         last_error_ = "llama.cpp no pudo cargar el modelo. Puede ser un archivo GGUF invalido, "
                        "corrupto, o memoria insuficiente (GPU layers: " +
                        std::to_string(config.n_gpu_layers) + ")";
@@ -182,6 +201,11 @@ bool LLMEngine::load_model(const LLMConfig& config) {
         return false;
     }
 
+    if (cancel && cancel->load()) {
+        cleanup();
+        last_error_ = "Carga cancelada";
+        return false;
+    }
     const int model_layers = llama_model_n_layer(model_);
     int effective_gpu_layers = 0;
     if (gpu_offload_supported && config.n_gpu_layers != 0) {
@@ -251,6 +275,11 @@ bool LLMEngine::load_model(const LLMConfig& config) {
         return false;
     }
 
+    if (cancel && cancel->load()) {
+        cleanup();
+        last_error_ = "Carga cancelada";
+        return false;
+    }
     log_info("  Actual n_ctx usado: " + std::to_string(llama_n_ctx(ctx_)));
     log_info("  Actual n_batch usado: " + std::to_string(llama_n_batch(ctx_)));
 
@@ -326,8 +355,13 @@ llama_sampler* LLMEngine::create_sampler() {
 
     // 1. Repeat penalty (si esta habilitado)
     if (config_.repeat_penalty > 1.0f && config_.repeat_last_n != 0) {
+        const auto* vocab = llama_model_get_vocab(model_);
+        const int32_t penalty_last_n = config_.repeat_last_n == -1
+            ? static_cast<int32_t>(llama_n_ctx(ctx_))
+            : config_.repeat_last_n;
         llama_sampler_chain_add(smpl, llama_sampler_init_penalties(
-            config_.repeat_last_n,
+            llama_vocab_n_tokens(vocab),
+            penalty_last_n,
             config_.repeat_penalty,
             0.0f,   // freq penalty
             0.0f)); // presence penalty
@@ -357,14 +391,24 @@ llama_sampler* LLMEngine::create_sampler() {
     return smpl;
 }
 
-LLMResult LLMEngine::generate(const std::string& prompt) {
+LLMResult LLMEngine::generate(const std::string& prompt, bool enforce_output_reserve) {
     std::lock_guard<std::recursive_mutex> lock(state_mutex_);
-    return generate_streaming(prompt, nullptr);
+    return generate_streaming(prompt, nullptr, nullptr, enforce_output_reserve);
 }
 
-LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback callback) {
-    std::lock_guard<std::recursive_mutex> lock(state_mutex_);
+LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback callback,
+                                        const std::atomic<bool>* cancel,
+                                        bool enforce_output_reserve) {
     LLMResult result;
+    std::unique_lock<std::recursive_mutex> lock(state_mutex_, std::defer_lock);
+    if (!cancel) lock.lock();
+    else {
+        while (!lock.try_lock()) {
+            if (cancel->load()) { result.success = false; result.error = "Cancelado"; return result; }
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+    }
+    if (cancel && cancel->load()) { result.success = false; result.error = "Cancelado"; return result; }
 
     if (!is_loaded()) {
         result.success = false;
@@ -372,20 +416,43 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
         return result;
     }
 
+    // La API de abort solo interrumpe ejecucion CPU; GPU se comprueba entre lotes.
+    struct AbortReset {
+        llama_context* context;
+        ~AbortReset() { llama_set_abort_callback(context, nullptr, nullptr); }
+    } abort_reset{ctx_};
+    if (cancel) {
+        llama_set_abort_callback(ctx_, [](void* data) {
+            return static_cast<const std::atomic<bool>*>(data)->load();
+        }, const_cast<std::atomic<bool>*>(cancel));
+    }
     auto start = std::chrono::steady_clock::now();
 
     // Tokenizar prompt
     auto tokens = tokenize(prompt, true);
+    const auto tokenize_end = std::chrono::steady_clock::now();
+    result.tokenize_time_ms = std::chrono::duration<double, std::milli>(tokenize_end - start).count();
     if (tokens.empty()) {
         result.success = false;
         result.error = "Error tokenizando prompt";
         return result;
     }
 
+    if (cancel && cancel->load()) { result.success = false; result.error = "Cancelado"; return result; }
     result.tokens_prompt = static_cast<int>(tokens.size());
 
     // Verificar que no excede el contexto
     int n_ctx = llama_n_ctx(ctx_);
+    // Solicitudes con adjuntos deben dejar la reserva de respuesta configurada.
+    // Se reutilizan los tokens del prompt completo, sin una segunda tokenizacion.
+    if (enforce_output_reserve &&
+        (static_cast<int64_t>(result.tokens_prompt) + config_.max_tokens > n_ctx)) {
+        result.success = false;
+        result.error_code = "attachment_context_exceeded";
+        result.error = "Los adjuntos y el contexto no caben junto con la reserva de respuesta. "
+                       "Reduce el contenido o ajusta el contexto y la respuesta maxima.";
+        return result;
+    }
     if (result.tokens_prompt >= n_ctx) {
         result.success = false;
         result.error = "Prompt excede el contexto (" +
@@ -423,6 +490,7 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
 
         batch.n_tokens = 0;
         for (int i = static_cast<int>(prefix_to_reuse); i < total_tokens; ++i) {
+            if (cancel && cancel->load()) return false;
             batch.token[batch.n_tokens] = tokens[static_cast<size_t>(i)];
             batch.pos[batch.n_tokens] = i;
             batch.n_seq_id[batch.n_tokens] = 1;
@@ -438,6 +506,7 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
             }
         }
 
+        if (cancel && cancel->load()) return false;
         if (batch.n_tokens > 0) {
             if (llama_decode(ctx_, batch) != 0) {
                 return false;
@@ -447,15 +516,33 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
         return true;
     };
 
+    const auto prefill_start = std::chrono::steady_clock::now();
+    auto finish_prefill = [&]() {
+        result.prefill_time_ms = std::chrono::duration<double, std::milli>(
+            std::chrono::steady_clock::now() - prefill_start).count();
+    };
+
     // Algunos modelos (p.ej. ciertas variantes Qwen) pueden fallar al reutilizar
     // KV cache entre turnos. Si falla con prefijo, reintentar una vez con KV limpio.
     if (!decode_prompt_from(common_prefix)) {
+        if (cancel && cancel->load()) {
+            llama_memory_clear(llama_get_memory(ctx_), true);
+            last_tokens_.clear();
+            llama_batch_free(batch);
+            result.success = false;
+            result.error = "Cancelado";
+            finish_prefill();
+            return result;
+        }
         if (common_prefix > 0) {
             log_warn("Fallo decodificando prompt con prefix cache; reintentando con KV limpio");
             if (!decode_prompt_from(0)) {
                 result.success = false;
-                result.error = "Error decodificando prompt";
+                result.error = cancel && cancel->load() ? "Cancelado" : "Error decodificando prompt";
+                llama_memory_clear(llama_get_memory(ctx_), true);
+                last_tokens_.clear();
                 llama_batch_free(batch);
+                finish_prefill();
                 return result;
             }
             common_prefix = 0;
@@ -463,9 +550,13 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
             result.success = false;
             result.error = "Error decodificando prompt";
             llama_batch_free(batch);
+            finish_prefill();
             return result;
         }
     }
+    finish_prefill();
+    result.tokens_reused = static_cast<int>(common_prefix);
+    const auto decode_start = std::chrono::steady_clock::now();
 
     // Crear sampler con RAII para garantizar liberacion ante cualquier salida
     auto smpl = std::unique_ptr<llama_sampler, decltype(&llama_sampler_free)>(
@@ -478,6 +569,7 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
     llama_token eos = llama_vocab_eos(vocab);
 
     for (int i = 0; i < max_tokens; ++i) {
+        if (cancel && cancel->load()) { result.success = false; result.error = "Cancelado"; break; }
         // Samplear siguiente token
         llama_token new_token = llama_sampler_sample(smpl.get(), ctx_, -1);
         llama_sampler_accept(smpl.get(), new_token);
@@ -498,8 +590,13 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
         }
 
         ++n_generated;
+        if (n_generated == 1) {
+            result.first_token_time_ms = std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - start).count();
+        }
 
         // Callback de streaming
+        if (cancel && cancel->load()) { result.success = false; result.error = "Cancelado"; break; }
         if (callback) {
             if (!callback(piece)) {
                 break; // Usuario cancelo
@@ -517,12 +614,19 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
 
         if (llama_decode(ctx_, batch) != 0) {
             result.success = false;
-            result.error = "Error durante generacion en token " + std::to_string(i);
+            result.error = cancel && cancel->load() ? "Cancelado" :
+                "Error durante generacion en token " + std::to_string(i);
             break;
         }
     }
 
     llama_batch_free(batch);
+    if (cancel && cancel->load()) {
+        result.success = false;
+        result.error = "Cancelado";
+        llama_memory_clear(llama_get_memory(ctx_), true);
+        last_tokens_.clear();
+    }
 
     // Guardar el prompt actual para posible prefix caching en la siguiente llamada.
     // Solo guardamos los tokens del prompt (no los generados) porque el siguiente prompt
@@ -535,13 +639,16 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
 
     auto end = std::chrono::steady_clock::now();
     result.tokens_generated = n_generated;
+    result.decode_time_ms = std::chrono::duration<double, std::milli>(end - decode_start).count();
+    if (result.decode_time_ms > 0 && n_generated > 0)
+        result.decode_tokens_per_second = n_generated * 1000.0 / result.decode_time_ms;
     result.generation_time_ms = std::chrono::duration<double, std::milli>(end - start).count();
 
     if (result.tokens_generated > 0 && result.success) {
-        double tokens_per_sec = (result.tokens_generated * 1000.0) / result.generation_time_ms;
+        double tokens_per_sec = result.decode_tokens_per_second;
         log_debug("Generacion completada: " + std::to_string(n_generated) +
                   " tokens en " + std::to_string(static_cast<int>(result.generation_time_ms)) +
-                  "ms (" + std::to_string(static_cast<int>(tokens_per_sec)) + " t/s)");
+                  "ms (decode " + std::to_string(static_cast<int>(tokens_per_sec)) + " t/s)");
     }
 
     return result;
@@ -569,6 +676,29 @@ bool LLMEngine::try_get_status(bool& loaded, std::string& model_name) const {
     return true;
 }
 
+std::optional<LLMRuntimeInfo> LLMEngine::try_runtime_info() const {
+    std::unique_lock<std::recursive_mutex> lock(state_mutex_, std::try_to_lock);
+    if (!lock || !ctx_ || !model_) return std::nullopt;
+    const bool gpu_supported = llama_supports_gpu_offload();
+    const int layers = llama_model_n_layer(model_);
+    const int estimated = !gpu_supported ? 0 : config_.n_gpu_layers < 0
+        ? layers : std::min(config_.n_gpu_layers, layers);
+
+    LLMRuntimeInfo info;
+    info.n_ctx = static_cast<int>(llama_n_ctx(ctx_));
+    info.n_batch = static_cast<int>(llama_n_batch(ctx_));
+    info.n_ubatch = static_cast<int>(llama_n_ubatch(ctx_));
+    info.gpu_layers_requested = config_.n_gpu_layers;
+    info.gpu_layers_estimated = estimated;
+    info.mode = estimated > 0 ? "gpu_requested" : "cpu";
+    if (config_.configured_gpu_layers > 0 && !gpu_supported) {
+        info.fallback_reason = "gpu_unavailable";
+    } else if (config_.configured_gpu_layers > 0 && config_.n_gpu_layers != config_.configured_gpu_layers) {
+        info.fallback_reason = estimated > 0 ? "reduced_gpu_layers" : "cpu_after_gpu_selection";
+    }
+    return info;
+}
+
 int LLMEngine::count_tokens(const std::string& text) const {
     std::lock_guard<std::recursive_mutex> lock(state_mutex_);
     if (!model_) return -1;
@@ -578,6 +708,36 @@ int LLMEngine::count_tokens(const std::string& text) const {
     int n = llama_tokenize(vocab, text.c_str(), static_cast<int32_t>(text.size()),
                            nullptr, 0, /*add_bos=*/false, /*parse_special=*/true);
     return n < 0 ? -n : n;
+}
+
+LLMResult LLMEngine::warmup(const std::atomic<bool>* cancel) {
+    std::unique_lock<std::recursive_mutex> lock(state_mutex_, std::defer_lock);
+    if (!cancel) lock.lock();
+    else {
+        while (!lock.try_lock()) {
+            if (cancel->load()) { LLMResult r; r.success = false; r.error = "Cancelado"; return r; }
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+    }
+    if (cancel && cancel->load()) { LLMResult r; r.success = false; r.error = "Cancelado"; return r; }
+    struct RestoreMaxTokens {
+        int& target;
+        int original;
+        ~RestoreMaxTokens() { target = original; }
+    } restore{config_.max_tokens, config_.max_tokens};
+    config_.max_tokens = 1;
+    return generate_streaming("Hola", nullptr, cancel);
+}
+
+void LLMEngine::apply_sampling_config(const LLMConfig& config) {
+    std::lock_guard<std::recursive_mutex> lock(state_mutex_);
+    config_.temperature = config.temperature;
+    config_.top_p = config.top_p;
+    config_.top_k = config.top_k;
+    config_.min_p = config.min_p;
+    config_.repeat_penalty = config.repeat_penalty;
+    config_.repeat_last_n = config.repeat_last_n;
+    config_.max_tokens = config.max_tokens;
 }
 
 void LLMEngine::set_temperature(float temp) {

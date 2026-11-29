@@ -200,7 +200,7 @@ void GPUManager::detect_locked() {
         // nvidia-smi aporta nombre y VRAM, pero no debe ser la unica fuente
         // de verdad. Si cudart enumero dispositivos, CUDA es utilizable aun
         // cuando nvidia-smi no este en PATH o no devuelva el formato esperado.
-        if (cuda_probe.cuda_api_available && cuda_probe.device_count > 0) {
+        if (cuda_probe.cuda_api_available && cuda_probe.device_count > 0 && cuda_probe.cublas_loaded) {
             gpu_info_.available = true;
             gpu_info_.device_name = "NVIDIA CUDA GPU";
             gpu_info_.device_count = cuda_probe.device_count;
@@ -246,7 +246,11 @@ void GPUManager::detect_locked() {
         trim_space(free_str);
         trim_space(used_str);
 
+#ifdef _WIN32
+        gpu_info_.available = cuda_probe.cuda_api_available && cuda_probe.device_count > 0 && cuda_probe.cublas_loaded;
+#else
         gpu_info_.available = true;
+#endif
         gpu_info_.device_name = name;
         gpu_info_.driver_version = driver;
 
@@ -254,6 +258,7 @@ void GPUManager::detect_locked() {
             gpu_info_.total_vram_mb = static_cast<size_t>(std::stoul(total_str));
             gpu_info_.free_vram_mb = static_cast<size_t>(std::stoul(free_str));
             gpu_info_.used_vram_mb = static_cast<size_t>(std::stoul(used_str));
+            gpu_info_.vram_known = gpu_info_.total_vram_mb > 0;
         } catch (...) {
             // Si falla el parsing de memoria, aun reportar GPU disponible
         }
@@ -263,7 +268,11 @@ void GPUManager::detect_locked() {
         while (std::getline(stream, line)) {
             if (!line.empty()) ++count;
         }
+#ifdef _WIN32
+        gpu_info_.device_count = std::max(count, cuda_probe.device_count);
+#else
         gpu_info_.device_count = count;
+#endif
 
         log_info("GPU detectada: " + gpu_info_.device_name +
                  " (" + std::to_string(gpu_info_.total_vram_mb) + " MB VRAM)");
@@ -274,6 +283,27 @@ void GPUManager::detect_locked() {
 GPUInfo GPUManager::info() const {
     std::lock_guard<std::mutex> lock(info_mutex_);
     return gpu_info_;
+}
+
+HardwareMemorySnapshot GPUManager::memory_snapshot() const {
+    const GPUInfo gpu = info();
+    HardwareMemorySnapshot snapshot;
+    snapshot.gpu_available = gpu.available;
+    snapshot.gpu_count = gpu.device_count;
+    if (gpu.vram_known) {
+        constexpr uint64_t mib = 1024ULL * 1024ULL;
+        snapshot.gpu_total_bytes = static_cast<uint64_t>(gpu.total_vram_mb) * mib;
+        snapshot.gpu_free_bytes = static_cast<uint64_t>(gpu.free_vram_mb) * mib;
+    }
+#ifdef _WIN32
+    MEMORYSTATUSEX memory{};
+    memory.dwLength = sizeof(memory);
+    if (GlobalMemoryStatusEx(&memory)) {
+        snapshot.ram_total_bytes = memory.ullTotalPhys;
+        snapshot.ram_available_bytes = memory.ullAvailPhys;
+    }
+#endif
+    return snapshot;
 }
 
 bool GPUManager::has_cuda() const {
@@ -287,21 +317,14 @@ size_t GPUManager::free_vram_mb() const {
 }
 
 int GPUManager::optimal_gpu_layers(size_t model_size_mb) const {
-    GPUInfo snapshot = info();
-    if (!snapshot.available || snapshot.free_vram_mb == 0) return 0;
-
-    // Estimar: necesitamos ~1.2x el tamano del modelo en VRAM
-    size_t available = snapshot.free_vram_mb;
-    size_t needed = static_cast<size_t>(static_cast<double>(model_size_mb) * 1.2);
-
-    if (available >= needed) {
-        return 99; // Offload todas las capas
-    }
-
-    // Offload parcial proporcional
-    double ratio = static_cast<double>(available) / static_cast<double>(needed);
-    int layers = static_cast<int>(ratio * 40); // Estimacion para modelos ~40 capas
-    return std::max(0, layers);
+    const auto hardware = memory_snapshot();
+    constexpr uint64_t mib = 1024ULL * 1024ULL;
+    if (model_size_mb > UINT64_MAX / mib) return 0;
+    const auto fit = estimate_model_fit(hardware, static_cast<uint64_t>(model_size_mb) * mib, 2048);
+    if (fit.mode == "gpu" && fit.assessment != "unlikely") return 99;
+    if (fit.mode != "mixed" || !fit.estimated_memory_bytes || !hardware.gpu_free_bytes) return 0;
+    const double ratio = static_cast<double>(*hardware.gpu_free_bytes) / *fit.estimated_memory_bytes;
+    return std::max(0, std::min(40, static_cast<int>(ratio * 40.0 * 0.8)));
 }
 
 std::string GPUManager::status_report() const {
@@ -346,113 +369,40 @@ std::string GPUManager::status_json() const {
 }
 
 AutoTuneSettings GPUManager::auto_tune(size_t model_size_mb) const {
+    return auto_tune(model_size_mb, memory_snapshot());
+}
+
+AutoTuneSettings GPUManager::auto_tune(size_t model_size_mb,
+                                      const HardwareMemorySnapshot& hardware) const {
     AutoTuneSettings s;
-    GPUInfo snapshot = info();
+    const int hw_threads = static_cast<int>(std::thread::hardware_concurrency());
+    s.cpu_cores = std::max(1, hw_threads / 2);
+    s.n_threads = s.cpu_cores;
+    s.gpu_available = hardware.gpu_available;
+    constexpr uint64_t mib = 1024ULL * 1024ULL;
+    s.vram_total_mb = hardware.gpu_total_bytes ? static_cast<size_t>(*hardware.gpu_total_bytes / mib) : 0;
+    s.vram_free_mb = hardware.gpu_free_bytes ? static_cast<size_t>(*hardware.gpu_free_bytes / mib) : 0;
+    s.n_ctx = 2048;
+    s.n_batch = 64;
+    s.n_ubatch = 64;
+    s.max_tokens = 1024;
+    s.n_gpu_layers = 0;
+    s.flash_attn = 0;
+    s.offload_kqv = false;
 
-    // --- Detectar CPU ---
-    int hw_threads = static_cast<int>(std::thread::hardware_concurrency());
-    // Estimar cores fisicos (heuristica: threads / 2 en x86 con HT)
-    int physical_cores = std::max(1, hw_threads / 2);
-    s.cpu_cores    = physical_cores;
-    s.n_threads    = physical_cores;
-
-    // --- Detectar GPU ---
-    s.gpu_available  = snapshot.available;
-    s.vram_total_mb  = snapshot.total_vram_mb;
-    s.vram_free_mb   = snapshot.free_vram_mb;
-
-    if (!snapshot.available || snapshot.total_vram_mb == 0) {
-        // Sin GPU: configuracion conservadora CPU-only
-        s.n_gpu_layers = 0;
-        s.n_ctx        = 2048;
-        s.n_batch      = 64;
-        s.n_ubatch     = 64;
-        s.max_tokens   = 1024;
-        s.flash_attn   = 0;     // sin GPU, flash attention no aporta
-        s.offload_kqv  = false;
-        return s;
-    }
-
-    size_t vram_gb = snapshot.total_vram_mb / 1024;
-
-    // --- Configuracion base segun VRAM total ---
-    if (vram_gb <= 6) {
-        s.n_gpu_layers = 12;
-        s.n_ctx        = 2048;
-        s.n_batch      = 128;
-    } else if (vram_gb <= 8) {
-        s.n_gpu_layers = 24;
-        s.n_ctx        = 2048;
-        s.n_batch      = 128;
-    } else if (vram_gb <= 12) {
-        s.n_gpu_layers = 40;
-        s.n_ctx        = 4096;
-        s.n_batch      = 256;
-    } else {
+    if (model_size_mb > UINT64_MAX / mib) return s;
+    const auto fit = estimate_model_fit(hardware, static_cast<uint64_t>(model_size_mb) * mib, s.n_ctx);
+    if (fit.mode == "gpu" && fit.assessment != "unlikely") {
         s.n_gpu_layers = 99;
-        s.n_ctx        = 4096;
-        s.n_batch      = 512;
+        s.n_batch = s.n_ubatch = 128;
+        s.flash_attn = -1;
+        s.offload_kqv = true;
+    } else if (fit.mode == "mixed" && fit.estimated_memory_bytes && hardware.gpu_free_bytes) {
+        const double ratio = static_cast<double>(*hardware.gpu_free_bytes) / *fit.estimated_memory_bytes;
+        s.n_gpu_layers = std::max(0, std::min(40, static_cast<int>(ratio * 40.0 * 0.8)));
+        s.flash_attn = s.n_gpu_layers > 0 ? -1 : 0;
+        s.offload_kqv = s.n_gpu_layers > 0;
     }
-
-    // --- Ajuste por modelo (si se conoce el tamano) ---
-    if (model_size_mb > 0) {
-        // Estimar VRAM necesaria para el modelo completo (1.2x overhead)
-        size_t vram_needed = static_cast<size_t>(model_size_mb * 1.2);
-
-        // Antes de reducir capas, intentamos KV cache cuantizado (ahorra hasta ~75% de KV)
-        if (vram_needed > static_cast<size_t>(snapshot.free_vram_mb * 0.85)) {
-            // Q8_0 ahorra ~50% del KV cache: permite mantener mas capas en GPU
-            s.cache_type_k = "q8_0";
-            s.cache_type_v = "q8_0";
-        }
-        if (vram_needed > static_cast<size_t>(snapshot.free_vram_mb * 1.2)) {
-            // Muy ajustado: Q4_0 ahorra ~75%
-            s.cache_type_k = "q4_0";
-            s.cache_type_v = "q4_0";
-        }
-
-        // Si el modelo no cabe completo en VRAM libre, reducir capas
-        if (vram_needed > snapshot.free_vram_mb) {
-            double ratio = static_cast<double>(snapshot.free_vram_mb) /
-                           static_cast<double>(vram_needed);
-            // Usar ~80% del ratio para dejar margen al contexto
-            int safe_layers = static_cast<int>(ratio * 40 * 0.8);
-            s.n_gpu_layers = std::max(0, safe_layers);
-        }
-
-        // Modelo muy grande (>10 GB) en GPU chica: reducir contexto
-        if (model_size_mb > 10000 && vram_gb <= 8) {
-            s.n_ctx   = 1024;
-            s.n_batch = 64;
-        }
-    }
-
-    // Flash Attention en AUTO: util en Ampere+ (compute >=8.0), neutral/peor en Turing
-    s.flash_attn = -1;
-    s.offload_kqv = true;
-    s.n_ubatch = s.n_batch;
-
-    // --- Validacion de seguridad: evitar combinaciones peligrosas ---
-    // Si n_ctx alto + n_gpu_layers alto + VRAM ajustada, reducir progresivamente
-    size_t ctx_vram_estimate = static_cast<size_t>(s.n_ctx) * s.n_gpu_layers / 10;
-    size_t total_estimate = (model_size_mb > 0 ? model_size_mb : 4000) + ctx_vram_estimate;
-
-    if (total_estimate > snapshot.free_vram_mb && s.n_gpu_layers > 0) {
-        // Primero reducir capas GPU
-        while (total_estimate > snapshot.free_vram_mb && s.n_gpu_layers > 0) {
-            s.n_gpu_layers = std::max(0, s.n_gpu_layers - 5);
-            ctx_vram_estimate = static_cast<size_t>(s.n_ctx) * s.n_gpu_layers / 10;
-            total_estimate = (model_size_mb > 0 ? model_size_mb : 4000) + ctx_vram_estimate;
-        }
-        // Luego reducir batch si aun no cabe
-        if (total_estimate > snapshot.free_vram_mb) {
-            s.n_batch = std::max(32, s.n_batch / 2);
-        }
-    }
-
-    // max_tokens = min(n_ctx / 2, 2048)
-    s.max_tokens = std::min(s.n_ctx / 2, 2048);
-
     return s;
 }
 

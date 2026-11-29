@@ -8,6 +8,7 @@
 #include <random>
 #include <iomanip>
 #include <functional>
+#include <utility>
 
 #ifndef ALFRED_NO_OPENSSL
 #include <openssl/evp.h>
@@ -127,23 +128,83 @@ std::string truncate(const std::string& text, size_t max_length, const std::stri
     return text.substr(0, max_length - suffix.size()) + suffix;
 }
 
-std::string extract_final_response_text(const std::string& text) {
-    if (text.empty()) return "";
-
-    static const std::vector<std::string> kThoughtStartMarkers = {
+static const std::vector<std::string> kThoughtStartMarkers = {
         "<|channel|>thought",
         "<|channel>thought",
         "<|thought|>",
         "<thought>",
     };
-    static const std::vector<std::string> kThoughtEndMarkers = {
+static const std::vector<std::string> kThoughtEndMarkers = {
         "<|channel|>",
         "<channel|>",
         "</thought>",
         "<|/thought|>",
         "</think>",
         "<|end_thought|>",
-    };
+};
+static const std::vector<std::string> kChannelMarkers = {
+    "<channel|>", "<|channel|>", "<|channel>",
+};
+
+std::string_view complete_stream_marker_prefix(std::string_view text) {
+    size_t partial = 0;
+    for (const auto* set : {&kThoughtStartMarkers, &kThoughtEndMarkers, &kChannelMarkers}) {
+        for (const auto& marker : *set) {
+            const size_t limit = std::min(text.size(), marker.size() - 1);
+            for (size_t size = partial + 1; size <= limit; ++size) {
+                if (text.substr(text.size() - size) == std::string_view(marker).substr(0, size))
+                    partial = size;
+            }
+        }
+    }
+    return text.substr(0, text.size() - partial);
+}
+
+std::string Utf8StreamBuffer::append(std::string_view chunk, bool final) {
+    std::string input = std::move(pending_);
+    pending_.clear();
+    input.append(chunk);
+    std::string output;
+    output.reserve(input.size());
+    constexpr std::string_view replacement = "\xef\xbf\xbd";
+
+    for (size_t offset = 0; offset < input.size();) {
+        const auto lead = static_cast<unsigned char>(input[offset]);
+        if (lead < 0x80) {
+            output.push_back(input[offset++]);
+            continue;
+        }
+        const size_t width = lead >= 0xc2 && lead <= 0xdf ? 2 :
+            lead >= 0xe0 && lead <= 0xef ? 3 : lead >= 0xf0 && lead <= 0xf4 ? 4 : 0;
+        if (width == 0) {
+            output.append(replacement);
+            ++offset;
+            continue;
+        }
+
+        size_t valid = 1;
+        while (valid < width && offset + valid < input.size()) {
+            const auto byte = static_cast<unsigned char>(input[offset + valid]);
+            const unsigned min = valid == 1 && lead == 0xe0 ? 0xa0 : valid == 1 && lead == 0xf0 ? 0x90 : 0x80;
+            const unsigned max = valid == 1 && lead == 0xed ? 0x9f : valid == 1 && lead == 0xf4 ? 0x8f : 0xbf;
+            if (byte < min || byte > max) break;
+            ++valid;
+        }
+        if (valid == width) {
+            output.append(input, offset, width);
+        } else if (!final && offset + valid == input.size()) {
+            pending_.assign(input, offset, valid);
+            break;
+        } else {
+            output.append(replacement);
+        }
+        offset += valid;
+    }
+    return output;
+}
+
+std::string extract_final_response_text(const std::string& text) {
+    if (text.empty()) return "";
 
     auto find_earliest = [](const std::string& s,
                             size_t from,
@@ -187,12 +248,6 @@ std::string extract_final_response_text(const std::string& text) {
     }
 
     auto extract_after_last_marker = [](const std::string& s) -> std::string {
-        static const std::vector<std::string> kChannelMarkers = {
-            "<channel|>",
-            "<|channel|>",
-            "<|channel>",
-        };
-
         size_t best_pos = std::string::npos;
         size_t best_len = 0;
         for (const auto& marker : kChannelMarkers) {

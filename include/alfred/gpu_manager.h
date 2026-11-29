@@ -11,6 +11,8 @@
 #include <string>
 #include <vector>
 #include <mutex>
+#include <cstdint>
+#include <optional>
 
 namespace alfred {
 
@@ -21,10 +23,32 @@ struct GPUInfo {
     size_t total_vram_mb = 0;
     size_t free_vram_mb = 0;
     size_t used_vram_mb = 0;
+    bool vram_known = false;
     int compute_capability_major = 0;
     int compute_capability_minor = 0;
     int device_count = 0;
 };
+
+// Instantanea: valores ausentes representan memoria no observable, no cero libre.
+struct HardwareMemorySnapshot {
+    bool gpu_available = false;
+    int gpu_count = 0;
+    std::optional<uint64_t> gpu_total_bytes;
+    std::optional<uint64_t> gpu_free_bytes;
+    std::optional<uint64_t> ram_total_bytes;
+    std::optional<uint64_t> ram_available_bytes;
+};
+
+struct ModelFitEstimate {
+    std::string assessment = "unknown";
+    std::string mode = "unknown";
+    std::optional<uint64_t> estimated_memory_bytes;
+    std::vector<std::string> reasons;
+};
+
+// Estimacion orientativa: no conoce arquitectura, KV ni distribucion efectiva.
+ModelFitEstimate estimate_model_fit(const HardwareMemorySnapshot& hardware,
+                                    uint64_t model_bytes, int n_ctx);
 
 // Resultado del auto-tune de parametros de inferencia
 struct AutoTuneSettings {
@@ -57,6 +81,9 @@ public:
     // Obtener informacion de GPU (copia: refresh() puede mutar en paralelo)
     GPUInfo info() const;
 
+    // Copia del estado GPU detectado y memoria RAM actual; no refresca GPU.
+    HardwareMemorySnapshot memory_snapshot() const;
+
     // Tiene GPU CUDA disponible?
     bool has_cuda() const;
 
@@ -74,6 +101,7 @@ public:
 
     // Auto-tune: calcular parametros optimos segun hardware y modelo
     AutoTuneSettings auto_tune(size_t model_size_mb = 0) const;
+    AutoTuneSettings auto_tune(size_t model_size_mb, const HardwareMemorySnapshot& snapshot) const;
 
 private:
     GPUManager() = default;

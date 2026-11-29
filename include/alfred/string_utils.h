@@ -6,6 +6,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace alfred {
@@ -36,5 +37,13 @@ std::string truncate(const std::string& text, size_t max_length, const std::stri
 // Extrae la respuesta final visible eliminando bloques internos de pensamiento.
 // Soporta variantes de tags como <|channel|>thought ... <|channel|>.
 std::string extract_final_response_text(const std::string& text);
+std::string_view complete_stream_marker_prefix(std::string_view text);
+
+class Utf8StreamBuffer {
+public:
+    std::string append(std::string_view chunk, bool final = false);
+private:
+    std::string pending_;
+};
 
 } // namespace alfred

@@ -29,9 +29,9 @@ endif()
 # Opciones de compilacion
 # ============================================================================
 option(ALFRED_CUDA        "Habilitar soporte CUDA para inferencia LLM"  ON)
-# Arquitecturas CUDA objetivo: 75=Turing (RTX 20xx), 86=Ampere (RTX 30xx/A-series), 89=Ada (RTX 40xx)
+# Arquitecturas de distribucion: 75 Turing, 86 Ampere, 89 Ada y 120 Blackwell RTX.
 # Para compilar solo para la GPU local, usar: -DALFRED_CUDA_ARCH=native
-set(ALFRED_CUDA_ARCH "75;86;89" CACHE STRING "Arquitecturas CUDA objetivo para distribucion")
+set(ALFRED_CUDA_ARCH "75;86;89;120" CACHE STRING "Arquitecturas CUDA objetivo para distribucion")
 
 # Habilitar lenguaje CUDA si esta solicitado y disponible
 if(ALFRED_CUDA)
@@ -97,10 +97,10 @@ if(ALFRED_CUDA)
     message(STATUS "CUDA architectures: ${CMAKE_CUDA_ARCHITECTURES}")
 endif()
 
+# FetchContent necesita un clon sin GIT_SHALLOW para resolver estos commits.
 FetchContent_Declare(llama_cpp
     GIT_REPOSITORY https://github.com/ggml-org/llama.cpp
-    GIT_TAG        b8912
-    GIT_SHALLOW    TRUE
+    GIT_TAG        171527522610996f5f0acf12334e185156ca8f44 # v1.1.0
 )
 FetchContent_MakeAvailable(llama_cpp)
 
@@ -118,8 +118,7 @@ set(HTTPLIB_REQUIRE_OPENSSL OFF CACHE BOOL "" FORCE)
 set(HTTPLIB_USE_NON_BLOCKING_GETADDRINFO OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(httplib
     GIT_REPOSITORY https://github.com/yhirose/cpp-httplib
-    GIT_TAG        v0.43.1
-    GIT_SHALLOW    TRUE
+    GIT_TAG        197d1247bd7baabf49ebe6b8813a3a3266ecab23 # v0.68.0
 )
 FetchContent_MakeAvailable(httplib)
 
@@ -127,16 +126,14 @@ FetchContent_MakeAvailable(httplib)
 set(JSON_BuildTests OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(json
     GIT_REPOSITORY https://github.com/nlohmann/json
-    GIT_TAG        v3.12.0
-    GIT_SHALLOW    TRUE
+    GIT_TAG        55f93686c01528224f448c19128836e7df245f72 # v3.12.0
 )
 FetchContent_MakeAvailable(json)
 
 # --- spdlog (logging estructurado) ---
 FetchContent_Declare(spdlog
     GIT_REPOSITORY https://github.com/gabime/spdlog
-    GIT_TAG        v1.17.0
-    GIT_SHALLOW    TRUE
+    GIT_TAG        79524ddd08a4ec981b7fea76afd08ee05f83755d # v1.17.0
 )
 FetchContent_MakeAvailable(spdlog)
 
@@ -145,25 +142,24 @@ set(SQLITECPP_RUN_CPPLINT OFF CACHE BOOL "" FORCE)
 set(SQLITECPP_RUN_CPPCHECK OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(SQLiteCpp
     GIT_REPOSITORY https://github.com/SRombauts/SQLiteCpp
-    GIT_TAG        3.3.3
-    GIT_SHALLOW    TRUE
+    GIT_TAG        df0a28ca9733f687ab7ce77f070c0df84368a45e # 3.4.0
 )
 FetchContent_MakeAvailable(SQLiteCpp)
 
 # --- PDFium (extraccion de texto desde PDFs) ---
-# Usamos los binarios prebuilt de bblanchon/pdfium-binaries. Son libres
-# (Apache 2.0 / BSD-3) e incluyen cabeceras listas para usar. Descarga
-# automatica por FetchContent: no requiere vcpkg.
+# La publicación inmutable 160.0.8179.0 incluye binarios y cabeceras.
+set(PDFIUM_RELEASE_URL "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8179")
 if(WIN32)
-    set(PDFIUM_URL "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7802/pdfium-win-x64.tgz")
+    set(PDFIUM_ARCHIVE "pdfium-win-x64.tgz")
 elseif(APPLE)
-    set(PDFIUM_URL "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7802/pdfium-mac-x64.tgz")
+    set(PDFIUM_ARCHIVE "pdfium-mac-x64.tgz")
 else()
-    set(PDFIUM_URL "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7802/pdfium-linux-x64.tgz")
+    set(PDFIUM_ARCHIVE "pdfium-linux-x64.tgz")
 endif()
 
 FetchContent_Declare(pdfium
-    URL            ${PDFIUM_URL}
+    URL            "${PDFIUM_RELEASE_URL}/${PDFIUM_ARCHIVE}"
+    TLS_VERIFY     TRUE
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_MakeAvailable(pdfium)
@@ -200,12 +196,15 @@ endif()
 # ============================================================================
 set(ALFRED_SOURCES
     src/app/config.cpp
+    src/app/inference_config_validation.cpp
     src/app/paths.cpp
     src/app/string_utils.cpp
     src/app/logger.cpp
     src/app/gpu_manager.cpp
+    src/app/model_fit.cpp
     src/app/encryption.cpp
     src/app/db_manager.cpp
+    src/app/database_backup.cpp
     src/app/llm_engine.cpp
     src/app/model_lifecycle.cpp
     src/app/tool_protocol.cpp
@@ -301,8 +300,68 @@ if(ALFRED_BUILD_TESTS)
     target_link_libraries(test_tool_protocol PRIVATE
         nlohmann_json::nlohmann_json
     )
+    if(MSVC)
+        target_compile_options(test_tool_protocol PRIVATE /UNDEBUG)
+    else()
+        target_compile_options(test_tool_protocol PRIVATE -UNDEBUG)
+    endif()
+
+    add_executable(test_conversation_history
+        tests/test_conversation_history.cpp
+        src/app/db_manager.cpp
+        src/app/encryption.cpp
+        src/app/logger.cpp
+        src/app/string_utils.cpp
+    )
+    target_include_directories(test_conversation_history PRIVATE ${CMAKE_SOURCE_DIR}/include)
+    target_link_libraries(test_conversation_history PRIVATE
+        nlohmann_json::nlohmann_json spdlog::spdlog SQLiteCpp Threads::Threads
+    )
+    if(OpenSSL_FOUND)
+        target_link_libraries(test_conversation_history PRIVATE OpenSSL::Crypto)
+    endif()
+
     enable_testing()
     add_test(NAME tool_protocol COMMAND test_tool_protocol)
+    add_test(NAME conversation_history COMMAND test_conversation_history)
+
+    add_executable(test_inference_config_validation
+        tests/test_inference_config_validation.cpp
+        src/app/inference_config_validation.cpp
+    )
+    target_include_directories(test_inference_config_validation PRIVATE ${CMAKE_SOURCE_DIR}/include)
+    target_link_libraries(test_inference_config_validation PRIVATE nlohmann_json::nlohmann_json)
+    add_test(NAME inference_config_validation COMMAND test_inference_config_validation)
+
+    add_executable(test_model_fit tests/test_model_fit.cpp src/app/model_fit.cpp)
+    target_include_directories(test_model_fit PRIVATE ${CMAKE_SOURCE_DIR}/include)
+    add_test(NAME model_fit COMMAND test_model_fit)
+
+    add_executable(test_stream_text tests/test_stream_text.cpp src/app/string_utils.cpp)
+    target_include_directories(test_stream_text PRIVATE ${CMAKE_SOURCE_DIR}/include)
+    if(OpenSSL_FOUND)
+        target_link_libraries(test_stream_text PRIVATE OpenSSL::Crypto)
+    endif()
+    add_test(NAME stream_text COMMAND test_stream_text)
+
+    add_executable(test_encryption_records
+        tests/test_encryption_records.cpp
+        src/app/encryption.cpp
+        src/app/logger.cpp
+    )
+    target_include_directories(test_encryption_records PRIVATE ${CMAKE_SOURCE_DIR}/include)
+    target_link_libraries(test_encryption_records PRIVATE spdlog::spdlog Threads::Threads)
+    if(OpenSSL_FOUND)
+        target_link_libraries(test_encryption_records PRIVATE OpenSSL::Crypto)
+        set(encryption_test_modes invalid missing roundtrip)
+    else()
+        set(encryption_test_modes unsupported)
+    endif()
+    foreach(test_mode IN LISTS encryption_test_modes)
+        set(test_path "${CMAKE_CURRENT_BINARY_DIR}/test-encryption/${test_mode}")
+        file(MAKE_DIRECTORY "${test_path}")
+        add_test(NAME encryption_${test_mode} COMMAND test_encryption_records "${test_path}" "${test_mode}")
+    endforeach()
 endif()
 
 # El runtime de PDFium (DLL en Windows, .so/.dylib en otros) debe acompanar al binario.
