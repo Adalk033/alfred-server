@@ -34,16 +34,16 @@ este archivo; se reemplaza en cada arranque y se elimina al cerrar Alfred.
 
 - El cifrado AES-256-GCM solo está disponible cuando el backend se compila con OpenSSL.
 - Está **deshabilitado por defecto** y su estado se persiste cuando el usuario lo cambia desde Configuración.
-- Al iniciar por primera vez, el backend genera una clave aleatoria de 32 bytes y la guarda localmente en `%APPDATA%\Alfred\data\secret.key`. La API también admite una passphrase opcional; en ese caso deriva una clave mediante PBKDF2-HMAC-SHA256 (100 000 iteraciones y salt aleatoria) y persiste la clave derivada, no la passphrase.
+- La clave de 32 bytes se conserva localmente en `%APPDATA%\Alfred\data\secret.key`. Las operaciones de configuración protegen la clave existente frente a cambios accidentales.
 - Al activarlo, se cifran las **escrituras nuevas** de contenido de conversaciones, valores de memoria y determinados campos de perfil. No cifra retroactivamente filas existentes, modelos GGUF, rutas/metadatos, preferencias de UI ni logs.
 - Desactivar el cifrado hace que las escrituras posteriores vuelvan a guardarse en claro; las filas cifradas previamente siguen leyéndose con la clave local.
 - La clave está en el mismo perfil de Windows que los datos. Esto protege el contenido en reposo frente a una inspección casual de la base, pero **no sustituye** BitLocker, permisos de cuenta ni el bloqueo del dispositivo. Quien obtenga la base y `secret.key` puede descifrar los valores protegidos.
-- Si se pierde `secret.key`, Alfred no puede recuperar las filas cifradas. Las copias de seguridad deben conservar la base y la clave juntas, con controles de acceso adecuados.
+- Si falta `secret.key` o la protección activa falla, Alfred informa el problema y bloquea las escrituras que requieren cifrado. Para recuperar el acceso se necesita la clave original. Al respaldar la base, conserva la clave con sus propios controles de acceso.
 - No se incluyen archivos `.env`, claves API ni credenciales en el repositorio público.
 
 ### Datos de diagnóstico
 
-- El backend guarda logs locales en `%APPDATA%\Alfred\logs\`. Para diagnóstico, una entrada de consulta puede incluir los primeros 80 caracteres del prompt, además de identificadores de conversación/modelo y mensajes de error.
+- El backend guarda logs locales en `%APPDATA%\Alfred\logs\`. Los registros actuales de consultas incluyen información operativa. Los archivos generados por versiones anteriores pueden contener fragmentos de prompts.
 - Los fallos no controlados de la UI se registran en `%LOCALAPPDATA%\Alfred\logs\ui-crash.log` con el tipo de excepción, mensaje y stack trace.
 - Estos logs no se transmiten automáticamente. Revísalos o elimínalos antes de compartirlos en un issue.
 
