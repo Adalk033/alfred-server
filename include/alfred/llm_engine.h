@@ -19,12 +19,14 @@
 #include <mutex>
 #include <atomic>
 #include <optional>
+#include "alfred/tool_protocol.h"
 
 // Forward declarations de llama.cpp
 struct llama_model;
 struct llama_context;
 struct llama_sampler;
 struct llama_vocab;
+class common_chat_session;
 
 namespace alfred {
 
@@ -60,7 +62,53 @@ struct LLMConfig {
     int   seed           = -1;
 };
 
+enum class GenerationEnd {
+    eog,
+    token_limit,
+    context_limit,
+    stop_sequence,
+    cancelled,
+    interrupted,
+    tokenization_error,
+    prefill_error,
+    decode_error,
+    model_unavailable,
+    internal_error,
+};
+
+inline const char* generation_end_name(GenerationEnd end) {
+    switch (end) {
+    case GenerationEnd::eog: return "eog";
+    case GenerationEnd::token_limit: return "token_limit";
+    case GenerationEnd::context_limit: return "context_limit";
+    case GenerationEnd::stop_sequence: return "stop_sequence";
+    case GenerationEnd::cancelled: return "cancelled";
+    case GenerationEnd::interrupted: return "interrupted";
+    case GenerationEnd::tokenization_error: return "tokenization_error";
+    case GenerationEnd::prefill_error: return "prefill_error";
+    case GenerationEnd::decode_error: return "decode_error";
+    case GenerationEnd::model_unavailable: return "model_unavailable";
+    default: return "internal_error";
+    }
+}
+
+inline bool generation_finished(GenerationEnd end) {
+    return end == GenerationEnd::eog || end == GenerationEnd::stop_sequence;
+}
+
+inline bool generation_truncated(GenerationEnd end) {
+    return end == GenerationEnd::token_limit || end == GenerationEnd::context_limit;
+}
+
+struct GenerationStatus {
+    GenerationEnd end = GenerationEnd::internal_error;
+    std::optional<int32_t> terminal_token;
+    std::string prompt_format;
+    json diagnostics;
+};
+
 struct LLMResult {
+    GenerationStatus termination;
     std::string text;
     int tokens_generated = 0;
     int tokens_prompt = 0;
@@ -84,6 +132,29 @@ struct LLMRuntimeInfo {
     int gpu_layers_estimated = 0;
     std::string mode;
     std::string fallback_reason;
+};
+
+struct ChatMessage {
+    std::string role;
+    std::string content;
+    std::vector<ToolCall> tool_calls;
+    std::string tool_call_id;
+    std::string tool_name;
+};
+
+struct ChatRequest {
+    std::string system;
+    std::vector<ChatMessage> history;
+    std::vector<ChatMessage> turn;
+    std::vector<ToolSpec> tools;
+    bool thinking_enabled = false;
+    bool enforce_output_reserve = false;
+};
+
+struct ChatResult {
+    LLMResult inference;
+    std::string reasoning;
+    std::vector<ToolCall> tool_calls;
 };
 
 // Callback para streaming de tokens
@@ -116,6 +187,11 @@ public:
     LLMResult generate_streaming(const std::string& prompt, TokenCallback callback,
                                  const std::atomic<bool>* cancel = nullptr,
                                  bool enforce_output_reserve = false);
+    ChatResult generate_chat(const ChatRequest& request, const TokenCallback& callback = {},
+                             const std::atomic<bool>* cancel = nullptr,
+                             const std::function<bool()>& consumer_alive = {});
+    json chat_capabilities();
+    int count_chat_tokens(const ChatRequest& request);
 
     // Obtener info del modelo cargado
     std::string model_name() const;
@@ -158,10 +234,23 @@ private:
     std::vector<int32_t> last_tokens_;
 
     // Tokenizar texto
-    std::vector<int32_t> tokenize(const std::string& text, bool add_bos = true);
+    std::vector<int32_t> tokenize(const std::string& text, bool add_bos = true,
+                                  bool parse_special = false);
 
     // Detokenizar token individual
-    std::string token_to_string(int32_t token);
+    std::string token_to_string(int32_t token, bool special = false);
+
+    using DecodedCallback = std::function<std::optional<GenerationEnd>(int32_t, const std::string&)>;
+    LLMResult generate_tokens(std::vector<int32_t> tokens, const DecodedCallback& callback,
+                              const std::atomic<bool>* cancel, bool enforce_output_reserve,
+                              const std::function<bool()>& consumer_alive = {},
+                              common_chat_session* chat = nullptr);
+
+    struct ChatTemplateState;
+    std::shared_ptr<ChatTemplateState> chat_template_;
+    ChatTemplateState& chat_template();
+    common_chat_session prepare_chat(const ChatRequest& request, size_t begin);
+    std::vector<int32_t> tokenize_chat_parts(const common_chat_session& session);
 
     // Crear sampler chain
     llama_sampler* create_sampler();

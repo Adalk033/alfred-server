@@ -242,6 +242,18 @@ int main() {
     test_format_tool_results_section();
     test_format_tool_results_empty();
 
+    const std::vector<ToolSpec> tools = {{"local_clock", "", {
+        {"type", "object"}, {"properties", {{"format", {{"type", "string"}}}}},
+        {"required", {"format"}}, {"additionalProperties", false},
+    }}};
+    if (!validate_tool_call({"", "local_clock", {{"format", "24h"}}}, tools) ||
+        validate_tool_call({"", "local_clock", {{"format", 24}}}, tools) ||
+        validate_tool_call({"", "local_clock", {{"format", "24h"}, {"extra", true}}}, tools) ||
+        validate_tool_call({"", "other", {{"format", "24h"}}}, tools)) {
+        std::cerr << "Tool validation failed\n";
+        return 1;
+    }
+
     std::cout << "All tool_protocol tests PASSED\n";
     return 0;
 }

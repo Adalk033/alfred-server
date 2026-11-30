@@ -47,6 +47,8 @@ struct ToolResult {
     bool        is_error = false;
 };
 
+bool validate_tool_call(const ToolCall& call, const std::vector<ToolSpec>& tools);
+
 // Parser stateful que recibe tokens y emite (texto, tool_calls).
 //
 // Uso tipico desde un callback de streaming:

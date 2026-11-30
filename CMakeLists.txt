@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 project(AlfredCpp
-    VERSION 0.46.0
+    VERSION 0.47.0
     LANGUAGES CXX
     DESCRIPTION "Alfred - Asistente IA local en C++ con HuggingFace + CUDA"
 )
@@ -89,6 +89,10 @@ set(GGML_AVX512_BF16  OFF CACHE BOOL "ggml: disable AVX512-BF16" FORCE)
 set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_COMMON ON CACHE BOOL "" FORCE)
+set(LLAMA_OPENSSL OFF CACHE BOOL "" FORCE)
+set(LLAMA_SUBPROCESS OFF CACHE BOOL "" FORCE)
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
 # Arquitecturas CUDA configurables para distribucion multiplataforma
@@ -206,6 +210,7 @@ set(ALFRED_SOURCES
     src/app/db_manager.cpp
     src/app/database_backup.cpp
     src/app/llm_engine.cpp
+    src/app/chat_inference.cpp
     src/app/model_lifecycle.cpp
     src/app/tool_protocol.cpp
     src/app/alfred_core.cpp
@@ -240,6 +245,7 @@ endif()
 
 target_link_libraries(alfred PRIVATE
     llama
+    llama-common
     httplib::httplib
     nlohmann_json::nlohmann_json
     spdlog::spdlog
@@ -290,6 +296,10 @@ install(TARGETS alfred
 
 option(ALFRED_BUILD_TESTS "Compilar tests unitarios ligeros" ON)
 if(ALFRED_BUILD_TESTS)
+    add_executable(test_chat_templates tests/test_chat_templates.cpp)
+    target_link_libraries(test_chat_templates PRIVATE llama-common)
+    add_test(NAME chat_templates COMMAND test_chat_templates "${llama_cpp_SOURCE_DIR}/models/templates")
+
     add_executable(test_tool_protocol
         tests/test_tool_protocol.cpp
         src/app/tool_protocol.cpp

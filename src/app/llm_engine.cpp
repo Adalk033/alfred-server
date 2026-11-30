@@ -8,6 +8,8 @@
 #include "alfred/logger.h"
 
 #include "llama.h"
+#include "chat.h"
+#include "sampling.h"
 
 #include <chrono>
 #include <cstdint>
@@ -18,31 +20,6 @@
 #include <mutex>
 
 namespace alfred {
-
-static size_t find_role_leak_pos(const std::string& text) {
-    static const char* kMarkers[] = {
-        "User question:",
-        "User:",
-        "Usuario:",
-        "System:",
-        "Assistant:",
-        "Alfred:",
-        "<|channel>",
-        "<|channel|>",
-        "<channel|>",
-        "<|im_start|>",
-        "<|start_header_id|>",
-    };
-
-    size_t best = std::string::npos;
-    for (const char* marker : kMarkers) {
-        size_t pos = text.find(marker);
-        if (pos != std::string::npos && (best == std::string::npos || pos < best)) {
-            best = pos;
-        }
-    }
-    return best;
-}
 
 static ggml_type parse_cache_type(const std::string& s) {
     if (s == "q8_0") return GGML_TYPE_Q8_0;
@@ -65,7 +42,7 @@ static std::string read_meta_str(const llama_model* m, const std::string& key) {
     char buf[256];
     int n = llama_model_meta_val_str(m, key.c_str(), buf, sizeof(buf));
     if (n <= 0) return "";
-    return std::string(buf, static_cast<size_t>(n));
+    return std::string(buf, std::min(static_cast<size_t>(n), sizeof(buf) - 1));
 }
 
 int LLMEngine::detect_head_dim_k() const {
@@ -127,6 +104,7 @@ void LLMEngine::cleanup() {
         model_ = nullptr;
     }
     last_tokens_.clear();
+    chat_template_.reset();
 }
 
 bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* cancel) {
@@ -309,7 +287,7 @@ bool LLMEngine::is_loaded() const {
     return model_ != nullptr && ctx_ != nullptr;
 }
 
-std::vector<int32_t> LLMEngine::tokenize(const std::string& text, bool add_bos) {
+std::vector<int32_t> LLMEngine::tokenize(const std::string& text, bool add_bos, bool parse_special) {
     std::lock_guard<std::recursive_mutex> lock(state_mutex_);
     if (!model_) return {};
 
@@ -318,13 +296,13 @@ std::vector<int32_t> LLMEngine::tokenize(const std::string& text, bool add_bos) 
 
     const llama_vocab* vocab = llama_model_get_vocab(model_);
     int n = llama_tokenize(vocab, text.c_str(), static_cast<int32_t>(text.size()),
-                           tokens.data(), max_tokens, add_bos, false);
+                           tokens.data(), max_tokens, add_bos, parse_special);
     if (n < 0) {
         // Buffer demasiado pequeno, reintentar
         max_tokens = -n + 16;
         tokens.resize(static_cast<size_t>(max_tokens));
         n = llama_tokenize(vocab, text.c_str(), static_cast<int32_t>(text.size()),
-                           tokens.data(), max_tokens, add_bos, false);
+                           tokens.data(), max_tokens, add_bos, parse_special);
     }
 
     if (n > 0) {
@@ -335,13 +313,21 @@ std::vector<int32_t> LLMEngine::tokenize(const std::string& text, bool add_bos) 
     return tokens;
 }
 
-std::string LLMEngine::token_to_string(int32_t token) {
+std::string LLMEngine::token_to_string(int32_t token, bool special) {
     std::lock_guard<std::recursive_mutex> lock(state_mutex_);
     if (!model_) return "";
 
     const llama_vocab* vocab = llama_model_get_vocab(model_);
     char buf[64];
-    int n = llama_token_to_piece(vocab, token, buf, sizeof(buf), 0, false);
+    int n = llama_token_to_piece(vocab, token, buf, sizeof(buf), 0, special);
+    if (n < 0) {
+        std::string piece(static_cast<size_t>(-n), '\0');
+        n = llama_token_to_piece(vocab, token, piece.data(), static_cast<int32_t>(piece.size()), 0, special);
+        if (n > 0) {
+            piece.resize(static_cast<size_t>(n));
+            return piece;
+        }
+    }
     if (n > 0) {
         return std::string(buf, static_cast<size_t>(n));
     }
@@ -354,7 +340,7 @@ llama_sampler* LLMEngine::create_sampler() {
     llama_sampler* smpl = llama_sampler_chain_init(sparams);
 
     // 1. Repeat penalty (si esta habilitado)
-    if (config_.repeat_penalty > 1.0f && config_.repeat_last_n != 0) {
+    if (config_.repeat_penalty != 1.0f && config_.repeat_last_n != 0) {
         const auto* vocab = llama_model_get_vocab(model_);
         const int32_t penalty_last_n = config_.repeat_last_n == -1
             ? static_cast<int32_t>(llama_n_ctx(ctx_))
@@ -404,17 +390,51 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
     if (!cancel) lock.lock();
     else {
         while (!lock.try_lock()) {
-            if (cancel->load()) { result.success = false; result.error = "Cancelado"; return result; }
+            if (cancel->load()) { result.termination.end = GenerationEnd::cancelled; result.success = false; result.error = "Cancelado"; return result; }
             std::this_thread::sleep_for(std::chrono::milliseconds(5));
         }
     }
-    if (cancel && cancel->load()) { result.success = false; result.error = "Cancelado"; return result; }
+    if (cancel && cancel->load()) { result.termination.end = GenerationEnd::cancelled; result.success = false; result.error = "Cancelado"; return result; }
 
+    auto start = std::chrono::steady_clock::now();
+    auto tokens = tokenize(prompt);
+    const auto tokenized = std::chrono::steady_clock::now();
+    std::string output;
+    result = generate_tokens(std::move(tokens), [&](int32_t, const std::string& piece) {
+        output += piece;
+        return !callback || callback(piece) ? std::optional<GenerationEnd>{} : GenerationEnd::interrupted;
+    }, cancel, enforce_output_reserve);
+    result.text = std::move(output);
+    result.tokenize_time_ms = std::chrono::duration<double, std::milli>(tokenized - start).count();
+    return result;
+}
+
+LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedCallback& callback,
+                                     const std::atomic<bool>* cancel, bool enforce_output_reserve,
+                                     const std::function<bool()>& consumer_alive, common_chat_session* chat) {
+    LLMResult result;
     if (!is_loaded()) {
         result.success = false;
+        result.termination.end = GenerationEnd::model_unavailable;
         result.error = "Modelo no cargado";
         return result;
     }
+
+    auto stop_requested = [&]() {
+        if (cancel && cancel->load()) {
+            result.termination.end = GenerationEnd::cancelled;
+            result.error = "Cancelado";
+        } else if (consumer_alive && !consumer_alive()) {
+            result.termination.end = GenerationEnd::interrupted;
+            result.error = "Consumidor desconectado";
+        } else {
+            return false;
+        }
+        result.success = false;
+        result.termination.terminal_token.reset();
+        return true;
+    };
+    if (stop_requested()) return result;
 
     // La API de abort solo interrumpe ejecucion CPU; GPU se comprueba entre lotes.
     struct AbortReset {
@@ -428,17 +448,14 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
     }
     auto start = std::chrono::steady_clock::now();
 
-    // Tokenizar prompt
-    auto tokens = tokenize(prompt, true);
-    const auto tokenize_end = std::chrono::steady_clock::now();
-    result.tokenize_time_ms = std::chrono::duration<double, std::milli>(tokenize_end - start).count();
     if (tokens.empty()) {
         result.success = false;
+        result.termination.end = GenerationEnd::tokenization_error;
         result.error = "Error tokenizando prompt";
         return result;
     }
 
-    if (cancel && cancel->load()) { result.success = false; result.error = "Cancelado"; return result; }
+    if (cancel && cancel->load()) { result.termination.end = GenerationEnd::cancelled; result.success = false; result.error = "Cancelado"; return result; }
     result.tokens_prompt = static_cast<int>(tokens.size());
 
     // Verificar que no excede el contexto
@@ -448,6 +465,7 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
     if (enforce_output_reserve &&
         (static_cast<int64_t>(result.tokens_prompt) + config_.max_tokens > n_ctx)) {
         result.success = false;
+        result.termination.end = GenerationEnd::context_limit;
         result.error_code = "attachment_context_exceeded";
         result.error = "Los adjuntos y el contexto no caben junto con la reserva de respuesta. "
                        "Reduce el contenido o ajusta el contexto y la respuesta maxima.";
@@ -455,6 +473,7 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
     }
     if (result.tokens_prompt >= n_ctx) {
         result.success = false;
+        result.termination.end = GenerationEnd::context_limit;
         result.error = "Prompt excede el contexto (" +
                        std::to_string(result.tokens_prompt) + " >= " +
                        std::to_string(n_ctx) + ")";
@@ -478,14 +497,16 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
 
     // Crear batch y procesar tokens del prompt.
     llama_batch batch = llama_batch_init(config_.n_batch, 0, 1);
+    const auto free_batch = [](llama_batch* value) { llama_batch_free(*value); };
+    std::unique_ptr<llama_batch, decltype(free_batch)> batch_guard(&batch, free_batch);
     int total_tokens = static_cast<int>(tokens.size());
 
     auto decode_prompt_from = [&](size_t prefix_to_reuse) -> bool {
         if (prefix_to_reuse == 0) {
             llama_memory_clear(llama_get_memory(ctx_), true);
-        } else {
-            llama_memory_seq_rm(llama_get_memory(ctx_), 0,
-                                static_cast<int32_t>(prefix_to_reuse), -1);
+        } else if (!llama_memory_seq_rm(llama_get_memory(ctx_), 0,
+                                        static_cast<int32_t>(prefix_to_reuse), -1)) {
+            return false;
         }
 
         batch.n_tokens = 0;
@@ -499,14 +520,14 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
             batch.n_tokens++;
 
             if (batch.n_tokens >= config_.n_batch) {
-                if (llama_decode(ctx_, batch) != 0) {
+                if (stop_requested() || llama_decode(ctx_, batch) != 0) {
                     return false;
                 }
                 batch.n_tokens = 0;
             }
         }
 
-        if (cancel && cancel->load()) return false;
+        if (stop_requested()) return false;
         if (batch.n_tokens > 0) {
             if (llama_decode(ctx_, batch) != 0) {
                 return false;
@@ -525,31 +546,20 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
     // Algunos modelos (p.ej. ciertas variantes Qwen) pueden fallar al reutilizar
     // KV cache entre turnos. Si falla con prefijo, reintentar una vez con KV limpio.
     if (!decode_prompt_from(common_prefix)) {
-        if (cancel && cancel->load()) {
-            llama_memory_clear(llama_get_memory(ctx_), true);
-            last_tokens_.clear();
-            llama_batch_free(batch);
-            result.success = false;
-            result.error = "Cancelado";
-            finish_prefill();
-            return result;
-        }
-        if (common_prefix > 0) {
-            log_warn("Fallo decodificando prompt con prefix cache; reintentando con KV limpio");
-            if (!decode_prompt_from(0)) {
-                result.success = false;
-                result.error = cancel && cancel->load() ? "Cancelado" : "Error decodificando prompt";
-                llama_memory_clear(llama_get_memory(ctx_), true);
-                last_tokens_.clear();
-                llama_batch_free(batch);
-                finish_prefill();
-                return result;
-            }
+        if (!stop_requested() && common_prefix > 0) {
+            log_debug("Prefill completo tras invalidar el prefijo KV");
             common_prefix = 0;
+            if (!decode_prompt_from(0)) result.success = false;
         } else {
             result.success = false;
-            result.error = "Error decodificando prompt";
-            llama_batch_free(batch);
+        }
+        if (!result.success) {
+            if (!stop_requested()) {
+                result.termination.end = GenerationEnd::prefill_error;
+                result.error = "Error decodificando prompt";
+            }
+            llama_memory_clear(llama_get_memory(ctx_), true);
+            last_tokens_.clear();
             finish_prefill();
             return result;
         }
@@ -558,54 +568,73 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
     result.tokens_reused = static_cast<int>(common_prefix);
     const auto decode_start = std::chrono::steady_clock::now();
 
-    // Crear sampler con RAII para garantizar liberacion ante cualquier salida
-    auto smpl = std::unique_ptr<llama_sampler, decltype(&llama_sampler_free)>(
-        create_sampler(), llama_sampler_free);
+    // El sampler nativo de chat incorpora la gramática y sus disparadores.
+    std::unique_ptr<common_sampler, decltype(&common_sampler_free)> grammar_sampler(nullptr, common_sampler_free);
+    std::unique_ptr<llama_sampler, decltype(&llama_sampler_free)> sampler(nullptr, llama_sampler_free);
+    if (chat && !chat->grammar().empty()) {
+        common_params_sampling sampling;
+        sampling.seed = config_.seed < 0 ? LLAMA_DEFAULT_SEED : static_cast<uint32_t>(config_.seed);
+        sampling.top_k = config_.top_k;
+        sampling.top_p = config_.top_p;
+        sampling.min_p = config_.min_p;
+        sampling.min_keep = 1;
+        sampling.temp = config_.temperature;
+        sampling.penalty_repeat = config_.repeat_penalty;
+        sampling.penalty_last_n = config_.repeat_last_n == -1 ? static_cast<int>(llama_n_ctx(ctx_)) : config_.repeat_last_n;
+        sampling.samplers = {COMMON_SAMPLER_TYPE_PENALTIES, COMMON_SAMPLER_TYPE_TOP_K,
+                             COMMON_SAMPLER_TYPE_TOP_P, COMMON_SAMPLER_TYPE_MIN_P,
+                             COMMON_SAMPLER_TYPE_TEMPERATURE};
+        chat->apply_sampling(sampling);
+        grammar_sampler.reset(common_sampler_init(model_, sampling));
+    } else {
+        sampler.reset(create_sampler());
+    }
+    if (!grammar_sampler && !sampler) {
+        last_tokens_.clear();
+        result.success = false;
+        result.error = "No se pudo inicializar el sampler";
+        return result;
+    }
 
     // Generar tokens
     int n_generated = 0;
-    int max_tokens = std::min(config_.max_tokens, n_ctx - result.tokens_prompt);
+    const int remaining_context = n_ctx - result.tokens_prompt;
+    const int max_tokens = std::min(config_.max_tokens, remaining_context);
+    result.termination.end = remaining_context < config_.max_tokens
+        ? GenerationEnd::context_limit : GenerationEnd::token_limit;
     const llama_vocab* vocab = llama_model_get_vocab(model_);
     llama_token eos = llama_vocab_eos(vocab);
 
     for (int i = 0; i < max_tokens; ++i) {
-        if (cancel && cancel->load()) { result.success = false; result.error = "Cancelado"; break; }
-        // Samplear siguiente token
-        llama_token new_token = llama_sampler_sample(smpl.get(), ctx_, -1);
-        llama_sampler_accept(smpl.get(), new_token);
+        if (stop_requested()) break;
+        const llama_token token = grammar_sampler
+            ? common_sampler_sample(grammar_sampler.get(), ctx_, -1)
+            : llama_sampler_sample(sampler.get(), ctx_, -1);
 
-        // Verificar fin de secuencia
-        if (llama_vocab_is_eog(vocab, new_token) || new_token == eos) {
+        if (llama_vocab_is_eog(vocab, token) || token == eos) {
+            result.termination = {GenerationEnd::eog, token};
             break;
         }
-
-        // Convertir token a texto
-        std::string piece = token_to_string(new_token);
-        result.text += piece;
-
-        size_t leak_pos = find_role_leak_pos(result.text);
-        if (leak_pos != std::string::npos && leak_pos > 0) {
-            result.text.resize(leak_pos);
-            break;
-        }
+        if (grammar_sampler) common_sampler_accept(grammar_sampler.get(), token, true);
 
         ++n_generated;
         if (n_generated == 1) {
             result.first_token_time_ms = std::chrono::duration<double, std::milli>(
                 std::chrono::steady_clock::now() - start).count();
         }
-
-        // Callback de streaming
-        if (cancel && cancel->load()) { result.success = false; result.error = "Cancelado"; break; }
-        if (callback) {
-            if (!callback(piece)) {
-                break; // Usuario cancelo
-            }
+        if (stop_requested()) break;
+        if (const auto stop = callback(token, token_to_string(token, chat != nullptr))) {
+            result.termination.end = *stop;
+            if (*stop == GenerationEnd::stop_sequence) result.termination.terminal_token = token;
+            result.success = generation_finished(*stop);
+            break;
         }
+        // El último token no necesita logits para una iteración que no ocurrirá.
+        if (i + 1 == max_tokens) break;
 
         // Preparar batch para siguiente token
         batch.n_tokens = 0;
-        batch.token[0] = new_token;
+        batch.token[0] = token;
         batch.pos[0] = result.tokens_prompt + i;
         batch.n_seq_id[0] = 1;
         batch.seq_id[0][0] = 0;
@@ -614,19 +643,15 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
 
         if (llama_decode(ctx_, batch) != 0) {
             result.success = false;
+            result.termination.end = cancel && cancel->load() ? GenerationEnd::cancelled : GenerationEnd::decode_error;
             result.error = cancel && cancel->load() ? "Cancelado" :
                 "Error durante generacion en token " + std::to_string(i);
             break;
         }
     }
 
-    llama_batch_free(batch);
-    if (cancel && cancel->load()) {
-        result.success = false;
-        result.error = "Cancelado";
-        llama_memory_clear(llama_get_memory(ctx_), true);
-        last_tokens_.clear();
-    }
+    stop_requested();
+    if (!result.success) llama_memory_clear(llama_get_memory(ctx_), true);
 
     // Guardar el prompt actual para posible prefix caching en la siguiente llamada.
     // Solo guardamos los tokens del prompt (no los generados) porque el siguiente prompt
@@ -706,7 +731,7 @@ int LLMEngine::count_tokens(const std::string& text) const {
     const llama_vocab* vocab = llama_model_get_vocab(model_);
     // llama_tokenize con buffer nulo devuelve -n_tokens_reales.
     int n = llama_tokenize(vocab, text.c_str(), static_cast<int32_t>(text.size()),
-                           nullptr, 0, /*add_bos=*/false, /*parse_special=*/true);
+                           nullptr, 0, /*add_bos=*/false, /*parse_special=*/false);
     return n < 0 ? -n : n;
 }
 

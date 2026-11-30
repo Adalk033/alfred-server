@@ -4,8 +4,61 @@
 #include "alfred/tool_protocol.h"
 
 #include <cstring>
+#include <algorithm>
 
 namespace alfred {
+
+namespace {
+
+bool schema_accepts(const json& schema, const json& value, int depth = 0) {
+    if (depth > 32) return false;
+    if (schema.is_boolean()) return schema.get<bool>();
+    if (!schema.is_object()) return false;
+    if (const auto constant = schema.find("const"); constant != schema.end() && *constant != value) return false;
+    if (const auto choices = schema.find("enum"); choices != schema.end() &&
+        (!choices->is_array() || std::find(choices->begin(), choices->end(), value) == choices->end())) return false;
+    if (const auto type = schema.find("type"); type != schema.end()) {
+        const auto matches = [&](const json& name) {
+            return (name == "object" && value.is_object()) || (name == "array" && value.is_array()) ||
+                   (name == "string" && value.is_string()) || (name == "integer" && value.is_number_integer()) ||
+                   (name == "number" && value.is_number()) || (name == "boolean" && value.is_boolean()) ||
+                   (name == "null" && value.is_null());
+        };
+        if (type->is_array() ? std::none_of(type->begin(), type->end(), matches) : !matches(*type)) return false;
+    }
+    if (const auto branches = schema.find("anyOf"); branches != schema.end() &&
+        (!branches->is_array() || std::none_of(branches->begin(), branches->end(), [&](const json& branch) {
+            return schema_accepts(branch, value, depth + 1);
+        }))) return false;
+    if (value.is_object()) {
+        if (const auto required = schema.find("required"); required != schema.end()) {
+            if (!required->is_array()) return false;
+            for (const auto& key : *required) {
+                if (!key.is_string() || !value.contains(key.get<std::string>())) return false;
+            }
+        }
+        const auto properties = schema.find("properties");
+        const auto additional = schema.find("additionalProperties");
+        for (const auto& [key, entry] : value.items()) {
+            if (properties != schema.end() && properties->is_object() && properties->contains(key)) {
+                if (!schema_accepts(properties->at(key), entry, depth + 1)) return false;
+            } else if (additional != schema.end() && !schema_accepts(*additional, entry, depth + 1)) return false;
+        }
+    }
+    if (value.is_array()) {
+        if (const auto items = schema.find("items"); items != schema.end()) {
+            for (const auto& entry : value) if (!schema_accepts(*items, entry, depth + 1)) return false;
+        }
+    }
+    return true;
+}
+
+} // namespace
+
+bool validate_tool_call(const ToolCall& call, const std::vector<ToolSpec>& tools) {
+    const auto tool = std::find_if(tools.begin(), tools.end(), [&](const ToolSpec& spec) { return spec.name == call.name; });
+    return tool != tools.end() && call.arguments.is_object() && schema_accepts(tool->input_schema, call.arguments);
+}
 
 const char* const TOOL_CALL_OPEN  = "<tool_call>";
 const char* const TOOL_CALL_CLOSE = "</tool_call>";

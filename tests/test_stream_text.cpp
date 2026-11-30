@@ -1,4 +1,5 @@
 #include "alfred/string_utils.h"
+#include "alfred/stop_sequence.h"
 
 #include <iostream>
 #include <stdexcept>
@@ -31,6 +32,14 @@ int main() {
         const std::string complete = marker + "interno</think>" + sample;
         expect(alfred::extract_final_response_text(complete) == sample, "extrae solo texto final");
         expect(alfred::complete_stream_marker_prefix("Markdown <p>") == "Markdown <p>", "conserva texto literal");
+
+        const std::vector<std::string> stops = {"<turn:end>", "[DONE]"};
+        const auto held = alfred::scan_stop_sequence("visible<turn:", stops);
+        expect(!held.stopped && held.visible == 7, "retiene una secuencia de parada fragmentada");
+        const auto complete_stop = alfred::scan_stop_sequence("<turn:end>extra", stops);
+        expect(complete_stop.stopped && complete_stop.visible == 0, "no publica el stop ni texto posterior");
+        const auto literal = alfred::scan_stop_sequence("User: Assistant: </s>", stops);
+        expect(!literal.stopped && literal.visible == 21, "conserva roles y EOS literales");
         return 0;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
