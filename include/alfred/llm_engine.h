@@ -119,12 +119,15 @@ struct LLMResult {
     double first_token_time_ms = -1.0; // sin primer token
     double decode_tokens_per_second = 0.0;
     int tokens_reused = 0;
+    int context_tokens = 0;
+    int max_tokens = 0;
     bool success = true;
     std::string error;
     std::string error_code;
 };
 
 struct LLMRuntimeInfo {
+    int max_tokens = 0;
     int n_ctx = 0;
     int n_batch = 0;
     int n_ubatch = 0;

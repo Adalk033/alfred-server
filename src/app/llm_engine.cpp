@@ -460,6 +460,8 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
 
     // Verificar que no excede el contexto
     int n_ctx = llama_n_ctx(ctx_);
+    result.context_tokens = n_ctx;
+    result.max_tokens = config_.max_tokens;
     // Solicitudes con adjuntos deben dejar la reserva de respuesta configurada.
     // Se reutilizan los tokens del prompt completo, sin una segunda tokenizacion.
     if (enforce_output_reserve &&
@@ -710,6 +712,7 @@ std::optional<LLMRuntimeInfo> LLMEngine::try_runtime_info() const {
         ? layers : std::min(config_.n_gpu_layers, layers);
 
     LLMRuntimeInfo info;
+    info.max_tokens = config_.max_tokens;
     info.n_ctx = static_cast<int>(llama_n_ctx(ctx_));
     info.n_batch = static_cast<int>(llama_n_batch(ctx_));
     info.n_ubatch = static_cast<int>(llama_n_ubatch(ctx_));
