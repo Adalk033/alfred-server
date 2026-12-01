@@ -650,14 +650,17 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
                 "Error durante generacion en token " + std::to_string(i);
             break;
         }
+        // Match the token identity to the state actually advanced by llama_decode.
+        // EOG, callback stops and the final undecoded budget token never reach here.
+        tokens.push_back(token);
     }
 
     stop_requested();
     if (!result.success) llama_memory_clear(llama_get_memory(ctx_), true);
 
-    // Guardar el prompt actual para posible prefix caching en la siguiente llamada.
-    // Solo guardamos los tokens del prompt (no los generados) porque el siguiente prompt
-    // contendra todo el historial relevante y queremos detectar el prefijo del prompt.
+    // Preserve the exact decoded prefix, including generated tokens in the KV state.
+    // Recurrent models cannot roll back to the old prompt after each continuation.
+    // A changed template or content still goes through seq_rm and its clean fallback.
     if (result.success) {
         last_tokens_ = std::move(tokens);
     } else {
@@ -766,6 +769,7 @@ void LLMEngine::apply_sampling_config(const LLMConfig& config) {
     config_.repeat_penalty = config.repeat_penalty;
     config_.repeat_last_n = config.repeat_last_n;
     config_.max_tokens = config.max_tokens;
+    config_.seed = config.seed;
 }
 
 void LLMEngine::set_temperature(float temp) {
