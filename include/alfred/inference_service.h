@@ -72,5 +72,5 @@ json completion_result(const ChatResult &result, const InferenceRequest &request
                        int64_t created);
 using Authorizer = std::function<Principal(const httplib::Request &, const std::string &)>;
 void register_inference_endpoints(httplib::Server &http, InferenceRouter &service,
-                                  const Authorizer &authorize);
+                                  const Authorizer &authorize, ServerStore &store);
 } // namespace alfred

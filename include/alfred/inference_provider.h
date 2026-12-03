@@ -8,6 +8,8 @@ namespace alfred {
 // credentials, client history storage or permission to execute tools.
 struct ProviderExecution {
     InferenceRequest request;
+    std::optional<int> prompt_tokens;
+    json preparation_metrics = json::object();
     explicit ProviderExecution(InferenceRequest input) : request(std::move(input)) {}
     virtual ~ProviderExecution() = default;
     virtual ChatResult run(const TokenCallback &callback = {}, const std::function<bool()> &alive = {}) = 0;

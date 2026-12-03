@@ -101,7 +101,7 @@ int main(int argc, char **argv) {
             check(store.authenticate("Bearer " + secret).id == id, "restart lost key");
             bool backup = false;
             for (const auto &file : std::filesystem::directory_iterator(root))
-                if (file.path().filename().string().starts_with("before-schema-2-")) {
+                if (file.path().filename().string().starts_with("before-schema-3-")) {
                     SQLite::Database saved(file.path().string(), SQLite::OPEN_READONLY);
                     check(saved.execAndGet("PRAGMA quick_check").getString() == "ok", "backup corrupt");
                     backup = true;

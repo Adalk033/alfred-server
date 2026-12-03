@@ -13,8 +13,8 @@ La instrucción posterior del usuario aplaza **todo OpenRouter** hasta terminar 
 | 6 Consola headless | PASS | CTest 11/11; build sin legacy/PDFium 8/8; consola aislada 13/13, configuración, offline, claves, cierre y persistencia. Ver `docs/architecture/SERVER.md`. |
 | 7 Providers locales | PASS | CTest 12/12: router, MockProvider sin red, FIFO, cancelación y saturación. SDK oficial 13/13 con ambos GGUF; sin fallback. Ver `PROVIDERS.md`. |
 | 8 OpenRouter | DEFERRED | Aplazado por instrucción del usuario. |
-| 9 Uso/cuotas locales | IN_PROGRESS | Contabilidad real y reservas atómicas; únicamente inferencia local. |
-| 10 Extracción | NOT_STARTED | Destinos existen y tienen Git sin commits; original se conserva. |
+| 9 Uso/cuotas locales | PASS | CTest 13/13, consumo HTTP 7/7 y seguridad HTTP 13/13. Reservas, concurrencia, reconciliación, reinicio y privacidad; `USAGE.md`. |
+| 10 Extracción | IN_PROGRESS | Extracción local con historia filtrada y destinos independientes; original se conserva. |
 | 11 Clientes/regresión | NOT_STARTED | Desktop .NET 11, CLI, SDK externo y benchmarks. |
 
 ## Protección de trabajo previo

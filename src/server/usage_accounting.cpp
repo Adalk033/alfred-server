@@ -1,0 +1,80 @@
+#include "alfred/usage_accounting.h"
+namespace alfred {
+namespace {
+json measured(double value) { return value < 0 ? json(nullptr) : json(value); }
+} // namespace
+UsageAccounting::UsageAccounting(ServerStore &store, const Principal &principal, std::string id,
+                                 const std::string &model)
+    : store_(store), id_(std::move(id)) {
+    store_.begin_usage(principal, id_, model);
+}
+UsageAccounting::~UsageAccounting() {
+    if (!settled_)
+        try {
+            fail("interrupted_or_disconnected");
+        } catch (...) {
+        }
+}
+void UsageAccounting::reserve(const ProviderExecution &execution) {
+    if (!execution.prompt_tokens)
+        throw RequestError("Exact local prompt usage is unavailable", {}, "usage_unavailable", 503);
+    preparation_ = execution.preparation_metrics;
+    store_.reserve_usage(id_, int64_t(*execution.prompt_tokens) + execution.request.sampling.max_tokens);
+    reserved_ = true;
+}
+void UsageAccounting::finish(const ChatResult &result) {
+    if (settled_)
+        return;
+    const auto &inference = result.inference;
+    json metrics = preparation_;
+    metrics.update(
+        {{"prompt_tokens", inference.tokens_prompt},
+         {"completion_tokens", inference.tokens_generated},
+         {"total_tokens", inference.tokens_prompt + inference.tokens_generated},
+         {"cached_prompt_tokens", inference.tokens_reused},
+         {"processed_prompt_tokens", inference.tokens_prompt - inference.tokens_reused},
+         {"tokenize_ms", measured(inference.tokenize_time_ms)},
+         {"prefill_ms", measured(inference.prefill_time_ms)},
+         {"decode_ms", measured(inference.decode_time_ms)},
+         {"engine_ttft_ms", measured(inference.first_token_time_ms)},
+         {"decode_tokens_per_second", inference.decode_tokens_per_second},
+         {"duration_ms",
+          std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - began_).count()},
+         {"finish_reason", generation_end_name(inference.termination.end)},
+         {"usage_status", inference.success ? "complete" : "partial"}});
+    store_.finish_usage(id_, inference.success ? "completed" : "failed", metrics,
+                        int64_t(inference.tokens_prompt) + inference.tokens_generated);
+    settled_ = true;
+}
+void UsageAccounting::fail(const std::string &code) {
+    if (settled_)
+        return;
+    auto metrics = preparation_;
+    metrics.update(
+        {{"error_code", code},
+         {"usage_status", started_ && reserved_ ? "unknown" : "not_started"},
+         {"prompt_tokens", nullptr},
+         {"completion_tokens", nullptr},
+         {"total_tokens", nullptr},
+         {"duration_ms",
+          std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - began_).count()}});
+    store_.finish_usage(id_, "failed", metrics,
+                        started_ && reserved_ ? std::nullopt : std::optional<int64_t>(0));
+    settled_ = true;
+}
+ChatResult UsageAccounting::run(ProviderExecution &execution, const TokenCallback &callback,
+                                const std::function<bool()> &alive) {
+    started_ = true;
+    try {
+        auto result = execution.run(callback, alive);
+        finish(result);
+        return result;
+    } catch (const RequestError &error) {
+        fail(error.code);
+        throw;
+    } catch (...) {
+        fail("internal_error");
+        throw;
+    }
+}
+} // namespace alfred

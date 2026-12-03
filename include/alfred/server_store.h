@@ -27,6 +27,12 @@ class ServerStore {
     json document(const std::string &kind, const std::string &id);
     void put_document(const std::string &kind, const std::string &id, const json &value);
     void erase_document(const std::string &kind, const std::string &id);
+    void begin_usage(const Principal &principal, const std::string &id, const std::string &model);
+    void reserve_usage(const std::string &id, int64_t tokens);
+    void finish_usage(const std::string &id, const std::string &state, const json &metrics,
+                      std::optional<int64_t> actual_tokens);
+    json usage(const std::string &key_id, int64_t from, int64_t to, int limit = 100);
+    void prune_usage(int retention_days);
     std::filesystem::path directory;
     static int64_t now();
 

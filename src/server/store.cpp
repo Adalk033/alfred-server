@@ -61,9 +61,7 @@ json validate_options(const json &options) {
             {"tokens_per_day", integer("tokens_per_day", 0, 0, 1000000000000LL)}};
 }
 } // namespace
-int64_t ServerStore::now() {
-    return static_cast<int64_t>(std::time(nullptr));
-}
+int64_t ServerStore::now() { return static_cast<int64_t>(std::time(nullptr)); }
 bool Principal::has(const std::string &scope) const {
     const auto &values = metadata.at("scopes");
     return std::find(values.begin(), values.end(), scope) != values.end();
@@ -83,10 +81,10 @@ ServerStore::ServerStore(const std::filesystem::path &root) : directory(root) {
     db_->exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;");
     db_->exec("CREATE TABLE IF NOT EXISTS server_schema(version INTEGER NOT NULL);");
     auto version = db_->execAndGet("SELECT COALESCE(MAX(version),0) FROM server_schema").getInt();
-    if (version > 2)
+    if (version > 3)
         throw std::runtime_error("Server database belongs to a newer version");
-    if (version == 1) {
-        SQLite::Database backup((root / ("before-schema-2-" + secure_random_hex(4) + ".db")).string(),
+    if (version > 0 && version < 3) {
+        SQLite::Database backup((root / ("before-schema-3-" + secure_random_hex(4) + ".db")).string(),
                                 SQLite::OPEN_READWRITE | SQLite::OPEN_CREATE);
         SQLite::Backup copy(backup, *db_);
         if (copy.executeStep() != 101)
@@ -104,10 +102,19 @@ ServerStore::ServerStore(const std::filesystem::path &root) : directory(root) {
               "INTEGER NOT NULL);");
     db_->exec("CREATE TABLE IF NOT EXISTS documents(kind TEXT NOT NULL,id TEXT NOT NULL,value TEXT NOT "
               "NULL,PRIMARY KEY(kind,id));");
+    db_->exec("CREATE TABLE IF NOT EXISTS usage_records(id TEXT PRIMARY KEY,key_id TEXT NOT NULL,model TEXT "
+              "NOT NULL,"
+              "created_at INTEGER NOT NULL,day INTEGER NOT NULL,state TEXT NOT NULL,charge INTEGER NOT NULL "
+              "DEFAULT 0,"
+              "token_limit INTEGER NOT NULL,metrics TEXT NOT NULL DEFAULT '{}');");
+    db_->exec("CREATE INDEX IF NOT EXISTS usage_key_day ON usage_records(key_id,day);");
+    // An interrupted process cannot leave concurrency leases held. Keep token
+    // reservations conservatively charged until the UTC day expires.
+    db_->exec("UPDATE usage_records SET state='interrupted' WHERE state='active';");
     if (version == 0)
-        db_->exec("INSERT INTO server_schema(version) VALUES(2);");
-    else if (version < 2)
-        db_->exec("UPDATE server_schema SET version=2;");
+        db_->exec("INSERT INTO server_schema(version) VALUES(3);");
+    else if (version < 3)
+        db_->exec("UPDATE server_schema SET version=3;");
     migration.commit();
 }
 void ServerStore::audit(const std::string &event, const std::string &actor, const std::string &target) {

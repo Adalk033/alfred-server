@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <iostream>
 #include <thread>
+#include <charconv>
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -18,9 +19,7 @@
 namespace {
 std::atomic<bool> stopped{false};
 static_assert(std::atomic<bool>::is_always_lock_free);
-void on_signal(int) {
-    stopped.store(true, std::memory_order_relaxed);
-}
+void on_signal(int) { stopped.store(true, std::memory_order_relaxed); }
 void help() {
     std::cout
         << "alfred-server serve [--config absolute.json] [--data-dir absolute] [--host 127.0.0.1] [--port "
@@ -100,6 +99,7 @@ int main(int argc, char **argv) {
         }
         if (!options.config_exists)
             alfred::save_server_config(options.config_file, config, false);
+        store.prune_usage(config["limits"]["usage_retention_days"].get<int>());
         std::filesystem::create_directories(options.directory / "logs");
         alfred::init_logger((options.directory / "logs").string(),
                             config["logging"]["level"].get<std::string>());
@@ -215,7 +215,37 @@ int main(int argc, char **argv) {
         router.defaults = service.defaults;
         router.output_limit = service.output_limit;
         router.add(local_provider);
-        alfred::register_inference_endpoints(http, router, authorize);
+        alfred::register_inference_endpoints(http, router, authorize, store);
+        http.Get("/api/v1/usage", safe([&](const httplib::Request &req, httplib::Response &res) {
+                     auto principal = authorize(req, "usage:read");
+                     auto key_id = req.has_param("key_id") ? req.get_param_value("key_id") : principal.id;
+                     if ((key_id != principal.id || req.get_param_value("view") == "all") &&
+                         !principal.has("keys:manage"))
+                         throw alfred::RequestError("Usage is restricted to this key", {},
+                                                    "insufficient_scope", 403);
+                     if (req.get_param_value("view") == "all")
+                         key_id.clear();
+                     auto integer = [&](const char *name, int64_t initial) {
+                         if (!req.has_param(name))
+                             return initial;
+                         const auto value = req.get_param_value(name);
+                         int64_t parsed = 0;
+                         auto [end, error] =
+                             std::from_chars(value.data(), value.data() + value.size(), parsed);
+                         if (error != std::errc{} || end != value.data() + value.size())
+                             throw alfred::RequestError("Invalid usage filter", name);
+                         return parsed;
+                     };
+                     const auto limit = integer("limit", 100);
+                     if (limit < 1 || limit > 1000)
+                         throw alfred::RequestError("Invalid usage limit", "limit");
+                     store.prune_usage(config["limits"]["usage_retention_days"].get<int>());
+                     res.set_content(store
+                                         .usage(key_id, integer("from", 0),
+                                                integer("to", alfred::ServerStore::now()), int(limit))
+                                         .dump(),
+                                     "application/json");
+                 }));
         alfred::register_key_endpoints(http, store, authorize);
         alfred::register_model_endpoints(http, manager, authorize);
         http.set_error_handler([](const httplib::Request &, httplib::Response &res) {

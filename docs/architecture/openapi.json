@@ -614,6 +614,16 @@
           }
         }
       }
+    },
+    "/api/v1/usage": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Actual or explicitly unknown token usage, conservative reservations, metrics and non-applicable local upstream cost"
+          }
+        },
+        "description": "usage:read; own key by default. keys:manage required for view=all or another key_id. Filters from/to UTC Unix seconds, limit 1..1000."
+      }
     }
   },
   "components": {

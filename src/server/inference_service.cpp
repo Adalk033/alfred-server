@@ -1,4 +1,6 @@
 #include "alfred/inference_service.h"
+#include "alfred/usage_accounting.h"
+#include "alfred/server_security.h"
 #include <ctime>
 #include <random>
 #include <thread>
@@ -12,11 +14,7 @@ json public_model(const RegisteredModel &model) {
             {"owned_by", "local"},
             {"alfred", {{"provider", "local"}, {"capabilities", model.capabilities}}}};
 }
-std::string request_id() {
-    static std::atomic<uint64_t> seq{0};
-    static const auto startup = std::to_string(std::random_device{}());
-    return "chatcmpl-" + startup + "-" + std::to_string(++seq);
-}
+std::string request_id() { return "chatcmpl-" + secure_random_hex(16); }
 std::string finish_reason(const ChatResult &result) {
     return !result.tool_calls.empty()                               ? "tool_calls"
            : generation_truncated(result.inference.termination.end) ? "length"
@@ -161,6 +159,9 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
     }
     if (model.validate)
         model.validate();
+    const auto loading = std::chrono::steady_clock::now();
+    const double queue_ms = std::chrono::duration<double, std::milli>(loading - began).count();
+    double model_load_ms = 0;
     if (loaded_ != model.id || loaded_revision_ != model.revision) {
         std::atomic<bool> cancelled{false};
         std::jthread watchdog([&](std::stop_token token) {
@@ -175,6 +176,8 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
         const bool loaded = engine_.load_model(model.config, &cancelled);
         watchdog.request_stop();
         watchdog.join();
+        model_load_ms =
+            std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - loading).count();
         if (!loaded) {
             loaded_.clear();
             if (cancelled.load())
@@ -206,7 +209,15 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
     if (static_cast<int64_t>(count) + request.sampling.max_tokens > engine_.context_length())
         throw RequestError("Messages plus output reserve exceed context capacity", "messages",
                            "context_length_exceeded");
-    return std::make_shared<Prepared>(*this, std::move(slot), std::move(lease), std::move(request), began);
+    auto prepared =
+        std::make_shared<Prepared>(*this, std::move(slot), std::move(lease), std::move(request), began);
+    prepared->prompt_tokens = count;
+    prepared->preparation_metrics = {
+        {"queue_ms", queue_ms},
+        {"model_load_ms", model_load_ms},
+        {"preparation_ms",
+         std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - loading).count()}};
+    return prepared;
 }
 void LocalInferenceService::unload() {
     std::lock_guard lock(execution_);
@@ -269,7 +280,7 @@ json completion_result(const ChatResult &result, const InferenceRequest &request
             {"usage", usage(result)}};
 }
 void register_inference_endpoints(httplib::Server &http, InferenceRouter &service,
-                                  const Authorizer &authorize) {
+                                  const Authorizer &authorize, ServerStore &store) {
     auto safe = [](auto handler) {
         return [handler](const httplib::Request &req, httplib::Response &res) {
             try {
@@ -305,7 +316,7 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
              }));
     http.Post(
         "/v1/chat/completions",
-        safe([&service, authorize](const httplib::Request &req, httplib::Response &res) {
+        safe([&service, &store, authorize](const httplib::Request &req, httplib::Response &res) {
             auto principal = authorize(req, "inference:execute");
             if (req.body.size() > 4 * 1024 * 1024)
                 throw RequestError("Request body too large", {}, "payload_too_large", 413);
@@ -316,17 +327,28 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
             if (body.is_object() && body.contains("model") && body["model"].is_string() &&
                 !principal.allows(body["model"].get<std::string>()))
                 throw RequestError("Model is not permitted for this key", "model", "model_not_allowed", 403);
-            auto prepared =
-                service.prepare(body, principal.id, [&req] { return !req.is_connection_closed(); });
+            if (!body.is_object() || !body.contains("model") || !body["model"].is_string())
+                throw RequestError("Model is required", "model");
+            const auto model_id = body["model"].get<std::string>();
+            service.model(model_id);
+            auto accounting = std::make_shared<UsageAccounting>(store, principal, id, model_id);
+            std::shared_ptr<ProviderExecution> prepared;
+            try {
+                prepared = service.prepare(body, principal.id, [&req] { return !req.is_connection_closed(); });
+                accounting->reserve(*prepared);
+            } catch (const RequestError &error) {
+                accounting->fail(error.code);
+                throw;
+            }
             if (!prepared->request.stream) {
-                auto result = prepared->run({}, [&req] { return !req.is_connection_closed(); });
+                auto result = accounting->run(*prepared, {}, [&req] { return !req.is_connection_closed(); });
                 res.set_content(completion_result(result, prepared->request, id, created).dump(),
                                 "application/json");
                 return;
             }
             res.set_header("Cache-Control", "no-cache");
             res.set_header("X-Accel-Buffering", "no");
-            res.set_chunked_content_provider("text/event-stream", [prepared, id,
+            res.set_chunked_content_provider("text/event-stream", [prepared, accounting, id,
                                                                    created](size_t, httplib::DataSink &sink) {
                 bool connected = true;
                 const auto alive = [&] { return connected && (!sink.is_writable || sink.is_writable()); };
@@ -351,7 +373,8 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
                 try {
                     if (!send(chunk({{"role", "assistant"}, {"content", ""}}, nullptr)))
                         return false;
-                    const auto result = prepared->run(
+                    const auto result = accounting->run(
+                        *prepared,
                         [&](const std::string &content) {
                             return send(chunk({{"content", content}}, nullptr));
                         },
