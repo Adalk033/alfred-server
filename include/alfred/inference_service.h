@@ -39,6 +39,8 @@ class LocalInferenceService {
     void request_stop() { stopping_.store(true); }
     void unregister_model(const std::string &id);
     json status();
+    json token_budget(const json &body);
+    void unload_if_idle(int seconds);
     LLMConfig defaults;
     int output_limit = 8192;
     int queue_limit = 8;
@@ -53,6 +55,7 @@ class LocalInferenceService {
     LLMEngine engine_;
     std::string loaded_;
     uint64_t loaded_revision_ = 0;
+    std::chrono::steady_clock::time_point last_activity_ = std::chrono::steady_clock::now();
 };
 class LocalProvider final : public InferenceProvider {
     LocalInferenceService &service_;

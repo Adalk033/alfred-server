@@ -12,7 +12,23 @@ json public_model(const RegisteredModel &model) {
             {"object", "model"},
             {"created", 0},
             {"owned_by", "local"},
-            {"alfred", {{"provider", "local"}, {"capabilities", model.capabilities}}}};
+            {"alfred",
+             {{"provider", "local"},
+              {"capabilities", model.capabilities},
+              {"defaults",
+               {{"temperature", model.config.temperature},
+                {"top_p", model.config.top_p},
+                {"top_k", model.config.top_k},
+                {"min_p", model.config.min_p},
+                {"repeat_penalty", model.config.repeat_penalty},
+                {"repeat_last_n", model.config.repeat_last_n},
+                {"max_tokens", model.config.max_tokens},
+                {"seed", model.config.seed < 0 ? json(nullptr) : json(model.config.seed)}}},
+              {"configured_resources",
+               {{"n_ctx", model.config.n_ctx},
+                {"n_batch", model.config.n_batch},
+                {"n_ubatch", model.config.n_ubatch},
+                {"n_gpu_layers", model.config.n_gpu_layers}}}}}};
 }
 std::string request_id() { return "chatcmpl-" + secure_random_hex(16); }
 std::string finish_reason(const ChatResult &result) {
@@ -105,6 +121,7 @@ ChatResult LocalInferenceService::Prepared::run(const TokenCallback &callback,
     if (!active())
         throw RequestError("Request timed out", {}, "request_timeout", 504);
     auto result = service.engine_.generate_chat(request.chat, callback, &service.stopping_, active);
+    service.last_activity_ = std::chrono::steady_clock::now();
     if (std::chrono::steady_clock::now() >= deadline)
         throw RequestError("Request timed out", {}, "request_timeout", 504);
     return result;
@@ -212,6 +229,7 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
     auto prepared =
         std::make_shared<Prepared>(*this, std::move(slot), std::move(lease), std::move(request), began);
     prepared->prompt_tokens = count;
+    last_activity_ = std::chrono::steady_clock::now();
     prepared->preparation_metrics = {
         {"queue_ms", queue_ms},
         {"model_load_ms", model_load_ms},
@@ -223,6 +241,16 @@ void LocalInferenceService::unload() {
     std::lock_guard lock(execution_);
     engine_.unload_model();
     loaded_.clear();
+}
+void LocalInferenceService::unload_if_idle(int seconds) {
+    if (seconds <= 0)
+        return;
+    std::unique_lock lock(execution_, std::try_to_lock);
+    if (lock && !loaded_.empty() &&
+        std::chrono::steady_clock::now() - last_activity_ >= std::chrono::seconds(seconds)) {
+        engine_.unload_model();
+        loaded_.clear();
+    }
 }
 void LocalInferenceService::unload_model(const std::string &id) {
     std::lock_guard lock(execution_);
@@ -246,6 +274,33 @@ json LocalInferenceService::status() {
         return {{"state", "processing"}, {"loaded_model", nullptr}};
     return {{"state", loaded_.empty() ? "idle" : "loaded"},
             {"loaded_model", loaded_.empty() ? json(nullptr) : json(loaded_)}};
+}
+json LocalInferenceService::token_budget(const json &body) {
+    auto request = parse_inference_request(body, defaults, output_limit);
+    RegisteredModel model;
+    {
+        std::lock_guard registry(registry_mutex_);
+        auto found = registry_.find(request.model);
+        if (found == registry_.end())
+            throw RequestError("Model not found", "model", "model_not_found", 404);
+        model = found->second;
+    }
+    std::unique_lock lease(execution_, std::try_to_lock);
+    if (!lease || loaded_ != model.id || stopping_.load())
+        return {{"available", false}};
+    if (model.validate)
+        model.validate();
+    const int count = engine_.count_chat_tokens(request.chat);
+    if (count < 0)
+        throw RequestError("Could not render template", "messages", "chat_template_error");
+    const int reserve = request.explicit_sampling.contains("max_tokens") ||
+                                request.explicit_sampling.contains("max_completion_tokens")
+                            ? request.sampling.max_tokens
+                            : std::min(model.config.max_tokens, output_limit);
+    return {{"available", true},
+            {"prompt_tokens", count},
+            {"context_tokens", engine_.context_length()},
+            {"output_reserve", reserve}};
 }
 json inference_error(const RequestError &error) {
     return {{"error",
@@ -334,7 +389,8 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
             auto accounting = std::make_shared<UsageAccounting>(store, principal, id, model_id);
             std::shared_ptr<ProviderExecution> prepared;
             try {
-                prepared = service.prepare(body, principal.id, [&req] { return !req.is_connection_closed(); });
+                prepared =
+                    service.prepare(body, principal.id, [&req] { return !req.is_connection_closed(); });
                 accounting->reserve(*prepared);
             } catch (const RequestError &error) {
                 accounting->fail(error.code);

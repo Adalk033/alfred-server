@@ -244,6 +244,15 @@ int main(int argc, char **argv) {
             rejected([&] { manager.import_model(imports / "fixture.gguf", "local/other"); }, 409);
             rejected([&] { manager.remove(imported["admin_id"].get<std::string>(), true); }, 403);
             check(sha256_file(imports / "fixture.gguf") == original_hash, "original modified");
+            const auto admin_id = imported["admin_id"].get<std::string>();
+            auto resources = manager.settings(admin_id, {{"n_threads_batch", 2}, {"flash_attn", 0},
+                {"cache_type_k", "q8_0"}, {"offload_kqv", false}, {"use_mmap", true}});
+            check(resources["resources"]["n_threads_batch"] == 2 && resources["resources"]["cache_type_k"] == "q8_0",
+                  "advanced resource policy not persisted");
+            rejected([&] { manager.settings(admin_id, {{"flash_attn", 2}}); });
+            rejected([&] { manager.settings(admin_id, {{"flash_attn", int64_t{4294967296}}}); });
+            rejected([&] { manager.settings(admin_id, {{"cache_type_k", "unknown"}}); });
+            rejected([&] { manager.settings(admin_id, {{"offload_kqv", 1}}); });
             const auto outside = root / "outside.gguf";
             fixture(outside);
             rejected([&] { manager.import_model(outside, "local/outside"); });

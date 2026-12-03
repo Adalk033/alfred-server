@@ -49,3 +49,13 @@ Crear clave: name (1–128, sin controles), scopes explícitos, allowed_models o
 Revocación/expiración se aplican en la admisión de nuevas solicitudes. Solicitudes ya admitidas (incluidas en cola) pueden concluir; rotación no agrega periodo de gracia. Una clave no afecta al resto. Se limita RPM por clave incluso en administración; la DB conserva ventanas al reiniciar. CSPRNG BCrypt y SHA-256 del token completo de 256 bits, comparación constante del verificador. No se guardan secretos recuperables. Directorio con DACL protegida (owner/system) en Windows; 0700 en otros sistemas, OpenSSL requerido allí para criptografía. SQLite transaccional/WAL separado de conversaciones. Auditoría guarda IDs, eventos, grants denegados y timestamps; nunca prompt/respuesta/secretos.
 
 Bind solo loopback. Acceso remoto requiere terminador TLS confiable en la misma máquina y certificados validados por cliente; listener interno permanece loopback. No se confía en X-Forwarded-* ni se habilita CORS. No se ha ejecutado prueba remota entre dos hosts. Body máximo 4 MiB y profundidad JSON 64. El backend legacy conserva su propio token de sesión durante la transición; no sirve como bypass del target Server.
+
+## Extensiones para clientes oficiales
+
+El objeto `alfred` en cada modelo público incluye capacidades, defaults de sampling y `configured_resources` (contexto, batch, microbatch y capas GPU). No revela paths ni secretos; `seed:null` significa selección aleatoria del motor. Estos valores son configuración, no una garantía de memoria disponible.
+
+`POST /api/v1/tokenize` requiere `inference:execute` y permiso al modelo. Valida el mismo cuerpo de chat y cuenta con su template/tokenizer exactos. Solo funciona si ese modelo ya está cargado y el motor está libre: en caso contrario devuelve `available:false`, sin cargar, encolar ni generar. Si está disponible devuelve `prompt_tokens`, `context_tokens` y `output_reserve`. No sustituye la reserva de cuotas de inferencia.
+
+`POST /api/v1/models/estimate` requiere `system:read`; admite un `model_id` permitido o `model_size_bytes` positivo acotado y `n_ctx` opcional. Devuelve captura de hardware, estimación aproximada, razones y recomendación. No carga ni cambia settings. `GET /api/v1/system/settings` requiere `system:read`; `PATCH` requiere `system:manage` y exactamente `model_idle_timeout_seconds` entero 0–86400. Política persistente, default 0 (desactivada). Descargar por inactividad usa lock no bloqueante y nunca interrumpe generación.
+
+La guía de clientes y prueba remota reproducible está en [CLIENTS.md](CLIENTS.md). Los endpoints privados de conversaciones/configuración de personalidad no existen en Server independiente.

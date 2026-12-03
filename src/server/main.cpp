@@ -4,6 +4,7 @@
 #include "alfred/server_config.h"
 #include "alfred/server_console.h"
 #include "alfred/logger.h"
+#include "alfred/gpu_manager.h"
 #include <csignal>
 #include <cstdlib>
 #include <filesystem>
@@ -171,6 +172,14 @@ int main(int argc, char **argv) {
             };
         };
         const auto launched = std::chrono::steady_clock::now();
+        std::atomic<int> idle_timeout{0};
+        try {
+            idle_timeout =
+                store.document("system", "runtime_policy").at("model_idle_timeout_seconds").get<int>();
+        } catch (const alfred::RequestError &error) {
+            if (error.status != 404)
+                throw;
+        }
         http.Get("/health", [](const httplib::Request &, httplib::Response &res) {
             res.set_content(R"({"status":"healthy"})", "application/json");
         });
@@ -210,12 +219,112 @@ int main(int argc, char **argv) {
                       res.set_content(R"({"stopping":true})", "application/json");
                       stopped = 1;
                   }));
+        http.Get("/api/v1/system/settings", safe([&](const httplib::Request &req, httplib::Response &res) {
+                     authorize(req, "system:read");
+                     res.set_content(alfred::json{{"model_idle_timeout_seconds", idle_timeout.load()}}.dump(),
+                                     "application/json");
+                 }));
+        http.Patch(
+            "/api/v1/system/settings", safe([&](const httplib::Request &req, httplib::Response &res) {
+                auto user = authorize(req, "system:manage");
+                auto body = alfred::parse_server_json(req.body);
+                if (!body.is_object() || body.size() != 1 || !body.contains("model_idle_timeout_seconds") ||
+                    !body["model_idle_timeout_seconds"].is_number_integer())
+                    throw alfred::RequestError("Expected model_idle_timeout_seconds integer", "body");
+                const auto seconds = body["model_idle_timeout_seconds"].get<int64_t>();
+                if (seconds < 0 || seconds > 86400)
+                    throw alfred::RequestError("Idle timeout outside 0..86400", "model_idle_timeout_seconds");
+                store.put_document("system", "runtime_policy", body);
+                idle_timeout = int(seconds);
+                store.audit("system.policy", user.id, "idle_timeout");
+                res.set_content(body.dump(), "application/json");
+            }));
         alfred::LocalProvider local_provider(service);
         alfred::InferenceRouter router;
         router.defaults = service.defaults;
         router.output_limit = service.output_limit;
         router.add(local_provider);
         alfred::register_inference_endpoints(http, router, authorize, store);
+        http.Post("/api/v1/tokenize", safe([&](const httplib::Request &req, httplib::Response &res) {
+                      const auto user = authorize(req, "inference:execute");
+                      const auto body = alfred::parse_server_json(req.body);
+                      if (!body.is_object() || !body.contains("model") || !body["model"].is_string())
+                          throw alfred::RequestError("Model is required", "model");
+                      if (!user.allows(body["model"].get<std::string>()))
+                          throw alfred::RequestError("Model is not permitted", "model", "model_not_allowed",
+                                                     403);
+                      res.set_content(service.token_budget(body).dump(), "application/json");
+                  }));
+        http.Post(
+            "/api/v1/models/estimate", safe([&](const httplib::Request &req, httplib::Response &res) {
+                auto user = authorize(req, "system:read");
+                auto body = alfred::parse_server_json(req.body);
+                if (!body.is_object())
+                    throw alfred::RequestError("Expected object", "body");
+                for (const auto &[name, value] : body.items())
+                    if (name != "model_id" && name != "model_size_bytes" && name != "n_ctx")
+                        throw alfred::RequestError("Unsupported parameter", name);
+                uint64_t size = 0;
+                int context = 4096;
+                if (body.contains("model_id") && !body["model_id"].is_null()) {
+                    if (!body["model_id"].is_string() || !user.allows(body["model_id"].get<std::string>()))
+                        throw alfred::RequestError("Model not permitted", "model_id", "model_not_allowed",
+                                                   403);
+                    const auto installed = manager.models();
+                    for (const auto &model : installed["data"])
+                        if (model["id"] == body["model_id"])
+                            size = model["total_size_bytes"].get<uint64_t>();
+                    if (!size)
+                        throw alfred::RequestError("Model not found", "model_id", "model_not_found", 404);
+                }
+                if (body.contains("model_size_bytes") && !body["model_size_bytes"].is_null()) {
+                    if (!body["model_size_bytes"].is_number_integer() ||
+                        body["model_size_bytes"].get<int64_t>() < 1 ||
+                        body["model_size_bytes"].get<int64_t>() > 16LL * 1024 * 1024 * 1024 * 1024)
+                        throw alfred::RequestError("Invalid model size", "model_size_bytes");
+                    size = body["model_size_bytes"].get<uint64_t>();
+                }
+                if (body.contains("n_ctx") && !body["n_ctx"].is_null()) {
+                    if (!body["n_ctx"].is_number_integer() || body["n_ctx"].get<int64_t>() < 512 ||
+                        body["n_ctx"].get<int64_t>() > 131072)
+                        throw alfred::RequestError("Invalid context", "n_ctx");
+                    context = body["n_ctx"].get<int>();
+                }
+                auto &gpu = alfred::GPUManager::instance();
+                gpu.refresh();
+                const auto memory = gpu.memory_snapshot();
+                const auto estimate = alfred::estimate_model_fit(memory, size, context);
+                const auto tune = gpu.auto_tune(size / 1048576, memory);
+                const alfred::json fit = {
+                    {"assessment", estimate.assessment},
+                    {"mode", estimate.mode},
+                    {"estimated_memory_bytes", estimate.estimated_memory_bytes
+                                                   ? alfred::json(*estimate.estimated_memory_bytes)
+                                                   : alfred::json(nullptr)},
+                    {"reason_codes", estimate.reasons}};
+                auto hardware = alfred::server_hardware();
+                alfred::json recommendation = {{"n_ctx", tune.n_ctx},
+                                               {"n_gpu_layers", tune.n_gpu_layers},
+                                               {"n_batch", tune.n_batch},
+                                               {"n_ubatch", tune.n_ubatch},
+                                               {"n_threads", tune.n_threads},
+                                               {"max_tokens", tune.max_tokens},
+                                               {"flash_attn", tune.flash_attn},
+                                               {"offload_kqv", tune.offload_kqv},
+                                               {"cache_type_k", tune.cache_type_k},
+                                               {"cache_type_v", tune.cache_type_v},
+                                               {"estimate", fit},
+                                               {"hardware",
+                                                {{"gpu_available", memory.gpu_available},
+                                                 {"cpu_cores", tune.cpu_cores},
+                                                 {"vram_total_mb", tune.vram_total_mb},
+                                                 {"vram_free_mb", tune.vram_free_mb}}}};
+                res.set_content(alfred::json{{"estimate", fit},
+                                             {"hardware", hardware},
+                                             {"recommendation", recommendation}}
+                                    .dump(),
+                                "application/json");
+            }));
         http.Get("/api/v1/usage", safe([&](const httplib::Request &req, httplib::Response &res) {
                      auto principal = authorize(req, "usage:read");
                      auto key_id = req.has_param("key_id") ? req.get_param_value("key_id") : principal.id;
@@ -270,8 +379,10 @@ int main(int argc, char **argv) {
             throw alfred::RequestError("Could not bind listener", {}, "listener_unavailable", 503);
         alfred::log_info("Alfred Server listening on loopback port " + std::to_string(port));
         std::jthread monitor([&](std::stop_token cancellation) {
-            while (!stopped && !cancellation.stop_requested())
+            while (!stopped && !cancellation.stop_requested()) {
+                service.unload_if_idle(idle_timeout.load());
                 std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            }
             service.request_stop();
             manager.request_stop();
             http.stop();

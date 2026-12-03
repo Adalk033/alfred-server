@@ -83,6 +83,14 @@ LLMConfig configured(const json &manifest, LLMConfig config) {
             else
                 resolved.n_threads = value;
         }
+    const auto resources = manifest.value("resources", json::object());
+    resolved.n_threads_batch = resources.value("n_threads_batch", resolved.n_threads_batch);
+    resolved.flash_attn = resources.value("flash_attn", resolved.flash_attn);
+    resolved.offload_kqv = resources.value("offload_kqv", resolved.offload_kqv);
+    resolved.use_mmap = resources.value("use_mmap", resolved.use_mmap);
+    resolved.use_mlock = resources.value("use_mlock", resolved.use_mlock);
+    resolved.cache_type_k = resources.value("cache_type_k", resolved.cache_type_k);
+    resolved.cache_type_v = resources.value("cache_type_v", resolved.cache_type_v);
     return resolved;
 }
 } // namespace
@@ -477,12 +485,21 @@ json ModelManager::settings(const std::string &id, const json &patch) {
     auto manifest = store_.document("models", id);
     for (const auto &[name, value] : patch.items()) {
         if (name == "n_ctx" || name == "n_gpu_layers" || name == "n_batch" || name == "n_ubatch" ||
-            name == "n_threads") {
+            name == "n_threads" || name == "n_threads_batch") {
             valid(value.is_number_integer(), name.c_str());
             const auto n = value.get<int64_t>();
             valid(n >= 0 && n <= (name == "n_ctx" ? 131072 : 8192) && (name != "n_ctx" || n >= 512) &&
                       (name != "n_batch" || n > 0),
                   name.c_str());
+            manifest["resources"][name] = value;
+        } else if (name == "flash_attn") {
+            valid(value.is_number_integer() && value.get<double>() >= -1 && value.get<double>() <= 1, name.c_str());
+            manifest["resources"][name] = value;
+        } else if (name == "offload_kqv" || name == "use_mmap" || name == "use_mlock") {
+            valid(value.is_boolean(), name.c_str());
+            manifest["resources"][name] = value;
+        } else if (name == "cache_type_k" || name == "cache_type_v") {
+            valid(value.is_string() && (value == "f16" || value == "q8_0" || value == "q4_0"), name.c_str());
             manifest["resources"][name] = value;
         } else {
             static const std::set<std::string> allowed = {

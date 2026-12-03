@@ -624,6 +624,44 @@
         },
         "description": "usage:read; own key by default. keys:manage required for view=all or another key_id. Filters from/to UTC Unix seconds, limit 1..1000."
       }
+    },
+    "/api/v1/tokenize": {
+      "post": {
+        "description": "inference:execute; exact prompt tokenizer only when selected local model is resident and idle. Does not load, enqueue or generate. available=false otherwise.",
+        "responses": {
+          "200": {
+            "description": "available, prompt_tokens, context_tokens, output_reserve; no fabricated estimates"
+          }
+        }
+      }
+    },
+    "/api/v1/models/estimate": {
+      "post": {
+        "description": "system:read; bounded model_size_bytes or permitted model_id, optional n_ctx. Explicitly approximate memory fit and tuning recommendation; no persisted changes.",
+        "responses": {
+          "200": {
+            "description": "estimate, hardware snapshot and recommendation"
+          }
+        }
+      }
+    },
+    "/api/v1/system/settings": {
+      "get": {
+        "description": "system:read; persisted server policy",
+        "responses": {
+          "200": {
+            "description": "model_idle_timeout_seconds"
+          }
+        }
+      },
+      "patch": {
+        "description": "system:manage; model_idle_timeout_seconds integer 0..86400; 0 disables idle unload. Does not interrupt an active inference.",
+        "responses": {
+          "200": {
+            "description": "Persisted policy"
+          }
+        }
+      }
     }
   },
   "components": {

@@ -4,7 +4,7 @@
 
 Windows, NVIDIA RTX 5070, 12227 MiB, compute capability 12.0, driver 621.01. CMake 4.2.3, CUDA 13.5.37, Node v26.13.1 y .NET SDK 11.0.100. Caché existente CUDA `120a`: se conserva sin atribuirle portabilidad a otras GPUs. CTest 7/7 y CLI 117/120 con 3 skips reproducidos. Hashes y logs en `evidence/`.
 
-## Flujo actual
+## Flujo conservado en el original (baseline)
 
 ```mermaid
 flowchart LR
@@ -48,3 +48,22 @@ flowchart LR
 ## Pendientes heredados
 
 Nexus es una **landing page de evaluación**, no otro modelo: `alfred-cli/test/fixtures/nexus.js`, `scripts/audit-inference.mjs`, `optimization-nexus.mjs` y evaluadores. Usar fixtures originales. Ensayos IQ1_M históricos no se comparan directamente con IQ1_S. Logs originales permanecen en `.audit-instructions/optimization/` del CLI. JSON/HTML/©, recuperación, sandbox y permisos siguen en el cliente.
+
+## Arquitectura implementada en repositorios extraídos
+
+```mermaid
+flowchart LR
+  D[Desktop .NET 11: perfil y datos DPAPI] -->|Bearer /v1 mensajes explícitos| H[Server C++20]
+  C[CLI: Agent Runtime, permisos y herramientas] -->|Bearer /v1| H
+  S[SDK OpenAI externo] -->|Bearer /v1| H
+  H --> A[Autorización, cuotas y router]
+  A --> F[FIFO y LocalProvider]
+  F --> E[LLMEngine neutral / llama.cpp CPU-CUDA]
+  H -->|/api/v1 scopes administrativos| M[Model Manager y registro durable]
+  M --> G[GGUF existentes o jobs HF autorizados]
+  A --> U[SQLite: claves hasheadas, usage sin contenido]
+```
+
+`alfred-server` compila sin UI, PDFium, DB de conversaciones ni fuentes hermanas. `alfred-desktop` compila WinUI y conserva documentos/widgets y datos del cliente, usa Server instalado mediante perfiles; no lo mata al cerrar. `alfred-cli` 0.5.0 conserva el agente y sus límites y usa transporte estándar por defecto; legacy es opt-in. Los tres tienen contratos versionados y guías propias. La extracción conserva historia y el original de rollback: véase EXTRACTION.md.
+
+No existe proveedor remoto habilitado; OpenRouter sigue DEFERRED. El listener Server es loopback; un segundo host requiere reverse proxy TLS confiable. La UI no interpreta una ruta del cliente remoto como archivo del servidor. Los modelos se identifican por ID y los recursos administrativos se distinguen del sampling por solicitud. La extensión VS Code permanece sin cambios en su cliente legacy.
