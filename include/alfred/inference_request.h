@@ -1,6 +1,7 @@
 #pragma once
 #include "alfred/llm_engine.h"
 #include <stdexcept>
+#include <set>
 
 namespace alfred {
 class RequestError : public std::runtime_error {
@@ -17,6 +18,7 @@ struct InferenceRequest {
     std::string model;
     ChatRequest chat;
     LLMConfig sampling;
+    std::set<std::string> explicit_sampling;
     bool stream = false;
     bool include_usage = false;
 };

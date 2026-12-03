@@ -55,6 +55,7 @@ InferenceRequest parse_inference_request(const json &body, const LLMConfig &defa
         if (!body.contains(key) || body[key].is_null())
             return initial;
         const auto &value = body[key];
+        result.explicit_sampling.insert(key);
         require(value.is_number() && (!integer || value.is_number_integer()), key);
         const double n = value.get<double>();
         require(std::isfinite(n) && n >= low && n <= high, key);

@@ -210,7 +210,12 @@ int main(int argc, char **argv) {
                       res.set_content(R"({"stopping":true})", "application/json");
                       stopped = 1;
                   }));
-        alfred::register_inference_endpoints(http, service, authorize);
+        alfred::LocalProvider local_provider(service);
+        alfred::InferenceRouter router;
+        router.defaults = service.defaults;
+        router.output_limit = service.output_limit;
+        router.add(local_provider);
+        alfred::register_inference_endpoints(http, router, authorize);
         alfred::register_key_endpoints(http, store, authorize);
         alfred::register_model_endpoints(http, manager, authorize);
         http.set_error_handler([](const httplib::Request &, httplib::Response &res) {

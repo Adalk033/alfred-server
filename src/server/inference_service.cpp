@@ -39,11 +39,20 @@ void check_result(const ChatResult &result) {
 }
 json tool_calls(const ChatResult &result, const InferenceRequest &request, const std::string &id) {
     auto calls = json::array();
+    if ((!request.chat.parallel_tool_calls && result.tool_calls.size() > 1) ||
+        (request.chat.tool_choice == "none" && !result.tool_calls.empty()))
+        throw RequestError("Model violated tool choice", {}, "invalid_tool_call", 502);
+    if (!generation_truncated(result.inference.termination.end) && result.tool_calls.empty() &&
+        (request.chat.tool_choice == "required" || request.chat.tool_choice.is_object()))
+        throw RequestError("Model did not produce the required tool call", {}, "invalid_tool_call", 502);
     size_t index = 0;
     for (const auto &call : result.tool_calls) {
         if (!validate_tool_call(call, request.chat.tools))
             throw RequestError("Model returned an invalid tool call", {}, "invalid_tool_call", 500);
-        calls.push_back({{"id", call.id.empty() ? "call_" + id + "_" + std::to_string(index++) : call.id},
+        if (request.chat.tool_choice.is_object() &&
+            call.name != request.chat.tool_choice.at("function").at("name").get<std::string>())
+            throw RequestError("Model returned a different tool", {}, "invalid_tool_call", 502);
+        calls.push_back({{"id", "call_" + id + "_" + std::to_string(index++)},
                          {"type", "function"},
                          {"function", {{"name", call.name}, {"arguments", call.arguments.dump()}}}});
     }
@@ -59,7 +68,12 @@ json LocalInferenceService::models() const {
     auto rows = json::array();
     for (const auto &[id, m] : registry_) {
         (void)id;
-        try{if(m.validate)m.validate();}catch(...){continue;}
+        try {
+            if (m.validate)
+                m.validate();
+        } catch (...) {
+            continue;
+        }
         rows.push_back(public_model(m));
     }
     return {{"object", "list"}, {"data", rows}};
@@ -69,13 +83,20 @@ json LocalInferenceService::model(const std::string &id) const {
     auto found = registry_.find(id);
     if (found == registry_.end())
         throw RequestError("Model not found", "model", "model_not_found", 404);
-    try{if(found->second.validate)found->second.validate();}catch(...){throw RequestError("Registered model files are unavailable","model","model_unavailable",503);}
+    try {
+        if (found->second.validate)
+            found->second.validate();
+    } catch (...) {
+        throw RequestError("Registered model files are unavailable", "model", "model_unavailable", 503);
+    }
     return public_model(found->second);
 }
 LocalInferenceService::Prepared::Prepared(LocalInferenceService &owner,
-                                          std::unique_lock<std::timed_mutex> lease, InferenceRequest input)
-    : service(owner), lock(std::move(lease)), request(std::move(input)),
-      started(std::chrono::steady_clock::now()) {}
+                                          std::unique_ptr<InferenceScheduler::Lease> admission,
+                                          std::unique_lock<std::timed_mutex> lease, InferenceRequest input,
+                                          std::chrono::steady_clock::time_point began)
+    : ProviderExecution(std::move(input)), service(owner), slot(std::move(admission)), lock(std::move(lease)),
+      started(began) {}
 ChatResult LocalInferenceService::Prepared::run(const TokenCallback &callback,
                                                 const std::function<bool()> &alive) {
     const auto deadline = started + std::chrono::seconds(service.timeout_seconds);
@@ -93,10 +114,15 @@ ChatResult LocalInferenceService::Prepared::run(const TokenCallback &callback,
 std::shared_ptr<LocalInferenceService::Prepared>
 LocalInferenceService::prepare(const json &body, const std::string &scope,
                                const std::function<bool()> &alive) {
+    return prepare_request(parse_inference_request(body, defaults, output_limit), scope, alive);
+}
+std::shared_ptr<LocalInferenceService::Prepared>
+LocalInferenceService::prepare_request(InferenceRequest request, const std::string &scope,
+                                       const std::function<bool()> &alive) {
+    const auto began = std::chrono::steady_clock::now();
     if (stopping_.load())
         throw RequestError("Server is stopping", {}, "server_stopping", 503);
     // Schema and size validation precede queue admission and model allocation.
-    auto request = parse_inference_request(body, defaults, output_limit);
     RegisteredModel model;
     {
         std::lock_guard lock(registry_mutex_);
@@ -105,19 +131,26 @@ LocalInferenceService::prepare(const json &body, const std::string &scope,
             throw RequestError("Model not found", "model", "model_not_found", 404);
         model = found->second;
     }
-    request = parse_inference_request(body, model.config, output_limit);
-    if (queued_.fetch_add(1) >= queue_limit) {
-        queued_.fetch_sub(1);
-        throw RequestError("Local inference queue is full", {}, "server_busy", 429);
-    }
-    struct QueueGuard {
-        std::atomic<int> &count;
-        ~QueueGuard() {
-            --count;
-        }
-    } guard{queued_};
+    // Preserve explicit request values and fill omitted sampling from this model.
+#define DEFAULT_FIELD(field, key)                                                                            \
+    if (!request.explicit_sampling.contains(key))                                                            \
+    request.sampling.field = model.config.field
+    DEFAULT_FIELD(temperature, "temperature");
+    DEFAULT_FIELD(top_p, "top_p");
+    DEFAULT_FIELD(top_k, "top_k");
+    DEFAULT_FIELD(min_p, "min_p");
+    DEFAULT_FIELD(repeat_penalty, "repeat_penalty");
+    DEFAULT_FIELD(repeat_last_n, "repeat_last_n");
+    DEFAULT_FIELD(seed, "seed");
+    if (!request.explicit_sampling.contains("max_tokens") &&
+        !request.explicit_sampling.contains("max_completion_tokens"))
+        request.sampling.max_tokens = std::min(model.config.max_tokens, output_limit);
+#undef DEFAULT_FIELD
+    request.chat.sampling = request.sampling;
+    const auto deadline = began + std::chrono::seconds(timeout_seconds);
+    auto active = [&] { return !stopping_.load() && (!alive || alive()); };
+    auto slot = scheduler_.acquire(queue_limit, deadline, active);
     std::unique_lock<std::timed_mutex> lease(execution_, std::defer_lock);
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(timeout_seconds);
     while (!lease.try_lock_for(std::chrono::milliseconds(20))) {
         if (stopping_.load())
             throw RequestError("Server is stopping", {}, "server_stopping", 503);
@@ -129,8 +162,23 @@ LocalInferenceService::prepare(const json &body, const std::string &scope,
     if (model.validate)
         model.validate();
     if (loaded_ != model.id || loaded_revision_ != model.revision) {
-        if (!engine_.load_model(model.config, &stopping_)) {
+        std::atomic<bool> cancelled{false};
+        std::jthread watchdog([&](std::stop_token token) {
+            while (!token.stop_requested()) {
+                if (!active() || std::chrono::steady_clock::now() >= deadline) {
+                    cancelled.store(true);
+                    return;
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            }
+        });
+        const bool loaded = engine_.load_model(model.config, &cancelled);
+        watchdog.request_stop();
+        watchdog.join();
+        if (!loaded) {
             loaded_.clear();
+            if (cancelled.load())
+                throw RequestError("Request cancelled during model loading", {}, "request_cancelled", 503);
             throw RequestError("Model could not be loaded", "model", "model_load_failed", 503);
         }
         loaded_ = model.id;
@@ -158,7 +206,7 @@ LocalInferenceService::prepare(const json &body, const std::string &scope,
     if (static_cast<int64_t>(count) + request.sampling.max_tokens > engine_.context_length())
         throw RequestError("Messages plus output reserve exceed context capacity", "messages",
                            "context_length_exceeded");
-    return std::make_shared<Prepared>(*this, std::move(lease), std::move(request));
+    return std::make_shared<Prepared>(*this, std::move(slot), std::move(lease), std::move(request), began);
 }
 void LocalInferenceService::unload() {
     std::lock_guard lock(execution_);
@@ -201,11 +249,12 @@ json inference_error(const RequestError &error) {
 json completion_result(const ChatResult &result, const InferenceRequest &request, const std::string &id,
                        int64_t created) {
     check_result(result);
+    const auto calls = tool_calls(result, request, id);
     json message = {{"role", "assistant"}, {"content", result.inference.text}};
     if (!result.reasoning.empty())
         message["reasoning_content"] = result.reasoning;
     if (!result.tool_calls.empty()) {
-        message["tool_calls"] = tool_calls(result, request, id);
+        message["tool_calls"] = calls;
         if (result.inference.text.empty())
             message["content"] = nullptr;
     }
@@ -219,7 +268,7 @@ json completion_result(const ChatResult &result, const InferenceRequest &request
                                       {"logprobs", nullptr}}})},
             {"usage", usage(result)}};
 }
-void register_inference_endpoints(httplib::Server &http, LocalInferenceService &service,
+void register_inference_endpoints(httplib::Server &http, InferenceRouter &service,
                                   const Authorizer &authorize) {
     auto safe = [](auto handler) {
         return [handler](const httplib::Request &req, httplib::Response &res) {

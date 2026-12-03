@@ -1,5 +1,7 @@
 #pragma once
 #include "alfred/inference_request.h"
+#include "alfred/inference_provider.h"
+#include "alfred/inference_scheduler.h"
 #include "alfred/server_store.h"
 #include <chrono>
 #include <httplib.h>
@@ -15,25 +17,26 @@ struct RegisteredModel {
 };
 class LocalInferenceService {
   public:
-    struct Prepared {
+    struct Prepared : ProviderExecution {
         LocalInferenceService &service;
+        std::unique_ptr<InferenceScheduler::Lease> slot;
         std::unique_lock<std::timed_mutex> lock;
-        InferenceRequest request;
         std::chrono::steady_clock::time_point started;
-        Prepared(LocalInferenceService &owner, std::unique_lock<std::timed_mutex> lease,
-                 InferenceRequest input);
-        ChatResult run(const TokenCallback &callback = {}, const std::function<bool()> &alive = {});
+        Prepared(LocalInferenceService &owner, std::unique_ptr<InferenceScheduler::Lease> admission,
+                 std::unique_lock<std::timed_mutex> lease, InferenceRequest input,
+                 std::chrono::steady_clock::time_point began);
+        ChatResult run(const TokenCallback &callback = {}, const std::function<bool()> &alive = {}) override;
     };
     void register_model(RegisteredModel model);
     json models() const;
     json model(const std::string &id) const;
     std::shared_ptr<Prepared> prepare(const json &body, const std::string &scope,
                                       const std::function<bool()> &alive = {});
+    std::shared_ptr<Prepared> prepare_request(InferenceRequest request, const std::string &scope,
+                                              const std::function<bool()> &alive = {});
     void unload();
     void unload_model(const std::string &id);
-    void request_stop() {
-        stopping_.store(true);
-    }
+    void request_stop() { stopping_.store(true); }
     void unregister_model(const std::string &id);
     json status();
     LLMConfig defaults;
@@ -45,16 +48,29 @@ class LocalInferenceService {
     mutable std::mutex registry_mutex_;
     std::map<std::string, RegisteredModel> registry_;
     std::timed_mutex execution_;
-    std::atomic<int> queued_{0};
+    InferenceScheduler scheduler_;
     std::atomic<bool> stopping_{false};
     LLMEngine engine_;
     std::string loaded_;
     uint64_t loaded_revision_ = 0;
 };
+class LocalProvider final : public InferenceProvider {
+    LocalInferenceService &service_;
+
+  public:
+    explicit LocalProvider(LocalInferenceService &service) : service_(service) {}
+    std::string name() const override { return "local"; }
+    json models() const override { return service_.models(); }
+    json model(const std::string &id) const override { return service_.model(id); }
+    std::shared_ptr<ProviderExecution> prepare(InferenceRequest request, const std::string &scope,
+                                               const std::function<bool()> &alive) override {
+        return service_.prepare_request(std::move(request), scope, alive);
+    }
+};
 json inference_error(const RequestError &error);
 json completion_result(const ChatResult &result, const InferenceRequest &request, const std::string &id,
                        int64_t created);
 using Authorizer = std::function<Principal(const httplib::Request &, const std::string &)>;
-void register_inference_endpoints(httplib::Server &http, LocalInferenceService &service,
+void register_inference_endpoints(httplib::Server &http, InferenceRouter &service,
                                   const Authorizer &authorize);
 } // namespace alfred
