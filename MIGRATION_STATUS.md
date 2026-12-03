@@ -14,8 +14,8 @@ La instrucción posterior del usuario aplaza **todo OpenRouter** hasta terminar 
 | 7 Providers locales | PASS | CTest 12/12: router, MockProvider sin red, FIFO, cancelación y saturación. SDK oficial 13/13 con ambos GGUF; sin fallback. Ver `PROVIDERS.md`. |
 | 8 OpenRouter | DEFERRED | Aplazado por instrucción del usuario. |
 | 9 Uso/cuotas locales | PASS | CTest 13/13, consumo HTTP 7/7 y seguridad HTTP 13/13. Reservas, concurrencia, reconciliación, reinicio y privacidad; `USAGE.md`. |
-| 10 Extracción | IN_PROGRESS | Extracción local con historia filtrada y destinos independientes; original se conserva. |
-| 11 Clientes/regresión | NOT_STARTED | Desktop .NET 11, CLI, SDK externo y benchmarks. |
+| 10 Extracción | PASS | Server CPU independiente 10/10 y smoke offline; Desktop .NET 11 independiente build exit 0; CLI 118 PASS / 2 Docker SKIP. Historia filtrada, backups y licencias preservados. CUDA independiente sigue en fase 11. |
+| 11 Clientes/regresión | IN_PROGRESS | Migrar Desktop y CLI a /v1; contrato cruzado, CUDA independiente, SDK y benchmarks. |
 
 ## Protección de trabajo previo
 

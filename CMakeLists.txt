@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
-project(AlfredCpp
-    VERSION 0.49.0
+project(AlfredServer
+    VERSION 1.0.0
     LANGUAGES CXX
-    DESCRIPTION "Alfred - Asistente IA local en C++ con HuggingFace + CUDA"
+    DESCRIPTION "Independent local GGUF inference server"
 )
 
 set(CMAKE_CXX_STANDARD 20)
@@ -29,7 +29,6 @@ endif()
 # Opciones de compilacion
 # ============================================================================
 option(ALFRED_CUDA        "Habilitar soporte CUDA para inferencia LLM"  ON)
-option(ALFRED_BUILD_LEGACY_BACKEND "Build the transitional desktop assistant adapter" ON)
 # Arquitecturas de distribucion: 75 Turing, 86 Ampere, 89 Ada y 120 Blackwell RTX.
 # Para compilar solo para la GPU local, usar: -DALFRED_CUDA_ARCH=native
 set(ALFRED_CUDA_ARCH "75;86;89;120" CACHE STRING "Arquitecturas CUDA objetivo para distribucion")
@@ -151,50 +150,11 @@ FetchContent_Declare(SQLiteCpp
 )
 FetchContent_MakeAvailable(SQLiteCpp)
 
-# --- PDFium (extraccion de texto desde PDFs) ---
-if(ALFRED_BUILD_LEGACY_BACKEND)
-# La publicación inmutable 160.0.8179.0 incluye binarios y cabeceras.
-set(PDFIUM_RELEASE_URL "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8179")
-if(WIN32)
-    set(PDFIUM_ARCHIVE "pdfium-win-x64.tgz")
-elseif(APPLE)
-    set(PDFIUM_ARCHIVE "pdfium-mac-x64.tgz")
-else()
-    set(PDFIUM_ARCHIVE "pdfium-linux-x64.tgz")
-endif()
-
-FetchContent_Declare(pdfium
-    URL            "${PDFIUM_RELEASE_URL}/${PDFIUM_ARCHIVE}"
-    TLS_VERIFY     TRUE
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-)
-FetchContent_MakeAvailable(pdfium)
-
-# El paquete descomprime en <pdfium_SOURCE_DIR>/{include,lib,bin}
-set(PDFIUM_INCLUDE_DIR "${pdfium_SOURCE_DIR}/include")
-if(WIN32)
-    set(PDFIUM_LIBRARY "${pdfium_SOURCE_DIR}/lib/pdfium.dll.lib")
-    set(PDFIUM_RUNTIME "${pdfium_SOURCE_DIR}/bin/pdfium.dll")
-elseif(APPLE)
-    set(PDFIUM_LIBRARY "${pdfium_SOURCE_DIR}/lib/libpdfium.dylib")
-    set(PDFIUM_RUNTIME "${PDFIUM_LIBRARY}")
-else()
-    set(PDFIUM_LIBRARY "${pdfium_SOURCE_DIR}/lib/libpdfium.so")
-    set(PDFIUM_RUNTIME "${PDFIUM_LIBRARY}")
-endif()
-
-add_library(pdfium SHARED IMPORTED)
-set_target_properties(pdfium PROPERTIES
-    IMPORTED_LOCATION "${PDFIUM_RUNTIME}"
-    IMPORTED_IMPLIB   "${PDFIUM_LIBRARY}"
-    INTERFACE_INCLUDE_DIRECTORIES "${PDFIUM_INCLUDE_DIR}"
-)
-endif()
 
 # --- OpenSSL (encriptacion AES-256-GCM, opcional) ---
 find_package(OpenSSL QUIET)
 if(NOT OpenSSL_FOUND)
-    message(WARNING "OpenSSL no encontrado. Encriptacion AES-256-GCM deshabilitada.")
+    message(WARNING "OpenSSL unavailable; Windows security uses the native BCrypt provider.")
     add_compile_definitions(ALFRED_NO_OPENSSL)
 endif()
 
@@ -213,29 +173,6 @@ if(OpenSSL_FOUND)
 endif()
 if(MSVC)
     target_compile_options(alfred_engine PRIVATE /W4 /permissive- /utf-8)
-endif()
-
-set(ALFRED_SOURCES
-    src/app/config.cpp
-    src/app/inference_config_validation.cpp
-    src/app/paths.cpp
-    src/app/gpu_manager.cpp
-    src/app/model_fit.cpp
-    src/app/encryption.cpp
-    src/app/db_manager.cpp
-    src/app/database_backup.cpp
-    src/app/model_lifecycle.cpp
-    src/app/alfred_core.cpp
-    src/app/conversation_manager.cpp
-    src/app/token_accountant.cpp
-    src/app/tone.cpp
-    src/app/pdf_extractor.cpp
-    src/app/endpoints.cpp
-    src/app/http_server.cpp
-)
-
-if(ALFRED_BUILD_LEGACY_BACKEND)
-    add_executable(alfred src/main.cpp ${ALFRED_SOURCES})
 endif()
 
 add_library(alfred_server_store STATIC src/server/security.cpp src/server/store.cpp src/server/usage_store.cpp)
@@ -273,78 +210,6 @@ if(MSVC)
     endif()
 endif()
 
-if(ALFRED_BUILD_LEGACY_BACKEND)
-target_include_directories(alfred PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-)
-
-# Los warnings estrictos pertenecen al codigo de Alfred. Aplicarlos
-# globalmente tambien afectaba a llama.cpp/CUDA y generaba millones de lineas
-# de warnings de terceros en cada build del action.
-if(MSVC)
-    target_compile_options(alfred PRIVATE
-        $<$<COMPILE_LANGUAGE:CXX>:/W4>
-        $<$<COMPILE_LANGUAGE:CXX>:/permissive->
-        $<$<COMPILE_LANGUAGE:CXX>:/utf-8>
-    )
-else()
-    target_compile_options(alfred PRIVATE
-        -Wall -Wextra -Wpedantic -Wshadow -Wconversion
-    )
-endif()
-
-target_link_libraries(alfred PRIVATE
-    alfred_engine
-    llama
-    llama-common
-    httplib::httplib
-    nlohmann_json::nlohmann_json
-    spdlog::spdlog
-    SQLiteCpp
-    pdfium
-)
-
-# cudadevrt es siempre una biblioteca estatica y declara LIBCMT incluso cuando
-# todo el codigo host se compila con /MD. Ignorar esa directiva concreta evita
-# mezclar el CRT estatico con MSVCRT; los proyectos generados conservan /MD.
-if(MSVC AND ALFRED_CUDA)
-    target_link_options(alfred PRIVATE /NODEFAULTLIB:LIBCMT)
-endif()
-
-# Copiar runtime de PDFium junto al ejecutable (Windows requiere el DLL al lado).
-add_custom_command(TARGET alfred POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${PDFIUM_RUNTIME}"
-            "$<TARGET_FILE_DIR:alfred>"
-)
-
-if(OpenSSL_FOUND)
-    target_link_libraries(alfred PRIVATE OpenSSL::SSL OpenSSL::Crypto)
-endif()
-
-# Threads requerido por varios componentes
-find_package(Threads REQUIRED)
-target_link_libraries(alfred PRIVATE Threads::Threads)
-
-# Defines accesibles desde el codigo de Alfred.
-target_compile_definitions(alfred PRIVATE
-    ALFRED_VERSION="${PROJECT_VERSION}"
-    ALFRED_CUDA_ENABLED=$<BOOL:${ALFRED_CUDA}>
-)
-
-# Whole Program Optimization + Link-Time Code Generation en Release (MSVC)
-# Las demas flags de Release/Debug las gestiona CMake automaticamente
-if(MSVC)
-    target_compile_options(alfred PRIVATE $<$<CONFIG:Release>:/GL>)
-    target_link_options(alfred PRIVATE $<$<CONFIG:Release>:/LTCG>)
-endif()
-
-# Install target para distribucion y CI/CD
-install(TARGETS alfred
-    RUNTIME DESTINATION bin
-    COMPONENT Runtime
-)
-endif()
 install(TARGETS alfred-server RUNTIME DESTINATION bin COMPONENT Runtime)
 
 option(ALFRED_BUILD_TESTS "Compilar tests unitarios ligeros" ON)
@@ -401,32 +266,6 @@ if(ALFRED_BUILD_TESTS)
     endif()
 
     add_test(NAME tool_protocol COMMAND test_tool_protocol)
-    if(ALFRED_BUILD_LEGACY_BACKEND)
-    add_executable(test_conversation_history
-        tests/test_conversation_history.cpp
-        src/app/db_manager.cpp
-        src/app/encryption.cpp
-        src/app/logger.cpp
-        src/app/string_utils.cpp
-    )
-    target_include_directories(test_conversation_history PRIVATE ${CMAKE_SOURCE_DIR}/include)
-    target_link_libraries(test_conversation_history PRIVATE
-        nlohmann_json::nlohmann_json spdlog::spdlog SQLiteCpp Threads::Threads
-    )
-    if(OpenSSL_FOUND)
-        target_link_libraries(test_conversation_history PRIVATE OpenSSL::Crypto)
-    endif()
-
-    add_test(NAME conversation_history COMMAND test_conversation_history)
-
-    add_executable(test_inference_config_validation
-        tests/test_inference_config_validation.cpp
-        src/app/inference_config_validation.cpp
-    )
-    target_include_directories(test_inference_config_validation PRIVATE ${CMAKE_SOURCE_DIR}/include)
-    target_link_libraries(test_inference_config_validation PRIVATE nlohmann_json::nlohmann_json)
-    add_test(NAME inference_config_validation COMMAND test_inference_config_validation)
-    endif()
 
     add_executable(test_model_fit tests/test_model_fit.cpp src/app/model_fit.cpp)
     target_include_directories(test_model_fit PRIVATE ${CMAKE_SOURCE_DIR}/include)
@@ -439,32 +278,4 @@ if(ALFRED_BUILD_TESTS)
     endif()
     add_test(NAME stream_text COMMAND test_stream_text)
 
-    if(ALFRED_BUILD_LEGACY_BACKEND)
-    add_executable(test_encryption_records
-        tests/test_encryption_records.cpp
-        src/app/encryption.cpp
-        src/app/logger.cpp
-    )
-    target_include_directories(test_encryption_records PRIVATE ${CMAKE_SOURCE_DIR}/include)
-    target_link_libraries(test_encryption_records PRIVATE spdlog::spdlog Threads::Threads)
-    if(OpenSSL_FOUND)
-        target_link_libraries(test_encryption_records PRIVATE OpenSSL::Crypto)
-        set(encryption_test_modes invalid missing roundtrip)
-    else()
-        set(encryption_test_modes unsupported)
-    endif()
-    foreach(test_mode IN LISTS encryption_test_modes)
-        set(test_path "${CMAKE_CURRENT_BINARY_DIR}/test-encryption/${test_mode}")
-        file(MAKE_DIRECTORY "${test_path}")
-        add_test(NAME encryption_${test_mode} COMMAND test_encryption_records "${test_path}" "${test_mode}")
-    endforeach()
-    endif()
-endif()
-
-# El runtime de PDFium (DLL en Windows, .so/.dylib en otros) debe acompanar al binario.
-if(ALFRED_BUILD_LEGACY_BACKEND)
-install(FILES "${PDFIUM_RUNTIME}"
-    DESTINATION bin
-    COMPONENT Runtime
-)
 endif()

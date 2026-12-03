@@ -1,0 +1,28 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "windows-cpu",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/cmake-build-preset-cpu",
+      "cacheVariables": {"ALFRED_CUDA": "OFF", "ALFRED_BUILD_TESTS": "ON"}
+    },
+    {
+      "name": "windows-rtx5070-cuda135",
+      "displayName": "Reference RTX 5070: CUDA 13.5 / sm_120a",
+      "inherits": "windows-cpu",
+      "toolset": "v145,cuda=13.5",
+      "binaryDir": "${sourceDir}/cmake-build-preset-cuda",
+      "cacheVariables": {"ALFRED_CUDA": "ON", "ALFRED_CUDA_ARCH": "120a"}
+    }
+  ],
+  "buildPresets": [
+    {"name": "cpu-release", "configurePreset": "windows-cpu", "configuration": "Release", "jobs": 2},
+    {"name": "cuda-release", "configurePreset": "windows-rtx5070-cuda135", "configuration": "Release", "jobs": 2}
+  ],
+  "testPresets": [
+    {"name": "cpu-release", "configurePreset": "windows-cpu", "configuration": "Release", "output": {"outputOnFailure": true}},
+    {"name": "cuda-release", "configurePreset": "windows-rtx5070-cuda135", "configuration": "Release", "output": {"outputOnFailure": true}}
+  ]
+}

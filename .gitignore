@@ -54,3 +54,5 @@ server.lock
 api-connection.json
 alfred-data/
 server-data/
+__pycache__/
+*.pyc

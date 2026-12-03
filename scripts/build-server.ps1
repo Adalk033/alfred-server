@@ -15,7 +15,7 @@ $BuildDirectory=[IO.Path]::GetFullPath($BuildDirectory)
 $devShell=Join-Path $VisualStudioRoot 'Common7\Tools\Launch-VsDevShell.ps1'
 if(-not (Test-Path -LiteralPath $devShell)){throw 'Configure VisualStudioRoot for the installed VS toolchain.'}
 & $devShell -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
-$arguments=@('-S',$repo,'-B',$BuildDirectory,'-G','Visual Studio 18 2026','-A','x64',"-DCMAKE_GENERATOR_INSTANCE=$VisualStudioRoot",'-DALFRED_BUILD_LEGACY_BACKEND=OFF')
+$arguments=@('-S',$repo,'-B',$BuildDirectory,'-G','Visual Studio 18 2026','-A','x64',"-DCMAKE_GENERATOR_INSTANCE=$VisualStudioRoot")
 if($Backend -eq 'cuda'){
     $arguments+=@('-T','v145,cuda=13.5','-DALFRED_CUDA=ON')
     if(-not $CudaArchitecture){
@@ -27,7 +27,13 @@ if($Backend -eq 'cuda'){
     $cudaRoot=Join-Path $env:ProgramFiles 'NVIDIA GPU Computing Toolkit\CUDA\v13.5'
     $env:PATH="$(Join-Path $cudaRoot 'bin\x64');$(Join-Path $cudaRoot 'bin');$env:PATH"
 }else{$arguments+='-DALFRED_CUDA=OFF'}
-if($OfflineDependencies){$arguments+='-DFETCHCONTENT_FULLY_DISCONNECTED=ON'}
+if($OfflineDependencies){
+    $arguments+='-DFETCHCONTENT_FULLY_DISCONNECTED=ON'
+    foreach($dependency in @('llama_cpp','httplib','json','spdlog','sqlitecpp')){
+        $local=Join-Path $repo "out/dependencies/$dependency"
+        if(Test-Path -LiteralPath $local){$arguments+="-DFETCHCONTENT_SOURCE_DIR_$($dependency.ToUpper())=$local"}
+    }
+}
 & cmake.exe @arguments
 if($LASTEXITCODE -ne 0){throw "CMake configure failed: $LASTEXITCODE"}
 & cmake.exe --build $BuildDirectory --config Release --parallel 2 -- /nodeReuse:false
