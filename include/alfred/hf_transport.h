@@ -15,6 +15,7 @@ class HfTransport {
     json get_json(const std::string &url);
 };
 std::unique_ptr<HfTransport> make_hf_transport();
+std::unique_ptr<HfTransport> make_offline_transport();
 bool trusted_hf_url(const std::string &url);
 bool public_network_address(const std::string &address);
 std::string url_encode(const std::string &value, bool preserve_slashes = false);

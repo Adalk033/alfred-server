@@ -158,8 +158,12 @@ struct Handle {
         if (!h)
             throw RequestError("HTTPS operation failed", {}, "network_error", 502);
     }
-    ~Handle() { WinHttpCloseHandle(value); }
-    operator HINTERNET() const { return value; }
+    ~Handle() {
+        WinHttpCloseHandle(value);
+    }
+    operator HINTERNET() const {
+        return value;
+    }
     Handle(const Handle &) = delete;
 };
 std::string header(HINTERNET request, DWORD kind) {
@@ -276,5 +280,17 @@ class NativeTransport final : public HfTransport {
 };
 #endif
 } // namespace
-std::unique_ptr<HfTransport> make_hf_transport() { return std::make_unique<NativeTransport>(); }
+std::unique_ptr<HfTransport> make_hf_transport() {
+    return std::make_unique<NativeTransport>();
+}
+std::unique_ptr<HfTransport> make_offline_transport() {
+    class Disabled final : public HfTransport {
+      public:
+        void get(const std::string &, uint64_t, const std::string &, const HeadersCallback &,
+                 const DataCallback &) override {
+            throw RequestError("Hugging Face network access is disabled", {}, "network_disabled", 503);
+        }
+    };
+    return std::make_unique<Disabled>();
+}
 } // namespace alfred

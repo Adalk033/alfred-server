@@ -38,3 +38,19 @@ Thumbs.db
 # Claude
 settings.local.json
 scheduled_tasks.lock
+
+# Local server state, credentials and model weights
+*.gguf
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.key
+.env
+.env.*
+!.env.example
+server.lock
+api-connection.json
+alfred-data/
+server-data/

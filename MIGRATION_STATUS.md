@@ -10,8 +10,8 @@ La instrucción posterior del usuario aplaza **todo OpenRouter** hasta terminar 
 | 3 API /v1 | PASS | Build headless exit 0; SDK oficial 3.63.0: 13/13 PASS incluyendo ambos GGUF, tools SSE/continuación y desconexión. Legacy smoke PASS. |
 | 4 Autenticación | PASS | Build exit 0; CTest 9/9; seguridad HTTP 13/13; SDK con claves persistentes 13/13. ACL, hash, rotación, expiración y RPM verificados. |
 | 5 Model Manager | PASS | Build completo exit 0; CTest 10/10; API con ambos GGUF + HF metadata real 8/8. Shards, junctions, espacio, corrupción, Range, cancelación, reinicio y restauración probados. Ver `docs/architecture/MODELS.md`. |
-| 6 Consola headless | IN_PROGRESS | Target independiente existente; completar configuración versionada, comandos, doctor y cierre ordenado. |
-| 7 Providers locales | NOT_STARTED | LocalProvider; cero routing remoto. |
+| 6 Consola headless | PASS | CTest 11/11; build sin legacy/PDFium 8/8; consola aislada 13/13, configuración, offline, claves, cierre y persistencia. Ver `docs/architecture/SERVER.md`. |
+| 7 Providers locales | IN_PROGRESS | LocalProvider, router tipado y cola FIFO; cero routing remoto. |
 | 8 OpenRouter | DEFERRED | Aplazado por instrucción del usuario. |
 | 9 Uso/cuotas locales | NOT_STARTED | Contabilidad real y reservas atómicas. |
 | 10 Extracción | NOT_STARTED | Destinos existen y tienen Git sin commits; original se conserva. |

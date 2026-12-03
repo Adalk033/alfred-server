@@ -1,0 +1,85 @@
+{
+  "cases": [
+    {
+      "case": "standalone-bin-config-init-and-validation",
+      "status": "PASS",
+      "detail": null,
+      "elapsed_ms": 802.1137000177987
+    },
+    {
+      "case": "authenticated-status-reads-persisted-config",
+      "status": "PASS",
+      "detail": {
+        "pid_matches": true,
+        "offline": true
+      },
+      "elapsed_ms": 95.27829999569803
+    },
+    {
+      "case": "exclusive-data-directory-across-processes",
+      "status": "PASS",
+      "detail": null,
+      "elapsed_ms": 92.92790002655238
+    },
+    {
+      "case": "missing-key-exits-with-authentication-code",
+      "status": "PASS",
+      "detail": null,
+      "elapsed_ms": 85.43530001770705
+    },
+    {
+      "case": "client-cannot-stop-shared-server",
+      "status": "PASS",
+      "detail": null,
+      "elapsed_ms": 191.48129998939112
+    },
+    {
+      "case": "offline-policy-blocks-hf-before-network",
+      "status": "PASS",
+      "detail": null,
+      "elapsed_ms": 112.0805999962613
+    },
+    {
+      "case": "console-import-without-duplicating-weights",
+      "status": "PASS",
+      "detail": null,
+      "elapsed_ms": 8035.270199994557
+    },
+    {
+      "case": "headless-local-chat-load-unload",
+      "status": "PASS",
+      "detail": null,
+      "elapsed_ms": 4107.464600005187
+    },
+    {
+      "case": "doctor-and-hardware-are-local-json",
+      "status": "PASS",
+      "detail": null,
+      "elapsed_ms": 390.0397999677807
+    },
+    {
+      "case": "console-key-inspect-rotate-revoke",
+      "status": "PASS",
+      "detail": null,
+      "elapsed_ms": 747.5222999928519
+    },
+    {
+      "case": "authenticated-graceful-stop",
+      "status": "PASS",
+      "detail": null,
+      "elapsed_ms": 160.28029995504767
+    },
+    {
+      "case": "restart-preserves-keys-models-and-offline-policy",
+      "status": "PASS",
+      "detail": null,
+      "elapsed_ms": 372.27339996024966
+    },
+    {
+      "case": "configuration-and-logs-do-not-store-secrets",
+      "status": "PASS",
+      "detail": null,
+      "elapsed_ms": 1.2294999905861914
+    }
+  ]
+}

@@ -135,8 +135,12 @@ json ModelManager::download(const json &input, const std::string &owner) {
     changed_.notify_all();
     return job;
 }
-json ModelManager::downloads() { return {{"data", store_.documents("downloads")}}; }
-json ModelManager::download_job(const std::string &id) { return store_.document("downloads", id); }
+json ModelManager::downloads() {
+    return {{"data", store_.documents("downloads")}};
+}
+json ModelManager::download_job(const std::string &id) {
+    return store_.document("downloads", id);
+}
 json ModelManager::control(const std::string &id, const std::string &action) {
     std::lock_guard lock(mutex_);
     auto job = store_.document("downloads", id);
@@ -407,7 +411,7 @@ void ModelManager::transfer(json job) {
                                    {"revision", job["revision"]},
                                    {"license", job["license"]},
                                    {"upstream_hash_available", upstream_hash}},
-                                  true);
+                                  true, check_action);
     job["state"] = "completed";
     job["bytes_downloaded"] = job["total_bytes"];
     job["bytes_per_second"] = nullptr;

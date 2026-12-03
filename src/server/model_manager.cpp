@@ -89,12 +89,49 @@ LLMConfig configured(const json &manifest, LLMConfig config) {
 bool safe_model_path(const std::filesystem::path &path, const std::vector<std::filesystem::path> &roots) {
     if (!path.is_absolute())
         return false;
-    std::error_code error;
-    const auto resolved = std::filesystem::canonical(path, error);
-    if (error || !std::filesystem::is_regular_file(resolved, error) || error)
+    for (const auto &part : path.relative_path())
+        if (part == ".." || part == ".")
+            return false;
+#ifdef _WIN32
+    // Reject UNC/device paths before any filesystem operation can initiate SMB/RPC.
+    const auto drive = path.root_name().wstring();
+    if (drive.size() != 2 || drive[1] != L':' ||
+        !((drive[0] >= L'A' && drive[0] <= L'Z') || (drive[0] >= L'a' && drive[0] <= L'z')))
         return false;
-    auto current = path;
-    while (!current.empty()) {
+    for (const auto &part : path.relative_path())
+        if (part.wstring().find(L':') != std::wstring::npos)
+            return false;
+#endif
+    const auto within = [](std::filesystem::path candidate, std::filesystem::path root) {
+        candidate = candidate.lexically_normal().make_preferred();
+        root = root.lexically_normal().make_preferred();
+#ifdef _WIN32
+        const auto value = candidate.wstring(), base = root.wstring();
+        if (value.size() <= base.size())
+            return false;
+        if (CompareStringOrdinal(value.data(), static_cast<int>(base.size()), base.data(),
+                                 static_cast<int>(base.size()), TRUE) != CSTR_EQUAL)
+            return false;
+        return base.back() == L'\\' || value[base.size()] == L'\\';
+#else
+        const auto value = candidate.string(), base = root.string();
+        return value.size() > base.size() && value.starts_with(base) &&
+               (base.back() == '/' || value[base.size()] == '/');
+#endif
+    };
+    bool approved = false;
+    for (const auto &root : roots)
+        if (root.is_absolute() && within(path, root)) {
+            approved = true;
+            break;
+        }
+    if (!approved)
+        return false;
+    std::error_code error;
+    auto current = path.root_path();
+    // Visit parents before children so a junction cannot be followed before it is rejected.
+    for (const auto &part : path.relative_path()) {
+        current /= part;
         if (std::filesystem::is_symlink(std::filesystem::symlink_status(current, error)) || error)
             return false;
 #ifdef _WIN32
@@ -102,17 +139,15 @@ bool safe_model_path(const std::filesystem::path &path, const std::vector<std::f
         if (flags == INVALID_FILE_ATTRIBUTES || (flags & FILE_ATTRIBUTE_REPARSE_POINT))
             return false;
 #endif
-        const auto parent = current.parent_path();
-        if (parent == current)
-            break;
-        current = parent;
     }
+    const auto resolved = std::filesystem::canonical(path, error);
+    if (error || !std::filesystem::is_regular_file(resolved, error) || error)
+        return false;
     for (const auto &root : roots) {
-        const auto base = std::filesystem::weakly_canonical(root, error);
+        const auto base = std::filesystem::weakly_canonical(root.lexically_normal(), error);
         if (error)
             continue;
-        const auto relative = resolved.lexically_relative(base);
-        if (!relative.empty() && *relative.begin() != ".." && !relative.is_absolute())
+        if (within(resolved, base))
             return true;
     }
     return false;
@@ -231,11 +266,7 @@ ModelManager::ModelManager(ServerStore &store, LocalInferenceService &inference,
     worker_ = std::jthread([this] { worker(); });
 }
 ModelManager::~ModelManager() {
-    {
-        std::lock_guard lock(mutex_);
-        stopping_ = true;
-    }
-    changed_.notify_all();
+    request_stop();
     if (worker_.joinable())
         worker_.join();
 }
@@ -258,7 +289,7 @@ void ModelManager::activate(const json &manifest) {
                                manifest.value("revision", uint64_t{1}), std::move(check)});
 }
 json ModelManager::import_model(const std::filesystem::path &requested, const std::string &id,
-                                const json &source, bool managed) {
+                                const json &source, bool managed, const std::function<void()> &tick) {
     std::lock_guard lock(mutex_);
     valid(safe_model_path(requested, roots_), "path",
           "Import path is outside approved roots or traverses a link");
@@ -314,7 +345,7 @@ json ModelManager::import_model(const std::filesystem::path &requested, const st
     for (const auto &part : parts) {
         const auto size = std::filesystem::file_size(part);
         const auto before = mtime(part);
-        const auto hash = sha256_file(part);
+        const auto hash = sha256_file(part, tick);
         valid(size == std::filesystem::file_size(part) && before == mtime(part), "path",
               "Model changed during import");
         files.push_back({{"path", part.string()},
@@ -382,7 +413,20 @@ json ModelManager::models() {
     const auto status = inference_.status();
     for (const auto &manifest : store_.documents("models")) {
         auto value = sanitized(manifest);
-        value["loaded"] = status["loaded_model"] == manifest["id"];
+        value["loaded"] =
+            status["state"] == "processing" ? json(nullptr) : json(status["loaded_model"] == manifest["id"]);
+        bool installed = true;
+        for (const auto &file : manifest["files"]) {
+            const std::filesystem::path path = file["path"].get<std::string>();
+            if (!safe_model_path(path, roots_) ||
+                std::filesystem::file_size(path) != file["size_bytes"].get<uint64_t>() ||
+                mtime(path) != file["mtime"].get<int64_t>()) {
+                installed = false;
+                break;
+            }
+        }
+        value["installed"] = installed;
+        value["disk_state"] = installed ? "validated" : "missing_or_changed";
         result.push_back(value);
     }
     return {{"data", result}, {"runtime", status}};

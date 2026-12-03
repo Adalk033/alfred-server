@@ -1,122 +1,137 @@
 #include "alfred/model_manager.h"
 #include "alfred/server_api.h"
 #include "alfred/server_security.h"
+#include "alfred/server_config.h"
+#include "alfred/server_console.h"
+#include "alfred/logger.h"
 #include <csignal>
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
 #include <thread>
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <unistd.h>
+#endif
 
 namespace {
-volatile std::sig_atomic_t stopped = 0;
+std::atomic<bool> stopped{false};
+static_assert(std::atomic<bool>::is_always_lock_free);
 void on_signal(int) {
-    stopped = 1;
+    stopped.store(true, std::memory_order_relaxed);
+}
+void help() {
+    std::cout
+        << "alfred-server serve [--config absolute.json] [--data-dir absolute] [--host 127.0.0.1] [--port "
+           "N]\n"
+           "  [--backend cuda|cpu] [--offline|--online] [--import-root absolute] [--model "
+           "local/id=absolute.gguf]\n"
+           "alfred-server config init|show|validate [--config absolute.json] [--data-dir absolute]\n"
+           "alfred-server keys bootstrap [--data-dir absolute]\n"
+           "alfred-server status|stop [--url https://trusted-server]\n"
+           "alfred-server hardware|doctor|version\n"
+           "alfred-server models list|import|load|unload|remove [resource] [--id local/id] [--delete-file]\n"
+           "alfred-server models pull --repo owner/repo --file model.gguf [--revision commit] [--id "
+           "local/id]\n"
+           "alfred-server keys create --name client [--scopes inference:execute,models:read] [--models "
+           "local/id]\n"
+           "alfred-server keys list|inspect|rotate|revoke [key-id]\n"
+           "Administrative HTTP commands read ALFRED_API_KEY securely from the environment; no key CLI "
+           "argument.\n";
 }
 } // namespace
 int main(int argc, char **argv) {
     try {
-        alfred::LocalInferenceService service;
-        service.defaults.n_ctx = 4096;
-        service.defaults.n_gpu_layers = 99;
-        service.defaults.n_batch = 512;
-        service.defaults.n_ubatch = 256;
-        service.defaults.max_tokens = 512;
-        int port = 8080;
-        std::string host = "127.0.0.1", command = "serve";
-        std::vector<std::string> models;
-        std::vector<std::filesystem::path> import_roots;
-        const char *configured = std::getenv("ALFRED_SERVER_DATA_DIR");
-        std::filesystem::path directory = configured ? configured : "";
-        if (directory.empty()) {
-#ifdef _WIN32
-            const char *local = std::getenv("LOCALAPPDATA");
-            if (!local)
-                throw std::runtime_error("Set ALFRED_SERVER_DATA_DIR");
-            directory = std::filesystem::path(local) / "AlfredServer";
-#else
-            const char *user = std::getenv("HOME");
-            if (!user)
-                throw std::runtime_error("Set ALFRED_SERVER_DATA_DIR");
-            directory = std::filesystem::path(user) / ".alfred-server";
-#endif
-        }
-        for (int i = 1; i < argc; ++i) {
-            std::string arg = argv[i];
-            if (arg == "serve")
-                continue;
-            if (arg == "keys" && i + 1 < argc) {
-                command = "keys " + std::string(argv[++i]);
-                continue;
-            }
-            if (arg == "version") {
-                std::cout << ALFRED_VERSION << '\n';
+        std::vector<std::string> arguments;
+        for (int i = 1; i < argc; ++i)
+            arguments.emplace_back(argv[i]);
+        for (const auto &arg : arguments)
+            if (arg == "--help" || arg == "-h") {
+                help();
                 return 0;
             }
-            if (arg == "--help") {
-                std::cout
-                    << "alfred-server serve [--data-dir absolute] [--port N] [--backend cuda|cpu] [--model "
-                       "local/id=absolute.gguf]\nalfred-server keys bootstrap [--data-dir absolute]\n";
-                return 0;
-            }
-            if (i + 1 >= argc)
-                throw std::runtime_error("Missing argument");
-            std::string value = argv[++i];
-            if (arg == "--port")
-                port = std::stoi(value);
-            else if (arg == "--host")
-                host = value;
-            else if (arg == "--data-dir")
-                directory = value;
-            else if (arg == "--backend") {
-                if (value != "cuda" && value != "cpu")
-                    throw std::runtime_error("Invalid backend");
-                service.defaults.n_gpu_layers = value == "cpu" ? 0 : 99;
-            } else if (arg == "--model")
-                models.push_back(value);
-            else if (arg == "--import-root") {
-                if (!std::filesystem::path(value).is_absolute() || !std::filesystem::is_directory(value))
-                    throw std::runtime_error("Import root must be an existing absolute directory");
-                import_roots.push_back(value);
-            } else
-                throw std::runtime_error("Unknown option");
+        if (arguments.size() == 1 && arguments[0] == "version") {
+            std::cout << ALFRED_VERSION << '\n';
+            return 0;
         }
-        if (host != "127.0.0.1" && host != "::1")
-            throw std::runtime_error(
-                "Only loopback is enabled; remote access requires a trusted TLS terminator on this machine");
-        if (port < 1 || port > 65535)
-            throw std::runtime_error("Invalid port");
-        alfred::ServerDataLock data_lock(directory);
-        alfred::ServerStore store(directory);
-        if (command == "keys bootstrap") {
+        const auto options = alfred::resolve_server_options(arguments);
+        const auto &config = options.effective;
+        if (options.command != "serve")
+            alfred::get_logger()->set_level(spdlog::level::off);
+        if (options.command == "version") {
+            std::cout << ALFRED_VERSION << '\n';
+            return 0;
+        }
+        if (options.command == "config show") {
+            std::cout << config.dump(2) << '\n';
+            return 0;
+        }
+        if (options.command == "config validate") {
+            if (!options.config_exists)
+                throw alfred::RequestError("Configuration file does not exist", {},
+                                           "configuration_unavailable");
+            std::cout << R"({"valid":true,"schema_version":1})" << '\n';
+            return 0;
+        }
+        if (options.command == "config init") {
+            alfred::ServerDataLock lock(options.directory);
+            alfred::save_server_config(options.config_file, config, false);
+            std::cout << R"({"created":true,"schema_version":1})" << '\n';
+            return 0;
+        }
+        if (options.command != "serve" && options.command != "keys bootstrap") {
+            std::cout << alfred::run_server_command(options).dump(2) << '\n';
+            return 0;
+        }
+        alfred::ServerDataLock data_lock(options.directory);
+        alfred::ServerStore store(options.directory);
+        if (options.command == "keys bootstrap") {
             const auto scopes = alfred::json::array({"inference:execute", "models:read", "models:download",
                                                      "models:delete", "models:manage", "system:read",
                                                      "system:manage", "keys:manage", "usage:read"});
-            auto result =
-                store.create_key({{"name", "bootstrap administrator"}, {"scopes", scopes}, {"rpm", 600}},
-                                 "local-bootstrap", true);
-            std::cout << result.dump() << '\n';
+            std::cout << store
+                             .create_key(
+                                 {{"name", "bootstrap administrator"}, {"scopes", scopes}, {"rpm", 600}},
+                                 "local-bootstrap", true)
+                             .dump()
+                      << '\n';
             return 0;
         }
-        if (command != "serve")
-            throw std::runtime_error("Unknown command");
-        for (const auto &value : models) {
-            const auto split = value.find('=');
-            if (split == std::string::npos)
-                throw std::runtime_error("Use --model local/id=absolute.gguf");
-            const std::filesystem::path path = value.substr(split + 1);
-            if (!path.is_absolute() || !value.starts_with("local/"))
-                throw std::runtime_error("A local model ID and absolute path are required");
-            import_roots.push_back(path.parent_path());
-        }
-        alfred::ModelManager manager(store, service, import_roots);
-        for (const auto &value : models) {
-            const auto split = value.find('=');
-            manager.import_model(value.substr(split + 1), value.substr(0, split));
+        if (!options.config_exists)
+            alfred::save_server_config(options.config_file, config, false);
+        std::filesystem::create_directories(options.directory / "logs");
+        alfred::init_logger((options.directory / "logs").string(),
+                            config["logging"]["level"].get<std::string>());
+        alfred::LocalInferenceService service;
+        service.defaults = alfred::server_engine_config(config);
+        service.output_limit = config["limits"]["max_output_tokens"];
+        service.queue_limit = config["limits"]["queue_size"];
+        service.timeout_seconds = config["limits"]["request_timeout_seconds"];
+        std::vector<std::filesystem::path> import_roots;
+        for (const auto &root : config["import_roots"])
+            import_roots.emplace_back(root.get<std::string>());
+        for (const auto &model : config["models"])
+            import_roots.push_back(std::filesystem::path(model["path"].get<std::string>()).parent_path());
+        const bool network =
+            config["network"]["huggingface_enabled"].get<bool>() && !config["network"]["offline"].get<bool>();
+        alfred::ModelManager manager(store, service, import_roots,
+                                     network ? nullptr : alfred::make_offline_transport());
+        for (const auto &model : config["models"]) {
+            try {
+                manager.import_model(model["path"].get<std::string>(), model["id"].get<std::string>());
+            } catch (const alfred::RequestError &error) {
+                store.audit("model.startup_unavailable", "server", model["id"].get<std::string>());
+                alfred::log_warn("Configured model unavailable: " + error.code);
+            }
         }
         httplib::Server http;
+        http.new_task_queue = [workers = static_cast<size_t>(service.queue_limit + 8)] {
+            return new httplib::ThreadPool(workers, workers, 64);
+        };
         http.set_payload_max_length(4 * 1024 * 1024);
         http.set_read_timeout(30);
-        http.set_write_timeout(120);
+        http.set_write_timeout(service.timeout_seconds);
         const alfred::Authorizer authorize = [&store](const httplib::Request &req,
                                                       const std::string &permission) {
             auto user = store.authenticate(req.get_header_value("Authorization"));
@@ -145,12 +160,56 @@ int main(int argc, char **argv) {
                 return httplib::Server::HandlerResponse::Handled;
             }
         });
+        auto safe = [](auto handler) {
+            return [handler](const httplib::Request &req, httplib::Response &res) {
+                try {
+                    handler(req, res);
+                } catch (const alfred::RequestError &error) {
+                    res.status = error.status;
+                    res.set_content(alfred::inference_error(error).dump(), "application/json");
+                }
+            };
+        };
+        const auto launched = std::chrono::steady_clock::now();
         http.Get("/health", [](const httplib::Request &, httplib::Response &res) {
             res.set_content(R"({"status":"healthy"})", "application/json");
         });
         http.Get("/ready", [](const httplib::Request &, httplib::Response &res) {
-            res.set_content(R"({"status":"ready"})", "application/json");
+            if (stopped) {
+                res.status = 503;
+                res.set_content(R"({"status":"stopping"})", "application/json");
+            } else
+                res.set_content(R"({"status":"ready"})", "application/json");
         });
+        http.Get("/api/v1/system/status", safe([&](const httplib::Request &req, httplib::Response &res) {
+                     authorize(req, "system:read");
+                     auto value = service.status();
+                     value["version"] = ALFRED_VERSION;
+                     value["backend"] = config["backend"];
+                     value["offline"] = config["network"]["offline"];
+                     value["uptime_seconds"] =
+                         std::chrono::duration<double>(std::chrono::steady_clock::now() - launched).count();
+#ifdef _WIN32
+                     value["process_id"] = GetCurrentProcessId();
+#else
+                     value["process_id"] = getpid();
+#endif
+                     res.set_content(value.dump(), "application/json");
+                 }));
+        http.Get("/api/v1/system/resources", safe([&](const httplib::Request &req, httplib::Response &res) {
+                     authorize(req, "system:read");
+                     res.set_content(alfred::server_hardware().dump(), "application/json");
+                 }));
+        http.Get("/api/v1/system/config", safe([&](const httplib::Request &req, httplib::Response &res) {
+                     authorize(req, "system:read");
+                     res.set_content(config.dump(), "application/json");
+                 }));
+        http.Post("/api/v1/system/stop", safe([&](const httplib::Request &req, httplib::Response &res) {
+                      auto user = authorize(req, "system:manage");
+                      store.audit("system.stop", user.id, "server");
+                      res.set_content(R"({"stopping":true})", "application/json");
+                      stopped = 1;
+                  }));
         alfred::register_inference_endpoints(http, service, authorize);
         alfred::register_key_endpoints(http, store, authorize);
         alfred::register_model_endpoints(http, manager, authorize);
@@ -170,12 +229,16 @@ int main(int argc, char **argv) {
         });
         std::signal(SIGINT, on_signal);
         std::signal(SIGTERM, on_signal);
+        const auto host = config["host"].get<std::string>();
+        const int port = config["port"].get<int>();
         if (!http.bind_to_port(host, port))
-            throw std::runtime_error("Could not bind listener");
-        std::cout << "Alfred Server listening on loopback port " << port << std::endl;
-        std::thread monitor([&] {
-            while (!stopped)
+            throw alfred::RequestError("Could not bind listener", {}, "listener_unavailable", 503);
+        alfred::log_info("Alfred Server listening on loopback port " + std::to_string(port));
+        std::jthread monitor([&](std::stop_token cancellation) {
+            while (!stopped && !cancellation.stop_requested())
                 std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            service.request_stop();
+            manager.request_stop();
             http.stop();
         });
         http.listen_after_bind();
@@ -184,8 +247,11 @@ int main(int argc, char **argv) {
         service.unload();
         return 0;
     } catch (const alfred::RequestError &error) {
-        std::cerr << error.code << ": " << error.what() << '\n';
-        return 1;
+        std::cerr << error.code << ": " << error.what();
+        if (!error.param.empty())
+            std::cerr << " (" << error.param << ")";
+        std::cerr << '\n';
+        return error.status == 401 || error.status == 403 ? 3 : error.status == 400 ? 2 : 1;
     } catch (const std::exception &) {
         std::cerr << "Server operation failed; check configuration, permissions and local dependencies.\n";
         return 1;

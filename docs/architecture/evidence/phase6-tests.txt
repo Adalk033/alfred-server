@@ -1,0 +1,27 @@
+Test project H:/Projects/Alfreds/Alfred/cmake-build-vs2026-cuda135
+      Start  1: server_config
+ 1/11 Test  #1: server_config ....................   Passed    0.05 sec
+      Start  2: model_manager
+ 2/11 Test  #2: model_manager ....................   Passed    7.22 sec
+      Start  3: server_security
+ 3/11 Test  #3: server_security ..................   Passed    0.05 sec
+      Start  4: inference_request
+ 4/11 Test  #4: inference_request ................   Passed    0.02 sec
+      Start  5: chat_templates
+ 5/11 Test  #5: chat_templates ...................   Passed    0.11 sec
+      Start  6: tool_protocol
+ 6/11 Test  #6: tool_protocol ....................   Passed    0.02 sec
+      Start  7: conversation_history
+ 7/11 Test  #7: conversation_history .............   Passed    0.13 sec
+      Start  8: inference_config_validation
+ 8/11 Test  #8: inference_config_validation ......   Passed    0.02 sec
+      Start  9: model_fit
+ 9/11 Test  #9: model_fit ........................   Passed    0.02 sec
+      Start 10: stream_text
+10/11 Test #10: stream_text ......................   Passed    0.01 sec
+      Start 11: encryption_unsupported
+11/11 Test #11: encryption_unsupported ...........   Passed    0.02 sec
+
+100% tests passed, 0 tests failed out of 11
+
+Total Test time (real) =   7.93 sec

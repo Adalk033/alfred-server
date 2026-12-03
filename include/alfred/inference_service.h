@@ -31,6 +31,9 @@ class LocalInferenceService {
                                       const std::function<bool()> &alive = {});
     void unload();
     void unload_model(const std::string &id);
+    void request_stop() {
+        stopping_.store(true);
+    }
     void unregister_model(const std::string &id);
     json status();
     LLMConfig defaults;
@@ -43,6 +46,7 @@ class LocalInferenceService {
     std::map<std::string, RegisteredModel> registry_;
     std::timed_mutex execution_;
     std::atomic<int> queued_{0};
+    std::atomic<bool> stopping_{false};
     LLMEngine engine_;
     std::string loaded_;
     uint64_t loaded_revision_ = 0;

@@ -230,6 +230,11 @@ int main(int argc, char **argv) {
         inference.defaults.n_gpu_layers = 0;
         {
             ModelManager manager(store, inference, {imports}, std::move(transport));
+            check(!safe_model_path(std::filesystem::path("\\\\127.0.0.1\\never-contacted\\model.gguf"),
+                                   {imports}),
+                  "UNC path reached filesystem validation");
+            check(!safe_model_path(imports / ".." / "outside.gguf", {imports}),
+                  "traversal was normalized into an access");
             auto imported = manager.import_model(imports / "fixture.gguf", "local/fixture");
             const auto original_hash = sha256_file(imports / "fixture.gguf");
             check(imported["sha256"] == original_hash && !imported.contains("path"), "import metadata");

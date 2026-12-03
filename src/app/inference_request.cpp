@@ -69,7 +69,7 @@ InferenceRequest parse_inference_request(const json &body, const LLMConfig &defa
     require(!(body.contains("max_tokens") && body.contains("max_completion_tokens")), "max_completion_tokens",
             "Use only one token limit field");
     const char *limit = body.contains("max_tokens") ? "max_tokens" : "max_completion_tokens";
-    result.sampling.max_tokens = static_cast<int>(number(limit, defaults.max_tokens, 1, output_limit, true));
+    result.sampling.max_tokens = static_cast<int>(number(limit, std::min(defaults.max_tokens,output_limit), 1, output_limit, true));
     require(result.sampling.max_tokens <= output_limit && result.sampling.max_tokens > 0, limit,
             "Default output limit exceeds server limit");
     result.sampling.temperature =

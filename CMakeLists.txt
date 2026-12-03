@@ -29,6 +29,7 @@ endif()
 # Opciones de compilacion
 # ============================================================================
 option(ALFRED_CUDA        "Habilitar soporte CUDA para inferencia LLM"  ON)
+option(ALFRED_BUILD_LEGACY_BACKEND "Build the transitional desktop assistant adapter" ON)
 # Arquitecturas de distribucion: 75 Turing, 86 Ampere, 89 Ada y 120 Blackwell RTX.
 # Para compilar solo para la GPU local, usar: -DALFRED_CUDA_ARCH=native
 set(ALFRED_CUDA_ARCH "75;86;89;120" CACHE STRING "Arquitecturas CUDA objetivo para distribucion")
@@ -151,6 +152,7 @@ FetchContent_Declare(SQLiteCpp
 FetchContent_MakeAvailable(SQLiteCpp)
 
 # --- PDFium (extraccion de texto desde PDFs) ---
+if(ALFRED_BUILD_LEGACY_BACKEND)
 # La publicación inmutable 160.0.8179.0 incluye binarios y cabeceras.
 set(PDFIUM_RELEASE_URL "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8179")
 if(WIN32)
@@ -187,6 +189,7 @@ set_target_properties(pdfium PROPERTIES
     IMPORTED_IMPLIB   "${PDFIUM_LIBRARY}"
     INTERFACE_INCLUDE_DIRECTORIES "${PDFIUM_INCLUDE_DIR}"
 )
+endif()
 
 # --- OpenSSL (encriptacion AES-256-GCM, opcional) ---
 find_package(OpenSSL QUIET)
@@ -198,12 +201,13 @@ endif()
 # ============================================================================
 # Ejecutable principal: Alfred
 # ============================================================================
+find_package(Threads REQUIRED)
 add_library(alfred_engine STATIC
     src/app/llm_engine.cpp src/app/chat_inference.cpp src/app/tool_protocol.cpp
     src/app/string_utils.cpp src/app/logger.cpp src/app/inference_request.cpp
 )
 target_include_directories(alfred_engine PUBLIC ${CMAKE_SOURCE_DIR}/include)
-target_link_libraries(alfred_engine PUBLIC llama llama-common nlohmann_json::nlohmann_json spdlog::spdlog)
+target_link_libraries(alfred_engine PUBLIC llama llama-common nlohmann_json::nlohmann_json spdlog::spdlog Threads::Threads)
 if(OpenSSL_FOUND)
     target_link_libraries(alfred_engine PUBLIC OpenSSL::Crypto)
 endif()
@@ -230,7 +234,9 @@ set(ALFRED_SOURCES
     src/app/http_server.cpp
 )
 
-add_executable(alfred src/main.cpp ${ALFRED_SOURCES})
+if(ALFRED_BUILD_LEGACY_BACKEND)
+    add_executable(alfred src/main.cpp ${ALFRED_SOURCES})
+endif()
 
 add_library(alfred_server_store STATIC src/server/security.cpp src/server/store.cpp)
 target_include_directories(alfred_server_store PUBLIC ${CMAKE_SOURCE_DIR}/include)
@@ -240,7 +246,7 @@ if(WIN32)
 elseif(OpenSSL_FOUND)
     target_link_libraries(alfred_server_store PUBLIC OpenSSL::Crypto)
 endif()
-add_library(alfred_inference_service STATIC src/server/inference_service.cpp)
+add_library(alfred_inference_service STATIC src/server/inference_service.cpp src/server/server_config.cpp)
 target_link_libraries(alfred_inference_service PUBLIC alfred_engine alfred_server_store httplib::httplib)
 add_library(alfred_model_manager STATIC src/server/model_manager.cpp src/server/model_downloads.cpp src/server/hf_transport.cpp)
 target_link_libraries(alfred_model_manager PUBLIC alfred_inference_service)
@@ -251,8 +257,14 @@ if(MSVC)
     target_compile_options(alfred_model_manager PRIVATE /W4 /permissive- /utf-8)
     target_compile_options(alfred_inference_service PRIVATE /W4 /permissive- /utf-8)
 endif()
+add_library(alfred_server_system STATIC src/server/server_console.cpp src/app/gpu_manager.cpp src/app/model_fit.cpp)
+target_link_libraries(alfred_server_system PUBLIC alfred_model_manager)
+target_compile_definitions(alfred_server_system PRIVATE ALFRED_CUDA_ENABLED=$<BOOL:${ALFRED_CUDA}>)
+if(WIN32)
+    target_link_libraries(alfred_server_system PRIVATE winhttp)
+endif()
 add_executable(alfred-server src/server/main.cpp src/server/admin_api.cpp src/server/model_api.cpp)
-target_link_libraries(alfred-server PRIVATE alfred_model_manager)
+target_link_libraries(alfred-server PRIVATE alfred_server_system)
 target_compile_definitions(alfred-server PRIVATE ALFRED_VERSION="${PROJECT_VERSION}" ALFRED_CUDA_ENABLED=$<BOOL:${ALFRED_CUDA}>)
 if(MSVC)
     target_compile_options(alfred-server PRIVATE /W4 /permissive- /utf-8)
@@ -261,6 +273,7 @@ if(MSVC)
     endif()
 endif()
 
+if(ALFRED_BUILD_LEGACY_BACKEND)
 target_include_directories(alfred PRIVATE
     ${CMAKE_SOURCE_DIR}/include
 )
@@ -331,9 +344,18 @@ install(TARGETS alfred
     RUNTIME DESTINATION bin
     COMPONENT Runtime
 )
+endif()
+install(TARGETS alfred-server RUNTIME DESTINATION bin COMPONENT Runtime)
 
 option(ALFRED_BUILD_TESTS "Compilar tests unitarios ligeros" ON)
 if(ALFRED_BUILD_TESTS)
+    enable_testing()
+    add_executable(test_server_config tests/test_server_config.cpp)
+    target_link_libraries(test_server_config PRIVATE alfred_model_manager)
+    if(MSVC AND ALFRED_CUDA)
+        target_link_options(test_server_config PRIVATE /NODEFAULTLIB:LIBCMT)
+    endif()
+    add_test(NAME server_config COMMAND test_server_config ${CMAKE_CURRENT_BINARY_DIR}/test-server-config)
     add_executable(test_model_manager tests/test_model_manager.cpp)
     target_link_libraries(test_model_manager PRIVATE alfred_model_manager)
     if(MSVC AND ALFRED_CUDA)
@@ -369,6 +391,8 @@ if(ALFRED_BUILD_TESTS)
         target_compile_options(test_tool_protocol PRIVATE -UNDEBUG)
     endif()
 
+    add_test(NAME tool_protocol COMMAND test_tool_protocol)
+    if(ALFRED_BUILD_LEGACY_BACKEND)
     add_executable(test_conversation_history
         tests/test_conversation_history.cpp
         src/app/db_manager.cpp
@@ -384,8 +408,6 @@ if(ALFRED_BUILD_TESTS)
         target_link_libraries(test_conversation_history PRIVATE OpenSSL::Crypto)
     endif()
 
-    enable_testing()
-    add_test(NAME tool_protocol COMMAND test_tool_protocol)
     add_test(NAME conversation_history COMMAND test_conversation_history)
 
     add_executable(test_inference_config_validation
@@ -395,6 +417,7 @@ if(ALFRED_BUILD_TESTS)
     target_include_directories(test_inference_config_validation PRIVATE ${CMAKE_SOURCE_DIR}/include)
     target_link_libraries(test_inference_config_validation PRIVATE nlohmann_json::nlohmann_json)
     add_test(NAME inference_config_validation COMMAND test_inference_config_validation)
+    endif()
 
     add_executable(test_model_fit tests/test_model_fit.cpp src/app/model_fit.cpp)
     target_include_directories(test_model_fit PRIVATE ${CMAKE_SOURCE_DIR}/include)
@@ -407,6 +430,7 @@ if(ALFRED_BUILD_TESTS)
     endif()
     add_test(NAME stream_text COMMAND test_stream_text)
 
+    if(ALFRED_BUILD_LEGACY_BACKEND)
     add_executable(test_encryption_records
         tests/test_encryption_records.cpp
         src/app/encryption.cpp
@@ -425,10 +449,13 @@ if(ALFRED_BUILD_TESTS)
         file(MAKE_DIRECTORY "${test_path}")
         add_test(NAME encryption_${test_mode} COMMAND test_encryption_records "${test_path}" "${test_mode}")
     endforeach()
+    endif()
 endif()
 
 # El runtime de PDFium (DLL en Windows, .so/.dylib en otros) debe acompanar al binario.
+if(ALFRED_BUILD_LEGACY_BACKEND)
 install(FILES "${PDFIUM_RUNTIME}"
     DESTINATION bin
     COMPONENT Runtime
 )
+endif()

@@ -574,6 +574,46 @@
           }
         }
       }
+    },
+    "/api/v1/system/status": {
+      "get": {
+        "description": "Requires system:read",
+        "responses": {
+          "200": {
+            "description": "Version, uptime, process and local inference state"
+          }
+        }
+      }
+    },
+    "/api/v1/system/resources": {
+      "get": {
+        "description": "Requires system:read",
+        "responses": {
+          "200": {
+            "description": "Local CPU/RAM/GPU resources"
+          }
+        }
+      }
+    },
+    "/api/v1/system/config": {
+      "get": {
+        "description": "Requires system:read",
+        "responses": {
+          "200": {
+            "description": "Effective non-secret server configuration"
+          }
+        }
+      }
+    },
+    "/api/v1/system/stop": {
+      "post": {
+        "description": "Requires system:manage; graceful stop of this server only",
+        "responses": {
+          "200": {
+            "description": "Shutdown accepted"
+          }
+        }
+      }
     }
   },
   "components": {

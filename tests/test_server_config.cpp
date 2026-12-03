@@ -1,0 +1,100 @@
+#include "alfred/server_config.h"
+#include "alfred/server_security.h"
+#include "alfred/hf_transport.h"
+#include <iostream>
+#include <fstream>
+using namespace alfred;
+static void check(bool ok, const char *what) {
+    if (!ok)
+        throw std::runtime_error(what);
+}
+template <class F> static void rejected(F action) {
+    try {
+        action();
+    } catch (const RequestError &) {
+        return;
+    }
+    throw std::runtime_error("invalid configuration accepted");
+}
+int main(int argc, char **argv) {
+    try {
+        check(argc == 2, "data directory required");
+        const auto root = std::filesystem::absolute(argv[1]) / secure_random_hex(6);
+        std::filesystem::create_directories(root);
+        auto config = default_server_config(root);
+        check(validate_server_config(config) == config, "default schema");
+        for (const auto &patch : std::vector<json>{{{"host", "0.0.0.0"}},
+                                                   {{"port", 0}},
+                                                   {{"port", "8080"}},
+                                                   {{"schema_version", 2}},
+                                                   {{"api_key", "not-a-real-key"}},
+                                                   {{"resources", {{"n_ctx", 0}}}},
+                                                   {{"resources", {{"n_threads", 257}}}},
+                                                   {{"network", {{"offline", "true"}}}},
+                                                   {{"sampling", {{"seed", -1}}}},
+                                                   {{"sampling", {{"repeat_penalty", 0}}}},
+                                                   {{"limits", {{"queue_size", 0}}}},
+                                                   {{"logging", {{"level", "trace"}}}}}) {
+            auto bad = config;
+            bad.merge_patch(patch);
+            rejected([&] { validate_server_config(bad); });
+        }
+        config["port"] = 9081;
+        save_server_config(root / "server.json", config, false);
+        const auto original = sha256_file(root / "server.json");
+        rejected([&] { save_server_config(root / "server.json", config, false); });
+        check(sha256_file(root / "server.json") == original, "refused write changed config");
+        const auto environment = [&](const std::string &key) -> std::optional<std::string> {
+            if (key == "ALFRED_SERVER_DATA_DIR")
+                return root.string();
+            if (key == "ALFRED_SERVER_PORT")
+                return "9082";
+            if (key == "ALFRED_SERVER_OFFLINE")
+                return "false";
+            return {};
+        };
+        auto options = resolve_server_options({"serve", "--port", "9083", "--offline"}, environment);
+        check(options.effective["port"] == 9083 && options.effective["network"]["offline"] == true,
+              "CLI did not override env/file");
+        options = resolve_server_options({"serve"}, environment);
+        check(options.effective["port"] == 9082, "env did not override file");
+        const auto only_root = [&](const std::string &key) -> std::optional<std::string> {
+            if (key == "ALFRED_SERVER_DATA_DIR")
+                return root.string();
+            return {};
+        };
+        options = resolve_server_options({"serve"}, only_root);
+        check(options.effective["port"] == 9081, "file default ignored");
+        for (const auto &args : std::vector<std::vector<std::string>>{{"serve", "--port", "8080junk"},
+                                                                      {"serve", "--port"},
+                                                                      {"serve", "--api-key", "bad"},
+                                                                      {"serve", "surprise"},
+                                                                      {"keys", "inspect"},
+                                                                      {"unknown"}})
+            rejected([&] { resolve_server_options(args, only_root); });
+        config["backend"] = "cpu";
+        check(server_engine_config(config).n_gpu_layers == 0, "CPU uses GPU override");
+        config["sampling"]["seed"] = 0;
+        check(server_engine_config(config).seed == 0, "seed 0 lost in file config");
+        auto offline = make_offline_transport();
+        bool touched = false;
+        rejected([&] {
+            offline->get(
+                "https://huggingface.co/api/models", 0, "",
+                [&](int, const HttpHeaders &) {
+                    touched = true;
+                    return true;
+                },
+                [&](const char *, size_t) {
+                    touched = true;
+                    return true;
+                });
+        });
+        check(!touched, "offline policy reached HTTP callbacks");
+        std::cout << "versioned config, precedence, fail-closed validation and atomic persistence passed\n";
+        return 0;
+    } catch (const std::exception &e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}

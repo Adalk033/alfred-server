@@ -59,6 +59,7 @@ json LocalInferenceService::models() const {
     auto rows = json::array();
     for (const auto &[id, m] : registry_) {
         (void)id;
+        try{if(m.validate)m.validate();}catch(...){continue;}
         rows.push_back(public_model(m));
     }
     return {{"object", "list"}, {"data", rows}};
@@ -68,6 +69,7 @@ json LocalInferenceService::model(const std::string &id) const {
     auto found = registry_.find(id);
     if (found == registry_.end())
         throw RequestError("Model not found", "model", "model_not_found", 404);
+    try{if(found->second.validate)found->second.validate();}catch(...){throw RequestError("Registered model files are unavailable","model","model_unavailable",503);}
     return public_model(found->second);
 }
 LocalInferenceService::Prepared::Prepared(LocalInferenceService &owner,
@@ -77,10 +79,13 @@ LocalInferenceService::Prepared::Prepared(LocalInferenceService &owner,
 ChatResult LocalInferenceService::Prepared::run(const TokenCallback &callback,
                                                 const std::function<bool()> &alive) {
     const auto deadline = started + std::chrono::seconds(service.timeout_seconds);
-    auto active = [&] { return std::chrono::steady_clock::now() < deadline && (!alive || alive()); };
+    auto active = [&] {
+        return !service.stopping_.load() && std::chrono::steady_clock::now() < deadline &&
+               (!alive || alive());
+    };
     if (!active())
         throw RequestError("Request timed out", {}, "request_timeout", 504);
-    auto result = service.engine_.generate_chat(request.chat, callback, nullptr, active);
+    auto result = service.engine_.generate_chat(request.chat, callback, &service.stopping_, active);
     if (std::chrono::steady_clock::now() >= deadline)
         throw RequestError("Request timed out", {}, "request_timeout", 504);
     return result;
@@ -88,6 +93,8 @@ ChatResult LocalInferenceService::Prepared::run(const TokenCallback &callback,
 std::shared_ptr<LocalInferenceService::Prepared>
 LocalInferenceService::prepare(const json &body, const std::string &scope,
                                const std::function<bool()> &alive) {
+    if (stopping_.load())
+        throw RequestError("Server is stopping", {}, "server_stopping", 503);
     // Schema and size validation precede queue admission and model allocation.
     auto request = parse_inference_request(body, defaults, output_limit);
     RegisteredModel model;
@@ -112,6 +119,8 @@ LocalInferenceService::prepare(const json &body, const std::string &scope,
     std::unique_lock<std::timed_mutex> lease(execution_, std::defer_lock);
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(timeout_seconds);
     while (!lease.try_lock_for(std::chrono::milliseconds(20))) {
+        if (stopping_.load())
+            throw RequestError("Server is stopping", {}, "server_stopping", 503);
         if (alive && !alive())
             throw RequestError("Client disconnected", {}, "cancelled", 499);
         if (std::chrono::steady_clock::now() >= deadline)
@@ -120,7 +129,7 @@ LocalInferenceService::prepare(const json &body, const std::string &scope,
     if (model.validate)
         model.validate();
     if (loaded_ != model.id || loaded_revision_ != model.revision) {
-        if (!engine_.load_model(model.config)) {
+        if (!engine_.load_model(model.config, &stopping_)) {
             loaded_.clear();
             throw RequestError("Model could not be loaded", "model", "model_load_failed", 503);
         }

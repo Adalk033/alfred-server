@@ -14,7 +14,12 @@ class ModelManager {
                  std::unique_ptr<HfTransport> transport = {});
     ~ModelManager();
     json import_model(const std::filesystem::path &path, const std::string &id = {},
-                      const json &source = json{{"kind", "LocalFile"}}, bool managed = false);
+                      const json &source = json{{"kind", "LocalFile"}}, bool managed = false,
+                      const std::function<void()> &tick = {});
+    void request_stop() {
+        stopping_.store(true);
+        changed_.notify_all();
+    }
     json models();
     json model(const std::string &admin_id);
     void remove(const std::string &admin_id, bool delete_file);
@@ -37,7 +42,7 @@ class ModelManager {
     std::recursive_mutex mutex_;
     std::condition_variable_any changed_;
     std::jthread worker_;
-    bool stopping_ = false;
+    std::atomic<bool> stopping_{false};
     std::map<std::string, int> actions_;
     void activate(const json &manifest);
     void worker();

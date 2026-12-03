@@ -1,0 +1,36 @@
+#Requires -Version 5.1
+[CmdletBinding()]
+param(
+    [ValidateSet('cuda','cpu')][string]$Backend='cuda',
+    [string]$BuildDirectory,
+    [string]$CudaArchitecture,
+    [string]$VisualStudioRoot='H:\ProgramData\Microsoft\Microsoft_Visual_Studio\18\Community',
+    [switch]$OfflineDependencies,
+    [switch]$Tests
+)
+$ErrorActionPreference='Stop'
+$repo=Split-Path -Parent $PSScriptRoot
+if(-not $BuildDirectory){$BuildDirectory=Join-Path $repo "cmake-build-server-$Backend"}
+$BuildDirectory=[IO.Path]::GetFullPath($BuildDirectory)
+$devShell=Join-Path $VisualStudioRoot 'Common7\Tools\Launch-VsDevShell.ps1'
+if(-not (Test-Path -LiteralPath $devShell)){throw 'Configure VisualStudioRoot for the installed VS toolchain.'}
+& $devShell -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
+$arguments=@('-S',$repo,'-B',$BuildDirectory,'-G','Visual Studio 18 2026','-A','x64',"-DCMAKE_GENERATOR_INSTANCE=$VisualStudioRoot",'-DALFRED_BUILD_LEGACY_BACKEND=OFF')
+if($Backend -eq 'cuda'){
+    $arguments+=@('-T','v145,cuda=13.5','-DALFRED_CUDA=ON')
+    if(-not $CudaArchitecture){
+        $cache=Join-Path $BuildDirectory 'CMakeCache.txt'
+        if(Test-Path -LiteralPath $cache){$match=[regex]::Match((Get-Content -LiteralPath $cache -Raw),'(?m)^ALFRED_CUDA_ARCH:STRING=(.+)\r?$');if($match.Success){$CudaArchitecture=$match.Groups[1].Value.Trim()}}
+    }
+    if(-not $CudaArchitecture){throw 'Specify CudaArchitecture for a fresh CUDA build. The reference RTX 5070 build was validated with 120a.'}
+    $arguments+="-DALFRED_CUDA_ARCH=$CudaArchitecture"
+    $cudaRoot=Join-Path $env:ProgramFiles 'NVIDIA GPU Computing Toolkit\CUDA\v13.5'
+    $env:PATH="$(Join-Path $cudaRoot 'bin\x64');$(Join-Path $cudaRoot 'bin');$env:PATH"
+}else{$arguments+='-DALFRED_CUDA=OFF'}
+if($OfflineDependencies){$arguments+='-DFETCHCONTENT_FULLY_DISCONNECTED=ON'}
+& cmake.exe @arguments
+if($LASTEXITCODE -ne 0){throw "CMake configure failed: $LASTEXITCODE"}
+& cmake.exe --build $BuildDirectory --config Release --parallel 2 -- /nodeReuse:false
+if($LASTEXITCODE -ne 0){throw "Server build failed: $LASTEXITCODE"}
+if($Tests){& ctest.exe --test-dir $BuildDirectory -C Release --output-on-failure;if($LASTEXITCODE -ne 0){throw "Server tests failed: $LASTEXITCODE"}}
+Write-Output (Join-Path $BuildDirectory 'Release\alfred-server.exe')
