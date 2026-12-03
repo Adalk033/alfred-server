@@ -4,6 +4,8 @@
 using namespace alfred;
 static void check(bool ok,const char* message){if(!ok){std::cerr<<message<<'\n';std::exit(1);}}
 int run(){
+    check(parse_server_json("{\"ok\":true}")["ok"]==true,"bounded JSON parser");
+    for(const auto& source:std::vector<std::string>{"{",std::string(80,'[')+"0"+std::string(80,']')}){bool rejected=false;try{parse_server_json(source);}catch(const RequestError&){rejected=true;}check(rejected,"malformed or deeply nested JSON accepted");}
     LLMConfig defaults;const json minimal={{"model","local/test"},{"messages",json::array({{{"role","user"},{"content","Hello"}}})}};
     auto r=parse_inference_request(minimal,defaults,4096);
     check(r.chat.system.empty()&&r.chat.history.empty()&&r.chat.tools.empty(),"hidden client state");

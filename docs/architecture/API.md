@@ -32,6 +32,20 @@ SSE `text/event-stream`: frames `data: {json}\n\n`, delta inicial de role, delta
 
 Errores `{error:{message,type,code,param}}`. HTTP 400 parámetros/contexto, 401 credencial, 403 permisos, 404 modelo/ruta, 413 tamaño, 429 saturación, 503 carga/backend, 504 timeout, 500 fallo de generación. Error no revela paths, prompts ni stack traces. `X-Request-ID` para chat.
 
-## Seguridad de transición
+## Claves y administración (fase 4)
 
-En fase 3 el target provisional escucha exclusivamente loopback con Bearer aleatorio leído de `ALFRED_BOOTSTRAP_TOKEN`; nunca X-Alfred-Token ni token por argumentos. Este bootstrap transitorio se reemplaza en fase 4 por claves persistentes con scopes. No configurar ni exponer un listener remoto con este mecanismo temporal.
+Bearer obligatorio en todas las rutas salvo liveness. El bootstrap temporal de fase 3 fue retirado; `ALFRED_BOOTSTRAP_TOKEN` no autoriza solicitudes. `alfred-server keys bootstrap --data-dir <directorio-absoluto-privado>` crea la primera credencial únicamente si nunca hubo claves. Devuelve secreto una vez: capturar el JSON en memoria y guardarlo mediante el almacén del SO, sin archivos de texto ni logs. Después usar la API con `keys:manage`.
+
+| Método / ruta | Scope |
+|---|---|
+| GET `/api/v1/session` | Clave válida; devuelve sus propios grants e ID. |
+| POST / GET `/api/v1/keys` | keys:manage; crear/listar. Solo POST devuelve secreto nuevo. |
+| GET `/api/v1/keys/{id}` | keys:manage; metadatos sin secreto/verificador. |
+| POST `/api/v1/keys/{id}/rotate` | keys:manage; devuelve nueva clave, revoca anterior atómicamente. |
+| POST `/api/v1/keys/{id}/revoke` | keys:manage; revocación idempotente. |
+
+Crear clave: name (1–128, sin controles), scopes explícitos, allowed_models opcional (`["*"]` significa modelos locales; o IDs exactos), expires_at Unix UTC (0 sin expiración), rpm (default 60), concurrency (default 2) y tokens_per_day (0 sin límite diario). Los dos últimos se aplican en fase 9. Scopes válidos: inference:execute, models:read/download/delete/manage, system:read/manage, keys:manage, usage:read. No hay grants remotos durante la postergación de OpenRouter. GET modelos requiere models:read; inferir requiere inference:execute y permiso al modelo. La lista y recuperación ocultan modelos no autorizados; inferencia denegada devuelve 403 antes de cargar.
+
+Revocación/expiración se aplican en la admisión de nuevas solicitudes. Solicitudes ya admitidas (incluidas en cola) pueden concluir; rotación no agrega periodo de gracia. Una clave no afecta al resto. Se limita RPM por clave incluso en administración; la DB conserva ventanas al reiniciar. CSPRNG BCrypt y SHA-256 del token completo de 256 bits, comparación constante del verificador. No se guardan secretos recuperables. Directorio con DACL protegida (owner/system) en Windows; 0700 en otros sistemas, OpenSSL requerido allí para criptografía. SQLite transaccional/WAL separado de conversaciones. Auditoría guarda IDs, eventos, grants denegados y timestamps; nunca prompt/respuesta/secretos.
+
+Bind solo loopback. Acceso remoto requiere terminador TLS confiable en la misma máquina y certificados validados por cliente; listener interno permanece loopback. No se confía en X-Forwarded-* ni se habilita CORS. No se ha ejecutado prueba remota entre dos hosts. Body máximo 4 MiB y profundidad JSON 64. El backend legacy conserva su propio token de sesión durante la transición; no sirve como bypass del target Server.

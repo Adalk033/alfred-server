@@ -19,4 +19,5 @@ struct InferenceRequest {
     bool include_usage = false;
 };
 InferenceRequest parse_inference_request(const json& body, const LLMConfig& defaults, int output_limit);
+json parse_server_json(const std::string& body);
 }

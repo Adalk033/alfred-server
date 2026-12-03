@@ -1,5 +1,6 @@
 #pragma once
 #include "alfred/inference_request.h"
+#include "alfred/server_store.h"
 #include <httplib.h>
 #include <map>
 #include <chrono>
@@ -39,5 +40,6 @@ private:
 };
 json inference_error(const RequestError& error);
 json completion_result(const ChatResult& result,const InferenceRequest& request,const std::string& id,int64_t created);
-void register_inference_endpoints(httplib::Server& http,LocalInferenceService& service);
+using Authorizer=std::function<Principal(const httplib::Request&,const std::string&)>;
+void register_inference_endpoints(httplib::Server& http,LocalInferenceService& service,const Authorizer& authorize);
 }

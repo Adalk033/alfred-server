@@ -72,15 +72,17 @@ json completion_result(const ChatResult& result,const InferenceRequest& request,
     if(!result.tool_calls.empty()){message["tool_calls"]=tool_calls(result,request,id);if(result.inference.text.empty())message["content"]=nullptr;}
     return {{"id",id},{"object","chat.completion"},{"created",created},{"model",request.model},{"choices",json::array({{{"index",0},{"message",message},{"finish_reason",finish_reason(result)},{"logprobs",nullptr}}})},{"usage",usage(result)}};
 }
-void register_inference_endpoints(httplib::Server& http,LocalInferenceService& service){
+void register_inference_endpoints(httplib::Server& http,LocalInferenceService& service,const Authorizer& authorize){
     auto safe=[](auto handler){return [handler](const httplib::Request& req,httplib::Response& res){try{handler(req,res);}catch(const RequestError& error){res.status=error.status;res.set_content(inference_error(error).dump(),"application/json");}catch(...){res.status=500;res.set_content(inference_error(RequestError("Internal server error",{},"internal_error",500)).dump(),"application/json");}};};
-    http.Get("/v1/models",safe([&service](const httplib::Request&,httplib::Response& res){res.set_content(service.models().dump(),"application/json");}));
-    http.Get(R"(/v1/models/(.+))",safe([&service](const httplib::Request& req,httplib::Response& res){res.set_content(service.model(req.matches[1]).dump(),"application/json");}));
-    http.Post("/v1/chat/completions",safe([&service](const httplib::Request& req,httplib::Response& res){
+    http.Get("/v1/models",safe([&service,authorize](const httplib::Request& req,httplib::Response& res){auto principal=authorize(req,"models:read");auto result=service.models();auto rows=json::array();for(const auto& model:result["data"])if(principal.allows(model["id"].get<std::string>()))rows.push_back(model);result["data"]=rows;res.set_content(result.dump(),"application/json");}));
+    http.Get(R"(/v1/models/(.+))",safe([&service,authorize](const httplib::Request& req,httplib::Response& res){auto principal=authorize(req,"models:read");const auto id=req.matches[1].str();if(!principal.allows(id))throw RequestError("Model not found","model","model_not_found",404);res.set_content(service.model(id).dump(),"application/json");}));
+    http.Post("/v1/chat/completions",safe([&service,authorize](const httplib::Request& req,httplib::Response& res){
+        auto principal=authorize(req,"inference:execute");
         if(req.body.size()>4*1024*1024)throw RequestError("Request body too large",{},"payload_too_large",413);
-        const auto body=json::parse(req.body,nullptr,false);if(body.is_discarded())throw RequestError("Invalid JSON","body");
+        const auto body=parse_server_json(req.body);
         const auto id=request_id();const int64_t created=static_cast<int64_t>(std::time(nullptr));res.set_header("X-Request-ID",id);
-        auto prepared=service.prepare(body,"bootstrap",[&req]{return !req.is_connection_closed();});
+        if(body.is_object()&&body.contains("model")&&body["model"].is_string()&&!principal.allows(body["model"].get<std::string>()))throw RequestError("Model is not permitted for this key","model","model_not_allowed",403);
+        auto prepared=service.prepare(body,principal.id,[&req]{return !req.is_connection_closed();});
         if(!prepared->request.stream){auto result=prepared->run({},[&req]{return !req.is_connection_closed();});res.set_content(completion_result(result,prepared->request,id,created).dump(),"application/json");return;}
         res.set_header("Cache-Control","no-cache");res.set_header("X-Accel-Buffering","no");
         res.set_chunked_content_provider("text/event-stream",[prepared,id,created](size_t,httplib::DataSink& sink){

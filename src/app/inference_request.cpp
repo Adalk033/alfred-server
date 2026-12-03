@@ -4,6 +4,11 @@
 #include <set>
 
 namespace alfred {
+json parse_server_json(const std::string& body){
+    if(body.size()>4*1024*1024)throw RequestError("Request body too large",{},"payload_too_large",413);
+    auto result=json::parse(body,[](int depth,json::parse_event_t,json&){if(depth>64)throw RequestError("JSON nesting limit exceeded","body");return true;},false);
+    if(result.is_discarded())throw RequestError("Invalid JSON","body");return result;
+}
 namespace {
 void require(bool ok, const std::string& name, const char* message = "Invalid or unsupported value") {
     if (!ok) throw RequestError(message, name);

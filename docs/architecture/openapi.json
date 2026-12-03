@@ -4,6 +4,11 @@
   "servers": [{"url": "http://127.0.0.1:8080"}],
   "security": [{"bearerAuth": []}],
   "paths": {
+    "/api/v1/session": {"get": {"responses": {"200": {"description": "Current key ID, scopes and authorized model IDs; no secret"}}}},
+    "/api/v1/keys": {"get": {"description": "Requires keys:manage", "responses": {"200": {"description": "Key metadata only"}}}, "post": {"description": "Requires keys:manage; explicit name/scopes, optional allowed_models/expiry/limits", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["name", "scopes"]}}}}, "responses": {"201": {"description": "New key secret returned exactly once"}}}},
+    "/api/v1/keys/{id}": {"parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "string", "pattern": "^[a-f0-9]{16}$"}}], "get": {"description": "Requires keys:manage", "responses": {"200": {"description": "Key metadata only"}, "404": {"$ref": "#/components/responses/Error"}}}},
+    "/api/v1/keys/{id}/rotate": {"parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "string", "pattern": "^[a-f0-9]{16}$"}}], "post": {"description": "Requires keys:manage", "responses": {"200": {"description": "New secret once; old key atomically revoked"}}}},
+    "/api/v1/keys/{id}/revoke": {"parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "string", "pattern": "^[a-f0-9]{16}$"}}], "post": {"description": "Requires keys:manage", "responses": {"200": {"description": "Revoked; repeat calls are idempotent"}}}},
     "/health": {"get": {"security": [], "responses": {"200": {"description": "Public liveness only"}}}},
     "/ready": {"get": {"responses": {"200": {"description": "Ready to accept work, including when no model is loaded"}}}},
     "/v1/models": {"get": {"responses": {"200": {"description": "Authorized registered models", "content": {"application/json": {"schema": {"type": "object", "required": ["object", "data"], "properties": {"object": {"const": "list"}, "data": {"type": "array", "items": {"$ref": "#/components/schemas/Model"}}}}}}}}}},

@@ -8,8 +8,8 @@ La instrucción posterior del usuario aplaza **todo OpenRouter** hasta terminar 
 | 1 Auditoría y baseline | PASS | Build CUDA exit 0; CTest 7/7; CLI 117 PASS / 3 SKIP; 36 corridas reales y limitaciones en `docs/architecture/BENCHMARKS.md`. |
 | 2 Motor neutral | PASS | Build CUDA exit 0; CTest 8/8. `test_engine_contract` exit 0 en ambos GGUF: seed 0, restauración, scopes KV, exceso de contexto y cancelación. |
 | 3 API /v1 | PASS | Build headless exit 0; SDK oficial 3.63.0: 13/13 PASS incluyendo ambos GGUF, tools SSE/continuación y desconexión. Legacy smoke PASS. |
-| 4 Autenticación | IN_PROGRESS | Sustituir bootstrap temporal por claves persistentes con scopes, expiración/revocación y verificador seguro. |
-| 5 Model Manager | NOT_STARTED | Registro en sitio, HF y jobs persistentes. |
+| 4 Autenticación | PASS | Build exit 0; CTest 9/9; seguridad HTTP 13/13; SDK con claves persistentes 13/13. ACL, hash, rotación, expiración y RPM verificados. |
+| 5 Model Manager | IN_PROGRESS | Registro en sitio, HF y jobs persistentes. |
 | 6 Consola headless | NOT_STARTED | Binario independiente, configuración y bootstrap. |
 | 7 Providers locales | NOT_STARTED | LocalProvider; cero routing remoto. |
 | 8 OpenRouter | DEFERRED | Aplazado por instrucción del usuario. |

@@ -232,8 +232,16 @@ set(ALFRED_SOURCES
 
 add_executable(alfred src/main.cpp ${ALFRED_SOURCES})
 
-add_executable(alfred-server src/server/main.cpp src/server/inference_service.cpp)
-target_link_libraries(alfred-server PRIVATE alfred_engine httplib::httplib)
+add_library(alfred_server_store STATIC src/server/security.cpp src/server/store.cpp)
+target_include_directories(alfred_server_store PUBLIC ${CMAKE_SOURCE_DIR}/include)
+target_link_libraries(alfred_server_store PUBLIC SQLiteCpp nlohmann_json::nlohmann_json)
+if(WIN32)
+    target_link_libraries(alfred_server_store PUBLIC bcrypt advapi32)
+elseif(OpenSSL_FOUND)
+    target_link_libraries(alfred_server_store PUBLIC OpenSSL::Crypto)
+endif()
+add_executable(alfred-server src/server/main.cpp src/server/inference_service.cpp src/server/admin_api.cpp)
+target_link_libraries(alfred-server PRIVATE alfred_engine alfred_server_store httplib::httplib)
 target_compile_definitions(alfred-server PRIVATE ALFRED_VERSION="${PROJECT_VERSION}" ALFRED_CUDA_ENABLED=$<BOOL:${ALFRED_CUDA}>)
 if(MSVC)
     target_compile_options(alfred-server PRIVATE /W4 /permissive- /utf-8)
@@ -315,6 +323,9 @@ install(TARGETS alfred
 
 option(ALFRED_BUILD_TESTS "Compilar tests unitarios ligeros" ON)
 if(ALFRED_BUILD_TESTS)
+    add_executable(test_server_security tests/test_server_security.cpp)
+    target_link_libraries(test_server_security PRIVATE alfred_server_store)
+    add_test(NAME server_security COMMAND test_server_security ${CMAKE_CURRENT_BINARY_DIR}/test-server-security)
     add_executable(test_engine_contract tests/test_engine_contract.cpp)
     target_link_libraries(test_engine_contract PRIVATE alfred_engine)
     add_executable(test_inference_request tests/test_inference_request.cpp src/app/inference_request.cpp)

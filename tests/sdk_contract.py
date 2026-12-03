@@ -6,6 +6,7 @@ import socket
 import subprocess
 import sys
 import time
+import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -15,16 +16,17 @@ import openai
 backend = Path(sys.argv[1]).resolve()
 models_dir = Path(os.environ['APPDATA']) / 'Alfred' / 'models'
 evidence = Path(sys.argv[2]).resolve()
-token = secrets.token_hex(32)
+data_dir = tempfile.mkdtemp(prefix='alfred-sdk-contract-')
+env = dict(os.environ)
+env['PATH'] = 'C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.5/bin/x64;' + env['PATH']
+token = json.loads(subprocess.check_output([str(backend), 'keys', 'bootstrap', '--data-dir', data_dir], text=True, env=env))['key']
 with socket.socket() as listener:
     listener.bind(('127.0.0.1', 0))
     port = listener.getsockname()[1]
 base = f'http://127.0.0.1:{port}'
-env = dict(os.environ, ALFRED_BOOTSTRAP_TOKEN=token)
-env['PATH'] = 'C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.5/bin/x64;' + env['PATH']
 names = {'local/inkling-2-mini-ud-iq1-s': 'Inkling-2-Mini-UD-IQ1_S.gguf',
          'local/qwen3.5-9b-q5-k-m': 'Qwen3.5-9B-Q5_K_M.gguf'}
-args = [str(backend), 'serve', '--port', str(port), '--backend', 'cuda']
+args = [str(backend), 'serve', '--data-dir', data_dir, '--port', str(port), '--backend', 'cuda']
 for model_id, name in names.items():
     args.extend(['--model', model_id + '=' + str(models_dir / name)])
 report = {'sdk_version': openai.__version__, 'cases': [], 'started_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
