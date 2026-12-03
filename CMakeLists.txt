@@ -198,21 +198,29 @@ endif()
 # ============================================================================
 # Ejecutable principal: Alfred
 # ============================================================================
+add_library(alfred_engine STATIC
+    src/app/llm_engine.cpp src/app/chat_inference.cpp src/app/tool_protocol.cpp
+    src/app/string_utils.cpp src/app/logger.cpp src/app/inference_request.cpp
+)
+target_include_directories(alfred_engine PUBLIC ${CMAKE_SOURCE_DIR}/include)
+target_link_libraries(alfred_engine PUBLIC llama llama-common nlohmann_json::nlohmann_json spdlog::spdlog)
+if(OpenSSL_FOUND)
+    target_link_libraries(alfred_engine PUBLIC OpenSSL::Crypto)
+endif()
+if(MSVC)
+    target_compile_options(alfred_engine PRIVATE /W4 /permissive- /utf-8)
+endif()
+
 set(ALFRED_SOURCES
     src/app/config.cpp
     src/app/inference_config_validation.cpp
     src/app/paths.cpp
-    src/app/string_utils.cpp
-    src/app/logger.cpp
     src/app/gpu_manager.cpp
     src/app/model_fit.cpp
     src/app/encryption.cpp
     src/app/db_manager.cpp
     src/app/database_backup.cpp
-    src/app/llm_engine.cpp
-    src/app/chat_inference.cpp
     src/app/model_lifecycle.cpp
-    src/app/tool_protocol.cpp
     src/app/alfred_core.cpp
     src/app/conversation_manager.cpp
     src/app/token_accountant.cpp
@@ -223,6 +231,16 @@ set(ALFRED_SOURCES
 )
 
 add_executable(alfred src/main.cpp ${ALFRED_SOURCES})
+
+add_executable(alfred-server src/server/main.cpp src/server/inference_service.cpp)
+target_link_libraries(alfred-server PRIVATE alfred_engine httplib::httplib)
+target_compile_definitions(alfred-server PRIVATE ALFRED_VERSION="${PROJECT_VERSION}" ALFRED_CUDA_ENABLED=$<BOOL:${ALFRED_CUDA}>)
+if(MSVC)
+    target_compile_options(alfred-server PRIVATE /W4 /permissive- /utf-8)
+    if(ALFRED_CUDA)
+        target_link_options(alfred-server PRIVATE /NODEFAULTLIB:LIBCMT)
+    endif()
+endif()
 
 target_include_directories(alfred PRIVATE
     ${CMAKE_SOURCE_DIR}/include
@@ -244,6 +262,7 @@ else()
 endif()
 
 target_link_libraries(alfred PRIVATE
+    alfred_engine
     llama
     llama-common
     httplib::httplib
@@ -296,6 +315,12 @@ install(TARGETS alfred
 
 option(ALFRED_BUILD_TESTS "Compilar tests unitarios ligeros" ON)
 if(ALFRED_BUILD_TESTS)
+    add_executable(test_engine_contract tests/test_engine_contract.cpp)
+    target_link_libraries(test_engine_contract PRIVATE alfred_engine)
+    add_executable(test_inference_request tests/test_inference_request.cpp src/app/inference_request.cpp)
+    target_include_directories(test_inference_request PRIVATE ${CMAKE_SOURCE_DIR}/include)
+    target_link_libraries(test_inference_request PRIVATE nlohmann_json::nlohmann_json)
+    add_test(NAME inference_request COMMAND test_inference_request)
     add_executable(test_chat_templates tests/test_chat_templates.cpp)
     target_link_libraries(test_chat_templates PRIVATE llama-common)
     add_test(NAME chat_templates COMMAND test_chat_templates "${llama_cpp_SOURCE_DIR}/models/templates")

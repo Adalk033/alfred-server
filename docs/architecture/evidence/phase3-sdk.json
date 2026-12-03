@@ -1,0 +1,193 @@
+{
+  "sdk_version": "3.63.0",
+  "cases": [
+    {
+      "case": "unauthorized",
+      "status": "PASS",
+      "detail": {
+        "status": 401,
+        "code": "invalid_api_key"
+      },
+      "elapsed_ms": 54.87669998547062
+    },
+    {
+      "case": "models-with-slashes",
+      "status": "PASS",
+      "detail": [
+        "local/inkling-2-mini-ud-iq1-s",
+        "local/qwen3.5-9b-q5-k-m"
+      ],
+      "elapsed_ms": 3.2250999938696623
+    },
+    {
+      "case": "local/inkling-2-mini-ud-iq1-s-json",
+      "status": "PASS",
+      "detail": {
+        "id": "chatcmpl-3681022361-1",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "ready",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": null,
+              "reasoning_content": "The user asks: \"Reply with one word: ready.\" Need answer exactly one word? They say reply with one word: ready. So final should be \"ready\" likely lowercase. Ensure no extra words. Final only one word."
+            }
+          }
+        ],
+        "created": 1796280284,
+        "model": "local/inkling-2-mini-ud-iq1-s",
+        "object": "chat.completion",
+        "metadata": null,
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 56,
+          "prompt_tokens": 20,
+          "total_tokens": 76,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        }
+      },
+      "elapsed_ms": 5371.623900020495
+    },
+    {
+      "case": "local/inkling-2-mini-ud-iq1-s-sse-utf8",
+      "status": "PASS",
+      "detail": {
+        "content": "¡Hola! ¿Cómo estás?",
+        "usage": {
+          "completion_tokens": 66,
+          "prompt_tokens": 29,
+          "total_tokens": 95,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "chunks": 7
+      },
+      "elapsed_ms": 1126.9363000174053
+    },
+    {
+      "case": "local/qwen3.5-9b-q5-k-m-json",
+      "status": "PASS",
+      "detail": {
+        "id": "chatcmpl-3681022361-3",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "ready",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": null
+            }
+          }
+        ],
+        "created": 1796280290,
+        "model": "local/qwen3.5-9b-q5-k-m",
+        "object": "chat.completion",
+        "metadata": null,
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 1,
+          "prompt_tokens": 19,
+          "total_tokens": 20,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        }
+      },
+      "elapsed_ms": 4179.251599998679
+    },
+    {
+      "case": "local/qwen3.5-9b-q5-k-m-sse-utf8",
+      "status": "PASS",
+      "detail": {
+        "content": "¡Hola! ¿Cómo estás?",
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 29,
+          "total_tokens": 36,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "chunks": 6
+      },
+      "elapsed_ms": 119.65259996941313
+    },
+    {
+      "case": "unknown-model",
+      "status": "PASS",
+      "detail": {
+        "status": 404,
+        "code": "model_not_found"
+      },
+      "elapsed_ms": 24.885499966330826
+    },
+    {
+      "case": "unsupported-parameter",
+      "status": "PASS",
+      "detail": {
+        "status": 400,
+        "code": "invalid_request"
+      },
+      "elapsed_ms": 15.74070000788197
+    },
+    {
+      "case": "context-overflow",
+      "status": "PASS",
+      "detail": {
+        "status": 400,
+        "code": "context_length_exceeded"
+      },
+      "elapsed_ms": 11.190999997779727
+    },
+    {
+      "case": "max-tokens-alias-conflict",
+      "status": "PASS",
+      "detail": {
+        "status": 400,
+        "code": "invalid_request"
+      },
+      "elapsed_ms": 1.3514000456780195
+    }
+  ],
+  "started_utc": "2026-12-03T06:44:42Z"
+}

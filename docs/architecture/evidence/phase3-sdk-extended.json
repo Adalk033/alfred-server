@@ -1,0 +1,219 @@
+{
+  "sdk_version": "3.63.0",
+  "cases": [
+    {
+      "case": "unauthorized",
+      "status": "PASS",
+      "detail": {
+        "status": 401,
+        "code": "invalid_api_key"
+      },
+      "elapsed_ms": 64.91399998776615
+    },
+    {
+      "case": "models-with-slashes",
+      "status": "PASS",
+      "detail": [
+        "local/inkling-2-mini-ud-iq1-s",
+        "local/qwen3.5-9b-q5-k-m"
+      ],
+      "elapsed_ms": 16.9465999933891
+    },
+    {
+      "case": "local/inkling-2-mini-ud-iq1-s-json",
+      "status": "PASS",
+      "detail": {
+        "id": "chatcmpl-1114074680-1",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "ready",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": null,
+              "reasoning_content": "The user asks: \"Reply with one word: ready.\" Need answer exactly one word? They say reply with one word: ready. So final should be \"ready\" likely lowercase. Ensure no extra words. Final only one word."
+            }
+          }
+        ],
+        "created": 1796280391,
+        "model": "local/inkling-2-mini-ud-iq1-s",
+        "object": "chat.completion",
+        "metadata": null,
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 56,
+          "prompt_tokens": 20,
+          "total_tokens": 76,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        }
+      },
+      "elapsed_ms": 4794.477200019173
+    },
+    {
+      "case": "local/inkling-2-mini-ud-iq1-s-sse-utf8",
+      "status": "PASS",
+      "detail": {
+        "content": "¡Hola! ¿Cómo estás?",
+        "usage": {
+          "completion_tokens": 66,
+          "prompt_tokens": 29,
+          "total_tokens": 95,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "chunks": 7
+      },
+      "elapsed_ms": 1083.445299998857
+    },
+    {
+      "case": "local/inkling-2-mini-ud-iq1-s-tools-stream-continuation",
+      "status": "PASS",
+      "detail": {
+        "call_name": "local_clock",
+        "continuation": "Current local time: 14:00."
+      },
+      "elapsed_ms": 2212.466700002551
+    },
+    {
+      "case": "local/qwen3.5-9b-q5-k-m-json",
+      "status": "PASS",
+      "detail": {
+        "id": "chatcmpl-1114074680-5",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "ready",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": null
+            }
+          }
+        ],
+        "created": 1796280399,
+        "model": "local/qwen3.5-9b-q5-k-m",
+        "object": "chat.completion",
+        "metadata": null,
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 1,
+          "prompt_tokens": 19,
+          "total_tokens": 20,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        }
+      },
+      "elapsed_ms": 3569.5198999601416
+    },
+    {
+      "case": "local/qwen3.5-9b-q5-k-m-sse-utf8",
+      "status": "PASS",
+      "detail": {
+        "content": "¡Hola! ¿Cómo estás?",
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 29,
+          "total_tokens": 36,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "chunks": 6
+      },
+      "elapsed_ms": 115.57279998669401
+    },
+    {
+      "case": "local/qwen3.5-9b-q5-k-m-tools-stream-continuation",
+      "status": "PASS",
+      "detail": {
+        "call_name": "local_clock",
+        "continuation": "The current local time is **14:00** (2:00 PM)."
+      },
+      "elapsed_ms": 548.8978999783285
+    },
+    {
+      "case": "unknown-model",
+      "status": "PASS",
+      "detail": {
+        "status": 404,
+        "code": "model_not_found"
+      },
+      "elapsed_ms": 1.2659999774768949
+    },
+    {
+      "case": "unsupported-parameter",
+      "status": "PASS",
+      "detail": {
+        "status": 400,
+        "code": "invalid_request"
+      },
+      "elapsed_ms": 12.934900005348027
+    },
+    {
+      "case": "context-overflow",
+      "status": "PASS",
+      "detail": {
+        "status": 400,
+        "code": "context_length_exceeded"
+      },
+      "elapsed_ms": 24.57860001595691
+    },
+    {
+      "case": "max-tokens-alias-conflict",
+      "status": "PASS",
+      "detail": {
+        "status": 400,
+        "code": "invalid_request"
+      },
+      "elapsed_ms": 21.68299996992573
+    },
+    {
+      "case": "disconnect-releases-engine",
+      "status": "PASS",
+      "detail": {
+        "next_request_seconds": 0.05158640001900494
+      },
+      "elapsed_ms": 66.94619997870177
+    }
+  ],
+  "started_utc": "2026-12-03T06:46:29Z"
+}

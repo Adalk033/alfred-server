@@ -1,0 +1,32 @@
+# Migración arquitectónica de Alfred
+
+Autorizada el 2026-12-03. Fuente: `C:/Users/adal_/Downloads/ALFRED_ARCHITECTURE_ROADMAP.md`.
+La instrucción posterior del usuario aplaza **todo OpenRouter** hasta terminar el trabajo local de fases 1–11. Fase 8, catálogo remoto, credenciales upstream, mocks y pruebas reales: DEFERRED. No se habilita fallback remoto.
+
+| Fase | Estado | Evidencia / siguiente paso |
+|---|---|---|
+| 1 Auditoría y baseline | PASS | Build CUDA exit 0; CTest 7/7; CLI 117 PASS / 3 SKIP; 36 corridas reales y limitaciones en `docs/architecture/BENCHMARKS.md`. |
+| 2 Motor neutral | PASS | Build CUDA exit 0; CTest 8/8. `test_engine_contract` exit 0 en ambos GGUF: seed 0, restauración, scopes KV, exceso de contexto y cancelación. |
+| 3 API /v1 | PASS | Build headless exit 0; SDK oficial 3.63.0: 13/13 PASS incluyendo ambos GGUF, tools SSE/continuación y desconexión. Legacy smoke PASS. |
+| 4 Autenticación | IN_PROGRESS | Sustituir bootstrap temporal por claves persistentes con scopes, expiración/revocación y verificador seguro. |
+| 5 Model Manager | NOT_STARTED | Registro en sitio, HF y jobs persistentes. |
+| 6 Consola headless | NOT_STARTED | Binario independiente, configuración y bootstrap. |
+| 7 Providers locales | NOT_STARTED | LocalProvider; cero routing remoto. |
+| 8 OpenRouter | DEFERRED | Aplazado por instrucción del usuario. |
+| 9 Uso/cuotas locales | NOT_STARTED | Contabilidad real y reservas atómicas. |
+| 10 Extracción | NOT_STARTED | Destinos existen y tienen Git sin commits; original se conserva. |
+| 11 Clientes/regresión | NOT_STARTED | Desktop .NET 11, CLI, SDK externo y benchmarks. |
+
+## Protección de trabajo previo
+
+- Original `3d0275a`; CLI `6940287`. Estados iniciales guardados en `docs/architecture/evidence/` de cada repositorio.
+- Original: informes y evidencia sin seguimiento. CLI: dos documentos modificados y reportes/docs sin seguimiento. No se descartan ni se incluyen automáticamente en commits nuevos.
+- Binario inicial y PDFium preservados en `out/architecture-baseline/` (ignorado por Git).
+- No se alteran modelos, conversaciones, configuración ni credenciales del perfil real. Pruebas con `ALFRED_DATA_DIR` aislado.
+
+## Limitaciones observadas
+
+- Consultas CIM de CPU/RAM denegadas; usar APIs de sistema alternativas y registrar la diferencia.
+- Build CUDA inicial y reintento sandbox detenidos tras no producir progreso. Fuera del sandbox, Developer PowerShell con `/nodeReuse:false`: exit 0. Aviso MSBuild de dependencias de módulos en tercero llama.cpp conservado en log.
+- Skips CLI: dos pruebas Docker requieren `ALFRED_TEST_DOCKER_IMAGE`; prueba de junctions requiere permiso de creación de enlaces. No equivalen a PASS.
+- No hay segundo host/TLS de pruebas identificado. Validación remota real pendiente, no se sustituye por localhost.

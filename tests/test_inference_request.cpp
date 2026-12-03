@@ -1,0 +1,24 @@
+#include "alfred/inference_request.h"
+#include <iostream>
+#include <cstdlib>
+using namespace alfred;
+static void check(bool ok,const char* message){if(!ok){std::cerr<<message<<'\n';std::exit(1);}}
+int run(){
+    LLMConfig defaults;const json minimal={{"model","local/test"},{"messages",json::array({{{"role","user"},{"content","Hello"}}})}};
+    auto r=parse_inference_request(minimal,defaults,4096);
+    check(r.chat.system.empty()&&r.chat.history.empty()&&r.chat.tools.empty(),"hidden client state");
+    check(!r.chat.truncate_history&&r.chat.enforce_output_reserve,"overflow must be explicit");
+    auto body=minimal;body["seed"]=0;body["temperature"]=0;body["top_k"]=0;body["top_p"]=0;body["min_p"]=0;body["max_completion_tokens"]=1;
+    r=parse_inference_request(body,defaults,4096);check(r.sampling.seed==0&&r.sampling.temperature==0&&r.sampling.top_p==0&&r.sampling.max_tokens==1,"zero lost");
+    check(defaults.temperature==0.7f&&defaults.seed==-1,"mutated defaults");
+    for(const auto& patch:std::vector<json>{ {{"seed",-1}},{{"seed",uint64_t(-1)}},{{"seed",1.5}},{{"max_tokens",0}},{{"max_completion_tokens",4097}},{{"temperature",3}},{{"temperature",true}},{{"top_p","1"}},{{"n",2}},{{"stream",1}},{{"stop",""}},{{"stop",json::array({"a","b","c","d","e"})}},{{"response_format",{{"type","json_object"}}}},{{"messages",json::array()}},{{"stream_options",{{"include_usage",true}}}},{{"tool_choice","required"}},{{"messages",json::array({{{"role","tool"},{"content","x"},{"tool_call_id","missing"}}})}} }) {
+        auto invalid=minimal;invalid.update(patch);bool rejected=false;try{(void)parse_inference_request(invalid,defaults,4096);}catch(const RequestError&){rejected=true;}check(rejected,patch.dump().c_str());
+    }
+    body=minimal;body["max_tokens"]=32;body["max_completion_tokens"]=32;bool rejected=false;try{(void)parse_inference_request(body,defaults,4096);}catch(const RequestError&){rejected=true;}check(rejected,"ambiguous token limits");
+    body=minimal;body["temperature"]=nullptr;r=parse_inference_request(body,defaults,4096);check(r.sampling.temperature==defaults.temperature,"nullable default");
+    body=minimal;body["messages"].insert(body["messages"].begin(),json{{"role","system"},{"content","Speak Spanish"}});r=parse_inference_request(body,defaults,4096);check(r.chat.turn[0].content=="Speak Spanish","system prompt changed");
+    body=minimal;body["tools"]=json::array({{{"type","function"},{"function",{{"name","clock"},{"parameters",{{"type","object"}}}}}}});body["tool_choice"]="none";r=parse_inference_request(body,defaults,4096);check(r.chat.tools.empty(),"tool_choice none");
+    std::cout<<"inference request contract passed\n";
+    return 0;
+}
+int main(){try{return run();}catch(const RequestError& error){std::cerr<<error.param<<": "<<error.what()<<'\n';return 1;}catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

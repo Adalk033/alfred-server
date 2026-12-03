@@ -104,6 +104,7 @@ void LLMEngine::cleanup() {
         model_ = nullptr;
     }
     last_tokens_.clear();
+    last_cache_scope_.clear();
     chat_template_.reset();
 }
 

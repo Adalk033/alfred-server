@@ -1,0 +1,22 @@
+#pragma once
+#include "alfred/llm_engine.h"
+#include <stdexcept>
+
+namespace alfred {
+class RequestError : public std::runtime_error {
+public:
+    int status;
+    std::string code;
+    std::string param;
+    RequestError(std::string message, std::string parameter = {}, std::string error_code = "invalid_request", int http = 400)
+        : std::runtime_error(std::move(message)), status(http), code(std::move(error_code)), param(std::move(parameter)) {}
+};
+struct InferenceRequest {
+    std::string model;
+    ChatRequest chat;
+    LLMConfig sampling;
+    bool stream = false;
+    bool include_usage = false;
+};
+InferenceRequest parse_inference_request(const json& body, const LLMConfig& defaults, int output_limit);
+}

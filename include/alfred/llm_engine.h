@@ -152,6 +152,13 @@ struct ChatRequest {
     std::vector<ToolSpec> tools;
     bool thinking_enabled = false;
     bool enforce_output_reserve = false;
+    bool truncate_history = true; // legacy adapter only; public inference rejects overflow
+    bool trim_output = true;
+    bool parallel_tool_calls = true;
+    json tool_choice = "auto";
+    std::vector<std::string> stops;
+    std::string cache_scope = "legacy";
+    std::optional<LLMConfig> sampling; // ephemeral, restored under engine lock
 };
 
 struct ChatResult {
@@ -235,6 +242,7 @@ private:
 
     // Prefix caching: tokens de la ultima generacion para detectar prefijo comun
     std::vector<int32_t> last_tokens_;
+    std::string last_cache_scope_;
 
     // Tokenizar texto
     std::vector<int32_t> tokenize(const std::string& text, bool add_bos = true,

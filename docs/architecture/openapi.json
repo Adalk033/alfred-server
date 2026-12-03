@@ -1,0 +1,34 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Alfred local inference API", "version": "1.0.0", "description": "Implemented Chat Completions subset. See API.md for limits, null/default semantics and local extensions."},
+  "servers": [{"url": "http://127.0.0.1:8080"}],
+  "security": [{"bearerAuth": []}],
+  "paths": {
+    "/health": {"get": {"security": [], "responses": {"200": {"description": "Public liveness only"}}}},
+    "/ready": {"get": {"responses": {"200": {"description": "Ready to accept work, including when no model is loaded"}}}},
+    "/v1/models": {"get": {"responses": {"200": {"description": "Authorized registered models", "content": {"application/json": {"schema": {"type": "object", "required": ["object", "data"], "properties": {"object": {"const": "list"}, "data": {"type": "array", "items": {"$ref": "#/components/schemas/Model"}}}}}}}}}},
+    "/v1/models/{model}": {"get": {"parameters": [{"in": "path", "name": "model", "required": true, "description": "Complete model ID; slashes are registry ID characters, not filesystem paths.", "schema": {"type": "string"}}], "responses": {"200": {"description": "Public model", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Model"}}}}, "404": {"$ref": "#/components/responses/Error"}}}},
+    "/v1/chat/completions": {"post": {"requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ChatRequest"}}}}, "responses": {"200": {"description": "Completion JSON, or SSE chat.completion.chunk events followed by [DONE] on success", "content": {"application/json": {"schema": {"type": "object", "required": ["id", "object", "created", "model", "choices", "usage"]}}, "text/event-stream": {"schema": {"type": "string"}}}}, "400": {"$ref": "#/components/responses/Error"}, "401": {"$ref": "#/components/responses/Error"}, "403": {"$ref": "#/components/responses/Error"}, "404": {"$ref": "#/components/responses/Error"}, "413": {"$ref": "#/components/responses/Error"}, "429": {"$ref": "#/components/responses/Error"}, "500": {"$ref": "#/components/responses/Error"}, "503": {"$ref": "#/components/responses/Error"}, "504": {"$ref": "#/components/responses/Error"}}}}
+  },
+  "components": {
+    "securitySchemes": {"bearerAuth": {"type": "http", "scheme": "bearer"}},
+    "responses": {"Error": {"description": "Structured error; no private paths or traces", "content": {"application/json": {"schema": {"type": "object", "required": ["error"], "properties": {"error": {"type": "object", "required": ["message", "type", "code", "param"]}}}}}}},
+    "schemas": {
+      "Model": {"type": "object", "required": ["id", "object", "created", "owned_by"], "properties": {"id": {"type": "string"}, "object": {"const": "model"}, "created": {"type": "integer"}, "owned_by": {"const": "local"}, "alfred": {"type": "object", "description": "Local extension: provider and verified capabilities"}}},
+      "ChatRequest": {
+        "type": "object", "required": ["model", "messages"], "additionalProperties": false,
+        "properties": {
+          "model": {"type": "string", "minLength": 1, "maxLength": 256},
+          "messages": {"type": "array", "minItems": 1, "maxItems": 2048, "items": {"type": "object", "required": ["role"], "additionalProperties": false, "properties": {"role": {"enum": ["system", "developer", "user", "assistant", "tool"]}, "content": {"type": ["string", "null"]}, "tool_call_id": {"type": "string"}, "name": {"type": "string"}, "tool_calls": {"type": "array"}}}},
+          "temperature": {"type": ["number", "null"], "minimum": 0, "maximum": 2}, "top_p": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+          "seed": {"type": ["integer", "null"], "minimum": 0, "maximum": 2147483647},
+          "max_completion_tokens": {"type": ["integer", "null"], "minimum": 1}, "max_tokens": {"type": ["integer", "null"], "minimum": 1, "description": "Alias; conflicts with max_completion_tokens"},
+          "stream": {"type": ["boolean", "null"]}, "stream_options": {"type": ["object", "null"], "properties": {"include_usage": {"type": "boolean"}}, "additionalProperties": false},
+          "stop": {"oneOf": [{"type": "null"}, {"type": "string", "minLength": 1, "maxLength": 256}, {"type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "string", "minLength": 1, "maxLength": 256}}]},
+          "tools": {"type": ["array", "null"], "maxItems": 128}, "tool_choice": {"type": ["string", "object", "null"]}, "parallel_tool_calls": {"type": ["boolean", "null"]}, "n": {"enum": [1, null]},
+          "top_k": {"type": ["integer", "null"], "minimum": 0, "maximum": 100000}, "min_p": {"type": ["number", "null"], "minimum": 0, "maximum": 1}, "repeat_penalty": {"type": ["number", "null"], "minimum": 0, "maximum": 10}, "repeat_last_n": {"type": ["integer", "null"], "minimum": -1, "maximum": 131072}
+        }
+      }
+    }
+  }
+}

@@ -141,7 +141,8 @@ common_chat_session LLMEngine::prepare_chat(const ChatRequest& request, size_t b
     for (const auto& tool : request.tools) {
         inputs.tools.push_back({tool.name, tool.description, tool.input_schema.dump()});
     }
-    inputs.parallel_tool_calls = request.tools.size() > 1;
+    inputs.parallel_tool_calls = request.parallel_tool_calls && request.tools.size() > 1;
+    inputs.tool_choice = common_chat_tool_choice_parse_oaicompat(common_json::parse(request.tool_choice.dump()), inputs.tools);
     return common_chat_session(state.templates.get(), llama_model_get_vocab(model_), inputs);
 }
 
@@ -179,6 +180,19 @@ ChatResult LLMEngine::generate_chat(const ChatRequest& request, const TokenCallb
         return result;
     }
 
+    // Sampling is scoped to this call, including every early return/exception.
+    struct RestoreConfig {
+        LLMConfig& target;
+        LLMConfig saved;
+        ~RestoreConfig() { target = std::move(saved); }
+    } restore{config_, config_};
+    if (request.sampling) apply_sampling_config(*request.sampling);
+    if (request.cache_scope != last_cache_scope_) {
+        last_tokens_.clear();
+        llama_memory_clear(llama_get_memory(ctx_), true);
+        last_cache_scope_ = request.cache_scope;
+    }
+
     auto& state = chat_template();
     const auto started = std::chrono::steady_clock::now();
     const auto mode = state.capabilities.value("prompt_format", std::string{});
@@ -207,7 +221,7 @@ ChatResult LLMEngine::generate_chat(const ChatRequest& request, const TokenCallb
         render(0);
         const int budget = context_length() - config_.max_tokens;
         const auto fits = [&] { return static_cast<int64_t>(ids.size()) <= budget; };
-        if (!fits() && pairs != 0) {
+        if (!fits() && pairs != 0 && request.truncate_history) {
             size_t lo = 1, hi = pairs;
             while (lo < hi) {
                 if (stopped()) return result;
@@ -251,6 +265,11 @@ ChatResult LLMEngine::generate_chat(const ChatRequest& request, const TokenCallb
     common_chat_input pending;
     common_chat_input parse_buffer;
     std::string raw;
+    auto stops = request.stops;
+    if (session) {
+        const auto& native = session->additional_stops();
+        stops.insert(stops.end(), native.begin(), native.end());
+    }
     const auto tick = std::chrono::milliseconds(28);
     auto last_parse = std::chrono::steady_clock::now();
     const auto feed = [&](common_chat_input chunk, bool force) {
@@ -269,11 +288,16 @@ ChatResult LLMEngine::generate_chat(const ChatRequest& request, const TokenCallb
     };
     const auto on_piece = [&](int32_t token, const std::string& piece) -> std::optional<GenerationEnd> {
         if (!session) {
-            raw += piece;
-            return emit(raw) ? std::optional<GenerationEnd>{} : GenerationEnd::interrupted;
+            pending.append(piece, token);
+            const auto match = scan_stop_sequence(pending.text, stops);
+            raw += pending.text.substr(0, match.visible);
+            pending = pending.substr(match.visible);
+            if (!emit(raw)) return GenerationEnd::interrupted;
+            if (match.stopped) { pending = {}; return GenerationEnd::stop_sequence; }
+            return std::nullopt;
         }
         pending.append(piece, token);
-        const auto match = scan_stop_sequence(pending.text, session->additional_stops());
+        const auto match = scan_stop_sequence(pending.text, stops);
         auto available = pending.substr(0, match.visible);
         if (!feed(std::move(available), match.stopped)) return GenerationEnd::interrupted;
         pending = pending.substr(match.visible);
@@ -294,7 +318,7 @@ ChatResult LLMEngine::generate_chat(const ChatRequest& request, const TokenCallb
             const auto& message = generation_finished(result.inference.termination.end)
                 ? session->finish(parse_buffer) : session->feed(parse_buffer);
             result.reasoning = message.reasoning_content;
-            result.inference.text = trim(message.content);
+            result.inference.text = request.trim_output ? trim(message.content) : message.content;
             if (generation_finished(result.inference.termination.end)) {
                 for (const auto& call : message.tool_calls) {
                     auto arguments = json::parse(call.arguments, nullptr, false);
@@ -316,6 +340,10 @@ ChatResult LLMEngine::generate_chat(const ChatRequest& request, const TokenCallb
             result.inference.text = trim(sent);
         }
     } else {
+        if (!session && generation_finished(result.inference.termination.end)) {
+            raw += pending.text;
+            if (!emit(raw)) { result.inference.success = false; result.inference.termination.end = GenerationEnd::interrupted; }
+        }
         if (!session && result.inference.success && callback) {
             const auto tail = utf8.append({}, true);
             if (!tail.empty() && !callback(tail)) {
@@ -323,7 +351,8 @@ ChatResult LLMEngine::generate_chat(const ChatRequest& request, const TokenCallb
                 result.inference.success = false;
             }
         }
-        result.inference.text = trim(session ? sent : raw);
+        const auto& text = session ? sent : raw;
+        result.inference.text = request.trim_output ? trim(text) : text;
     }
     return result;
 }
