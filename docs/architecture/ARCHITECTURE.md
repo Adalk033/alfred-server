@@ -64,6 +64,6 @@ flowchart LR
   A --> U[SQLite: claves hasheadas, usage sin contenido]
 ```
 
-`alfred-server` compila sin UI, PDFium, DB de conversaciones ni fuentes hermanas. `alfred-desktop` compila WinUI y conserva documentos/widgets y datos del cliente, usa Server instalado mediante perfiles; no lo mata al cerrar. `alfred-cli` 0.5.0 conserva el agente y sus límites y usa transporte estándar por defecto; legacy es opt-in. Los tres tienen contratos versionados y guías propias. La extracción conserva historia y el original de rollback: véase EXTRACTION.md.
+`alfred-server` compila sin UI, PDFium, DB de conversaciones ni fuentes hermanas. `alfred-desktop` compila WinUI y conserva documentos, renderizado y datos del cliente, usa Server instalado mediante perfiles; no lo mata al cerrar. `alfred-cli` 0.5.0 conserva el agente y sus límites y usa transporte estándar por defecto; legacy es opt-in. Los tres tienen contratos versionados y guías propias. La extracción conserva historia y el original de rollback: véase EXTRACTION.md.
 
 No existe proveedor remoto habilitado; OpenRouter sigue DEFERRED. El listener Server es loopback; un segundo host requiere reverse proxy TLS confiable. La UI no interpreta una ruta del cliente remoto como archivo del servidor. Los modelos se identifican por ID y los recursos administrativos se distinguen del sampling por solicitud. La extensión VS Code permanece sin cambios en su cliente legacy.

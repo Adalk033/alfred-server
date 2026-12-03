@@ -1,0 +1,1 @@
+PASS: independent CPU Server starts offline, authenticates, lists empty models, reports usage and stops cleanly

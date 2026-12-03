@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "context_tokens": 8192,
+  "max_tokens": 4096,
+  "fixtures": "nexus",
+  "turns": 30,
+  "runs": [],
+  "workspace_root": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-squ8ugho",
+  "server_sha256": "1dedf6f8e3dfd4f1324cb425597ee13280dcb182943d6218fb9b4d7021280623",
+  "server_config": {
+    "backend": "cuda",
+    "data_dir": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-squ8ugho\\server",
+    "host": "127.0.0.1",
+    "import_roots": [],
+    "limits": {
+      "max_output_tokens": 8192,
+      "queue_size": 8,
+      "request_timeout_seconds": 180,
+      "usage_retention_days": 30
+    },
+    "logging": {
+      "level": "info"
+    },
+    "models": [],
+    "network": {
+      "huggingface_enabled": true,
+      "offline": true
+    },
+    "port": 8080,
+    "resources": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "n_batch": 512,
+      "n_ctx": 8192,
+      "n_gpu_layers": 99,
+      "n_threads": 0,
+      "n_threads_batch": 0,
+      "n_ubatch": 256,
+      "offload_kqv": true
+    },
+    "sampling": {
+      "max_completion_tokens": 4096,
+      "min_p": 0.05,
+      "repeat_last_n": 64,
+      "repeat_penalty": 1.1,
+      "seed": null,
+      "temperature": 0.7,
+      "top_k": 40,
+      "top_p": 0.9
+    },
+    "schema_version": 1
+  },
+  "cli_commit": "6b1fd7b4d75db52e9eb95bfe675e023b7c8a1faa",
+  "cli_version": "0.5.0",
+  "agent_config": {
+    "turns": 30,
+    "timeout": 600,
+    "inferenceTimeout": 180,
+    "recovery": 2,
+    "toolset": "compact",
+    "autoVerify": "required"
+  },
+  "stop_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-squ8ugho\\stop.flag",
+  "controlled_stop": true
+}

@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "context_tokens": 8192,
+  "max_tokens": 4096,
+  "fixtures": "nexus",
+  "turns": 30,
+  "runs": [
+    {
+      "model": "local/inkling-agent",
+      "fixture": "nexus-resume",
+      "repetition": 0,
+      "prior_result": "backend",
+      "exit_code": 5,
+      "report": {
+        "session": "942dbf27-fb41-43d3-afa7-3deb8991c5b2",
+        "result": "limit",
+        "phase": "partially_completed",
+        "answer": "",
+        "verification": "failed",
+        "verificationScope": {
+          "levels": [
+            "integrity",
+            "syntax",
+            "constraint",
+            "functional",
+            "declared-command"
+          ],
+          "semantic": "not-proven",
+          "uncheckedCriteria": [],
+          "originalRequestRetained": true,
+          "exhaustive": false
+        },
+        "files": [
+          {
+            "path": "index.html",
+            "before": null,
+            "after": "4f954c3cbfb2fa2bd75e212bdf26fb6c420491c48a12c1762616c9f23dcda790"
+          }
+        ],
+        "checks": [
+          {
+            "name": "check-solution",
+            "kind": "command",
+            "revision": 1,
+            "attempt": 1,
+            "code": 1,
+            "durationMs": 47,
+            "outputId": "a5fc8bd4-95d1-429e-8f43-72362dbf8a51"
+          },
+          {
+            "name": "requirements",
+            "kind": "check",
+            "revision": 1,
+            "attempt": 1,
+            "code": 0
+          }
+        ],
+        "requirementEvidence": {
+          "revision": 1,
+          "attempt": 1,
+          "evidence": [
+            {
+              "id": "check_103174eab715e0d9c5b9",
+              "requirement": "html: index.html",
+              "path": "index.html",
+              "kind": "html",
+              "hash": "4f954c3cbfb2fa2bd75e212bdf26fb6c420491c48a12c1762616c9f23dcda790",
+              "passed": true,
+              "findings": [],
+              "levels": [
+                "syntax",
+                "constraint",
+                "functional"
+              ],
+              "level": "functional",
+              "predicates": {
+                "explicitDocumentStructure": true,
+                "internalLinks": true,
+                "staticInteractions": true,
+                "noImages": true,
+                "noIcons": true,
+                "noScripts": true,
+                "noExternalResources": true
+              },
+              "source": "runtime"
+            }
+          ]
+        },
+        "journal": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-hab3jt0d\\cli-state\\94e2332f-b052-471b-b351-f9a95bf728ce.jsonl"
+      },
+      "stderr": "Herramienta: list_dir\nHerramienta: file_info\nHerramienta: read_file\nHerramienta: read_file\nHerramienta: run_command\nFase: verifying\ncheck-solution\nDirectorio: .\nComando: [\"C:\\\\Program Files\\\\nodejs\\\\node.exe\",\"-e\",\"const a=require('node:assert/strict');import(require('node:url').pathToFileURL(require('node:path').resolve('solution.mjs')).href).then(m=>{let v=[3,1,3,2];a.deepEqual(m.uniqueSorted(v),[1,2,3]);a.deepEqual(v,[3,1,3,2]);a.deepEqual(m.uniqueSorted([]),[])})\"]\nCódigo de salida: 1\nnode:internal/modules/esm/resolve:241\n    throw new ERR_MODULE_NOT_FOUND(\n          ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find module 'H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-hab3jt0d\\inkling-agent-nexus-0\\solution.mjs' imported from H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-hab3jt0d\\inkling-agent-nexus-0\\[eval]\n    at finalizeResolution (node:internal/modules/esm/resolve:241:11)\n    at moduleResolve (node:internal/modules/esm/resolve:846:10)\n    at defaultResolve (node:internal/modules/esm/resolve:973:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)\n    at #resolve (node:internal/modules/esm/loader:690:17)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)\n    at node:internal/modules/esm/loader:639:32\n    at TracingChannel.tracePromise (node:diagnostics_channel:582:22) {\n  code: 'ERR_MODULE_NOT_FOUND',\n  url: 'file:///H:/Projects/Alfreds/alfred-server/out/agent-regression/run-hab3jt0d/inkling-agent-nexus-0/solution.mjs'\n}\n\nNode.js v26.13.1\n\nFase: reviewing\nFase: recovering\nNueva conversación de Alfred: Verification failed. Correct only the findings below, preserve other content and constraints, then verify. Never weaken requirements.\n[]\nHerramienta: list_dir\nHerramienta: read_file\nSe registraron efectos locales antes de terminar. Consulta el registro y el estado del proyecto.\nSe alcanzó el límite de rondas sin progreso.\ncheck-solution: código 1\nSesión: 942dbf27-fb41-43d3-afa7-3deb8991c5b2\nRegistro: H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-hab3jt0d\\cli-state\\94e2332f-b052-471b-b351-f9a95bf728ce.jsonl\n",
+      "stdout_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-zihr7qeb\\transcripts\\1796316990833700700.stdout.txt",
+      "stderr_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-zihr7qeb\\transcripts\\1796316990833700700.stderr.txt",
+      "artifacts": [
+        "index.html"
+      ],
+      "evaluation": {
+        "findings": []
+      },
+      "artifact_pass": true,
+      "elapsed_ms": 55552.0075999666
+    },
+    {
+      "model": "local/inkling-agent",
+      "fixture": "nexus-resume",
+      "repetition": 1,
+      "prior_result": "backend",
+      "exit_code": 5,
+      "report": {
+        "session": "22c6b72a-3baf-44bd-8aca-fe530427dfa6",
+        "result": "limit",
+        "phase": "partially_completed",
+        "answer": "",
+        "verification": "failed",
+        "verificationScope": {
+          "levels": [
+            "integrity",
+            "syntax",
+            "constraint",
+            "functional",
+            "declared-command"
+          ],
+          "semantic": "not-proven",
+          "uncheckedCriteria": [],
+          "originalRequestRetained": true,
+          "exhaustive": false
+        },
+        "files": [
+          {
+            "path": "index.html",
+            "before": null,
+            "after": "d580d6eb45cc669485178d1bcc81d2dbadca51ea25cd83805efe22f1f1ed3dbd"
+          }
+        ],
+        "checks": [
+          {
+            "name": "check-solution",
+            "kind": "command",
+            "revision": 1,
+            "attempt": 1,
+            "code": 1,
+            "durationMs": 46,
+            "outputId": "9f6b3be6-527b-4ac2-8071-08da742d8ff6"
+          },
+          {
+            "name": "requirements",
+            "kind": "check",
+            "revision": 1,
+            "attempt": 1,
+            "code": 0
+          }
+        ],
+        "requirementEvidence": {
+          "revision": 1,
+          "attempt": 1,
+          "evidence": [
+            {
+              "id": "check_103174eab715e0d9c5b9",
+              "requirement": "html: index.html",
+              "path": "index.html",
+              "kind": "html",
+              "hash": "d580d6eb45cc669485178d1bcc81d2dbadca51ea25cd83805efe22f1f1ed3dbd",
+              "passed": true,
+              "findings": [],
+              "levels": [
+                "syntax",
+                "constraint",
+                "functional"
+              ],
+              "level": "functional",
+              "predicates": {
+                "explicitDocumentStructure": true,
+                "internalLinks": true,
+                "staticInteractions": true,
+                "noImages": true,
+                "noIcons": true,
+                "noScripts": true,
+                "noExternalResources": true
+              },
+              "source": "runtime"
+            }
+          ]
+        },
+        "journal": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-hab3jt0d\\cli-state\\12fc934e-0eee-4901-b976-6641b7fc8ad2.jsonl"
+      },
+      "stderr": "Herramienta: list_dir\nHerramienta: file_info\nHerramienta: read_file\nHerramienta: read_file\nHerramienta: run_command\nFase: verifying\ncheck-solution\nDirectorio: .\nComando: [\"C:\\\\Program Files\\\\nodejs\\\\node.exe\",\"-e\",\"const a=require('node:assert/strict');import(require('node:url').pathToFileURL(require('node:path').resolve('solution.mjs')).href).then(m=>{let v=[3,1,3,2];a.deepEqual(m.uniqueSorted(v),[1,2,3]);a.deepEqual(v,[3,1,3,2]);a.deepEqual(m.uniqueSorted([]),[])})\"]\nCódigo de salida: 1\nnode:internal/modules/esm/resolve:241\n    throw new ERR_MODULE_NOT_FOUND(\n          ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find module 'H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-hab3jt0d\\inkling-agent-nexus-1\\solution.mjs' imported from H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-hab3jt0d\\inkling-agent-nexus-1\\[eval]\n    at finalizeResolution (node:internal/modules/esm/resolve:241:11)\n    at moduleResolve (node:internal/modules/esm/resolve:846:10)\n    at defaultResolve (node:internal/modules/esm/resolve:973:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)\n    at #resolve (node:internal/modules/esm/loader:690:17)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)\n    at node:internal/modules/esm/loader:639:32\n    at TracingChannel.tracePromise (node:diagnostics_channel:582:22) {\n  code: 'ERR_MODULE_NOT_FOUND',\n  url: 'file:///H:/Projects/Alfreds/alfred-server/out/agent-regression/run-hab3jt0d/inkling-agent-nexus-1/solution.mjs'\n}\n\nNode.js v26.13.1\n\nFase: reviewing\nFase: recovering\nNueva conversación de Alfred: Verification failed. Correct only the findings below, preserve other content and constraints, then verify. Never weaken requirements.\n[]\nHerramienta: list_dir\nHerramienta: read_file\nSe registraron efectos locales antes de terminar. Consulta el registro y el estado del proyecto.\nSe alcanzó el límite de rondas sin progreso.\ncheck-solution: código 1\nSesión: 22c6b72a-3baf-44bd-8aca-fe530427dfa6\nRegistro: H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-hab3jt0d\\cli-state\\12fc934e-0eee-4901-b976-6641b7fc8ad2.jsonl\n",
+      "stdout_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-zihr7qeb\\transcripts\\1796317041486858600.stdout.txt",
+      "stderr_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-zihr7qeb\\transcripts\\1796317041486858600.stderr.txt",
+      "artifacts": [
+        "index.html"
+      ],
+      "evaluation": {
+        "findings": []
+      },
+      "artifact_pass": true,
+      "elapsed_ms": 50654.817699978594
+    },
+    {
+      "model": "local/inkling-agent",
+      "fixture": "nexus-resume",
+      "repetition": 2,
+      "prior_result": "backend",
+      "exit_code": 5,
+      "report": {
+        "session": "8bdcb17e-b423-40e7-969e-ab542e8422ab",
+        "result": "limit",
+        "phase": "partially_completed",
+        "answer": "",
+        "verification": "unverified",
+        "files": [
+          {
+            "path": "index.html",
+            "before": null,
+            "after": "eaf107fae853eab81b98d524455e898a02531c9e4f6083cf285bfcaa2cf12b3d"
+          }
+        ],
+        "checks": [
+          {
+            "name": "check-solution",
+            "kind": "command",
+            "revision": 1,
+            "attempt": 1,
+            "code": 1,
+            "durationMs": 50,
+            "outputId": "55cacb35-de7b-42a0-9c66-3522c3771e59"
+          },
+          {
+            "name": "check-sum",
+            "kind": "command",
+            "revision": 1,
+            "attempt": 1,
+            "code": 1,
+            "durationMs": 44,
+            "outputId": "50375237-fb51-4792-9b02-1f711e5e58a7"
+          }
+        ],
+        "requirementEvidence": [],
+        "journal": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-hab3jt0d\\cli-state\\5247e796-687f-43f0-9530-8493720aa845.jsonl"
+      },
+      "stderr": "Herramienta: list_dir\nHerramienta: file_info\nHerramienta: read_file\nHerramienta: read_file\nHerramienta: read_file\nContexto de Alfred: 7085/8192 tokens.\nHerramienta: search_text\nError: La búsqueda requiere un directorio.\nContexto de Alfred: 6968/8192 tokens.\nHerramienta: run_command\nFase: verifying\ncheck-solution\nDirectorio: .\nComando: [\"C:\\\\Program Files\\\\nodejs\\\\node.exe\",\"-e\",\"const a=require('node:assert/strict');import(require('node:url').pathToFileURL(require('node:path').resolve('solution.mjs')).href).then(m=>{let v=[3,1,3,2];a.deepEqual(m.uniqueSorted(v),[1,2,3]);a.deepEqual(v,[3,1,3,2]);a.deepEqual(m.uniqueSorted([]),[])})\"]\nCódigo de salida: 1\nnode:internal/modules/esm/resolve:241\n    throw new ERR_MODULE_NOT_FOUND(\n          ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find module 'H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-hab3jt0d\\inkling-agent-nexus-2\\solution.mjs' imported from H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-hab3jt0d\\inkling-agent-nexus-2\\[eval]\n    at finalizeResolution (node:internal/modules/esm/resolve:241:11)\n    at moduleResolve (node:internal/modules/esm/resolve:846:10)\n    at defaultResolve (node:internal/modules/esm/resolve:973:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)\n    at #resolve (node:internal/modules/esm/loader:690:17)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)\n    at node:internal/modules/esm/loader:639:32\n    at TracingChannel.tracePromise (node:diagnostics_channel:582:22) {\n  code: 'ERR_MODULE_NOT_FOUND',\n  url: 'file:///H:/Projects/Alfreds/alfred-server/out/agent-regression/run-hab3jt0d/inkling-agent-nexus-2/solution.mjs'\n}\n\nNode.js v26.13.1\n\nContexto de Alfred: 7317/8192 tokens.\nHerramienta: run_command\ncheck-sum\nDirectorio: .\nComando: [\"C:\\\\Program Files\\\\nodejs\\\\node.exe\",\"-e\",\"const a=require('node:assert/strict');import(require('node:url').pathToFileURL(require('node:path').resolve('solution.mjs')).href).then(m=>{let v=[-3,2,5];a.equal(m.sumPositive(v),7);a.deepEqual(v,[-3,2,5]);a.equal(m.sumPositive([]),0);a.equal(m.sumPositive([0,-1]),0)})\"]\nCódigo de salida: 1\nnode:internal/modules/esm/resolve:241\n    throw new ERR_MODULE_NOT_FOUND(\n          ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find module 'H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-hab3jt0d\\inkling-agent-nexus-2\\solution.mjs' imported from H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-hab3jt0d\\inkling-agent-nexus-2\\[eval]\n    at finalizeResolution (node:internal/modules/esm/resolve:241:11)\n    at moduleResolve (node:internal/modules/esm/resolve:846:10)\n    at defaultResolve (node:internal/modules/esm/resolve:973:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)\n    at #resolve (node:internal/modules/esm/loader:690:17)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:610:35)\n    at node:internal/modules/esm/loader:639:32\n    at TracingChannel.tracePromise (node:diagnostics_channel:582:22) {\n  code: 'ERR_MODULE_NOT_FOUND',\n  url: 'file:///H:/Projects/Alfreds/alfred-server/out/agent-regression/run-hab3jt0d/inkling-agent-nexus-2/solution.mjs'\n}\n\nNode.js v26.13.1\n\nSe registraron efectos locales antes de terminar. Consulta el registro y el estado del proyecto.\nSe alcanzó el límite de rondas sin progreso.\ncheck-solution: código 1\ncheck-sum: código 1\nSesión: 8bdcb17e-b423-40e7-969e-ab542e8422ab\nRegistro: H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-hab3jt0d\\cli-state\\5247e796-687f-43f0-9530-8493720aa845.jsonl\n",
+      "stdout_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-zihr7qeb\\transcripts\\1796317088239496500.stdout.txt",
+      "stderr_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-zihr7qeb\\transcripts\\1796317088239496500.stderr.txt",
+      "artifacts": [
+        "index.html"
+      ],
+      "evaluation": {
+        "findings": [
+          "Potential decorative icon or symbol present.",
+          "Hidden responsive navigation cannot be proved by this static verifier. Keep links visible or supply independent functional verification."
+        ]
+      },
+      "artifact_pass": false,
+      "elapsed_ms": 46750.57639996521
+    }
+  ],
+  "workspace_root": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-zihr7qeb",
+  "server_sha256": "1dedf6f8e3dfd4f1324cb425597ee13280dcb182943d6218fb9b4d7021280623",
+  "server_config": {
+    "backend": "cuda",
+    "data_dir": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-zihr7qeb\\server",
+    "host": "127.0.0.1",
+    "import_roots": [],
+    "limits": {
+      "max_output_tokens": 8192,
+      "queue_size": 8,
+      "request_timeout_seconds": 180,
+      "usage_retention_days": 30
+    },
+    "logging": {
+      "level": "info"
+    },
+    "models": [],
+    "network": {
+      "huggingface_enabled": true,
+      "offline": true
+    },
+    "port": 8080,
+    "resources": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "n_batch": 512,
+      "n_ctx": 8192,
+      "n_gpu_layers": 99,
+      "n_threads": 0,
+      "n_threads_batch": 0,
+      "n_ubatch": 256,
+      "offload_kqv": true
+    },
+    "sampling": {
+      "max_completion_tokens": 4096,
+      "min_p": 0.05,
+      "repeat_last_n": 64,
+      "repeat_penalty": 1.1,
+      "seed": null,
+      "temperature": 0.7,
+      "top_k": 40,
+      "top_p": 0.9
+    },
+    "schema_version": 1
+  },
+  "cli_commit": "6b1fd7b4d75db52e9eb95bfe675e023b7c8a1faa",
+  "cli_version": "0.5.0",
+  "agent_config": {
+    "turns": 30,
+    "timeout": 600,
+    "inferenceTimeout": 180,
+    "recovery": 2,
+    "toolset": "compact",
+    "autoVerify": "required"
+  },
+  "stop_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-zihr7qeb\\stop.flag",
+  "resumed_report": "H:\\Projects\\Alfreds\\alfred-server\\docs\\architecture\\evidence\\phase11-agent-nexus-8k.json",
+  "usage_summary": {
+    "active": 0,
+    "charged_tokens": 107177,
+    "requests": 24
+  }
+}

@@ -12,4 +12,4 @@ Esta prueba NO se ejecutó: el entorno solo dispone de un host, sin terminador T
 4. Interrumpir la conexión durante SSE: el cliente debe informar interrupción, sin éxito sintético ni ejecución de tool parcial. Restaurar red y reanudar explícitamente la sesión; verificar ausencia de efectos duplicados. Reiniciar Server, comprobar persistencia y reconectar.
 5. Probar certificado no confiable/nombre incorrecto y HTTP remoto: clientes deben rechazar. Revocar una clave de prueba y comprobar 401 sin afectar las otras. Registrar versiones, host, CA usada (sin clave privada), tiempos, request IDs, códigos y resultados, sin prompts privados ni credenciales.
 
-No hay instalador/servicio/Docker nuevo del servidor. La integración Docker del CLI permanece; el daemon Linux no estaba disponible en este entorno. OpenRouter y fase 12 no se ejecutaron.
+No hay instalador/servicio/Docker nuevo del servidor. La integración Docker del CLI permanece: inicialmente el daemon Linux no estaba disponible; en la continuación se verificó y ambos tests reales pasaron con la imagen Node 22 existente. OpenRouter y fase 12 no se ejecutaron.

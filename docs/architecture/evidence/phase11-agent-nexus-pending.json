@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "context_tokens": 8192,
+  "max_tokens": 4096,
+  "fixtures": "nexus",
+  "turns": 30,
+  "runs": [
+    {
+      "model": "local/qwen-agent",
+      "fixture": "nexus",
+      "repetition": 0,
+      "seed": 1234,
+      "exit_code": 1,
+      "report": {
+        "session": "1b822e84-b177-411e-a4ee-f37a3d783f0e",
+        "result": "backend",
+        "phase": "partially_completed",
+        "answer": "I see that index.html already exists with hash `9d3816cb407db57aa47fb275d7c72e143e772deec9e077243abbb5d257ef37e2`. Let me inspect the current state of this file to understand what's there and whether it meets the requirements.\nThe file exists and has content. Let me read more to see the complete structure:\nLet me continue reading to see the complete file:\nI see the file has emoji icons (⚡, 🔒) which violates the requirement \"Do not use images, icons\". Let me continue reading to understand the full structure:\n",
+        "verification": "failed",
+        "verificationScope": {
+          "levels": [
+            "integrity",
+            "syntax",
+            "constraint",
+            "functional"
+          ],
+          "semantic": "not-proven",
+          "uncheckedCriteria": [],
+          "originalRequestRetained": true,
+          "exhaustive": false
+        },
+        "files": [
+          {
+            "path": "index.html",
+            "before": null,
+            "after": "9d3816cb407db57aa47fb275d7c72e143e772deec9e077243abbb5d257ef37e2"
+          }
+        ],
+        "checks": [
+          {
+            "name": "requirements",
+            "kind": "check",
+            "revision": 1,
+            "attempt": 0,
+            "code": 1
+          }
+        ],
+        "requirementEvidence": {
+          "revision": 1,
+          "attempt": 0,
+          "evidence": [
+            {
+              "id": "check_103174eab715e0d9c5b9",
+              "requirement": "html: index.html",
+              "path": "index.html",
+              "kind": "html",
+              "hash": "9d3816cb407db57aa47fb275d7c72e143e772deec9e077243abbb5d257ef37e2",
+              "passed": false,
+              "findings": [
+                "Potential decorative icon or symbol present.",
+                "Invalid internal link: #get-started"
+              ],
+              "levels": [
+                "syntax",
+                "constraint",
+                "functional"
+              ],
+              "level": "functional",
+              "predicates": {
+                "explicitDocumentStructure": true,
+                "internalLinks": true,
+                "staticInteractions": true,
+                "noImages": true,
+                "noIcons": true,
+                "noScripts": true,
+                "noExternalResources": true
+              },
+              "source": "runtime"
+            }
+          ]
+        },
+        "journal": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb\\cli-state\\9449c4de-f4ed-4f73-96f1-88798e510aaf.jsonl"
+      },
+      "stderr": "Herramienta: create_file\nFase: implementing\nAplicado: index.html\nFase: reviewing\nFase: recovering\nNueva conversación de Alfred: Verification failed. Correct only the findings below, preserve other content and constraints, then verify. Never weaken requirements.\n[{\"path\":\"index.html\",\"name\":\"check_103174eab715e0d9c5b9\",\"message\":\"html: index.html: Potential decorative icon or symbol present.; Invalid internal link: #get-started\"}]\nHerramienta: create_file\nError: Ya existe un archivo en la ruta solicitada.\nHerramienta: read_file\nHerramienta: read_file\nContexto de Alfred: 7303/8192 tokens.\nHerramienta: search_text\nError: La búsqueda requiere un directorio.\nContexto de Alfred: 7358/8192 tokens.\nHerramienta: search_text\nContexto de Alfred: 7445/8192 tokens.\nHerramienta: search_text\nContexto de Alfred: 7656/8192 tokens.\nHerramienta: read_file\nContexto de Alfred: 8050/8192 tokens.\nHerramienta: read_file\nNueva conversación de Alfred: The previous stream was interrupted. Pending arguments were discarded. Continue from confirmed effects; inspect only uncertain state and never replay completed operations.\nHerramienta: read_file\nHerramienta: read_file\nHerramienta: read_file\nHerramienta: read_file\nContexto de Alfred: 6170/8192 tokens.\nHerramienta: read_file\nContexto de Alfred: 6531/8192 tokens.\nHerramienta: read_file\nContexto de Alfred: 6895/8192 tokens.\nHerramienta: read_file\nContexto de Alfred: 7232/8192 tokens.\nHerramienta: read_file\nContexto de Alfred: 7557/8192 tokens.\nHerramienta: read_file\nContexto de Alfred: 7866/8192 tokens.\nHerramienta: read_file\nContexto de Alfred: 8180/8192 tokens.\nHerramienta: read_file\nSe registraron efectos locales antes de terminar. Consulta el registro y el estado del proyecto.\nLos mensajes exceden el contexto del modelo.\nRutas modificadas: index.html\nSesión: 1b822e84-b177-411e-a4ee-f37a3d783f0e\nRegistro: H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb\\cli-state\\9449c4de-f4ed-4f73-96f1-88798e510aaf.jsonl\n",
+      "stdout_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb\\transcripts\\1796318121414687500.stdout.txt",
+      "stderr_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb\\transcripts\\1796318121414687500.stderr.txt",
+      "artifacts": [
+        "index.html"
+      ],
+      "evaluation": {
+        "findings": [
+          "Potential decorative icon or symbol present.",
+          "Invalid internal link: #get-started"
+        ]
+      },
+      "artifact_pass": false,
+      "client_check_pass": false,
+      "elapsed_ms": 112176.90899997251
+    },
+    {
+      "model": "local/qwen-agent",
+      "fixture": "nexus",
+      "repetition": 2,
+      "seed": 1236,
+      "exit_code": 5,
+      "report": {
+        "session": "a301095c-f735-4490-b7f8-cc17939718c1",
+        "result": "truncation",
+        "phase": "partially_completed",
+        "answer": "I'll create the Nexus landing page with all the specified requirements. Let me first check the current state of index.html and then create/modify it appropriately.\nThe file exists and has content. Let me read the rest to see what's there:\nLet me continue reading to see the full content:\nThe file already exists with a complete implementation. However, I notice it uses emoji icons (⚡, 🔒, 🎯) which violates the requirement to not use images, icons, or decorative glyphs. Let me fix this by replacing the emoji icons with CSS-based alternatives or text-based representations.\nActually, I need to remove the emoji icons entirely since they violate the \"no icons\" requirement. Let me create a proper replacement that uses CSS-based visual elements instead:\n",
+        "verification": "failed",
+        "verificationScope": {
+          "levels": [
+            "integrity",
+            "syntax",
+            "constraint",
+            "functional"
+          ],
+          "semantic": "not-proven",
+          "uncheckedCriteria": [],
+          "originalRequestRetained": true,
+          "exhaustive": false
+        },
+        "files": [
+          {
+            "path": "index.html",
+            "before": null,
+            "after": "8122c81d817172d93cc899d9f7bab685248c4918589c22523f6ee60d87dbe309"
+          }
+        ],
+        "checks": [
+          {
+            "name": "requirements",
+            "kind": "check",
+            "revision": 1,
+            "attempt": 0,
+            "code": 1
+          }
+        ],
+        "requirementEvidence": {
+          "revision": 1,
+          "attempt": 0,
+          "evidence": [
+            {
+              "id": "check_103174eab715e0d9c5b9",
+              "requirement": "html: index.html",
+              "path": "index.html",
+              "kind": "html",
+              "hash": "8122c81d817172d93cc899d9f7bab685248c4918589c22523f6ee60d87dbe309",
+              "passed": false,
+              "findings": [
+                "Potential decorative icon or symbol present.",
+                "Invalid internal link: #contact",
+                "Invalid internal link: #get-started",
+                "Hidden responsive navigation cannot be proved by this static verifier. Keep links visible or supply independent functional verification."
+              ],
+              "levels": [
+                "syntax",
+                "constraint",
+                "functional"
+              ],
+              "level": "functional",
+              "predicates": {
+                "explicitDocumentStructure": true,
+                "internalLinks": true,
+                "staticInteractions": true,
+                "noImages": true,
+                "noIcons": true,
+                "noScripts": true,
+                "noExternalResources": true
+              },
+              "source": "runtime"
+            }
+          ]
+        },
+        "journal": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb\\cli-state\\64c0dc08-5c41-49e0-9a36-97fa7cc3a692.jsonl"
+      },
+      "stderr": "Herramienta: create_file\nFase: implementing\nAplicado: index.html\nFase: reviewing\nFase: recovering\nNueva conversación de Alfred: Verification failed. Correct only the findings below, preserve other content and constraints, then verify. Never weaken requirements.\n[{\"path\":\"index.html\",\"name\":\"check_103174eab715e0d9c5b9\",\"message\":\"html: index.html: Potential decorative icon or symbol present.; Invalid internal link: #contact; Invalid internal link: #get-started; Hidden responsive navigation cannot be proved by this static verifier. Keep links visible or supply independent functional verification.\"}]\nHerramienta: create_file\nError: Ya existe un archivo en la ruta solicitada.\nHerramienta: read_file\nContexto de Alfred: 6588/8192 tokens.\nHerramienta: read_file\nContexto de Alfred: 6967/8192 tokens.\nHerramienta: search_text\nError: La búsqueda requiere un directorio.\nContexto de Alfred: 7022/8192 tokens.\nHerramienta: search_text\nContexto de Alfred: 7091/8192 tokens.\nHerramienta: search_text\nContexto de Alfred: 7184/8192 tokens.\nHerramienta: read_file\nContexto de Alfred: 7523/8192 tokens.\nHerramienta: search_text\nContexto de Alfred: 7754/8192 tokens.\nHerramienta: read_file\nContexto de Alfred: 8035/8192 tokens.\nHerramienta: search_text\nContexto de Alfred: 8113/8192 tokens.\nHerramienta: read_file\nNueva conversación de Alfred: The previous stream was interrupted. Pending arguments were discarded. Continue from confirmed effects; inspect only uncertain state and never replay completed operations.\nHerramienta: read_file\nHerramienta: read_file\nHerramienta: read_file\nHerramienta: read_file\nHerramienta: read_file\nContexto de Alfred: 6957/8192 tokens.\nHerramienta: read_file\nContexto de Alfred: 7248/8192 tokens.\nHerramienta: read_file\nContexto de Alfred: 7887/8192 tokens.\nHerramienta: propose_edit\n--- index.html\n+++ index.html\n@@ línea 278 @@\n-            <article class=\"feature-card\">\n-                <div class=\"feature-icon\">⚡</div>\n-                <h3>Lightning Fast</h3>\n-                <p>Experience blazing-fast performance with our optimized infrastructure. Never wait for your tasks to load or sync.</p>\n-            </article>\n-            <article class=\"feature-card\">\n-                <div class=\"feature-icon\">🔒</div>\n-                <h3>Secure by Design</h3>\n-                <p>Your data is encrypted end-to-end. We prioritize your privacy and security with enterprise-grade protection.</p>\n-            </article>\n-            <article class=\"feature-card\">\n-                <div class=\"feature-icon\">🎯</div>\n-                <h3>Focused Workflow</h3>\n-                <p>Stay in the flow state with our distraction-free interface. Customize your workspace to match your productivity style.</p>\n-            </article>\n+            <article class=\"feature-card\">\n+                <div class=\"feature-icon\" aria-hidden=\"true\">⚡</div>\n+                <h3>Lightning Fast</h3>\n+                <p>Experience blazing-fast performance with our optimized infrastructure. Never wait for your tasks to load or sync.</p>\n+            </article>\n+            <article class=\"feature-card\">\n+                <div class=\"feature-icon\" aria-hidden=\"true\">🔒</div>\n+                <h3>Secure by Design</h3>\n+                <p>Your data is encrypted end-to-end. We prioritize your privacy and security with enterprise-grade protection.</p>\n+            </article>\n+            <article class=\"feature-card\">\n+                <div class=\"feature-icon\" aria-hidden=\"true\">🎯</div>\n+                <h3>Focused Workflow</h3>\n+                <p>Stay in the flow state with our distraction-free interface. Customize your workspace to match your productivity style.</p>\n+            </article>\nSe registraron efectos locales antes de terminar. Consulta el registro y el estado del proyecto.\nLa respuesta alcanzó el límite de generación.\nRutas modificadas: index.html\nSesión: a301095c-f735-4490-b7f8-cc17939718c1\nRegistro: H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb\\cli-state\\64c0dc08-5c41-49e0-9a36-97fa7cc3a692.jsonl\n",
+      "stdout_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb\\transcripts\\1796318311285658600.stdout.txt",
+      "stderr_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb\\transcripts\\1796318311285658600.stderr.txt",
+      "artifacts": [
+        "index.html"
+      ],
+      "evaluation": {
+        "findings": [
+          "Potential decorative icon or symbol present.",
+          "Invalid internal link: #contact",
+          "Invalid internal link: #get-started",
+          "Hidden responsive navigation cannot be proved by this static verifier. Keep links visible or supply independent functional verification."
+        ]
+      },
+      "artifact_pass": false,
+      "client_check_pass": false,
+      "elapsed_ms": 126698.15650000237
+    }
+  ],
+  "workspace_root": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb",
+  "server_sha256": "1dedf6f8e3dfd4f1324cb425597ee13280dcb182943d6218fb9b4d7021280623",
+  "server_config": {
+    "backend": "cuda",
+    "data_dir": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb\\server",
+    "host": "127.0.0.1",
+    "import_roots": [],
+    "limits": {
+      "max_output_tokens": 8192,
+      "queue_size": 8,
+      "request_timeout_seconds": 180,
+      "usage_retention_days": 30
+    },
+    "logging": {
+      "level": "info"
+    },
+    "models": [],
+    "network": {
+      "huggingface_enabled": true,
+      "offline": true
+    },
+    "port": 8080,
+    "resources": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "n_batch": 512,
+      "n_ctx": 8192,
+      "n_gpu_layers": 99,
+      "n_threads": 0,
+      "n_threads_batch": 0,
+      "n_ubatch": 256,
+      "offload_kqv": true
+    },
+    "sampling": {
+      "max_completion_tokens": 4096,
+      "min_p": 0.05,
+      "repeat_last_n": 64,
+      "repeat_penalty": 1.1,
+      "seed": null,
+      "temperature": 0.7,
+      "top_k": 40,
+      "top_p": 0.9
+    },
+    "schema_version": 1
+  },
+  "cli_commit": "6b1fd7b4d75db52e9eb95bfe675e023b7c8a1faa",
+  "cli_version": "0.5.0",
+  "agent_config": {
+    "turns": 30,
+    "timeout": 600,
+    "inferenceTimeout": 180,
+    "recovery": 2,
+    "toolset": "compact",
+    "autoVerify": "required"
+  },
+  "stop_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb\\stop.flag",
+  "verification_commands_by_fixture": {
+    "nexus": [
+      "check-nexus"
+    ],
+    "programming": [
+      "check-solution"
+    ],
+    "bugfix": [
+      "check-sum"
+    ],
+    "recovery": []
+  },
+  "usage_summary": {
+    "active": 0,
+    "charged_tokens": 625583,
+    "requests": 104
+  },
+  "selection_source": "phase11-agent-nexus-12k.json",
+  "selection_reason": "Only currently failing HTML artifacts; completed artifacts are not repeated"
+}

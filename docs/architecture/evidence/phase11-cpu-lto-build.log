@@ -1,0 +1,163 @@
+**********************************************************************
+** Visual Studio 2026 Developer PowerShell v18.12.1
+** Copyright (c) 2026 Microsoft Corporation
+**********************************************************************
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- llama.cpp version: 1.1.0-dev
+CMAKE_BUILD_TYPE=
+-- Warning: ccache not found - consider installing it for faster compilation or disable this warning with GGML_CCACHE=OFF
+-- CMAKE_SYSTEM_PROCESSOR: AMD64
+-- CMAKE_GENERATOR_PLATFORM: x64
+-- GGML_SYSTEM_ARCH: x86
+-- Including CPU backend
+-- x86 detected
+-- Adding CPU backend variant ggml-cpu: /arch:AVX2 GGML_AVX2;GGML_FMA;GGML_F16C;__BMI2__;GGML_BMI2
+-- ggml version: 1.1.1
+-- ggml commit:  30207fc
+CMake Warning at out/dependencies/llama_cpp/common/CMakeLists.txt:33 (message):
+  Git repository not found; to enable automatic generation of build info,
+  make sure Git is installed and the project is a Git repository.
+
+
+-- Using the multi-header code from H:/Projects/Alfreds/alfred-server/out/dependencies/json/include/
+-- Build spdlog: 1.17.0
+-- Build type: 
+-- Using c++ standard c++20
+-- CMake version: 4.2.3
+-- Project version: 3.4.0
+-- CMAKE_CXX_COMPILER 'H:/ProgramData/Microsoft/Microsoft_Visual_Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe' 'MSVC' '19.52.37029.0'
+-- CMAKE_CXX_FLAGS                '/DWIN32 /D_WINDOWS /EHsc'
+-- CMAKE_CXX_FLAGS_DEBUG          '/Zi /Ob0 /Od /RTC1'
+-- CMAKE_CXX_FLAGS_RELEASE        '/O2 /Ob2 /DNDEBUG'
+-- CMAKE_CXX_FLAGS_RELWITHDEBINFO '/Zi /O2 /Ob1 /DNDEBUG'
+-- CMAKE_CXX_FLAGS_MINSIZEREL     '/O1 /Ob1 /DNDEBUG'
+-- Compile sqlite3 from source in subdirectory
+-- SQLITECPP_RUN_CPPLINT OFF
+-- SQLITECPP_RUN_CPPCHECK OFF
+-- SQLITECPP_RUN_DOXYGEN OFF
+-- SQLITECPP_BUILD_EXAMPLES OFF
+-- SQLITECPP_BUILD_TESTS OFF
+CMake Warning at CMakeLists.txt:157 (message):
+  OpenSSL unavailable; Windows security uses the native BCrypt provider.
+
+
+-- Configuring done (3.8s)
+-- Generating done (3.4s)
+-- Build files have been written to: H:/Projects/Alfreds/alfred-server/cmake-build-server-cpu
+MSBuild version 18.12.3-1.26559.12+8df097b6f for .NET Framework
+
+  sqlite3.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\_deps\sqlitecpp-build\sqlite3\Release\sqlite3.lib
+  Scanning sources for module dependencies...
+  Scanning sources for module dependencies...
+  SQLiteCpp.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\_deps\sqlitecpp-build\Release\SQLiteCpp.lib
+  ggml-base.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\_deps\llama_cpp-build\ggml\src\Release\ggml-base.lib
+  cpp-httplib.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\_deps\llama_cpp-build\vendor\cpp-httplib\Release\cpp-httplib.lib
+  ggml-cpu.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\_deps\llama_cpp-build\ggml\src\Release\ggml-cpu.lib
+  ggml.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\_deps\llama_cpp-build\ggml\src\Release\ggml.lib
+  Scanning sources for module dependencies...
+  spdlog.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\_deps\spdlog-build\Release\spdlog.lib
+  llama-common-base.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\_deps\llama_cpp-build\common\Release\llama-common-base.lib
+  alfred_server_store.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\alfred_server_store.lib
+  test_model_fit.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\test_model_fit.exe
+  test_inference_request.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\test_inference_request.exe
+  test_server_security.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\test_server_security.exe
+  test_stream_text.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\test_stream_text.exe
+  Scanning sources for module dependencies...
+  test_tool_protocol.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\test_tool_protocol.exe
+  test_usage_store.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\test_usage_store.exe
+  Scanning sources for module dependencies...
+  vendor-hash.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\_deps\llama_cpp-build\vendor\hash\Release\vendor-hash.lib
+  llama.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\_deps\llama_cpp-build\src\Release\llama.lib
+  Scanning sources for module dependencies...
+  llama-common.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\_deps\llama_cpp-build\common\Release\llama-common.lib
+  test_chat_templates.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\test_chat_templates.exe
+  llm_engine.cpp
+H:\Projects\Alfreds\alfred-server\out\dependencies\llama_cpp\common\common.h(459,29): warning C4305: 'initializing': truncation from 'double' to 'float' [H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\alfred_engine.vcxproj]
+  (compiling source file '../src/app/llm_engine.cpp')
+  
+H:\Projects\Alfreds\alfred-server\out\dependencies\llama_cpp\common\common.h(469,42): warning C4244: 'argument': conversion from 'const unsigned int' to 'float', possible loss of data [H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\alfred_engine.vcxproj]
+  (compiling source file '../src/app/llm_engine.cpp')
+  
+H:\Projects\Alfreds\alfred-server\src\app\llm_engine.cpp(503,54): warning C4996: 'llama_batch_free': use llama_batch_ext_free instead [H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\alfred_engine.vcxproj]
+H:\Projects\Alfreds\alfred-server\src\app\llm_engine.cpp(526,41): warning C4996: 'llama_decode': use llama_process with LLAMA_PROCESS_TYPE_DECODE instead [H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\alfred_engine.vcxproj]
+H:\Projects\Alfreds\alfred-server\src\app\llm_engine.cpp(535,17): warning C4996: 'llama_decode': use llama_process with LLAMA_PROCESS_TYPE_DECODE instead [H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\alfred_engine.vcxproj]
+H:\Projects\Alfreds\alfred-server\src\app\llm_engine.cpp(502,25): warning C4996: 'llama_batch_init': use llama_batch_ext_init instead [H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\alfred_engine.vcxproj]
+H:\Projects\Alfreds\alfred-server\src\app\llm_engine.cpp(647,13): warning C4996: 'llama_decode': use llama_process with LLAMA_PROCESS_TYPE_DECODE instead [H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\alfred_engine.vcxproj]
+H:\Projects\Alfreds\alfred-server\out\dependencies\llama_cpp\common\jinja\lexer.h(49,20): warning C4505: 'jinja::type_to_string': unreferenced function with internal linkage has been removed [H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\alfred_engine.vcxproj]
+  (compiling source file '../src/app/llm_engine.cpp')
+  
+H:\Projects\Alfreds\alfred-server\out\dependencies\llama_cpp\common\jinja\runtime.h(797,20): warning C4505: 'jinja::render_string_parts': unreferenced function with internal linkage has been removed [H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\alfred_engine.vcxproj]
+  (compiling source file '../src/app/llm_engine.cpp')
+  
+  chat_inference.cpp
+H:\Projects\Alfreds\alfred-server\out\dependencies\llama_cpp\common\common.h(459,29): warning C4305: 'initializing': truncation from 'double' to 'float' [H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\alfred_engine.vcxproj]
+  (compiling source file '../src/app/chat_inference.cpp')
+  
+H:\Projects\Alfreds\alfred-server\out\dependencies\llama_cpp\common\common.h(469,42): warning C4244: 'argument': conversion from 'const unsigned int' to 'float', possible loss of data [H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\alfred_engine.vcxproj]
+  (compiling source file '../src/app/chat_inference.cpp')
+  
+H:\Projects\Alfreds\alfred-server\src\app\chat_inference.cpp(240,36): warning C4996: 'getenv': This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details. [H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\alfred_engine.vcxproj]
+H:\Projects\Alfreds\alfred-server\out\dependencies\llama_cpp\common\jinja\lexer.h(49,20): warning C4505: 'jinja::type_to_string': unreferenced function with internal linkage has been removed [H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\alfred_engine.vcxproj]
+  (compiling source file '../src/app/chat_inference.cpp')
+  
+H:\Projects\Alfreds\alfred-server\out\dependencies\llama_cpp\common\jinja\runtime.h(797,20): warning C4505: 'jinja::render_string_parts': unreferenced function with internal linkage has been removed [H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\alfred_engine.vcxproj]
+  (compiling source file '../src/app/chat_inference.cpp')
+  
+  tool_protocol.cpp
+  string_utils.cpp
+  logger.cpp
+  inference_request.cpp
+  alfred_engine.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\alfred_engine.lib
+  alfred_inference_service.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\alfred_inference_service.lib
+  alfred_engine.lib(llm_engine.obj) : MSIL .netmodule or module compiled with /GL found; restarting link with /LTCG; add /LTCG to the link command line to improve linker performance
+  Generating code
+  Finished generating code
+  test_engine_contract.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\test_engine_contract.exe
+  alfred_engine.lib(llm_engine.obj) : MSIL .netmodule or module compiled with /GL found; restarting link with /LTCG; add /LTCG to the link command line to improve linker performance
+  Generating code
+  Finished generating code
+  test_inference_provider.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\test_inference_provider.exe
+  model_manager.cpp
+  alfred_model_manager.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\alfred_model_manager.lib
+  alfred_server_system.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\alfred_server_system.lib
+  alfred_engine.lib(inference_request.obj) : MSIL .netmodule or module compiled with /GL found; restarting link with /LTCG; add /LTCG to the link command line to improve linker performance
+  main.cpp
+  Generating code
+  Finished generating code
+  test_server_config.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\test_server_config.exe
+  test_model_manager.cpp
+  admin_api.cpp
+  alfred_engine.lib(llm_engine.obj) : MSIL .netmodule or module compiled with /GL found; restarting link with /LTCG; add /LTCG to the link command line to improve linker performance
+  model_api.cpp
+  Generating code
+  Finished generating code
+  test_model_manager.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\test_model_manager.exe
+  Generating code
+  Finished generating code
+  alfred-server.vcxproj -> H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\alfred-server.exe
+Test project H:/Projects/Alfreds/alfred-server/cmake-build-server-cpu
+      Start  1: usage_store
+ 1/10 Test  #1: usage_store ......................   Passed    0.08 sec
+      Start  2: inference_provider
+ 2/10 Test  #2: inference_provider ...............   Passed    0.08 sec
+      Start  3: server_config
+ 3/10 Test  #3: server_config ....................   Passed    0.05 sec
+      Start  4: model_manager
+ 4/10 Test  #4: model_manager ....................   Passed    7.10 sec
+      Start  5: server_security
+ 5/10 Test  #5: server_security ..................   Passed    0.28 sec
+      Start  6: inference_request
+ 6/10 Test  #6: inference_request ................   Passed    0.18 sec
+      Start  7: chat_templates
+ 7/10 Test  #7: chat_templates ...................   Passed    0.26 sec
+      Start  8: tool_protocol
+ 8/10 Test  #8: tool_protocol ....................   Passed    0.17 sec
+      Start  9: model_fit
+ 9/10 Test  #9: model_fit ........................   Passed    0.20 sec
+      Start 10: stream_text
+10/10 Test #10: stream_text ......................   Passed    0.05 sec
+
+100% tests passed, 0 tests failed out of 10
+
+Total Test time (real) =   9.83 sec
+H:\Projects\Alfreds\alfred-server\cmake-build-server-cpu\Release\alfred-server.exe

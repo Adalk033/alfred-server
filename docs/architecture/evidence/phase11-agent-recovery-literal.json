@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "context_tokens": 8192,
+  "max_tokens": 1536,
+  "fixtures": "recovery",
+  "turns": 8,
+  "runs": [
+    {
+      "model": "local/inkling-agent",
+      "fixture": "real-truncation-resume",
+      "first": {
+        "exit_code": 5,
+        "report": {
+          "session": "ea5642e1-4f25-4e84-819d-be09e0b8dcb6",
+          "result": "truncation",
+          "phase": "partially_completed",
+          "answer": "",
+          "verification": "not-required",
+          "files": [],
+          "checks": [],
+          "requirementEvidence": [],
+          "journal": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\02efa886-6c21-4d45-9a03-390a7a8c2ad5.jsonl"
+        },
+        "stderr": "La respuesta alcanzó el límite de generación.\nSesión: ea5642e1-4f25-4e84-819d-be09e0b8dcb6\nRegistro: C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\02efa886-6c21-4d45-9a03-390a7a8c2ad5.jsonl\n"
+      },
+      "resumed": {
+        "exit_code": 4,
+        "report": {
+          "session": "ea5642e1-4f25-4e84-819d-be09e0b8dcb6",
+          "result": "unverified",
+          "phase": "partially_completed",
+          "answer": "Created `resume.txt` with exactly the literal string \"recovered once\" (14 bytes, no extra text or newline). No other files were changed.\n",
+          "verification": "unverified",
+          "verificationScope": {
+            "levels": [
+              "integrity"
+            ],
+            "semantic": "not-proven",
+            "uncheckedCriteria": [],
+            "originalRequestRetained": true,
+            "exhaustive": false
+          },
+          "files": [
+            {
+              "path": "resume.txt",
+              "before": null,
+              "after": "b772400ba61308b91b5ed34e5ccc4c9de94e9710c3689930d9926c88d5c39dcb"
+            }
+          ],
+          "checks": [],
+          "requirementEvidence": [],
+          "journal": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\fe60d2b4-817b-4b4a-af42-898354f2b744.jsonl"
+        },
+        "stderr": "Herramienta: list_dir\nHerramienta: create_file\nFase: implementing\nAplicado: resume.txt\nHerramienta: read_file\nHerramienta: file_info\nFase: reviewing\nQuedan pasos o verificaciones pendientes.\nRutas modificadas: resume.txt\nSesión: ea5642e1-4f25-4e84-819d-be09e0b8dcb6\nRegistro: C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\fe60d2b4-817b-4b4a-af42-898354f2b744.jsonl\n"
+      },
+      "confirmed_file_writes": 1,
+      "artifact_pass": true
+    },
+    {
+      "model": "local/qwen-agent",
+      "fixture": "real-truncation-resume",
+      "first": {
+        "exit_code": 5,
+        "report": {
+          "session": "7098faa9-0935-4d7d-99d5-b8d7fc9b28e5",
+          "result": "truncation",
+          "phase": "partially_completed",
+          "answer": "",
+          "verification": "not-required",
+          "files": [],
+          "checks": [],
+          "requirementEvidence": [],
+          "journal": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\f4a5ea38-20d2-4405-b72b-dd4bcf1762c4.jsonl"
+        },
+        "stderr": "La respuesta alcanzó el límite de generación.\nSesión: 7098faa9-0935-4d7d-99d5-b8d7fc9b28e5\nRegistro: C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\f4a5ea38-20d2-4405-b72b-dd4bcf1762c4.jsonl\n"
+      },
+      "resumed": {
+        "exit_code": 4,
+        "report": {
+          "session": "7098faa9-0935-4d7d-99d5-b8d7fc9b28e5",
+          "result": "unverified",
+          "phase": "partially_completed",
+          "answer": "I'll create the file `resume.txt` with exactly the literal string \"recovered once\" and no extra text or newline.\nDone. Created `resume.txt` containing exactly \"recovered once\" with no extra text or newline.\n",
+          "verification": "unverified",
+          "verificationScope": {
+            "levels": [
+              "integrity"
+            ],
+            "semantic": "not-proven",
+            "uncheckedCriteria": [],
+            "originalRequestRetained": true,
+            "exhaustive": false
+          },
+          "files": [
+            {
+              "path": "resume.txt",
+              "before": null,
+              "after": "b772400ba61308b91b5ed34e5ccc4c9de94e9710c3689930d9926c88d5c39dcb"
+            }
+          ],
+          "checks": [],
+          "requirementEvidence": [],
+          "journal": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\0cd56818-7a80-43c2-b5af-ea2c7c531890.jsonl"
+        },
+        "stderr": "Herramienta: create_file\nFase: implementing\nAplicado: resume.txt\nFase: reviewing\nQuedan pasos o verificaciones pendientes.\nRutas modificadas: resume.txt\nSesión: 7098faa9-0935-4d7d-99d5-b8d7fc9b28e5\nRegistro: C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\0cd56818-7a80-43c2-b5af-ea2c7c531890.jsonl\n"
+      },
+      "confirmed_file_writes": 1,
+      "artifact_pass": true
+    }
+  ],
+  "workspace_root": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg",
+  "server_sha256": "1dedf6f8e3dfd4f1324cb425597ee13280dcb182943d6218fb9b4d7021280623",
+  "server_config": {
+    "backend": "cuda",
+    "data_dir": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\server",
+    "host": "127.0.0.1",
+    "import_roots": [],
+    "limits": {
+      "max_output_tokens": 8192,
+      "queue_size": 8,
+      "request_timeout_seconds": 180,
+      "usage_retention_days": 30
+    },
+    "logging": {
+      "level": "info"
+    },
+    "models": [],
+    "network": {
+      "huggingface_enabled": true,
+      "offline": true
+    },
+    "port": 8080,
+    "resources": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "n_batch": 512,
+      "n_ctx": 8192,
+      "n_gpu_layers": 99,
+      "n_threads": 0,
+      "n_threads_batch": 0,
+      "n_ubatch": 256,
+      "offload_kqv": true
+    },
+    "sampling": {
+      "max_completion_tokens": 1536,
+      "min_p": 0.05,
+      "repeat_last_n": 64,
+      "repeat_penalty": 1.1,
+      "seed": null,
+      "temperature": 0.7,
+      "top_k": 40,
+      "top_p": 0.9
+    },
+    "schema_version": 1
+  },
+  "cli_commit": "271623c76637075d1e004d33243321ec9fdcc2d5",
+  "cli_version": "0.5.0",
+  "agent_config": {
+    "turns": 8,
+    "timeout": 600,
+    "inferenceTimeout": 180,
+    "recovery": 2,
+    "toolset": "compact",
+    "autoVerify": "required"
+  },
+  "usage_summary": {
+    "active": 0,
+    "charged_tokens": 24112,
+    "requests": 9
+  }
+}

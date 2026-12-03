@@ -56,6 +56,8 @@ El objeto `alfred` en cada modelo público incluye capacidades, defaults de samp
 
 `POST /api/v1/tokenize` requiere `inference:execute` y permiso al modelo. Valida el mismo cuerpo de chat y cuenta con su template/tokenizer exactos. Solo funciona si ese modelo ya está cargado y el motor está libre: en caso contrario devuelve `available:false`, sin cargar, encolar ni generar. Si está disponible devuelve `prompt_tokens`, `context_tokens` y `output_reserve`. No sustituye la reserva de cuotas de inferencia.
 
+Desktop usa este conteo en el borrador. CLI puede limitar el techo efectivo de salida al espacio restante, conservando todos los mensajes y defaults del servidor; informa ambos valores en sus métricas. La consulta previa cuenta para RPM y no genera consumo de tokens.
+
 `POST /api/v1/models/estimate` requiere `system:read`; admite un `model_id` permitido o `model_size_bytes` positivo acotado y `n_ctx` opcional. Devuelve captura de hardware, estimación aproximada, razones y recomendación. No carga ni cambia settings. `GET /api/v1/system/settings` requiere `system:read`; `PATCH` requiere `system:manage` y exactamente `model_idle_timeout_seconds` entero 0–86400. Política persistente, default 0 (desactivada). Descargar por inactividad usa lock no bloqueante y nunca interrumpe generación.
 
 La guía de clientes y prueba remota reproducible está en [CLIENTS.md](CLIENTS.md). Los endpoints privados de conversaciones/configuración de personalidad no existen en Server independiente.

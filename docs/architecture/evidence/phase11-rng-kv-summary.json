@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "sampling_interval": "2000 ms delay plus nvidia-smi and process counter query duration; peaks are sampled lower bounds",
+  "cases": [
+    {
+      "condition": "before",
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "binary_sha256": "1e86af886522002b931ed4db404af6a7f654cc6e8caa724002d06eb098c71b57",
+      "runs": 6,
+      "turns": 12,
+      "samples": 19,
+      "kv_reused_tokens": [
+        0
+      ],
+      "seed_transitions": [
+        {
+          "requested": 1235,
+          "actual": [
+            1234,
+            1234
+          ],
+          "needs_reload": true
+        },
+        {
+          "requested": 1235,
+          "actual": [
+            1234,
+            1234
+          ],
+          "needs_reload": false
+        },
+        {
+          "requested": 1235,
+          "actual": [
+            1236,
+            1236
+          ],
+          "needs_reload": true
+        }
+      ],
+      "sampled_peak_workingSetBytes": 8680251392,
+      "sampled_peak_privateBytes": 10849894400,
+      "sampled_peak_dedicatedBytes": 9048817664,
+      "sampled_peak_sharedBytes": 100663296,
+      "sampled_peak_device_vram_mib": 10931.0
+    },
+    {
+      "condition": "before",
+      "model": "Qwen3.5-9B-Q5_K_M.gguf",
+      "binary_sha256": "1e86af886522002b931ed4db404af6a7f654cc6e8caa724002d06eb098c71b57",
+      "runs": 6,
+      "turns": 12,
+      "samples": 9,
+      "kv_reused_tokens": [
+        0
+      ],
+      "seed_transitions": [
+        {
+          "requested": 1235,
+          "actual": [
+            1234,
+            1234
+          ],
+          "needs_reload": true
+        },
+        {
+          "requested": 1235,
+          "actual": [
+            1234,
+            1234
+          ],
+          "needs_reload": false
+        },
+        {
+          "requested": 1235,
+          "actual": [
+            1236,
+            1236
+          ],
+          "needs_reload": true
+        }
+      ],
+      "sampled_peak_workingSetBytes": 6457122816,
+      "sampled_peak_privateBytes": 7527858176,
+      "sampled_peak_dedicatedBytes": 6511247360,
+      "sampled_peak_sharedBytes": 102760448,
+      "sampled_peak_device_vram_mib": 8508.0
+    },
+    {
+      "condition": "after",
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "binary_sha256": "03bdb3c0be6e6225920c607767141f0c82e74ef9bad5fe2a6d9aa7d905e362b1",
+      "runs": 6,
+      "turns": 12,
+      "samples": 11,
+      "kv_reused_tokens": [
+        0
+      ],
+      "seed_transitions": [
+        {
+          "requested": 1235,
+          "actual": [
+            1234,
+            1235
+          ],
+          "needs_reload": false
+        },
+        {
+          "requested": 1235,
+          "actual": [
+            1235,
+            1235
+          ],
+          "needs_reload": false
+        },
+        {
+          "requested": 1235,
+          "actual": [
+            1236,
+            1235
+          ],
+          "needs_reload": false
+        }
+      ],
+      "sampled_peak_workingSetBytes": 8680652800,
+      "sampled_peak_privateBytes": 10850009088,
+      "sampled_peak_dedicatedBytes": 9048813568,
+      "sampled_peak_sharedBytes": 100663296,
+      "sampled_peak_device_vram_mib": 10930.0
+    },
+    {
+      "condition": "after",
+      "model": "Qwen3.5-9B-Q5_K_M.gguf",
+      "binary_sha256": "03bdb3c0be6e6225920c607767141f0c82e74ef9bad5fe2a6d9aa7d905e362b1",
+      "runs": 6,
+      "turns": 12,
+      "samples": 3,
+      "kv_reused_tokens": [
+        0
+      ],
+      "seed_transitions": [
+        {
+          "requested": 1235,
+          "actual": [
+            1234,
+            1235
+          ],
+          "needs_reload": false
+        },
+        {
+          "requested": 1235,
+          "actual": [
+            1235,
+            1235
+          ],
+          "needs_reload": false
+        },
+        {
+          "requested": 1235,
+          "actual": [
+            1236,
+            1235
+          ],
+          "needs_reload": false
+        }
+      ],
+      "sampled_peak_workingSetBytes": 6457729024,
+      "sampled_peak_privateBytes": 7546109952,
+      "sampled_peak_dedicatedBytes": 6511247360,
+      "sampled_peak_sharedBytes": 102760448,
+      "sampled_peak_device_vram_mib": 8507.0
+    }
+  ]
+}

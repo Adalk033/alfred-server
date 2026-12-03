@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "context_tokens": 16384,
+  "max_tokens": 4096,
+  "fixtures": "nexus",
+  "turns": 30,
+  "runs": [
+    {
+      "model": "local/inkling-agent",
+      "fixture": "nexus-resume",
+      "repetition": 0,
+      "prior_result": "limit",
+      "error": "[WinError 267] The directory name is invalid",
+      "artifact_pass": false,
+      "elapsed_ms": 1.9213000196032226
+    },
+    {
+      "model": "local/inkling-agent",
+      "fixture": "nexus-resume",
+      "repetition": 1,
+      "prior_result": "limit",
+      "error": "[WinError 267] The directory name is invalid",
+      "artifact_pass": false,
+      "elapsed_ms": 3.9698000182397664
+    },
+    {
+      "model": "local/inkling-agent",
+      "fixture": "nexus-resume",
+      "repetition": 2,
+      "prior_result": "limit",
+      "error": "[WinError 267] The directory name is invalid",
+      "artifact_pass": false,
+      "elapsed_ms": 3.3555999980308115
+    },
+    {
+      "model": "local/qwen-agent",
+      "fixture": "nexus-resume",
+      "repetition": 0,
+      "prior_result": "limit",
+      "error": "[WinError 267] The directory name is invalid",
+      "artifact_pass": false,
+      "elapsed_ms": 2.3449999862350523
+    },
+    {
+      "model": "local/qwen-agent",
+      "fixture": "nexus-resume",
+      "repetition": 1,
+      "prior_result": "limit",
+      "error": "[WinError 267] The directory name is invalid",
+      "artifact_pass": false,
+      "elapsed_ms": 1.9838999724015594
+    },
+    {
+      "model": "local/qwen-agent",
+      "fixture": "nexus-resume",
+      "repetition": 2,
+      "prior_result": "limit",
+      "error": "[WinError 267] The directory name is invalid",
+      "artifact_pass": false,
+      "elapsed_ms": 1.9247999880462885
+    }
+  ],
+  "workspace_root": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-6j_o15ev",
+  "server_sha256": "1dedf6f8e3dfd4f1324cb425597ee13280dcb182943d6218fb9b4d7021280623",
+  "server_config": {
+    "backend": "cuda",
+    "data_dir": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-6j_o15ev\\server",
+    "host": "127.0.0.1",
+    "import_roots": [],
+    "limits": {
+      "max_output_tokens": 8192,
+      "queue_size": 8,
+      "request_timeout_seconds": 180,
+      "usage_retention_days": 30
+    },
+    "logging": {
+      "level": "info"
+    },
+    "models": [],
+    "network": {
+      "huggingface_enabled": true,
+      "offline": true
+    },
+    "port": 8080,
+    "resources": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "n_batch": 512,
+      "n_ctx": 16384,
+      "n_gpu_layers": 99,
+      "n_threads": 0,
+      "n_threads_batch": 0,
+      "n_ubatch": 256,
+      "offload_kqv": true
+    },
+    "sampling": {
+      "max_completion_tokens": 4096,
+      "min_p": 0.05,
+      "repeat_last_n": 64,
+      "repeat_penalty": 1.1,
+      "seed": null,
+      "temperature": 0.7,
+      "top_k": 40,
+      "top_p": 0.9
+    },
+    "schema_version": 1
+  },
+  "cli_commit": "271623c76637075d1e004d33243321ec9fdcc2d5",
+  "cli_version": "0.5.0",
+  "agent_config": {
+    "turns": 30,
+    "timeout": 600,
+    "inferenceTimeout": 180,
+    "recovery": 2,
+    "toolset": "compact",
+    "autoVerify": "required"
+  },
+  "resumed_report": "H:\\Projects\\Alfreds\\alfred-server\\docs\\architecture\\evidence\\phase11-agent-nexus-4096.json",
+  "usage_summary": {
+    "active": 0,
+    "charged_tokens": 0,
+    "requests": 0
+  }
+}

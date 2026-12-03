@@ -40,6 +40,8 @@ Referencias consultadas el 2026-12-03: [HF Hub API](https://huggingface.co/docs/
 
 ## Evidencia
 
+Los recursos por modelo admiten también `n_threads_batch`, `flash_attn` (-1 automático, 0 desactivado, 1 activado), `offload_kqv`, `use_mmap`, `use_mlock` y `cache_type_k/v` (`f16`, `q8_0`, `q4_0`). Se validan antes de persistir y se aplican en la siguiente carga/revisión, separados del sampling por solicitud. La disponibilidad efectiva depende de arquitectura/backend; una estimación no certifica una combinación de kernels. Tests negativos incluyen enteros fuera de rango para evitar conversiones con wrap.
+
 - `tests/test_model_manager.cpp`: fixtures HTTP loopback, cortes reales, Range, ETag, corrupción, espacio, pausa/cancelación, duplicados, shards, junctions y reinicio sin requests implícitos.
 - `tests/test_server_security.cpp`: lock exclusivo y migración con backup verificado, además de secretos y permisos.
 - `tests/model_contract.py`: dos GGUF reales, hashes iguales a baseline, carga/unload, defaults por modelo, negativos y persistencia. Catálogo HF real opcional con `ALFRED_TEST_HF=1`; no descarga pesos.

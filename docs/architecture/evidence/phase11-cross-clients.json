@@ -1,0 +1,136 @@
+{
+  "backend": "cuda",
+  "cases": [
+    {
+      "case": "local/inkling-cross-external-official-sdk",
+      "status": "PASS",
+      "detail": {
+        "model": "local/inkling-cross",
+        "usage": {
+          "completion_tokens": 41,
+          "prompt_tokens": 27,
+          "total_tokens": 68,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "exact_preflight": true
+      },
+      "elapsed_ms": 4762.771399982739
+    },
+    {
+      "case": "local/inkling-cross-official-cli-standard-transport",
+      "status": "FAIL",
+      "error": "(1, 'Usa run para consultas sin terminal interactiva.\\n')",
+      "elapsed_ms": 87.89389999583364
+    },
+    {
+      "case": "local/inkling-cross-desktop-production-services",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "test": "same-production-client-auth-and-model-catalog",
+            "status": "PASS"
+          },
+          {
+            "test": "http-sse-parameters-history-and-real-usage",
+            "status": "PASS"
+          },
+          {
+            "test": "client-close-preserves-shared-server",
+            "status": "PASS"
+          }
+        ]
+      },
+      "elapsed_ms": 1300.2810000325553
+    },
+    {
+      "case": "local/qwen-cross-external-official-sdk",
+      "status": "PASS",
+      "detail": {
+        "model": "local/qwen-cross",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 28,
+          "total_tokens": 30,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "exact_preflight": true
+      },
+      "elapsed_ms": 3352.8041999670677
+    },
+    {
+      "case": "local/qwen-cross-official-cli-standard-transport",
+      "status": "FAIL",
+      "error": "(1, 'Usa run para consultas sin terminal interactiva.\\n')",
+      "elapsed_ms": 91.67819999856874
+    },
+    {
+      "case": "local/qwen-cross-desktop-production-services",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "test": "same-production-client-auth-and-model-catalog",
+            "status": "PASS"
+          },
+          {
+            "test": "http-sse-parameters-history-and-real-usage",
+            "status": "PASS"
+          },
+          {
+            "test": "client-close-preserves-shared-server",
+            "status": "PASS"
+          }
+        ]
+      },
+      "elapsed_ms": 454.57429997622967
+    },
+    {
+      "case": "client-parameters-and-identities-remain-isolated",
+      "status": "PASS",
+      "detail": {
+        "distinct_keys": 3,
+        "defaults_unchanged": true
+      },
+      "elapsed_ms": 5.517099983990192
+    },
+    {
+      "case": "all-three-clients-own-usage-and-no-server-stop-permission",
+      "status": "FAIL",
+      "error": "",
+      "elapsed_ms": 52.16389999259263
+    },
+    {
+      "case": "administration-estimates-idle-policy-and-honest-token-meter",
+      "status": "PASS",
+      "detail": {
+        "estimate_is_explicitly_approximate": true,
+        "idle_policy_unloaded": true,
+        "unloaded_tokenizer_is_unavailable": true
+      },
+      "elapsed_ms": 1018.9778999774717
+    },
+    {
+      "case": "restart-preserves-all-clients-and-policy",
+      "status": "PASS",
+      "detail": {
+        "all_keys_and_usage_survived": true
+      },
+      "elapsed_ms": 57.76640004478395
+    }
+  ]
+}

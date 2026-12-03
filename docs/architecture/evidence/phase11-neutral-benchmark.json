@@ -1,0 +1,1664 @@
+{
+  "schema_version": 1,
+  "interface": "neutral /v1",
+  "backend_sha256": "e6e34aa8185291d69b00f90ca7e647cd027315f37254679e2488c8ea4fff5c37",
+  "config": {
+    "n_ctx": 4096,
+    "n_gpu_layers": 99,
+    "n_batch": 512,
+    "n_ubatch": 256,
+    "seed": 1234,
+    "temperature": 0.2,
+    "max_tokens": 128
+  },
+  "runs": [
+    {
+      "model": "local/inkling-final",
+      "case": "greeting-en",
+      "repetition": 0,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "Hello.",
+      "usage": {
+        "completion_tokens": 67,
+        "prompt_tokens": 23,
+        "total_tokens": 90,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-00c1d512fe854ad5c964671447070f36",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 67,
+        "decode_ms": 1668.0,
+        "decode_tokens_per_second": 40.16786570743405,
+        "duration_ms": 5627.4047,
+        "engine_ttft_ms": 414.8775,
+        "finish_reason": "eog",
+        "model_load_ms": 3537.1511,
+        "prefill_ms": 410.585,
+        "preparation_ms": 3541.3155,
+        "processed_prompt_tokens": 23,
+        "prompt_tokens": 23,
+        "queue_ms": 1.3299,
+        "tokenize_ms": 0.4367,
+        "total_tokens": 90,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 5736.599899944849
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "greeting-es",
+      "repetition": 0,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "¡Hola!",
+      "usage": {
+        "completion_tokens": 91,
+        "prompt_tokens": 27,
+        "total_tokens": 118,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-932ed0060009f8877659342d2b24412e",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 91,
+        "decode_ms": 2144.1599,
+        "decode_tokens_per_second": 42.440864601562595,
+        "duration_ms": 2315.5675,
+        "engine_ttft_ms": 175.6488,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 165.0596,
+        "preparation_ms": 1.0965,
+        "processed_prompt_tokens": 27,
+        "prompt_tokens": 27,
+        "queue_ms": 1.3116,
+        "tokenize_ms": 0.4141,
+        "total_tokens": 118,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 2322.98900000751
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "json",
+      "repetition": 0,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "{\"ready\":true,\"items\":[1,2,3]}",
+      "usage": {
+        "completion_tokens": 121,
+        "prompt_tokens": 41,
+        "total_tokens": 162,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-72dc7dece6a3d830bd64e2f3e4df9032",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 121,
+        "decode_ms": 2887.4019,
+        "decode_tokens_per_second": 41.90618562660086,
+        "duration_ms": 3047.2519,
+        "engine_ttft_ms": 173.4574,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 155.1156,
+        "preparation_ms": 0.4512,
+        "processed_prompt_tokens": 41,
+        "prompt_tokens": 41,
+        "queue_ms": 1.0248,
+        "tokenize_ms": 0.6006,
+        "total_tokens": 162,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 3066.3794999709353
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "python",
+      "repetition": 0,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "def add(a, b):\n    return a + b",
+      "usage": {
+        "completion_tokens": 122,
+        "prompt_tokens": 35,
+        "total_tokens": 157,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-4eea41c633e57816c7f51f46ab73656b",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 122,
+        "decode_ms": 2869.6648,
+        "decode_tokens_per_second": 42.51367616175938,
+        "duration_ms": 3021.3595,
+        "engine_ttft_ms": 158.2096,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 147.1385,
+        "preparation_ms": 0.4503,
+        "processed_prompt_tokens": 35,
+        "prompt_tokens": 35,
+        "queue_ms": 0.9363,
+        "tokenize_ms": 0.5141,
+        "total_tokens": 157,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 3040.6641999725252
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "html",
+      "repetition": 0,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "length",
+      "text": "",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 41,
+        "total_tokens": 169,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-aca0a403d6fdf28baa10a79ea1c2ad00",
+      "quality_pass": false,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "decode_ms": 2958.5587,
+        "decode_tokens_per_second": 43.2643097464992,
+        "duration_ms": 3100.8411,
+        "engine_ttft_ms": 161.7414,
+        "finish_reason": "token_limit",
+        "model_load_ms": 0.0,
+        "prefill_ms": 137.5922,
+        "preparation_ms": 0.4883,
+        "processed_prompt_tokens": 41,
+        "prompt_tokens": 41,
+        "queue_ms": 1.1504,
+        "tokenize_ms": 0.413,
+        "total_tokens": 169,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 3120.777999982238
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "long-context",
+      "repetition": 0,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "length",
+      "text": "Hash tables resolve collisions either by chaining, storing multiple entries in the same bucket, or by probing, searching for an alternate available slot.",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 543,
+        "total_tokens": 671,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-1f75ef6080446d36c791a7ef4c300722",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "decode_ms": 3034.4454,
+        "decode_tokens_per_second": 42.182337503914226,
+        "duration_ms": 3779.7451,
+        "engine_ttft_ms": 759.9133,
+        "finish_reason": "token_limit",
+        "model_load_ms": 0.0,
+        "prefill_ms": 739.0666,
+        "preparation_ms": 1.5035,
+        "processed_prompt_tokens": 543,
+        "prompt_tokens": 543,
+        "queue_ms": 1.2976,
+        "tokenize_ms": 0.8781,
+        "total_tokens": 671,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 3802.152699965518
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "greeting-en",
+      "repetition": 1,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "Hello.",
+      "usage": {
+        "completion_tokens": 67,
+        "prompt_tokens": 23,
+        "total_tokens": 90,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-6954d4f768e0f552b7ca77caaf76bd35",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 67,
+        "decode_ms": 1666.6618,
+        "decode_tokens_per_second": 40.20011738434276,
+        "duration_ms": 1788.3571,
+        "engine_ttft_ms": 134.0392,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 116.5088,
+        "preparation_ms": 0.4996,
+        "processed_prompt_tokens": 23,
+        "prompt_tokens": 23,
+        "queue_ms": 1.2954,
+        "tokenize_ms": 0.7387,
+        "total_tokens": 90,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 1811.586299969349
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "greeting-es",
+      "repetition": 1,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "¡Hola!",
+      "usage": {
+        "completion_tokens": 91,
+        "prompt_tokens": 27,
+        "total_tokens": 118,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-0f6b36e2d505e9d7b965e83c46711b32",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 91,
+        "decode_ms": 2156.8287,
+        "decode_tokens_per_second": 42.191575065743514,
+        "duration_ms": 2294.3218,
+        "engine_ttft_ms": 152.9461,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 132.9873,
+        "preparation_ms": 0.5166,
+        "processed_prompt_tokens": 27,
+        "prompt_tokens": 27,
+        "queue_ms": 1.0068,
+        "tokenize_ms": 0.5685,
+        "total_tokens": 118,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 2301.1068999767303
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "json",
+      "repetition": 1,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "{\"ready\":true,\"items\":[1,2,3]}",
+      "usage": {
+        "completion_tokens": 121,
+        "prompt_tokens": 41,
+        "total_tokens": 162,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-027997bec74ba445e88ea71df970cecc",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 121,
+        "decode_ms": 2837.5122,
+        "decode_tokens_per_second": 42.64298846010248,
+        "duration_ms": 2978.7294,
+        "engine_ttft_ms": 162.5789,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 134.8334,
+        "preparation_ms": 0.7783,
+        "processed_prompt_tokens": 41,
+        "prompt_tokens": 41,
+        "queue_ms": 1.6166,
+        "tokenize_ms": 0.4527,
+        "total_tokens": 162,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 3000.2687000087462
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "python",
+      "repetition": 1,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "def add(a, b):\n    return a + b",
+      "usage": {
+        "completion_tokens": 122,
+        "prompt_tokens": 35,
+        "total_tokens": 157,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-3af0cb93b61bf881d13efc4201ea3f0d",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 122,
+        "decode_ms": 2915.7662,
+        "decode_tokens_per_second": 41.841489211309195,
+        "duration_ms": 3053.4865,
+        "engine_ttft_ms": 154.2757,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 133.7587,
+        "preparation_ms": 0.46,
+        "processed_prompt_tokens": 35,
+        "prompt_tokens": 35,
+        "queue_ms": 0.9993,
+        "tokenize_ms": 0.4806,
+        "total_tokens": 157,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 3071.7773999786004
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "html",
+      "repetition": 1,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "length",
+      "text": "",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 41,
+        "total_tokens": 169,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-3673df46f3b172064c5fe82e8334759c",
+      "quality_pass": false,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "decode_ms": 2999.1045,
+        "decode_tokens_per_second": 42.67940646949781,
+        "duration_ms": 3140.0142,
+        "engine_ttft_ms": 157.6473,
+        "finish_reason": "token_limit",
+        "model_load_ms": 0.0,
+        "prefill_ms": 136.4356,
+        "preparation_ms": 0.4555,
+        "processed_prompt_tokens": 41,
+        "prompt_tokens": 41,
+        "queue_ms": 0.9706,
+        "tokenize_ms": 0.7784,
+        "total_tokens": 169,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 3145.977500011213
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "long-context",
+      "repetition": 1,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "length",
+      "text": "Hash tables resolve collisions either by chaining, storing multiple entries in the same bucket, or by probing, searching for an alternate available slot.",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 543,
+        "total_tokens": 671,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-ae4e9f2c570e0132c61a6e4619987c64",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "decode_ms": 3035.6402,
+        "decode_tokens_per_second": 42.1657349247121,
+        "duration_ms": 3781.021,
+        "engine_ttft_ms": 750.3727,
+        "finish_reason": "token_limit",
+        "model_load_ms": 0.0,
+        "prefill_ms": 739.0478,
+        "preparation_ms": 1.1658,
+        "processed_prompt_tokens": 543,
+        "prompt_tokens": 543,
+        "queue_ms": 1.0485,
+        "tokenize_ms": 1.2774,
+        "total_tokens": 671,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 3800.825599988457
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "greeting-en",
+      "repetition": 2,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "Hello.",
+      "usage": {
+        "completion_tokens": 67,
+        "prompt_tokens": 23,
+        "total_tokens": 90,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-185e89fc8cd4fd42c4ca079b7e3def56",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 67,
+        "decode_ms": 1631.3237,
+        "decode_tokens_per_second": 41.07094134658867,
+        "duration_ms": 1765.3808,
+        "engine_ttft_ms": 147.6725,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 126.7722,
+        "preparation_ms": 0.607,
+        "processed_prompt_tokens": 23,
+        "prompt_tokens": 23,
+        "queue_ms": 1.8373,
+        "tokenize_ms": 0.5605,
+        "total_tokens": 90,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 1795.0706999981776
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "greeting-es",
+      "repetition": 2,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "¡Hola!",
+      "usage": {
+        "completion_tokens": 91,
+        "prompt_tokens": 27,
+        "total_tokens": 118,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-b62f1499792556e028b1c14f3828445d",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 91,
+        "decode_ms": 2188.6056,
+        "decode_tokens_per_second": 41.57898526806292,
+        "duration_ms": 2317.2486,
+        "engine_ttft_ms": 140.8679,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 123.6051,
+        "preparation_ms": 0.6791,
+        "processed_prompt_tokens": 27,
+        "prompt_tokens": 27,
+        "queue_ms": 1.313,
+        "tokenize_ms": 0.4822,
+        "total_tokens": 118,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 2341.0730000468902
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "json",
+      "repetition": 2,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "{\"ready\":true,\"items\":[1,2,3]}",
+      "usage": {
+        "completion_tokens": 121,
+        "prompt_tokens": 41,
+        "total_tokens": 162,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-d200914c5a8ffd8e39d65ffa27cf5785",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 121,
+        "decode_ms": 2887.195,
+        "decode_tokens_per_second": 41.90918867620649,
+        "duration_ms": 3031.5875,
+        "engine_ttft_ms": 160.856,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 138.9905,
+        "preparation_ms": 0.5047,
+        "processed_prompt_tokens": 41,
+        "prompt_tokens": 41,
+        "queue_ms": 1.1397,
+        "tokenize_ms": 0.4399,
+        "total_tokens": 162,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 3037.9632000112906
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "python",
+      "repetition": 2,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "def add(a, b):\n    return a + b",
+      "usage": {
+        "completion_tokens": 122,
+        "prompt_tokens": 35,
+        "total_tokens": 157,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-5950af19ad9c0e0bced98d285bc557fb",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 122,
+        "decode_ms": 2904.1172,
+        "decode_tokens_per_second": 42.00932386613047,
+        "duration_ms": 3047.6266,
+        "engine_ttft_ms": 157.0058,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 138.4857,
+        "preparation_ms": 0.5047,
+        "processed_prompt_tokens": 35,
+        "prompt_tokens": 35,
+        "queue_ms": 1.1944,
+        "tokenize_ms": 0.4771,
+        "total_tokens": 157,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 3078.953400021419
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "html",
+      "repetition": 2,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "length",
+      "text": "",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 41,
+        "total_tokens": 169,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-886689464ffab36ca36a4a03bff91c77",
+      "quality_pass": false,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "decode_ms": 2997.4515,
+        "decode_tokens_per_second": 42.702942816589356,
+        "duration_ms": 3140.4291,
+        "engine_ttft_ms": 159.9096,
+        "finish_reason": "token_limit",
+        "model_load_ms": 0.0,
+        "prefill_ms": 138.0663,
+        "preparation_ms": 0.5106,
+        "processed_prompt_tokens": 41,
+        "prompt_tokens": 41,
+        "queue_ms": 1.0606,
+        "tokenize_ms": 0.5782,
+        "total_tokens": 169,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 3147.2519999952056
+    },
+    {
+      "model": "local/inkling-final",
+      "case": "long-context",
+      "repetition": 2,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "length",
+      "text": "Hash tables resolve collisions either by chaining, storing multiple entries in the same bucket, or by probing, searching for an alternate available slot.",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 543,
+        "total_tokens": 671,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-76727e370f2d044df3fed3cda4f3618e",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "decode_ms": 3042.8162,
+        "decode_tokens_per_second": 42.06629371829951,
+        "duration_ms": 3783.0012,
+        "engine_ttft_ms": 757.5453,
+        "finish_reason": "token_limit",
+        "model_load_ms": 0.0,
+        "prefill_ms": 733.8212,
+        "preparation_ms": 1.0237,
+        "processed_prompt_tokens": 543,
+        "prompt_tokens": 543,
+        "queue_ms": 1.3513,
+        "tokenize_ms": 0.9438,
+        "total_tokens": 671,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 3804.774099960923
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "greeting-en",
+      "repetition": 0,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "Hello! How can I help you today?",
+      "usage": {
+        "completion_tokens": 9,
+        "prompt_tokens": 22,
+        "total_tokens": 31,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-6d9a6c8a2103881f9ddd57f8f4b5fee7",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 9,
+        "decode_ms": 185.4343,
+        "decode_tokens_per_second": 48.5347101372292,
+        "duration_ms": 3899.9023,
+        "engine_ttft_ms": 38.896,
+        "finish_reason": "eog",
+        "model_load_ms": 3684.8077,
+        "prefill_ms": 20.3042,
+        "preparation_ms": 3688.8693,
+        "processed_prompt_tokens": 22,
+        "prompt_tokens": 22,
+        "queue_ms": 1.0348,
+        "tokenize_ms": 0.4135,
+        "total_tokens": 31,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 3907.581300009042
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "greeting-es",
+      "repetition": 0,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "¡Hola!",
+      "usage": {
+        "completion_tokens": 3,
+        "prompt_tokens": 25,
+        "total_tokens": 28,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-e5d36deedb9a77a4679fef3b1c49c454",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 3,
+        "decode_ms": 77.7943,
+        "decode_tokens_per_second": 38.563236638159864,
+        "duration_ms": 96.9157,
+        "engine_ttft_ms": 34.5667,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 14.4125,
+        "preparation_ms": 0.4434,
+        "processed_prompt_tokens": 25,
+        "prompt_tokens": 25,
+        "queue_ms": 1.0064,
+        "tokenize_ms": 0.422,
+        "total_tokens": 28,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 126.40049995388836
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "json",
+      "repetition": 0,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "{\"ready\":true,\"items\":[1,2,3]}",
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 34,
+        "total_tokens": 47,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-d877aa278ad7566e05a07a55a3504165",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 13,
+        "decode_ms": 262.7729,
+        "decode_tokens_per_second": 49.47237709824719,
+        "duration_ms": 278.051,
+        "engine_ttft_ms": 35.9092,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 10.3299,
+        "preparation_ms": 0.4938,
+        "processed_prompt_tokens": 34,
+        "prompt_tokens": 34,
+        "queue_ms": 1.1062,
+        "tokenize_ms": 0.4126,
+        "total_tokens": 47,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 296.9141999492422
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "python",
+      "repetition": 0,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "def add(a, b):\n    return a + b",
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 32,
+        "total_tokens": 44,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-2b7b84334455bdb2d2adeddbc823a1ce",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 12,
+        "decode_ms": 242.9181,
+        "decode_tokens_per_second": 49.399365465150595,
+        "duration_ms": 261.1529,
+        "engine_ttft_ms": 35.3042,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 13.1997,
+        "preparation_ms": 0.4517,
+        "processed_prompt_tokens": 32,
+        "prompt_tokens": 32,
+        "queue_ms": 1.2623,
+        "tokenize_ms": 0.4281,
+        "total_tokens": 44,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 267.99570000730455
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "html",
+      "repetition": 0,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Ready</title>\n</head>\n<body>\n    <h1>Ready</h1>\n</body>\n</html>",
+      "usage": {
+        "completion_tokens": 58,
+        "prompt_tokens": 38,
+        "total_tokens": 96,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-9c7054408b60cab9f83f60ccf093b3f8",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 58,
+        "decode_ms": 1082.6965,
+        "decode_tokens_per_second": 53.56995242895862,
+        "duration_ms": 1097.3181,
+        "engine_ttft_ms": 37.9765,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 9.6783,
+        "preparation_ms": 0.4318,
+        "processed_prompt_tokens": 38,
+        "prompt_tokens": 38,
+        "queue_ms": 0.9805,
+        "tokenize_ms": 0.4163,
+        "total_tokens": 96,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 1118.8042999710888
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "long-context",
+      "repetition": 0,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "Hash tables resolve collisions by using either chaining or probing methods.",
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 423,
+        "total_tokens": 435,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-0d29a61fcc7fa35a4109d4ec4f28aa00",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 12,
+        "decode_ms": 291.5242,
+        "decode_tokens_per_second": 41.16296348639324,
+        "duration_ms": 408.9865,
+        "engine_ttft_ms": 177.2568,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 111.6019,
+        "preparation_ms": 0.8147,
+        "processed_prompt_tokens": 423,
+        "prompt_tokens": 423,
+        "queue_ms": 1.1183,
+        "tokenize_ms": 0.9896,
+        "total_tokens": 435,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 416.4233999908902
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "greeting-en",
+      "repetition": 1,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "Hello! How can I help you today?",
+      "usage": {
+        "completion_tokens": 9,
+        "prompt_tokens": 22,
+        "total_tokens": 31,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-9892a6ff9c6b7570497e515d2f123732",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 9,
+        "decode_ms": 186.4671,
+        "decode_tokens_per_second": 48.26588711896093,
+        "duration_ms": 201.4088,
+        "engine_ttft_ms": 29.3665,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 9.9907,
+        "preparation_ms": 0.4454,
+        "processed_prompt_tokens": 22,
+        "prompt_tokens": 22,
+        "queue_ms": 1.3988,
+        "tokenize_ms": 0.4328,
+        "total_tokens": 31,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 207.87230000132695
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "greeting-es",
+      "repetition": 1,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "¡Hola!",
+      "usage": {
+        "completion_tokens": 3,
+        "prompt_tokens": 25,
+        "total_tokens": 28,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-901996c7ba05b7a89ca90c789d058780",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 3,
+        "decode_ms": 81.752,
+        "decode_tokens_per_second": 36.696349936393,
+        "duration_ms": 98.7369,
+        "engine_ttft_ms": 34.8455,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 11.9999,
+        "preparation_ms": 0.4248,
+        "processed_prompt_tokens": 25,
+        "prompt_tokens": 25,
+        "queue_ms": 1.1982,
+        "tokenize_ms": 0.4894,
+        "total_tokens": 28,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 119.32519997935742
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "json",
+      "repetition": 1,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "{\"ready\":true,\"items\":[1,2,3]}",
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 34,
+        "total_tokens": 47,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-41ab30accd8e4bdc33961dd67afedecc",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 13,
+        "decode_ms": 262.8822,
+        "decode_tokens_per_second": 49.451807691810245,
+        "duration_ms": 279.5215,
+        "engine_ttft_ms": 35.9192,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 10.7326,
+        "preparation_ms": 0.5973,
+        "processed_prompt_tokens": 34,
+        "prompt_tokens": 34,
+        "queue_ms": 1.3121,
+        "tokenize_ms": 0.4086,
+        "total_tokens": 47,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 286.5800999570638
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "python",
+      "repetition": 1,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "def add(a, b):\n    return a + b",
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 32,
+        "total_tokens": 44,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-60ac499a633edd78d2d978055fbe31fc",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 12,
+        "decode_ms": 244.8749,
+        "decode_tokens_per_second": 49.00461419279804,
+        "duration_ms": 260.4144,
+        "engine_ttft_ms": 33.099,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 10.3066,
+        "preparation_ms": 0.542,
+        "processed_prompt_tokens": 32,
+        "prompt_tokens": 32,
+        "queue_ms": 1.2289,
+        "tokenize_ms": 0.3512,
+        "total_tokens": 44,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 287.70869999425486
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "html",
+      "repetition": 1,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Ready</title>\n</head>\n<body>\n    <h1>Ready</h1>\n</body>\n</html>",
+      "usage": {
+        "completion_tokens": 58,
+        "prompt_tokens": 38,
+        "total_tokens": 96,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-7f4370762ff12870b6e082174a122a7e",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 58,
+        "decode_ms": 1124.0482,
+        "decode_tokens_per_second": 51.59921078117469,
+        "duration_ms": 1138.6659,
+        "engine_ttft_ms": 34.0382,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 10.3521,
+        "preparation_ms": 0.4135,
+        "processed_prompt_tokens": 38,
+        "prompt_tokens": 38,
+        "queue_ms": 0.9519,
+        "tokenize_ms": 0.5438,
+        "total_tokens": 96,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 1157.2943999781273
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "long-context",
+      "repetition": 1,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "Hash tables resolve collisions by using either chaining or probing methods.",
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 423,
+        "total_tokens": 435,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-ea64252468a8e9f24355987fec11dfc1",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 12,
+        "decode_ms": 289.4842,
+        "decode_tokens_per_second": 41.45303957867131,
+        "duration_ms": 407.6961,
+        "engine_ttft_ms": 181.3533,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 112.2703,
+        "preparation_ms": 0.8732,
+        "processed_prompt_tokens": 423,
+        "prompt_tokens": 423,
+        "queue_ms": 1.34,
+        "tokenize_ms": 0.764,
+        "total_tokens": 435,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 431.9594000116922
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "greeting-en",
+      "repetition": 2,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "Hello! How can I help you today?",
+      "usage": {
+        "completion_tokens": 9,
+        "prompt_tokens": 22,
+        "total_tokens": 31,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-75a4193c042df272ab8f0981deacbbbf",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 9,
+        "decode_ms": 183.9288,
+        "decode_tokens_per_second": 48.93197802627974,
+        "duration_ms": 199.2842,
+        "engine_ttft_ms": 28.3585,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 11.0161,
+        "preparation_ms": 0.4348,
+        "processed_prompt_tokens": 22,
+        "prompt_tokens": 22,
+        "queue_ms": 1.1769,
+        "tokenize_ms": 0.3619,
+        "total_tokens": 31,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 217.7823000238277
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "greeting-es",
+      "repetition": 2,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "¡Hola!",
+      "usage": {
+        "completion_tokens": 3,
+        "prompt_tokens": 25,
+        "total_tokens": 28,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-2d2127f43dca5270a6dbb80008f462d1",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 3,
+        "decode_ms": 81.8942,
+        "decode_tokens_per_second": 36.63263088228471,
+        "duration_ms": 97.2324,
+        "engine_ttft_ms": 32.5494,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 10.0512,
+        "preparation_ms": 0.61,
+        "processed_prompt_tokens": 25,
+        "prompt_tokens": 25,
+        "queue_ms": 1.0227,
+        "tokenize_ms": 0.3674,
+        "total_tokens": 28,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 124.58639999385923
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "json",
+      "repetition": 2,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "{\"ready\":true,\"items\":[1,2,3]}",
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 34,
+        "total_tokens": 47,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-df3ce2b98d51636a01edae9450073a60",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 13,
+        "decode_ms": 259.0196,
+        "decode_tokens_per_second": 50.189252087486814,
+        "duration_ms": 274.5722,
+        "engine_ttft_ms": 35.216,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 10.3791,
+        "preparation_ms": 0.4114,
+        "processed_prompt_tokens": 34,
+        "prompt_tokens": 34,
+        "queue_ms": 1.4234,
+        "tokenize_ms": 0.4357,
+        "total_tokens": 47,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 297.15449997456744
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "python",
+      "repetition": 2,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "def add(a, b):\n    return a + b",
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 32,
+        "total_tokens": 44,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-ea4dfe9e6bd355fb696ae3b3bf37169e",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 12,
+        "decode_ms": 238.9084,
+        "decode_tokens_per_second": 50.22845575961331,
+        "duration_ms": 253.9337,
+        "engine_ttft_ms": 33.8234,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 9.6314,
+        "preparation_ms": 0.503,
+        "processed_prompt_tokens": 32,
+        "prompt_tokens": 32,
+        "queue_ms": 1.5483,
+        "tokenize_ms": 0.6136,
+        "total_tokens": 44,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 278.66050001466647
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "html",
+      "repetition": 2,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Ready</title>\n</head>\n<body>\n    <h1>Ready</h1>\n</body>\n</html>",
+      "usage": {
+        "completion_tokens": 58,
+        "prompt_tokens": 38,
+        "total_tokens": 96,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-08118c01638429c12bb9b120359c0f40",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 58,
+        "decode_ms": 1060.4536,
+        "decode_tokens_per_second": 54.693576409189426,
+        "duration_ms": 1076.0851,
+        "engine_ttft_ms": 35.9153,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 11.2566,
+        "preparation_ms": 0.4654,
+        "processed_prompt_tokens": 38,
+        "prompt_tokens": 38,
+        "queue_ms": 1.002,
+        "tokenize_ms": 0.4477,
+        "total_tokens": 96,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 1100.124299991876
+    },
+    {
+      "model": "local/qwen-final",
+      "case": "long-context",
+      "repetition": 2,
+      "seed": 1234,
+      "protocol_pass": true,
+      "finish_reason": "stop",
+      "text": "Hash tables resolve collisions by using either chaining or probing methods.",
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 423,
+        "total_tokens": 435,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": null
+        }
+      },
+      "request_id": "chatcmpl-61f35078ee79b05cd27c33a9897f8016",
+      "quality_pass": true,
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 12,
+        "decode_ms": 278.6928,
+        "decode_tokens_per_second": 43.0581629665352,
+        "duration_ms": 398.796,
+        "engine_ttft_ms": 174.6317,
+        "finish_reason": "eog",
+        "model_load_ms": 0.0,
+        "prefill_ms": 114.6723,
+        "preparation_ms": 0.7167,
+        "processed_prompt_tokens": 423,
+        "prompt_tokens": 423,
+        "queue_ms": 1.2924,
+        "tokenize_ms": 0.6754,
+        "total_tokens": 435,
+        "usage_status": "complete"
+      },
+      "http_duration_ms": 405.2726000081748
+    }
+  ],
+  "gpu_before": {
+    "utc": "2026-12-03T15:44:17Z",
+    "raw": "NVIDIA GeForce RTX 5070, 621.01, 12227, 2296, 27, 42.40, 2227, 55.18",
+    "exit_code": 0
+  },
+  "directed": {
+    "local/inkling-final": [
+      {
+        "case": "seed-zero-repeatability",
+        "status": "PASS",
+        "detail": {
+          "identical_outputs": true,
+          "completion_tokens": 96
+        }
+      },
+      {
+        "case": "real-one-token-truncation",
+        "status": "PASS",
+        "detail": {
+          "finish_reason": "length",
+          "actual_completion_tokens": 1
+        }
+      },
+      {
+        "case": "caller-stop-sequences",
+        "status": "PASS",
+        "detail": {
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 13,
+            "prompt_tokens": 20,
+            "total_tokens": 33,
+            "completion_tokens_details": null,
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 0,
+              "image_tokens": null,
+              "text_tokens": null
+            }
+          }
+        }
+      }
+    ],
+    "local/qwen-final": [
+      {
+        "case": "seed-zero-repeatability",
+        "status": "PASS",
+        "detail": {
+          "identical_outputs": true,
+          "completion_tokens": 33
+        }
+      },
+      {
+        "case": "real-one-token-truncation",
+        "status": "PASS",
+        "detail": {
+          "finish_reason": "length",
+          "actual_completion_tokens": 1
+        }
+      },
+      {
+        "case": "caller-stop-sequences",
+        "status": "PASS",
+        "detail": {
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 1,
+            "prompt_tokens": 19,
+            "total_tokens": 20,
+            "completion_tokens_details": null,
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 0,
+              "image_tokens": null,
+              "text_tokens": null
+            }
+          }
+        }
+      }
+    ]
+  },
+  "gpu_after_model": {
+    "local/inkling-final": {
+      "utc": "2026-12-03T15:45:18Z",
+      "raw": "NVIDIA GeForce RTX 5070, 621.01, 12227, 10926, 92, 49.74, 2700, 102.84",
+      "exit_code": 0
+    },
+    "local/qwen-final": {
+      "utc": "2026-12-03T15:45:30Z",
+      "raw": "NVIDIA GeForce RTX 5070, 621.01, 12227, 8528, 94, 54.77, 2685, 153.82",
+      "exit_code": 0
+    }
+  },
+  "gpu_after": {
+    "utc": "2026-12-03T15:45:31Z",
+    "raw": "NVIDIA GeForce RTX 5070, 621.01, 12227, 2295, 26, 48.12, 2722, 67.56",
+    "exit_code": 0
+  }
+}

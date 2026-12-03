@@ -1,0 +1,2548 @@
+{
+  "startedAt": "2026-12-03T15:40:36.314Z",
+  "backend": "H:/Projects/Alfreds/alfred-cli/.audit-instructions/optimization/backend-before/alfred.exe",
+  "backendSha256": "1e86af886522002b931ed4db404af6a7f654cc6e8caa724002d06eb098c71b57",
+  "node": "v26.13.1",
+  "environment": {
+    "GGML_CUDA_DISABLE_GRAPHS": null,
+    "CUDA_VISIBLE_DEVICES": null,
+    "ALFRED_INFERENCE_DIAGNOSTICS": "1"
+  },
+  "contexts": [
+    4096
+  ],
+  "caches": [
+    "f16"
+  ],
+  "thinkingModes": [
+    false
+  ],
+  "tokens": 128,
+  "repeats": 3,
+  "modes": [
+    "continuation",
+    "seed"
+  ],
+  "cases": [
+    {
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "nCtx": 4096,
+      "cache": "f16",
+      "data": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-perf-1796312436542-Inkling-2-Mini-UD-IQ1_S-4096-f16",
+      "pid": 41652,
+      "loadMs": 3862.6968000000006,
+      "runs": [
+        {
+          "mode": "continuation",
+          "repeat": 1,
+          "thinking": false,
+          "config": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "max_tokens": 128,
+            "min_p": 0.05000000074505806,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 999,
+            "n_threads": 0,
+            "n_threads_batch": 0,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "repeat_last_n": 64,
+            "repeat_penalty": 1.100000023841858,
+            "seed": 1234,
+            "temperature": 0.699999988079071,
+            "thinking_enabled": false,
+            "top_k": 40,
+            "top_p": 0.8999999761581421,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "turns": [
+            {
+              "elapsedMs": 1819.1871999999994,
+              "requestId": 1,
+              "cancelled": false,
+              "conversation_id": "1aba923d-11ad-403a-95a0-3f4d83e47f54",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 460,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "inkling2_loop",
+                  "bos_token": -1,
+                  "eog_tokens": [
+                    199999,
+                    200006
+                  ],
+                  "eos_token": 200006,
+                  "eot_token": 200006,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "effort",
+                  "sampling_defaults": {
+                    "min_p": "0.000000",
+                    "temp": "1.000000",
+                    "top_k": "0",
+                    "top_p": "1.000000"
+                  },
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1234,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3586,
+                "context_tokens": 4096,
+                "decode_ms": 1126.9796,
+                "decode_tokens_per_second": 44.36637539845442,
+                "effective_max_tokens": 128,
+                "first_content_ms": 1777.1507,
+                "first_token_ms": 725.0391,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0372,
+                "max_tokens": 128,
+                "prefill_ms": 687.9563,
+                "queue_ms": 0.0387,
+                "tokenize_ms": 1.3754,
+                "tokens_generated": 50,
+                "tokens_prompt": 460,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 200006,
+              "termination_reason": "eog",
+              "time_ms": 1816.7589,
+              "tool_calls": [],
+              "answerExcerpt": "ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 197
+            },
+            {
+              "elapsedMs": 1883.3839000000007,
+              "requestId": 2,
+              "cancelled": false,
+              "conversation_id": "1aba923d-11ad-403a-95a0-3f4d83e47f54",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 475,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "inkling2_loop",
+                  "bos_token": -1,
+                  "eog_tokens": [
+                    199999,
+                    200006
+                  ],
+                  "eos_token": 200006,
+                  "eot_token": 200006,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "effort",
+                  "sampling_defaults": {
+                    "min_p": "0.000000",
+                    "temp": "1.000000",
+                    "top_k": "0",
+                    "top_p": "1.000000"
+                  },
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1234,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3565,
+                "context_tokens": 4096,
+                "decode_ms": 1329.84,
+                "decode_tokens_per_second": 42.11032906214282,
+                "effective_max_tokens": 128,
+                "first_content_ms": 1859.2693,
+                "first_token_ms": 589.6186,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0245,
+                "max_tokens": 128,
+                "prefill_ms": 549.1711,
+                "queue_ms": 0.0259,
+                "tokenize_ms": 1.619,
+                "tokens_generated": 56,
+                "tokens_prompt": 475,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 200006,
+              "termination_reason": "eog",
+              "time_ms": 1880.9493,
+              "tool_calls": [],
+              "answerExcerpt": "done",
+              "answerCharacters": 4,
+              "reasoningCharacters": 218
+            }
+          ]
+        },
+        {
+          "mode": "continuation",
+          "repeat": 2,
+          "thinking": false,
+          "config": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "max_tokens": 128,
+            "min_p": 0.05000000074505806,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 999,
+            "n_threads": 0,
+            "n_threads_batch": 0,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "repeat_last_n": 64,
+            "repeat_penalty": 1.100000023841858,
+            "seed": 1235,
+            "temperature": 0.699999988079071,
+            "thinking_enabled": false,
+            "top_k": 40,
+            "top_p": 0.8999999761581421,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "turns": [
+            {
+              "elapsedMs": 1612.4498000000003,
+              "requestId": 3,
+              "cancelled": false,
+              "conversation_id": "5143a6c2-974b-4586-8e16-5ed5879a1693",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 460,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "inkling2_loop",
+                  "bos_token": -1,
+                  "eog_tokens": [
+                    199999,
+                    200006
+                  ],
+                  "eos_token": 200006,
+                  "eot_token": 200006,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "effort",
+                  "sampling_defaults": {
+                    "min_p": "0.000000",
+                    "temp": "1.000000",
+                    "top_k": "0",
+                    "top_p": "1.000000"
+                  },
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1235,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3589,
+                "context_tokens": 4096,
+                "decode_ms": 1051.6336,
+                "decode_tokens_per_second": 44.69237194399267,
+                "effective_max_tokens": 128,
+                "first_content_ms": 1590.5029,
+                "first_token_ms": 584.2504,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0295,
+                "max_tokens": 128,
+                "prefill_ms": 553.3911,
+                "queue_ms": 0.0309,
+                "tokenize_ms": 1.2534,
+                "tokens_generated": 47,
+                "tokens_prompt": 460,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 200006,
+              "termination_reason": "eog",
+              "time_ms": 1610.2833,
+              "tool_calls": [],
+              "answerExcerpt": "ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 188
+            },
+            {
+              "elapsedMs": 2555.5522999999994,
+              "requestId": 4,
+              "cancelled": false,
+              "conversation_id": "5143a6c2-974b-4586-8e16-5ed5879a1693",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 475,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "inkling2_loop",
+                  "bos_token": -1,
+                  "eog_tokens": [
+                    199999,
+                    200006
+                  ],
+                  "eos_token": 200006,
+                  "eot_token": 200006,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "effort",
+                  "sampling_defaults": {
+                    "min_p": "0.000000",
+                    "temp": "1.000000",
+                    "top_k": "0",
+                    "top_p": "1.000000"
+                  },
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1235,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3530,
+                "context_tokens": 4096,
+                "decode_ms": 2007.7189,
+                "decode_tokens_per_second": 45.325070157978786,
+                "effective_max_tokens": 128,
+                "first_content_ms": 2532.1365,
+                "first_token_ms": 584.5885,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0218,
+                "max_tokens": 128,
+                "prefill_ms": 543.6117,
+                "queue_ms": 0.0231,
+                "tokenize_ms": 1.5048,
+                "tokens_generated": 91,
+                "tokens_prompt": 475,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 200006,
+              "termination_reason": "eog",
+              "time_ms": 2553.096,
+              "tool_calls": [],
+              "answerExcerpt": "done",
+              "answerCharacters": 4,
+              "reasoningCharacters": 398
+            }
+          ]
+        },
+        {
+          "mode": "continuation",
+          "repeat": 3,
+          "thinking": false,
+          "config": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "max_tokens": 128,
+            "min_p": 0.05000000074505806,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 999,
+            "n_threads": 0,
+            "n_threads_batch": 0,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "repeat_last_n": 64,
+            "repeat_penalty": 1.100000023841858,
+            "seed": 1236,
+            "temperature": 0.699999988079071,
+            "thinking_enabled": false,
+            "top_k": 40,
+            "top_p": 0.8999999761581421,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "turns": [
+            {
+              "elapsedMs": 2221.2019999999975,
+              "requestId": 5,
+              "cancelled": false,
+              "conversation_id": "5709ffbb-f206-4f4e-9ae4-d0537fb9ea74",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 460,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "inkling2_loop",
+                  "bos_token": -1,
+                  "eog_tokens": [
+                    199999,
+                    200006
+                  ],
+                  "eos_token": 200006,
+                  "eot_token": 200006,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "effort",
+                  "sampling_defaults": {
+                    "min_p": "0.000000",
+                    "temp": "1.000000",
+                    "top_k": "0",
+                    "top_p": "1.000000"
+                  },
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1236,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3562,
+                "context_tokens": 4096,
+                "decode_ms": 1664.7688,
+                "decode_tokens_per_second": 44.450616806369744,
+                "effective_max_tokens": 128,
+                "first_content_ms": 2180.1875,
+                "first_token_ms": 584.8572,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0242,
+                "max_tokens": 128,
+                "prefill_ms": 548.8487,
+                "queue_ms": 0.0256,
+                "tokenize_ms": 1.2547,
+                "tokens_generated": 74,
+                "tokens_prompt": 460,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 200006,
+              "termination_reason": "eog",
+              "time_ms": 2218.6117,
+              "tool_calls": [],
+              "answerExcerpt": "ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 300
+            },
+            {
+              "elapsedMs": 1718.1488000000027,
+              "requestId": 6,
+              "cancelled": false,
+              "conversation_id": "5709ffbb-f206-4f4e-9ae4-d0537fb9ea74",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 475,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "inkling2_loop",
+                  "bos_token": -1,
+                  "eog_tokens": [
+                    199999,
+                    200006
+                  ],
+                  "eos_token": 200006,
+                  "eot_token": 200006,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "effort",
+                  "sampling_defaults": {
+                    "min_p": "0.000000",
+                    "temp": "1.000000",
+                    "top_k": "0",
+                    "top_p": "1.000000"
+                  },
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1236,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3573,
+                "context_tokens": 4096,
+                "decode_ms": 1159.8989,
+                "decode_tokens_per_second": 41.38291708010069,
+                "effective_max_tokens": 128,
+                "first_content_ms": 1694.7021,
+                "first_token_ms": 596.5032,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.022,
+                "max_tokens": 128,
+                "prefill_ms": 553.7636,
+                "queue_ms": 0.0235,
+                "tokenize_ms": 1.3675,
+                "tokens_generated": 48,
+                "tokens_prompt": 475,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 200006,
+              "termination_reason": "eog",
+              "time_ms": 1715.2922,
+              "tool_calls": [],
+              "answerExcerpt": "done",
+              "answerCharacters": 4,
+              "reasoningCharacters": 187
+            }
+          ]
+        },
+        {
+          "mode": "seed",
+          "repeat": 1,
+          "thinking": false,
+          "config": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "max_tokens": 128,
+            "min_p": 0.05000000074505806,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 999,
+            "n_threads": 0,
+            "n_threads_batch": 0,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "repeat_last_n": 64,
+            "repeat_penalty": 1.100000023841858,
+            "seed": 1234,
+            "temperature": 0.699999988079071,
+            "thinking_enabled": false,
+            "top_k": 40,
+            "top_p": 0.8999999761581421,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "turns": [
+            {
+              "elapsedMs": 1586.7364000000016,
+              "requestId": 7,
+              "cancelled": false,
+              "conversation_id": "345eee50-a6b4-4323-a059-c3610a7a5021",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 387,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "inkling2_loop",
+                  "bos_token": -1,
+                  "eog_tokens": [
+                    199999,
+                    200006
+                  ],
+                  "eos_token": 200006,
+                  "eot_token": 200006,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "effort",
+                  "sampling_defaults": {
+                    "min_p": "0.000000",
+                    "temp": "1.000000",
+                    "top_k": "0",
+                    "top_p": "1.000000"
+                  },
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1234,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3660,
+                "context_tokens": 4096,
+                "decode_ms": 1077.2828,
+                "decode_tokens_per_second": 45.484806774971254,
+                "effective_max_tokens": 128,
+                "first_content_ms": 1564.5163,
+                "first_token_ms": 533.9143,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0285,
+                "max_tokens": 128,
+                "prefill_ms": 502.0562,
+                "queue_ms": 0.0303,
+                "tokenize_ms": 0.9345,
+                "tokens_generated": 49,
+                "tokens_prompt": 387,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 200006,
+              "termination_reason": "eog",
+              "time_ms": 1584.3583,
+              "tool_calls": [],
+              "answerExcerpt": "ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 188
+            },
+            {
+              "elapsedMs": 1647.6825999999965,
+              "requestId": 8,
+              "cancelled": false,
+              "conversation_id": "a3dd2baa-9ebc-4768-99ea-724384e5f27d",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 387,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "inkling2_loop",
+                  "bos_token": -1,
+                  "eog_tokens": [
+                    199999,
+                    200006
+                  ],
+                  "eos_token": 200006,
+                  "eot_token": 200006,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "effort",
+                  "sampling_defaults": {
+                    "min_p": "0.000000",
+                    "temp": "1.000000",
+                    "top_k": "0",
+                    "top_p": "1.000000"
+                  },
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1234,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3656,
+                "context_tokens": 4096,
+                "decode_ms": 1141.9688,
+                "decode_tokens_per_second": 46.411075328853116,
+                "effective_max_tokens": 128,
+                "first_content_ms": 1606.0999,
+                "first_token_ms": 529.9558,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0245,
+                "max_tokens": 128,
+                "prefill_ms": 501.7532,
+                "queue_ms": 0.0258,
+                "tokenize_ms": 0.9521,
+                "tokens_generated": 53,
+                "tokens_prompt": 387,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 200006,
+              "termination_reason": "eog",
+              "time_ms": 1644.9521,
+              "tool_calls": [],
+              "answerExcerpt": "ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 200
+            }
+          ],
+          "seedUpdate": {
+            "needs_reload": true,
+            "status": "saved"
+          },
+          "requestedUpdatedSeed": 1235
+        },
+        {
+          "mode": "seed",
+          "repeat": 2,
+          "thinking": false,
+          "config": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "max_tokens": 128,
+            "min_p": 0.05000000074505806,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 999,
+            "n_threads": 0,
+            "n_threads_batch": 0,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "repeat_last_n": 64,
+            "repeat_penalty": 1.100000023841858,
+            "seed": 1235,
+            "temperature": 0.699999988079071,
+            "thinking_enabled": false,
+            "top_k": 40,
+            "top_p": 0.8999999761581421,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "turns": [
+            {
+              "elapsedMs": 1801.8657999999996,
+              "requestId": 9,
+              "cancelled": false,
+              "conversation_id": "b5b7f0ef-23d6-4a6c-be91-0169008d2274",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 387,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "inkling2_loop",
+                  "bos_token": -1,
+                  "eog_tokens": [
+                    199999,
+                    200006
+                  ],
+                  "eos_token": 200006,
+                  "eot_token": 200006,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "effort",
+                  "sampling_defaults": {
+                    "min_p": "0.000000",
+                    "temp": "1.000000",
+                    "top_k": "0",
+                    "top_p": "1.000000"
+                  },
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1234,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3650,
+                "context_tokens": 4096,
+                "decode_ms": 1311.997,
+                "decode_tokens_per_second": 44.96961502198557,
+                "effective_max_tokens": 128,
+                "first_content_ms": 1758.7798,
+                "first_token_ms": 519.8049,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0258,
+                "max_tokens": 128,
+                "prefill_ms": 486.3046,
+                "queue_ms": 0.0273,
+                "tokenize_ms": 1.1524,
+                "tokens_generated": 59,
+                "tokens_prompt": 387,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 200006,
+              "termination_reason": "eog",
+              "time_ms": 1799.7168,
+              "tool_calls": [],
+              "answerExcerpt": "ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 245
+            },
+            {
+              "elapsedMs": 1508.5938000000024,
+              "requestId": 10,
+              "cancelled": false,
+              "conversation_id": "3a33d636-e169-4dd5-b4d4-465d3286e5f6",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 387,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "inkling2_loop",
+                  "bos_token": -1,
+                  "eog_tokens": [
+                    199999,
+                    200006
+                  ],
+                  "eos_token": 200006,
+                  "eot_token": 200006,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "effort",
+                  "sampling_defaults": {
+                    "min_p": "0.000000",
+                    "temp": "1.000000",
+                    "top_k": "0",
+                    "top_p": "1.000000"
+                  },
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1234,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3660,
+                "context_tokens": 4096,
+                "decode_ms": 1062.2376,
+                "decode_tokens_per_second": 46.12903930344774,
+                "effective_max_tokens": 128,
+                "first_content_ms": 1465.5116,
+                "first_token_ms": 467.966,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0246,
+                "max_tokens": 128,
+                "prefill_ms": 442.6633,
+                "queue_ms": 0.026,
+                "tokenize_ms": 1.0908,
+                "tokens_generated": 49,
+                "tokens_prompt": 387,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 200006,
+              "termination_reason": "eog",
+              "time_ms": 1506.2386,
+              "tool_calls": [],
+              "answerExcerpt": "ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 188
+            }
+          ],
+          "seedUpdate": {
+            "needs_reload": false,
+            "status": "saved"
+          },
+          "requestedUpdatedSeed": 1235
+        },
+        {
+          "mode": "seed",
+          "repeat": 3,
+          "thinking": false,
+          "config": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "max_tokens": 128,
+            "min_p": 0.05000000074505806,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 999,
+            "n_threads": 0,
+            "n_threads_batch": 0,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "repeat_last_n": 64,
+            "repeat_penalty": 1.100000023841858,
+            "seed": 1236,
+            "temperature": 0.699999988079071,
+            "thinking_enabled": false,
+            "top_k": 40,
+            "top_p": 0.8999999761581421,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "turns": [
+            {
+              "elapsedMs": 1696.7820000000065,
+              "requestId": 11,
+              "cancelled": false,
+              "conversation_id": "d671b989-3d52-4e87-bd40-8efc4a03367c",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 387,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "inkling2_loop",
+                  "bos_token": -1,
+                  "eog_tokens": [
+                    199999,
+                    200006
+                  ],
+                  "eos_token": 200006,
+                  "eot_token": 200006,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "effort",
+                  "sampling_defaults": {
+                    "min_p": "0.000000",
+                    "temp": "1.000000",
+                    "top_k": "0",
+                    "top_p": "1.000000"
+                  },
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1236,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3655,
+                "context_tokens": 4096,
+                "decode_ms": 1192.1034,
+                "decode_tokens_per_second": 45.29808404203864,
+                "effective_max_tokens": 128,
+                "first_content_ms": 1652.8404,
+                "first_token_ms": 531.8785,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0511,
+                "max_tokens": 128,
+                "prefill_ms": 497.3851,
+                "queue_ms": 0.0529,
+                "tokenize_ms": 0.8319,
+                "tokens_generated": 54,
+                "tokens_prompt": 387,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 200006,
+              "termination_reason": "eog",
+              "time_ms": 1694.0322,
+              "tool_calls": [],
+              "answerExcerpt": "ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 239
+            },
+            {
+              "elapsedMs": 1657.8380000000034,
+              "requestId": 12,
+              "cancelled": false,
+              "conversation_id": "8936cf9d-ce18-4866-bff3-4c759899cabe",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 387,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "inkling2_loop",
+                  "bos_token": -1,
+                  "eog_tokens": [
+                    199999,
+                    200006
+                  ],
+                  "eos_token": 200006,
+                  "eot_token": 200006,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "effort",
+                  "sampling_defaults": {
+                    "min_p": "0.000000",
+                    "temp": "1.000000",
+                    "top_k": "0",
+                    "top_p": "1.000000"
+                  },
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1236,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3655,
+                "context_tokens": 4096,
+                "decode_ms": 1171.3615,
+                "decode_tokens_per_second": 46.100200493186776,
+                "effective_max_tokens": 128,
+                "first_content_ms": 1637.2442,
+                "first_token_ms": 513.9601,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0241,
+                "max_tokens": 128,
+                "prefill_ms": 482.9523,
+                "queue_ms": 0.0254,
+                "tokenize_ms": 0.9894,
+                "tokens_generated": 54,
+                "tokens_prompt": 387,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 200006,
+              "termination_reason": "eog",
+              "time_ms": 1655.5296,
+              "tool_calls": [],
+              "answerExcerpt": "ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 239
+            }
+          ],
+          "seedUpdate": {
+            "needs_reload": true,
+            "status": "saved"
+          },
+          "requestedUpdatedSeed": 1235
+        }
+      ],
+      "samples": [
+        {
+          "at": "2026-12-03T15:40:37.979Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 2301, 26, 11, 43.14, 2257, 56.26",
+          "process": {
+            "sharedBytes": 77594624,
+            "dedicatedBytes": 150482944,
+            "pid": 41652,
+            "workingSetBytes": 272580608,
+            "cpuSeconds": 0.5625,
+            "privateBytes": 346624000
+          }
+        },
+        {
+          "at": "2026-12-03T15:40:40.371Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 9603, 35, 12, 43.28, 2670, 59.24",
+          "process": {
+            "sharedBytes": 77594624,
+            "dedicatedBytes": 7658344448,
+            "pid": 41652,
+            "workingSetBytes": 5835390976,
+            "cpuSeconds": 2.859375,
+            "privateBytes": 8260943872
+          }
+        },
+        {
+          "at": "2026-12-03T15:40:42.760Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 10909, 82, 29, 47.09, 2700, 109.97",
+          "process": {
+            "sharedBytes": 100663296,
+            "dedicatedBytes": 9027842048,
+            "pid": 41652,
+            "workingSetBytes": 8617324544,
+            "cpuSeconds": 6.03125,
+            "privateBytes": 10789949440
+          }
+        },
+        {
+          "at": "2026-12-03T15:40:45.147Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 10909, 88, 32, 47.21, 2700, 108.46",
+          "process": {
+            "sharedBytes": 79691776,
+            "dedicatedBytes": 188239872,
+            "pid": 41652,
+            "workingSetBytes": 8553009152,
+            "cpuSeconds": 9.1875,
+            "privateBytes": 3056128000
+          }
+        },
+        {
+          "at": "2026-12-03T15:40:47.539Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 9635, 42, 15, 43.71, 2355, 59.47",
+          "process": {
+            "sharedBytes": 79691776,
+            "dedicatedBytes": 7696101376,
+            "pid": 41652,
+            "workingSetBytes": 2546724864,
+            "cpuSeconds": 11.359375,
+            "privateBytes": 9051709440
+          }
+        },
+        {
+          "at": "2026-12-03T15:40:49.963Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 10909, 54, 17, 43.91, 2490, 60.13",
+          "process": {
+            "sharedBytes": 100663296,
+            "dedicatedBytes": 9027846144,
+            "pid": 41652,
+            "workingSetBytes": 8607920128,
+            "cpuSeconds": 14.734375,
+            "privateBytes": 10753552384
+          }
+        },
+        {
+          "at": "2026-12-03T15:40:52.327Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 10909, 84, 26, 49.05, 2692, 125.74",
+          "process": {
+            "sharedBytes": 100663296,
+            "dedicatedBytes": 9027846144,
+            "pid": 41652,
+            "workingSetBytes": 8622088192,
+            "cpuSeconds": 17.984375,
+            "privateBytes": 10771259392
+          }
+        },
+        {
+          "at": "2026-12-03T15:40:54.684Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 2475, 26, 11, 44.56, 2722, 84.65",
+          "process": {
+            "sharedBytes": 79691776,
+            "dedicatedBytes": 188239872,
+            "pid": 41652,
+            "workingSetBytes": 1003290624,
+            "cpuSeconds": 20.140625,
+            "privateBytes": 1521532928
+          }
+        },
+        {
+          "at": "2026-12-03T15:40:57.083Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 9639, 35, 12, 43.91, 2490, 59.67",
+          "process": {
+            "sharedBytes": 79691776,
+            "dedicatedBytes": 7696101376,
+            "pid": 41652,
+            "workingSetBytes": 5159342080,
+            "cpuSeconds": 22.421875,
+            "privateBytes": 8858828800
+          }
+        },
+        {
+          "at": "2026-12-03T15:40:59.447Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 10905, 94, 34, 47.69, 2700, 108.57",
+          "process": {
+            "sharedBytes": 100663296,
+            "dedicatedBytes": 9027846144,
+            "pid": 41652,
+            "workingSetBytes": 8621846528,
+            "cpuSeconds": 25.484375,
+            "privateBytes": 10771836928
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:01.825Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 10909, 91, 32, 48.49, 2700, 123.74",
+          "process": {
+            "sharedBytes": 100663296,
+            "dedicatedBytes": 9027846144,
+            "pid": 41652,
+            "workingSetBytes": 8622620672,
+            "cpuSeconds": 28.578125,
+            "privateBytes": 10771431424
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:04.199Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 2479, 27, 12, 44.36, 2722, 60.03",
+          "process": {
+            "sharedBytes": 79691776,
+            "dedicatedBytes": 7696101376,
+            "pid": 41652,
+            "workingSetBytes": 1084628992,
+            "cpuSeconds": 30.84375,
+            "privateBytes": 8919568384
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:06.585Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 9635, 35, 12, 43.91, 2415, 58.42",
+          "process": {
+            "sharedBytes": 81788928,
+            "dedicatedBytes": 8706940928,
+            "pid": 41652,
+            "workingSetBytes": 8509919232,
+            "cpuSeconds": 33.109375,
+            "privateBytes": 8859549696
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:08.979Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 10909, 91, 28, 50.59, 2692, 118.79",
+          "process": {
+            "sharedBytes": 100663296,
+            "dedicatedBytes": 9027846144,
+            "pid": 41652,
+            "workingSetBytes": 8623861760,
+            "cpuSeconds": 37.296875,
+            "privateBytes": 10773868544
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:11.338Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 10931, 94, 34, 48.49, 2692, 116.92",
+          "process": {
+            "sharedBytes": 100663296,
+            "dedicatedBytes": 9048817664,
+            "pid": 41652,
+            "workingSetBytes": 8680251392,
+            "cpuSeconds": 40.671875,
+            "privateBytes": 10849894400
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:13.691Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 2496, 92, 33, 48.71, 2700, 112.16",
+          "process": {
+            "sharedBytes": 79691776,
+            "dedicatedBytes": 209215488,
+            "pid": 41652,
+            "workingSetBytes": 5856473088,
+            "cpuSeconds": 44.140625,
+            "privateBytes": 1638797312
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:16.079Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 9661, 34, 12, 44.54, 2475, 58.90",
+          "process": {
+            "sharedBytes": 79691776,
+            "dedicatedBytes": 7717076992,
+            "pid": 41652,
+            "workingSetBytes": 3232624640,
+            "cpuSeconds": 46.359375,
+            "privateBytes": 9054224384
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:18.506Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 10930, 93, 28, 49.34, 2662, 73.79",
+          "process": {
+            "sharedBytes": 100663296,
+            "dedicatedBytes": 9048817664,
+            "pid": 41652,
+            "workingSetBytes": 8656240640,
+            "cpuSeconds": 49.703125,
+            "privateBytes": 10829230080
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:20.861Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 10930, 94, 34, 48.71, 2692, 121.49",
+          "process": {
+            "sharedBytes": 100663296,
+            "dedicatedBytes": 9048817664,
+            "pid": 41652,
+            "workingSetBytes": 8668483584,
+            "cpuSeconds": 52.875,
+            "privateBytes": 10838720512
+          }
+        }
+      ],
+      "requested": {
+        "n_ctx": 4096,
+        "n_gpu_layers": 999,
+        "n_batch": 512,
+        "n_ubatch": 256,
+        "max_tokens": 128,
+        "seed": 1234,
+        "cache_type_k": "f16",
+        "cache_type_v": "f16"
+      },
+      "status": {
+        "chat": {
+          "architecture": "inkling2_loop",
+          "bos_token": -1,
+          "eog_tokens": [
+            199999,
+            200006
+          ],
+          "eos_token": 200006,
+          "eot_token": 200006,
+          "has_chat_template": true,
+          "parser": "peg-native",
+          "prompt_format": "gguf_jinja",
+          "reasoning": "effort",
+          "sampling_defaults": {
+            "min_p": "0.000000",
+            "temp": "1.000000",
+            "top_k": "0",
+            "top_p": "1.000000"
+          },
+          "system_role": true,
+          "tokenizer": "gpt2",
+          "tool_calls": true,
+          "tool_template": false
+        },
+        "llm_loaded": true,
+        "llm_model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+        "model_configured": true,
+        "models_dir": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-perf-1796312436542-Inkling-2-Mini-UD-IQ1_S-4096-f16\\models",
+        "runtime": {
+          "fallback_reason": "",
+          "gpu_layers_estimated": 48,
+          "gpu_layers_requested": 999,
+          "max_tokens": 128,
+          "mode": "gpu_requested",
+          "n_batch": 512,
+          "n_ctx": 4096,
+          "n_ubatch": 256
+        },
+        "status_busy": false
+      },
+      "config": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "max_tokens": 128,
+        "min_p": 0.05000000074505806,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 999,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true,
+        "repeat_last_n": 64,
+        "repeat_penalty": 1.100000023841858,
+        "seed": 1234,
+        "temperature": 0.699999988079071,
+        "thinking_enabled": true,
+        "top_k": 40,
+        "top_p": 0.8999999761581421,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "logFile": "Inkling-2-Mini-UD-IQ1_S-4096-f16-backend.log",
+      "completedAt": "2026-12-03T15:41:23.807Z"
+    },
+    {
+      "model": "Qwen3.5-9B-Q5_K_M.gguf",
+      "nCtx": 4096,
+      "cache": "f16",
+      "data": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-perf-1796312483807-Qwen3.5-9B-Q5_K_M-4096-f16",
+      "pid": 12232,
+      "loadMs": 2945.044700000006,
+      "runs": [
+        {
+          "mode": "continuation",
+          "repeat": 1,
+          "thinking": false,
+          "config": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "max_tokens": 128,
+            "min_p": 0.05000000074505806,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 999,
+            "n_threads": 0,
+            "n_threads_batch": 0,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "repeat_last_n": 64,
+            "repeat_penalty": 1.100000023841858,
+            "seed": 1234,
+            "temperature": 0.699999988079071,
+            "thinking_enabled": false,
+            "top_k": 40,
+            "top_p": 0.8999999761581421,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "turns": [
+            {
+              "elapsedMs": 312.95590000000084,
+              "requestId": 1,
+              "cancelled": false,
+              "conversation_id": "a481cae9-a9e7-4f3a-8429-1cf3db7649cf",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 626,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "qwen35",
+                  "bos_token": 11,
+                  "eog_tokens": [
+                    248044,
+                    248046,
+                    248063,
+                    248064,
+                    248065
+                  ],
+                  "eos_token": 248046,
+                  "eot_token": 248046,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "toggle",
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1234,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3469,
+                "context_tokens": 4096,
+                "decode_ms": 71.3358,
+                "decode_tokens_per_second": 14.018206847052952,
+                "effective_max_tokens": 128,
+                "first_content_ms": 286.3756,
+                "first_token_ms": 284.5518,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0283,
+                "max_tokens": 128,
+                "prefill_ms": 237.4351,
+                "queue_ms": 0.0297,
+                "tokenize_ms": 1.6864,
+                "tokens_generated": 1,
+                "tokens_prompt": 626,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 248046,
+              "termination_reason": "eog",
+              "time_ms": 310.7427,
+              "tool_calls": [],
+              "answerExcerpt": "ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 0
+            },
+            {
+              "elapsedMs": 293.70969999999943,
+              "requestId": 2,
+              "cancelled": false,
+              "conversation_id": "a481cae9-a9e7-4f3a-8429-1cf3db7649cf",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 644,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "qwen35",
+                  "bos_token": 11,
+                  "eog_tokens": [
+                    248044,
+                    248046,
+                    248063,
+                    248064,
+                    248065
+                  ],
+                  "eos_token": 248046,
+                  "eot_token": 248046,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "toggle",
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1234,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3451,
+                "context_tokens": 4096,
+                "decode_ms": 85.9704,
+                "decode_tokens_per_second": 11.631910518038767,
+                "effective_max_tokens": 128,
+                "first_content_ms": 266.5544,
+                "first_token_ms": 264.6625,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0256,
+                "max_tokens": 128,
+                "prefill_ms": 203.0078,
+                "queue_ms": 0.027,
+                "tokenize_ms": 1.8065,
+                "tokens_generated": 1,
+                "tokens_prompt": 644,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 248046,
+              "termination_reason": "eog",
+              "time_ms": 291.3258,
+              "tool_calls": [],
+              "answerExcerpt": "done",
+              "answerCharacters": 4,
+              "reasoningCharacters": 0
+            }
+          ]
+        },
+        {
+          "mode": "continuation",
+          "repeat": 2,
+          "thinking": false,
+          "config": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "max_tokens": 128,
+            "min_p": 0.05000000074505806,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 999,
+            "n_threads": 0,
+            "n_threads_batch": 0,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "repeat_last_n": 64,
+            "repeat_penalty": 1.100000023841858,
+            "seed": 1235,
+            "temperature": 0.699999988079071,
+            "thinking_enabled": false,
+            "top_k": 40,
+            "top_p": 0.8999999761581421,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "turns": [
+            {
+              "elapsedMs": 276.81329999999434,
+              "requestId": 3,
+              "cancelled": false,
+              "conversation_id": "073bac91-340e-4f5d-98f4-82f398ba0569",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 626,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "qwen35",
+                  "bos_token": 11,
+                  "eog_tokens": [
+                    248044,
+                    248046,
+                    248063,
+                    248064,
+                    248065
+                  ],
+                  "eos_token": 248046,
+                  "eot_token": 248046,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "toggle",
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1235,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3469,
+                "context_tokens": 4096,
+                "decode_ms": 70.4726,
+                "decode_tokens_per_second": 14.189912107684405,
+                "effective_max_tokens": 128,
+                "first_content_ms": 251.9368,
+                "first_token_ms": 246.6652,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0244,
+                "max_tokens": 128,
+                "prefill_ms": 198.8789,
+                "queue_ms": 0.0259,
+                "tokenize_ms": 1.6626,
+                "tokens_generated": 1,
+                "tokens_prompt": 626,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 248046,
+              "termination_reason": "eog",
+              "time_ms": 274.7867,
+              "tool_calls": [],
+              "answerExcerpt": "ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 0
+            },
+            {
+              "elapsedMs": 293.33120000000054,
+              "requestId": 4,
+              "cancelled": false,
+              "conversation_id": "073bac91-340e-4f5d-98f4-82f398ba0569",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 644,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "qwen35",
+                  "bos_token": 11,
+                  "eog_tokens": [
+                    248044,
+                    248046,
+                    248063,
+                    248064,
+                    248065
+                  ],
+                  "eos_token": 248046,
+                  "eot_token": 248046,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "toggle",
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1235,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3451,
+                "context_tokens": 4096,
+                "decode_ms": 78.1917,
+                "decode_tokens_per_second": 12.789081194039778,
+                "effective_max_tokens": 128,
+                "first_content_ms": 267.2059,
+                "first_token_ms": 265.3181,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0258,
+                "max_tokens": 128,
+                "prefill_ms": 210.8599,
+                "queue_ms": 0.0272,
+                "tokenize_ms": 1.7998,
+                "tokens_generated": 1,
+                "tokens_prompt": 644,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 248046,
+              "termination_reason": "eog",
+              "time_ms": 291.106,
+              "tool_calls": [],
+              "answerExcerpt": "done",
+              "answerCharacters": 4,
+              "reasoningCharacters": 0
+            }
+          ]
+        },
+        {
+          "mode": "continuation",
+          "repeat": 3,
+          "thinking": false,
+          "config": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "max_tokens": 128,
+            "min_p": 0.05000000074505806,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 999,
+            "n_threads": 0,
+            "n_threads_batch": 0,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "repeat_last_n": 64,
+            "repeat_penalty": 1.100000023841858,
+            "seed": 1236,
+            "temperature": 0.699999988079071,
+            "thinking_enabled": false,
+            "top_k": 40,
+            "top_p": 0.8999999761581421,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "turns": [
+            {
+              "elapsedMs": 285.00910000000295,
+              "requestId": 5,
+              "cancelled": false,
+              "conversation_id": "90f219b5-b605-4832-abfe-8cef9f08f22c",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 626,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "qwen35",
+                  "bos_token": 11,
+                  "eog_tokens": [
+                    248044,
+                    248046,
+                    248063,
+                    248064,
+                    248065
+                  ],
+                  "eos_token": 248046,
+                  "eot_token": 248046,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "toggle",
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1236,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3469,
+                "context_tokens": 4096,
+                "decode_ms": 72.346,
+                "decode_tokens_per_second": 13.822464268929863,
+                "effective_max_tokens": 128,
+                "first_content_ms": 258.6929,
+                "first_token_ms": 252.6059,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0247,
+                "max_tokens": 128,
+                "prefill_ms": 204.284,
+                "queue_ms": 0.0261,
+                "tokenize_ms": 1.8006,
+                "tokens_generated": 1,
+                "tokens_prompt": 626,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 248046,
+              "termination_reason": "eog",
+              "time_ms": 282.8771,
+              "tool_calls": [],
+              "answerExcerpt": "ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 0
+            },
+            {
+              "elapsedMs": 287.7135999999955,
+              "requestId": 6,
+              "cancelled": false,
+              "conversation_id": "90f219b5-b605-4832-abfe-8cef9f08f22c",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 644,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "qwen35",
+                  "bos_token": 11,
+                  "eog_tokens": [
+                    248044,
+                    248046,
+                    248063,
+                    248064,
+                    248065
+                  ],
+                  "eos_token": 248046,
+                  "eot_token": 248046,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "toggle",
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1236,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3451,
+                "context_tokens": 4096,
+                "decode_ms": 81.7932,
+                "decode_tokens_per_second": 12.22595521388086,
+                "effective_max_tokens": 128,
+                "first_content_ms": 261.8676,
+                "first_token_ms": 259.9919,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0265,
+                "max_tokens": 128,
+                "prefill_ms": 201.3786,
+                "queue_ms": 0.0279,
+                "tokenize_ms": 1.7869,
+                "tokens_generated": 1,
+                "tokens_prompt": 644,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 248046,
+              "termination_reason": "eog",
+              "time_ms": 285.2098,
+              "tool_calls": [],
+              "answerExcerpt": "done",
+              "answerCharacters": 4,
+              "reasoningCharacters": 0
+            }
+          ]
+        },
+        {
+          "mode": "seed",
+          "repeat": 1,
+          "thinking": false,
+          "config": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "max_tokens": 128,
+            "min_p": 0.05000000074505806,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 999,
+            "n_threads": 0,
+            "n_threads_batch": 0,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "repeat_last_n": 64,
+            "repeat_penalty": 1.100000023841858,
+            "seed": 1234,
+            "temperature": 0.699999988079071,
+            "thinking_enabled": false,
+            "top_k": 40,
+            "top_p": 0.8999999761581421,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "turns": [
+            {
+              "elapsedMs": 182.40499999999884,
+              "requestId": 7,
+              "cancelled": false,
+              "conversation_id": "c5547b15-d65a-4f07-b239-4c657f779f3a",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 384,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "qwen35",
+                  "bos_token": 11,
+                  "eog_tokens": [
+                    248044,
+                    248046,
+                    248063,
+                    248064,
+                    248065
+                  ],
+                  "eos_token": 248046,
+                  "eot_token": 248046,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "toggle",
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1234,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3711,
+                "context_tokens": 4096,
+                "decode_ms": 68.4137,
+                "decode_tokens_per_second": 14.616955375896932,
+                "effective_max_tokens": 128,
+                "first_content_ms": 158.8832,
+                "first_token_ms": 153.8867,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0219,
+                "max_tokens": 128,
+                "prefill_ms": 106.4672,
+                "queue_ms": 0.0234,
+                "tokenize_ms": 0.9841,
+                "tokens_generated": 1,
+                "tokens_prompt": 384,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 248046,
+              "termination_reason": "eog",
+              "time_ms": 180.0643,
+              "tool_calls": [],
+              "answerExcerpt": "Ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 0
+            },
+            {
+              "elapsedMs": 176.58879999999772,
+              "requestId": 8,
+              "cancelled": false,
+              "conversation_id": "8c219bd4-f9ca-47fc-80ad-d67fe1cef5a4",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 384,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "qwen35",
+                  "bos_token": 11,
+                  "eog_tokens": [
+                    248044,
+                    248046,
+                    248063,
+                    248064,
+                    248065
+                  ],
+                  "eos_token": 248046,
+                  "eot_token": 248046,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "toggle",
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1234,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3711,
+                "context_tokens": 4096,
+                "decode_ms": 65.1747,
+                "decode_tokens_per_second": 15.343377107988221,
+                "effective_max_tokens": 128,
+                "first_content_ms": 150.2309,
+                "first_token_ms": 148.9903,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0254,
+                "max_tokens": 128,
+                "prefill_ms": 107.8022,
+                "queue_ms": 0.0267,
+                "tokenize_ms": 1.1522,
+                "tokens_generated": 1,
+                "tokens_prompt": 384,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 248046,
+              "termination_reason": "eog",
+              "time_ms": 174.3788,
+              "tool_calls": [],
+              "answerExcerpt": "Ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 0
+            }
+          ],
+          "seedUpdate": {
+            "needs_reload": true,
+            "status": "saved"
+          },
+          "requestedUpdatedSeed": 1235
+        },
+        {
+          "mode": "seed",
+          "repeat": 2,
+          "thinking": false,
+          "config": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "max_tokens": 128,
+            "min_p": 0.05000000074505806,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 999,
+            "n_threads": 0,
+            "n_threads_batch": 0,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "repeat_last_n": 64,
+            "repeat_penalty": 1.100000023841858,
+            "seed": 1235,
+            "temperature": 0.699999988079071,
+            "thinking_enabled": false,
+            "top_k": 40,
+            "top_p": 0.8999999761581421,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "turns": [
+            {
+              "elapsedMs": 178.4815000000017,
+              "requestId": 9,
+              "cancelled": false,
+              "conversation_id": "014df2a0-42b9-45db-b0f3-93ba1e53262b",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 384,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "qwen35",
+                  "bos_token": 11,
+                  "eog_tokens": [
+                    248044,
+                    248046,
+                    248063,
+                    248064,
+                    248065
+                  ],
+                  "eos_token": 248046,
+                  "eot_token": 248046,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "toggle",
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1234,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3711,
+                "context_tokens": 4096,
+                "decode_ms": 70.9196,
+                "decode_tokens_per_second": 14.100474339956795,
+                "effective_max_tokens": 128,
+                "first_content_ms": 152.7747,
+                "first_token_ms": 151.5878,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.03,
+                "max_tokens": 128,
+                "prefill_ms": 103.8596,
+                "queue_ms": 0.0313,
+                "tokenize_ms": 1.0943,
+                "tokens_generated": 1,
+                "tokens_prompt": 384,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 248046,
+              "termination_reason": "eog",
+              "time_ms": 176.1178,
+              "tool_calls": [],
+              "answerExcerpt": "Ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 0
+            },
+            {
+              "elapsedMs": 174.90059999999357,
+              "requestId": 10,
+              "cancelled": false,
+              "conversation_id": "a8afa2e6-db0d-4b2c-aadb-1dcc47e61944",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 384,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "qwen35",
+                  "bos_token": 11,
+                  "eog_tokens": [
+                    248044,
+                    248046,
+                    248063,
+                    248064,
+                    248065
+                  ],
+                  "eos_token": 248046,
+                  "eot_token": 248046,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "toggle",
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1234,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3711,
+                "context_tokens": 4096,
+                "decode_ms": 69.8879,
+                "decode_tokens_per_second": 14.30862853226381,
+                "effective_max_tokens": 128,
+                "first_content_ms": 148.884,
+                "first_token_ms": 147.5788,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0251,
+                "max_tokens": 128,
+                "prefill_ms": 101.5021,
+                "queue_ms": 0.0265,
+                "tokenize_ms": 1.2222,
+                "tokens_generated": 1,
+                "tokens_prompt": 384,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 248046,
+              "termination_reason": "eog",
+              "time_ms": 172.865,
+              "tool_calls": [],
+              "answerExcerpt": "Ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 0
+            }
+          ],
+          "seedUpdate": {
+            "needs_reload": false,
+            "status": "saved"
+          },
+          "requestedUpdatedSeed": 1235
+        },
+        {
+          "mode": "seed",
+          "repeat": 3,
+          "thinking": false,
+          "config": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "max_tokens": 128,
+            "min_p": 0.05000000074505806,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 999,
+            "n_threads": 0,
+            "n_threads_batch": 0,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "repeat_last_n": 64,
+            "repeat_penalty": 1.100000023841858,
+            "seed": 1236,
+            "temperature": 0.699999988079071,
+            "thinking_enabled": false,
+            "top_k": 40,
+            "top_p": 0.8999999761581421,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "turns": [
+            {
+              "elapsedMs": 185.0555999999924,
+              "requestId": 11,
+              "cancelled": false,
+              "conversation_id": "10bc967e-def6-420f-a8ae-fd67b3dd6e2a",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 384,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "qwen35",
+                  "bos_token": 11,
+                  "eog_tokens": [
+                    248044,
+                    248046,
+                    248063,
+                    248064,
+                    248065
+                  ],
+                  "eos_token": 248046,
+                  "eot_token": 248046,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "toggle",
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1236,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3711,
+                "context_tokens": 4096,
+                "decode_ms": 70.4717,
+                "decode_tokens_per_second": 14.19009332824382,
+                "effective_max_tokens": 128,
+                "first_content_ms": 159.7357,
+                "first_token_ms": 154.2662,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0239,
+                "max_tokens": 128,
+                "prefill_ms": 106.6614,
+                "queue_ms": 0.0254,
+                "tokenize_ms": 1.08,
+                "tokens_generated": 1,
+                "tokens_prompt": 384,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 248046,
+              "termination_reason": "eog",
+              "time_ms": 182.7573,
+              "tool_calls": [],
+              "answerExcerpt": "Ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 0
+            },
+            {
+              "elapsedMs": 176.52760000000126,
+              "requestId": 12,
+              "cancelled": false,
+              "conversation_id": "ce063fd5-397f-4a1a-b979-cd5e603927b8",
+              "finish_reason": "stop",
+              "inference_diagnostics": {
+                "context": 4096,
+                "input_tokens": 384,
+                "max_tokens": 128,
+                "min_p": 0.05000000074505806,
+                "model": {
+                  "architecture": "qwen35",
+                  "bos_token": 11,
+                  "eog_tokens": [
+                    248044,
+                    248046,
+                    248063,
+                    248064,
+                    248065
+                  ],
+                  "eos_token": 248046,
+                  "eot_token": 248046,
+                  "has_chat_template": true,
+                  "parser": "peg-native",
+                  "prompt_format": "gguf_jinja",
+                  "reasoning": "toggle",
+                  "system_role": true,
+                  "tokenizer": "gpt2",
+                  "tool_calls": true,
+                  "tool_template": false
+                },
+                "repeat_penalty": 1.100000023841858,
+                "seed": 1236,
+                "temperature": 0.699999988079071,
+                "top_k": 40,
+                "top_p": 0.8999999761581421
+              },
+              "metrics": {
+                "context_remaining_tokens": 3711,
+                "context_tokens": 4096,
+                "decode_ms": 69.4183,
+                "decode_tokens_per_second": 14.405423353784233,
+                "effective_max_tokens": 128,
+                "first_content_ms": 151.8712,
+                "first_token_ms": 150.7125,
+                "generation_budget_shared": "reasoning_content_tool_arguments",
+                "load_ms": 0.0228,
+                "max_tokens": 128,
+                "prefill_ms": 103.4408,
+                "queue_ms": 0.0244,
+                "tokenize_ms": 1.0747,
+                "tokens_generated": 1,
+                "tokens_prompt": 384,
+                "tokens_reused": 0
+              },
+              "prompt_format": "gguf_jinja",
+              "sse_heartbeats": 0,
+              "terminal_token": 248046,
+              "termination_reason": "eog",
+              "time_ms": 174.1752,
+              "tool_calls": [],
+              "answerExcerpt": "Ready",
+              "answerCharacters": 5,
+              "reasoningCharacters": 0
+            }
+          ],
+          "seedUpdate": {
+            "needs_reload": true,
+            "status": "saved"
+          },
+          "requestedUpdatedSeed": 1235
+        }
+      ],
+      "samples": [
+        {
+          "at": "2026-12-03T15:41:24.202Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 2294, 27, 12, 44.50, 2295, 57.57",
+          "process": {
+            "sharedBytes": 0,
+            "dedicatedBytes": 270336,
+            "pid": 12232,
+            "workingSetBytes": 220745728,
+            "cpuSeconds": 0.1875,
+            "privateBytes": 297484288
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:26.591Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 8038, 36, 12, 44.54, 2670, 60.53",
+          "process": {
+            "sharedBytes": 77594624,
+            "dedicatedBytes": 6018359296,
+            "pid": 12232,
+            "workingSetBytes": 4876632064,
+            "cpuSeconds": 2.546875,
+            "privateBytes": 6583402496
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:28.949Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 2462, 27, 11, 44.88, 2722, 81.10",
+          "process": {
+            "sharedBytes": 79691776,
+            "dedicatedBytes": 171462656,
+            "pid": 12232,
+            "workingSetBytes": 577671168,
+            "cpuSeconds": 7.71875,
+            "privateBytes": 1067606016
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:31.352Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 8053, 34, 12, 44.50, 2662, 59.90",
+          "process": {
+            "sharedBytes": 102760448,
+            "dedicatedBytes": 6511247360,
+            "pid": 12232,
+            "workingSetBytes": 6457122816,
+            "cpuSeconds": 10.59375,
+            "privateBytes": 7527858176
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:33.726Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 8058, 26, 11, 44.62, 2722, 59.96",
+          "process": {
+            "sharedBytes": 79691776,
+            "dedicatedBytes": 6039339008,
+            "pid": 12232,
+            "workingSetBytes": 1224679424,
+            "cpuSeconds": 15.0625,
+            "privateBytes": 6920220672
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:36.113Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 8508, 88, 34, 51.98, 2692, 99.43",
+          "process": {
+            "sharedBytes": 79691776,
+            "dedicatedBytes": 171462656,
+            "pid": 12232,
+            "workingSetBytes": 6190206976,
+            "cpuSeconds": 20.171875,
+            "privateBytes": 1055645696
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:38.512Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 8053, 34, 12, 44.39, 2475, 60.89",
+          "process": {
+            "sharedBytes": 79691776,
+            "dedicatedBytes": 6039339008,
+            "pid": 12232,
+            "workingSetBytes": 3339755520,
+            "cpuSeconds": 22.4375,
+            "privateBytes": 6920269824
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:40.865Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 2464, 26, 12, 45.50, 2722, 121.59",
+          "process": {
+            "sharedBytes": 79691776,
+            "dedicatedBytes": 173563904,
+            "pid": 12232,
+            "workingSetBytes": 1423155200,
+            "cpuSeconds": 27.953125,
+            "privateBytes": 1064210432
+          }
+        },
+        {
+          "at": "2026-12-03T15:41:43.256Z",
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 12227, 8059, 35, 12, 44.36, 2520, 59.26",
+          "process": {
+            "sharedBytes": 79691776,
+            "dedicatedBytes": 6041436160,
+            "pid": 12232,
+            "workingSetBytes": 4736389120,
+            "cpuSeconds": 30.265625,
+            "privateBytes": 6764896256
+          }
+        }
+      ],
+      "requested": {
+        "n_ctx": 4096,
+        "n_gpu_layers": 999,
+        "n_batch": 512,
+        "n_ubatch": 256,
+        "max_tokens": 128,
+        "seed": 1234,
+        "cache_type_k": "f16",
+        "cache_type_v": "f16"
+      },
+      "status": {
+        "chat": {
+          "architecture": "qwen35",
+          "bos_token": 11,
+          "eog_tokens": [
+            248044,
+            248046,
+            248063,
+            248064,
+            248065
+          ],
+          "eos_token": 248046,
+          "eot_token": 248046,
+          "has_chat_template": true,
+          "parser": "peg-native",
+          "prompt_format": "gguf_jinja",
+          "reasoning": "toggle",
+          "system_role": true,
+          "tokenizer": "gpt2",
+          "tool_calls": true,
+          "tool_template": false
+        },
+        "llm_loaded": true,
+        "llm_model": "Qwen3.5-9B-Q5_K_M.gguf",
+        "model_configured": true,
+        "models_dir": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-perf-1796312483807-Qwen3.5-9B-Q5_K_M-4096-f16\\models",
+        "runtime": {
+          "fallback_reason": "",
+          "gpu_layers_estimated": 32,
+          "gpu_layers_requested": 999,
+          "max_tokens": 128,
+          "mode": "gpu_requested",
+          "n_batch": 512,
+          "n_ctx": 4096,
+          "n_ubatch": 256
+        },
+        "status_busy": false
+      },
+      "config": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "max_tokens": 128,
+        "min_p": 0.05000000074505806,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 999,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true,
+        "repeat_last_n": 64,
+        "repeat_penalty": 1.100000023841858,
+        "seed": 1234,
+        "temperature": 0.699999988079071,
+        "thinking_enabled": true,
+        "top_k": 40,
+        "top_p": 0.8999999761581421,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "logFile": "Qwen3.5-9B-Q5_K_M-4096-f16-backend.log",
+      "completedAt": "2026-12-03T15:41:46.016Z"
+    }
+  ],
+  "completedAt": "2026-12-03T15:41:46.016Z"
+}

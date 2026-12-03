@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "fixture": "nexus",
+  "evaluation_scope": "original deterministic HTML constraints; subjective visual quality not proven",
+  "fresh_autonomous": {
+    "runs": 6,
+    "artifact_pass": 2,
+    "client_finished": 2
+  },
+  "latest": {
+    "runs": 6,
+    "artifact_pass": 6,
+    "client_finished": 4,
+    "assisted_cases": 1
+  },
+  "cases": [
+    {
+      "model": "local/inkling-agent",
+      "repetition": 0,
+      "history": [
+        {
+          "evidence": "phase11-agent-nexus-final.json",
+          "context_tokens": 8192,
+          "artifact_pass": true,
+          "exit_code": 0,
+          "client_result": "finished",
+          "assisted_follow_up": false
+        }
+      ],
+      "artifact_sha256": "b1c703efbd25f7119f1147e5928a70eb1d3d4796e33b6573d402dd42e0ed803e",
+      "artifact_path": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb\\inkling-agent-nexus-0\\index.html",
+      "artifacts": [
+        "index.html"
+      ],
+      "evaluation": {
+        "findings": []
+      },
+      "artifact_pass": true
+    },
+    {
+      "model": "local/inkling-agent",
+      "repetition": 1,
+      "history": [
+        {
+          "evidence": "phase11-agent-nexus-final.json",
+          "context_tokens": 8192,
+          "artifact_pass": true,
+          "exit_code": 0,
+          "client_result": "finished",
+          "assisted_follow_up": false
+        }
+      ],
+      "artifact_sha256": "5843118185ab55a69280b5dd73b6dc2b8b208bad503c7de0c6b58c97993afa4c",
+      "artifact_path": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb\\inkling-agent-nexus-1\\index.html",
+      "artifacts": [
+        "index.html"
+      ],
+      "evaluation": {
+        "findings": []
+      },
+      "artifact_pass": true
+    },
+    {
+      "model": "local/inkling-agent",
+      "repetition": 2,
+      "history": [
+        {
+          "evidence": "phase11-agent-nexus-final.json",
+          "context_tokens": 8192,
+          "artifact_pass": false,
+          "exit_code": 5,
+          "client_result": "limit",
+          "assisted_follow_up": false
+        },
+        {
+          "evidence": "phase11-agent-nexus-repaired.json",
+          "context_tokens": 8192,
+          "artifact_pass": false,
+          "exit_code": 5,
+          "client_result": "limit",
+          "assisted_follow_up": false
+        },
+        {
+          "evidence": "phase11-agent-nexus-12k.json",
+          "context_tokens": 12288,
+          "artifact_pass": true,
+          "exit_code": 4,
+          "client_result": "unverified",
+          "assisted_follow_up": false
+        }
+      ],
+      "artifact_sha256": "e0dc8f5849732536eb9955c8f773d56129ab8e390d52abd42cf2d408be86540b",
+      "artifact_path": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb\\inkling-agent-nexus-2\\index.html",
+      "artifacts": [
+        "index.html"
+      ],
+      "evaluation": {
+        "findings": []
+      },
+      "artifact_pass": true
+    },
+    {
+      "model": "local/qwen-agent",
+      "repetition": 0,
+      "history": [
+        {
+          "evidence": "phase11-agent-nexus-final.json",
+          "context_tokens": 8192,
+          "artifact_pass": false,
+          "exit_code": 1,
+          "client_result": "backend",
+          "assisted_follow_up": false
+        },
+        {
+          "evidence": "phase11-agent-nexus-repaired.json",
+          "context_tokens": 8192,
+          "artifact_pass": false,
+          "exit_code": 5,
+          "client_result": "limit",
+          "assisted_follow_up": false
+        },
+        {
+          "evidence": "phase11-agent-nexus-12k.json",
+          "context_tokens": 12288,
+          "artifact_pass": false,
+          "exit_code": 5,
+          "client_result": "limit",
+          "assisted_follow_up": false
+        },
+        {
+          "evidence": "phase11-agent-nexus-last.json",
+          "context_tokens": 12288,
+          "artifact_pass": false,
+          "exit_code": 5,
+          "client_result": "limit",
+          "assisted_follow_up": false
+        },
+        {
+          "evidence": "phase11-agent-nexus-guided.json",
+          "context_tokens": 12288,
+          "artifact_pass": true,
+          "exit_code": 0,
+          "client_result": "finished",
+          "assisted_follow_up": true
+        }
+      ],
+      "artifact_sha256": "250f09196f8fb1c91c7a50ed19f2bb8fe696dc10073742c129cce16d9996fa5f",
+      "artifact_path": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb\\qwen-agent-nexus-0\\index.html",
+      "artifacts": [
+        "index.html"
+      ],
+      "evaluation": {
+        "findings": []
+      },
+      "artifact_pass": true
+    },
+    {
+      "model": "local/qwen-agent",
+      "repetition": 1,
+      "history": [
+        {
+          "evidence": "phase11-agent-nexus-final.json",
+          "context_tokens": 8192,
+          "artifact_pass": false,
+          "exit_code": 5,
+          "client_result": "limit",
+          "assisted_follow_up": false
+        },
+        {
+          "evidence": "phase11-agent-nexus-repaired.json",
+          "context_tokens": 8192,
+          "artifact_pass": false,
+          "exit_code": 5,
+          "client_result": "limit",
+          "assisted_follow_up": false
+        },
+        {
+          "evidence": "phase11-agent-nexus-12k.json",
+          "context_tokens": 12288,
+          "artifact_pass": true,
+          "exit_code": 0,
+          "client_result": "finished",
+          "assisted_follow_up": false
+        }
+      ],
+      "artifact_sha256": "ae9b4a867c6af4ff55c9582e0aff0e38d91e8c9519cb74e943128543bc2e36d7",
+      "artifact_path": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb\\qwen-agent-nexus-1\\index.html",
+      "artifacts": [
+        "index.html"
+      ],
+      "evaluation": {
+        "findings": []
+      },
+      "artifact_pass": true
+    },
+    {
+      "model": "local/qwen-agent",
+      "repetition": 2,
+      "history": [
+        {
+          "evidence": "phase11-agent-nexus-final.json",
+          "context_tokens": 8192,
+          "artifact_pass": false,
+          "exit_code": 5,
+          "client_result": "truncation",
+          "assisted_follow_up": false
+        },
+        {
+          "evidence": "phase11-agent-nexus-repaired.json",
+          "context_tokens": 8192,
+          "artifact_pass": false,
+          "exit_code": 5,
+          "client_result": "limit",
+          "assisted_follow_up": false
+        },
+        {
+          "evidence": "phase11-agent-nexus-12k.json",
+          "context_tokens": 12288,
+          "artifact_pass": false,
+          "exit_code": 5,
+          "client_result": "limit",
+          "assisted_follow_up": false
+        },
+        {
+          "evidence": "phase11-agent-nexus-last.json",
+          "context_tokens": 12288,
+          "artifact_pass": true,
+          "exit_code": 1,
+          "client_result": "backend",
+          "assisted_follow_up": false
+        }
+      ],
+      "artifact_sha256": "6969c32a439ba664e6eb11822d2cf836653cc3f1d9500f5672cf611e0ef1a8e3",
+      "artifact_path": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-7exys8rb\\qwen-agent-nexus-2\\index.html",
+      "artifacts": [
+        "index.html"
+      ],
+      "evaluation": {
+        "findings": []
+      },
+      "artifact_pass": true
+    }
+  ]
+}

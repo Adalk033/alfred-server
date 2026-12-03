@@ -1,0 +1,1779 @@
+{
+  "schema_version": 1,
+  "before": "docs\\architecture\\evidence\\phase11-paired-baseline.json",
+  "after": "docs\\architecture\\evidence\\phase11-paired-lto.json",
+  "before_sha256": "920111a64516097f07f738b1ff8b09dfd36b4ace0d9eacdad0a4f7771addcb7f",
+  "after_sha256": "8faf2dc4db022b062f99a859e7c6e59f01a5b7d8a37fcdbba611130d8e141e69",
+  "same_config": true,
+  "groups": [
+    {
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "case": "ALL",
+      "count": [
+        18,
+        18
+      ],
+      "protocol_pass": [
+        18,
+        18
+      ],
+      "stop": [
+        12,
+        14
+      ],
+      "metrics": {
+        "decode_tokens_per_second": {
+          "before": {
+            "n": 18,
+            "missing": 0,
+            "median": 67.36686963663648,
+            "min": 64.62802281167242,
+            "max": 69.31724013544317
+          },
+          "after": {
+            "n": 18,
+            "missing": 0,
+            "median": 65.23133575136795,
+            "min": 61.62332693269168,
+            "max": 68.95306861315336
+          },
+          "delta": -2.1355338852685293,
+          "delta_percent": -3.1700061124810683
+        },
+        "prefill_ms": {
+          "before": {
+            "n": 18,
+            "missing": 0,
+            "median": 322.8308,
+            "min": 312.3716,
+            "max": 756.3741
+          },
+          "after": {
+            "n": 18,
+            "missing": 0,
+            "median": 346.7585,
+            "min": 314.2818,
+            "max": 794.6684
+          },
+          "delta": 23.927700000000016,
+          "delta_percent": 7.41183926688532
+        },
+        "first_token_ms": {
+          "before": {
+            "n": 18,
+            "missing": 0,
+            "median": 342.75795,
+            "min": 332.7339,
+            "max": 778.4846
+          },
+          "after": {
+            "n": 18,
+            "missing": 0,
+            "median": 368.34635000000003,
+            "min": 338.4404,
+            "max": 821.6009
+          },
+          "delta": 25.588400000000036,
+          "delta_percent": 7.465443179363174
+        },
+        "first_content_ms": {
+          "before": {
+            "n": 13,
+            "missing": 5,
+            "median": 1683.2707,
+            "min": 1292.0287,
+            "max": 2216.5373
+          },
+          "after": {
+            "n": 16,
+            "missing": 2,
+            "median": 1842.1764,
+            "min": 1237.1925,
+            "max": 2856.9287
+          },
+          "delta": 158.90570000000002,
+          "delta_percent": 9.440293827962432
+        },
+        "tokenize_ms": {
+          "before": {
+            "n": 18,
+            "missing": 0,
+            "median": 0.9683999999999999,
+            "min": 0.834,
+            "max": 1.6041
+          },
+          "after": {
+            "n": 18,
+            "missing": 0,
+            "median": 1.16875,
+            "min": 0.8458,
+            "max": 1.8331
+          },
+          "delta": 0.20035000000000003,
+          "delta_percent": 20.688764973151596
+        },
+        "tokens_reused": {
+          "before": {
+            "n": 18,
+            "missing": 0,
+            "median": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "after": {
+            "n": 18,
+            "missing": 0,
+            "median": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "delta": 0.0,
+          "delta_percent": null
+        }
+      }
+    },
+    {
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "case": "code",
+      "count": [
+        3,
+        3
+      ],
+      "protocol_pass": [
+        3,
+        3
+      ],
+      "stop": [
+        0,
+        2
+      ],
+      "metrics": {
+        "decode_tokens_per_second": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 67.59345032140158,
+            "min": 67.14028895187138,
+            "max": 67.62183566129427
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 64.08435662192396,
+            "min": 62.10734525967154,
+            "max": 66.88375671012595
+          },
+          "delta": -3.509093699477617,
+          "delta_percent": -5.191470006031873
+        },
+        "prefill_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 318.2464,
+            "min": 317.0107,
+            "max": 319.1165
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 319.7236,
+            "min": 317.3946,
+            "max": 320.8104
+          },
+          "delta": 1.477199999999982,
+          "delta_percent": 0.4641686441700463
+        },
+        "first_token_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 338.0071,
+            "min": 336.7873,
+            "max": 338.9836
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 339.8982,
+            "min": 338.7948,
+            "max": 340.7961
+          },
+          "delta": 1.8910999999999945,
+          "delta_percent": 0.5594852889184856
+        },
+        "first_content_ms": {
+          "before": {
+            "n": 1,
+            "missing": 2,
+            "median": 2211.5782,
+            "min": 2211.5782,
+            "max": 2211.5782
+          },
+          "after": {
+            "n": 2,
+            "missing": 1,
+            "median": 1946.65125,
+            "min": 1920.0939,
+            "max": 1973.2086
+          },
+          "delta": -264.92695000000003,
+          "delta_percent": -11.979090316589305
+        },
+        "tokenize_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0.9431,
+            "min": 0.9086,
+            "max": 1.0025
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.0292,
+            "min": 0.9545,
+            "max": 1.2187
+          },
+          "delta": 0.08609999999999984,
+          "delta_percent": 9.129466652528878
+        },
+        "tokens_reused": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "delta": 0,
+          "delta_percent": null
+        }
+      }
+    },
+    {
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "case": "greeting-en",
+      "count": [
+        3,
+        3
+      ],
+      "protocol_pass": [
+        3,
+        3
+      ],
+      "stop": [
+        3,
+        3
+      ],
+      "metrics": {
+        "decode_tokens_per_second": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 67.10862332715388,
+            "min": 66.865498202052,
+            "max": 68.78611052202479
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 65.51530731842627,
+            "min": 65.38019700807462,
+            "max": 68.95306861315336
+          },
+          "delta": -1.5933160087276121,
+          "delta_percent": -2.3742343826071535
+        },
+        "prefill_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 338.7141,
+            "min": 335.9069,
+            "max": 481.1783
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 355.5859,
+            "min": 351.4655,
+            "max": 488.8192
+          },
+          "delta": 16.871800000000007,
+          "delta_percent": 4.9811330558721965
+        },
+        "first_token_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 360.7627,
+            "min": 360.0542,
+            "max": 503.1602
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 375.1994,
+            "min": 366.7148,
+            "max": 511.3732
+          },
+          "delta": 14.43670000000003,
+          "delta_percent": 4.001716363692818
+        },
+        "first_content_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 2081.8294,
+            "min": 2027.3329,
+            "max": 2216.5373
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 2139.5903,
+            "min": 2024.8431,
+            "max": 2294.4094
+          },
+          "delta": 57.760899999999765,
+          "delta_percent": 2.7745260970951686
+        },
+        "tokenize_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0.9788,
+            "min": 0.9355,
+            "max": 1.0695
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.1313,
+            "min": 0.9289,
+            "max": 1.2062
+          },
+          "delta": 0.15249999999999997,
+          "delta_percent": 15.580302411115648
+        },
+        "tokens_reused": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "delta": 0,
+          "delta_percent": null
+        }
+      }
+    },
+    {
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "case": "greeting-es",
+      "count": [
+        3,
+        3
+      ],
+      "protocol_pass": [
+        3,
+        3
+      ],
+      "stop": [
+        3,
+        3
+      ],
+      "metrics": {
+        "decode_tokens_per_second": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 68.02424720470025,
+            "min": 67.59697176951225,
+            "max": 68.60392307902154
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 66.58270447668514,
+            "min": 64.3983044826621,
+            "max": 68.6274035773282
+          },
+          "delta": -1.4415427280151079,
+          "delta_percent": -2.119160133705239
+        },
+        "prefill_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 324.7662,
+            "min": 316.9866,
+            "max": 338.8519
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 345.5342,
+            "min": 322.6983,
+            "max": 357.5403
+          },
+          "delta": 20.767999999999972,
+          "delta_percent": 6.394754133896931
+        },
+        "first_token_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 337.5413,
+            "min": 335.2264,
+            "max": 360.8878
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 371.5293,
+            "min": 339.443,
+            "max": 372.7505
+          },
+          "delta": 33.988,
+          "delta_percent": 10.069286336220191
+        },
+        "first_content_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 1607.2447,
+            "min": 1536.4386,
+            "max": 1681.1264
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 1764.2589,
+            "min": 1564.9009,
+            "max": 1998.049
+          },
+          "delta": 157.01420000000007,
+          "delta_percent": 9.769153384049117
+        },
+        "tokenize_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0.9788,
+            "min": 0.8586,
+            "max": 1.5681
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.2141,
+            "min": 0.8917,
+            "max": 1.8331
+          },
+          "delta": 0.23529999999999995,
+          "delta_percent": 24.03964037597057
+        },
+        "tokens_reused": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "delta": 0,
+          "delta_percent": null
+        }
+      }
+    },
+    {
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "case": "json",
+      "count": [
+        3,
+        3
+      ],
+      "protocol_pass": [
+        3,
+        3
+      ],
+      "stop": [
+        3,
+        3
+      ],
+      "metrics": {
+        "decode_tokens_per_second": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 69.20867412668322,
+            "min": 68.79173322997488,
+            "max": 69.31724013544317
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 64.72162221636084,
+            "min": 62.553924834310294,
+            "max": 68.3622149169972
+          },
+          "delta": -4.4870519103223785,
+          "delta_percent": -6.4833663799266565
+        },
+        "prefill_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 321.5256,
+            "min": 317.6131,
+            "max": 324.136
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 324.1814,
+            "min": 314.2818,
+            "max": 347.9828
+          },
+          "delta": 2.6557999999999993,
+          "delta_percent": 0.8259995471589197
+        },
+        "first_token_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 343.7068,
+            "min": 341.8091,
+            "max": 344.6125
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 340.9875,
+            "min": 338.4404,
+            "max": 369.9779
+          },
+          "delta": -2.7192999999999756,
+          "delta_percent": -0.7911685192146258
+        },
+        "first_content_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 1689.2435,
+            "min": 1683.2707,
+            "max": 1703.1214
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 1438.0726,
+            "min": 1343.7077,
+            "max": 1697.1904
+          },
+          "delta": -251.17090000000007,
+          "delta_percent": -14.868839217081497
+        },
+        "tokenize_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0.8988,
+            "min": 0.834,
+            "max": 0.9533
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.1183,
+            "min": 0.8458,
+            "max": 1.281
+          },
+          "delta": 0.21950000000000003,
+          "delta_percent": 24.421450823319983
+        },
+        "tokens_reused": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "delta": 0,
+          "delta_percent": null
+        }
+      }
+    },
+    {
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "case": "long-context",
+      "count": [
+        3,
+        3
+      ],
+      "protocol_pass": [
+        3,
+        3
+      ],
+      "stop": [
+        0,
+        0
+      ],
+      "metrics": {
+        "decode_tokens_per_second": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 64.94499514079517,
+            "min": 64.62802281167242,
+            "max": 66.35677706170635
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 64.39595462600666,
+            "min": 61.62332693269168,
+            "max": 65.08247449466128
+          },
+          "delta": -0.5490405147885156,
+          "delta_percent": -0.8453931108905973
+        },
+        "prefill_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 752.0289,
+            "min": 747.4791,
+            "max": 756.3741
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 766.3588,
+            "min": 762.2087,
+            "max": 794.6684
+          },
+          "delta": 14.329899999999952,
+          "delta_percent": 1.9054985785785563
+        },
+        "first_token_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 776.0721,
+            "min": 773.7348,
+            "max": 778.4846
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 791.2222,
+            "min": 782.4992,
+            "max": 821.6009
+          },
+          "delta": 15.150100000000066,
+          "delta_percent": 1.952151095239742
+        },
+        "first_content_ms": {
+          "before": {
+            "n": 0,
+            "missing": 3,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "after": {
+            "n": 2,
+            "missing": 1,
+            "median": 2741.5944,
+            "min": 2626.2601,
+            "max": 2856.9287
+          },
+          "delta": null,
+          "delta_percent": null
+        },
+        "tokenize_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.3261,
+            "min": 1.2309,
+            "max": 1.6041
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.2706,
+            "min": 1.256,
+            "max": 1.354
+          },
+          "delta": -0.055500000000000105,
+          "delta_percent": -4.185204735691132
+        },
+        "tokens_reused": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "delta": 0,
+          "delta_percent": null
+        }
+      }
+    },
+    {
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "case": "termination",
+      "count": [
+        3,
+        3
+      ],
+      "protocol_pass": [
+        3,
+        3
+      ],
+      "stop": [
+        3,
+        3
+      ],
+      "metrics": {
+        "decode_tokens_per_second": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 66.7465062754863,
+            "min": 66.17021626431833,
+            "max": 67.03849329970573
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 65.72457903142111,
+            "min": 62.36118141179479,
+            "max": 65.77237496472209
+          },
+          "delta": -1.021927244065182,
+          "delta_percent": -1.5310572808819822
+        },
+        "prefill_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 316.3315,
+            "min": 312.3716,
+            "max": 318.6569
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 320.7448,
+            "min": 318.7268,
+            "max": 373.4386
+          },
+          "delta": 4.4132999999999925,
+          "delta_percent": 1.3951503407027097
+        },
+        "first_token_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 334.4078,
+            "min": 332.7339,
+            "max": 338.6742
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 342.6947,
+            "min": 340.9817,
+            "max": 403.9307
+          },
+          "delta": 8.286900000000003,
+          "delta_percent": 2.4780821499976984
+        },
+        "first_content_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 1297.3664,
+            "min": 1292.0287,
+            "max": 1304.3132
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 1296.5198,
+            "min": 1237.1925,
+            "max": 1403.4917
+          },
+          "delta": -0.8466000000000804,
+          "delta_percent": -0.06525527406907411
+        },
+        "tokenize_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0.958,
+            "min": 0.9403,
+            "max": 0.9886
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 0.9327,
+            "min": 0.9322,
+            "max": 1.2102
+          },
+          "delta": -0.02529999999999999,
+          "delta_percent": -2.6409185803757818
+        },
+        "tokens_reused": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "delta": 0,
+          "delta_percent": null
+        }
+      }
+    },
+    {
+      "model": "Qwen3.5-9B-Q5_K_M.gguf",
+      "case": "ALL",
+      "count": [
+        18,
+        18
+      ],
+      "protocol_pass": [
+        18,
+        18
+      ],
+      "stop": [
+        18,
+        18
+      ],
+      "metrics": {
+        "decode_tokens_per_second": {
+          "before": {
+            "n": 18,
+            "missing": 0,
+            "median": 39.47873836029024,
+            "min": 16.256567653331945,
+            "max": 74.33709892037754
+          },
+          "after": {
+            "n": 18,
+            "missing": 0,
+            "median": 56.7968113172882,
+            "min": 15.04200479839953,
+            "max": 71.85594320506249
+          },
+          "delta": 17.318072956997966,
+          "delta_percent": 43.866834849052275
+        },
+        "prefill_ms": {
+          "before": {
+            "n": 18,
+            "missing": 0,
+            "median": 78.2221,
+            "min": 70.8875,
+            "max": 233.379
+          },
+          "after": {
+            "n": 18,
+            "missing": 0,
+            "median": 76.97200000000001,
+            "min": 72.722,
+            "max": 227.9958
+          },
+          "delta": -1.250099999999989,
+          "delta_percent": -1.5981417016418495
+        },
+        "first_token_ms": {
+          "before": {
+            "n": 18,
+            "missing": 0,
+            "median": 125.43015,
+            "min": 107.0794,
+            "max": 246.2498
+          },
+          "after": {
+            "n": 18,
+            "missing": 0,
+            "median": 119.01485,
+            "min": 111.5597,
+            "max": 242.9766
+          },
+          "delta": -6.415300000000002,
+          "delta_percent": -5.114639502543848
+        },
+        "first_content_ms": {
+          "before": {
+            "n": 18,
+            "missing": 0,
+            "median": 126.64005,
+            "min": 108.2231,
+            "max": 247.842
+          },
+          "after": {
+            "n": 18,
+            "missing": 0,
+            "median": 120.2102,
+            "min": 112.6305,
+            "max": 244.507
+          },
+          "delta": -6.429850000000002,
+          "delta_percent": -5.077264261977156
+        },
+        "tokenize_ms": {
+          "before": {
+            "n": 18,
+            "missing": 0,
+            "median": 1.2292,
+            "min": 1.0294,
+            "max": 1.7496
+          },
+          "after": {
+            "n": 18,
+            "missing": 0,
+            "median": 1.1043,
+            "min": 0.9573,
+            "max": 1.7908
+          },
+          "delta": -0.12490000000000001,
+          "delta_percent": -10.161080377481289
+        },
+        "tokens_reused": {
+          "before": {
+            "n": 18,
+            "missing": 0,
+            "median": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "after": {
+            "n": 18,
+            "missing": 0,
+            "median": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "delta": 0.0,
+          "delta_percent": null
+        }
+      }
+    },
+    {
+      "model": "Qwen3.5-9B-Q5_K_M.gguf",
+      "case": "code",
+      "count": [
+        3,
+        3
+      ],
+      "protocol_pass": [
+        3,
+        3
+      ],
+      "stop": [
+        3,
+        3
+      ],
+      "metrics": {
+        "decode_tokens_per_second": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 61.206803748304665,
+            "min": 58.78683340917987,
+            "max": 65.5439628419708
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 65.00968453094556,
+            "min": 64.97467516484457,
+            "max": 65.59509996886162
+          },
+          "delta": 3.802880782640898,
+          "delta_percent": 6.213166755576959
+        },
+        "prefill_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 82.5519,
+            "min": 71.2856,
+            "max": 86.4198
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 73.7393,
+            "min": 72.722,
+            "max": 75.3802
+          },
+          "delta": -8.812600000000003,
+          "delta_percent": -10.67522370775234
+        },
+        "first_token_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 129.6836,
+            "min": 112.5336,
+            "max": 130.0945
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 116.4237,
+            "min": 111.5597,
+            "max": 119.5995
+          },
+          "delta": -13.259900000000016,
+          "delta_percent": -10.224808688222732
+        },
+        "first_content_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 130.9955,
+            "min": 113.6904,
+            "max": 131.8198
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 117.6066,
+            "min": 112.6305,
+            "max": 120.6254
+          },
+          "delta": -13.388899999999992,
+          "delta_percent": -10.220885450263554
+        },
+        "tokenize_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.2221,
+            "min": 1.0901,
+            "max": 1.6238
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 0.9969,
+            "min": 0.9573,
+            "max": 1.0972
+          },
+          "delta": -0.22519999999999996,
+          "delta_percent": -18.42729727518206
+        },
+        "tokens_reused": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "delta": 0,
+          "delta_percent": null
+        }
+      }
+    },
+    {
+      "model": "Qwen3.5-9B-Q5_K_M.gguf",
+      "case": "greeting-en",
+      "count": [
+        3,
+        3
+      ],
+      "protocol_pass": [
+        3,
+        3
+      ],
+      "stop": [
+        3,
+        3
+      ],
+      "metrics": {
+        "decode_tokens_per_second": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 24.97792575811127,
+            "min": 24.380907798720976,
+            "max": 27.016840947804813
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 27.185769880613694,
+            "min": 25.6880545408774,
+            "max": 27.369740562229207
+          },
+          "delta": 2.2078441225024257,
+          "delta_percent": 8.839181218982748
+        },
+        "prefill_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 87.2591,
+            "min": 78.2055,
+            "max": 112.488
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 83.0426,
+            "min": 74.1317,
+            "max": 114.1818
+          },
+          "delta": -4.216500000000011,
+          "delta_percent": -4.83216077177052
+        },
+        "first_token_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 133.0565,
+            "min": 126.1719,
+            "max": 155.3421
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 128.1377,
+            "min": 116.87,
+            "max": 155.8185
+          },
+          "delta": -4.9188000000000045,
+          "delta_percent": -3.6967754299865128
+        },
+        "first_content_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 134.2302,
+            "min": 127.4083,
+            "max": 156.9883
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 129.2839,
+            "min": 118.3643,
+            "max": 157.6646
+          },
+          "delta": -4.946300000000008,
+          "delta_percent": -3.684938262775447
+        },
+        "tokenize_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.1567,
+            "min": 1.0919,
+            "max": 1.5261
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.0987,
+            "min": 1.0639,
+            "max": 1.3974
+          },
+          "delta": -0.05800000000000005,
+          "delta_percent": -5.01426471859601
+        },
+        "tokens_reused": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "delta": 0,
+          "delta_percent": null
+        }
+      }
+    },
+    {
+      "model": "Qwen3.5-9B-Q5_K_M.gguf",
+      "case": "greeting-es",
+      "count": [
+        3,
+        3
+      ],
+      "protocol_pass": [
+        3,
+        3
+      ],
+      "stop": [
+        3,
+        3
+      ],
+      "metrics": {
+        "decode_tokens_per_second": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 25.32353987634515,
+            "min": 24.09255395527458,
+            "max": 28.698727928884555
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 56.26016199175976,
+            "min": 28.34085546872232,
+            "max": 56.797779080620664
+          },
+          "delta": 30.936622115414607,
+          "delta_percent": 122.16547238845018
+        },
+        "prefill_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 74.7575,
+            "min": 74.3594,
+            "max": 86.7763
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 77.8765,
+            "min": 73.517,
+            "max": 84.219
+          },
+          "delta": 3.1189999999999998,
+          "delta_percent": 4.172156639802027
+        },
+        "first_token_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 120.3203,
+            "min": 114.4503,
+            "max": 134.2162
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 118.6615,
+            "min": 113.9913,
+            "max": 123.6505
+          },
+          "delta": -1.6587999999999994,
+          "delta_percent": -1.3786534774265018
+        },
+        "first_content_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 121.4932,
+            "min": 116.3019,
+            "max": 135.7317
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 119.8819,
+            "min": 115.1534,
+            "max": 124.8611
+          },
+          "delta": -1.6113,
+          "delta_percent": -1.326247065679396
+        },
+        "tokenize_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.4051,
+            "min": 1.0907,
+            "max": 1.7496
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.1314,
+            "min": 1.0819,
+            "max": 1.1351
+          },
+          "delta": -0.27370000000000005,
+          "delta_percent": -19.479040637677038
+        },
+        "tokens_reused": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "delta": 0,
+          "delta_percent": null
+        }
+      }
+    },
+    {
+      "model": "Qwen3.5-9B-Q5_K_M.gguf",
+      "case": "json",
+      "count": [
+        3,
+        3
+      ],
+      "protocol_pass": [
+        3,
+        3
+      ],
+      "stop": [
+        3,
+        3
+      ],
+      "metrics": {
+        "decode_tokens_per_second": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 56.58679754564197,
+            "min": 50.258748791695915,
+            "max": 57.39144408351603
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 57.07071251516338,
+            "min": 56.795843553955734,
+            "max": 57.827275069569424
+          },
+          "delta": 0.48391496952140756,
+          "delta_percent": 0.855172921088333
+        },
+        "prefill_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 72.7316,
+            "min": 72.0664,
+            "max": 78.2387
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 75.909,
+            "min": 73.36,
+            "max": 76.8811
+          },
+          "delta": 3.1774000000000058,
+          "delta_percent": 4.368665064428675
+        },
+        "first_token_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 114.5842,
+            "min": 112.1731,
+            "max": 124.6884
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 118.3323,
+            "min": 113.3566,
+            "max": 119.3682
+          },
+          "delta": 3.748100000000008,
+          "delta_percent": 3.271044349919106
+        },
+        "first_content_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 115.8258,
+            "min": 113.9074,
+            "max": 125.8718
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 119.721,
+            "min": 114.5397,
+            "max": 120.5385
+          },
+          "delta": 3.8952000000000027,
+          "delta_percent": 3.362981304683415
+        },
+        "tokenize_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.1519,
+            "min": 1.0943,
+            "max": 1.5667
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.1099,
+            "min": 1.095,
+            "max": 1.3097
+          },
+          "delta": -0.041999999999999815,
+          "delta_percent": -3.646149839395765
+        },
+        "tokens_reused": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "delta": 0,
+          "delta_percent": null
+        }
+      }
+    },
+    {
+      "model": "Qwen3.5-9B-Q5_K_M.gguf",
+      "case": "long-context",
+      "count": [
+        3,
+        3
+      ],
+      "protocol_pass": [
+        3,
+        3
+      ],
+      "stop": [
+        3,
+        3
+      ],
+      "metrics": {
+        "decode_tokens_per_second": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 70.36806603339316,
+            "min": 69.06073373576558,
+            "max": 74.33709892037754
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 69.82963895749005,
+            "min": 63.230776526628055,
+            "max": 71.85594320506249
+          },
+          "delta": -0.5384270759031153,
+          "delta_percent": -0.7651582688766874
+        },
+        "prefill_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 211.0209,
+            "min": 194.9024,
+            "max": 233.379
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 203.6421,
+            "min": 202.0329,
+            "max": 227.9958
+          },
+          "delta": -7.3788000000000125,
+          "delta_percent": -3.4967152542710283
+        },
+        "first_token_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 223.7522,
+            "min": 207.5436,
+            "max": 246.2498
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 218.2412,
+            "min": 216.39,
+            "max": 242.9766
+          },
+          "delta": -5.510999999999996,
+          "delta_percent": -2.4629925426431543
+        },
+        "first_content_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 225.279,
+            "min": 209.0535,
+            "max": 247.842
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 219.7043,
+            "min": 217.9039,
+            "max": 244.507
+          },
+          "delta": -5.574700000000007,
+          "delta_percent": -2.4745759702413483
+        },
+        "tokenize_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.4508,
+            "min": 1.4367,
+            "max": 1.5026
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.4335,
+            "min": 1.3796,
+            "max": 1.4515
+          },
+          "delta": -0.017300000000000093,
+          "delta_percent": -1.1924455472842632
+        },
+        "tokens_reused": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "delta": 0,
+          "delta_percent": null
+        }
+      }
+    },
+    {
+      "model": "Qwen3.5-9B-Q5_K_M.gguf",
+      "case": "termination",
+      "count": [
+        3,
+        3
+      ],
+      "protocol_pass": [
+        3,
+        3
+      ],
+      "stop": [
+        3,
+        3
+      ],
+      "metrics": {
+        "decode_tokens_per_second": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 18.484288354898336,
+            "min": 16.256567653331945,
+            "max": 19.11950839920004
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 18.243015205553174,
+            "min": 15.04200479839953,
+            "max": 18.301108132097397
+          },
+          "delta": -0.24127314934516164,
+          "delta_percent": -1.3052877379573244
+        },
+        "prefill_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 75.6573,
+            "min": 70.8875,
+            "max": 77.9825
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 77.0629,
+            "min": 75.1244,
+            "max": 77.0963
+          },
+          "delta": 1.4055999999999926,
+          "delta_percent": 1.857851126064494
+        },
+        "first_token_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 111.8827,
+            "min": 107.0794,
+            "max": 120.2741
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 114.4776,
+            "min": 113.0057,
+            "max": 123.8815
+          },
+          "delta": 2.5948999999999955,
+          "delta_percent": 2.3193040568380954
+        },
+        "first_content_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 112.9939,
+            "min": 108.2231,
+            "max": 121.5908
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 116.3781,
+            "min": 114.0905,
+            "max": 124.9428
+          },
+          "delta": 3.384200000000007,
+          "delta_percent": 2.995028935190313
+        },
+        "tokenize_ms": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.067,
+            "min": 1.0294,
+            "max": 1.2363
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 1.006,
+            "min": 0.9871,
+            "max": 1.7908
+          },
+          "delta": -0.06099999999999994,
+          "delta_percent": -5.716963448922207
+        },
+        "tokens_reused": {
+          "before": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "after": {
+            "n": 3,
+            "missing": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "delta": 0,
+          "delta_percent": null
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Legacy includes a live clock; serialized fixtures/config match but rendered prompts can vary.",
+    "Three repetitions per case are engineering observations, not statistical significance.",
+    "Content and output lengths differ; first-content/decode are not pure kernel comparisons."
+  ]
+}

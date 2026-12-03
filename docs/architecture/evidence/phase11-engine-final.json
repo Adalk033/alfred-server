@@ -1,0 +1,40 @@
+{
+  "inkling_exit": 0,
+  "qwen_exit": 0,
+  "cases": {
+    "inkling": [
+      {
+        "case": "neutral",
+        "end": "eog",
+        "text": "ready",
+        "tokens_generated": 56,
+        "tokens_prompt": 20
+      },
+      {
+        "cancel": "pass",
+        "case": "isolation",
+        "other_key_reused": 0,
+        "overflow": "rejected",
+        "restored_seed": 1234,
+        "warm_reused": 0
+      }
+    ],
+    "qwen": [
+      {
+        "case": "neutral",
+        "end": "eog",
+        "text": "ready",
+        "tokens_generated": 1,
+        "tokens_prompt": 19
+      },
+      {
+        "cancel": "pass",
+        "case": "isolation",
+        "other_key_reused": 0,
+        "overflow": "rejected",
+        "restored_seed": 1234,
+        "warm_reused": 0
+      }
+    ]
+  }
+}

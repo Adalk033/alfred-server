@@ -14,8 +14,8 @@ La instrucción posterior del usuario aplaza **todo OpenRouter** hasta terminar 
 | 7 Providers locales | PASS | CTest 12/12: router, MockProvider sin red, FIFO, cancelación y saturación. SDK oficial 13/13 con ambos GGUF; sin fallback. Ver `PROVIDERS.md`. |
 | 8 OpenRouter | DEFERRED | Aplazado por instrucción del usuario. |
 | 9 Uso/cuotas locales | PASS | CTest 13/13, consumo HTTP 7/7 y seguridad HTTP 13/13. Reservas, concurrencia, reconciliación, reinicio y privacidad; `USAGE.md`. |
-| 10 Extracción | PASS | Server CPU independiente 10/10 y smoke offline; Desktop .NET 11 independiente build exit 0; CLI 118 PASS / 2 Docker SKIP. Historia filtrada, backups y licencias preservados. CUDA independiente sigue en fase 11. |
-| 11 Clientes/regresión | IN_PROGRESS | Migrar Desktop y CLI a /v1; contrato cruzado, CUDA independiente, SDK y benchmarks. |
+| 10 Extracción | PASS | Server independiente CPU 10/10 y CUDA 10/10, offline; Desktop .NET 11 build exit 0; CLI 123/123 incluido Docker. Historia filtrada, backups, modelos y licencias preservados. |
+| 11 Clientes/regresión | PARTIAL | Implementación local entregada: contrato cruzado 10/10, SDK 13/13, seguridad 13/13, consumo 7/7, Desktop 5/5 y scripts NVIDIA exit 0. Nexus: 2/6 en ejecución autónoma inicial; 6/6 artefactos tras reanudaciones, uno asistido; 4/6 estados finales finished. TLS entre hosts no ejecutado. Detalle en `docs/architecture/FINAL_REPORT.md`. |
 
 ## Protección de trabajo previo
 
@@ -28,7 +28,11 @@ La instrucción posterior del usuario aplaza **todo OpenRouter** hasta terminar 
 
 - Consultas CIM de CPU/RAM denegadas; usar APIs de sistema alternativas y registrar la diferencia.
 - Build CUDA inicial y reintento sandbox detenidos tras no producir progreso. Fuera del sandbox, Developer PowerShell con `/nodeReuse:false`: exit 0. Aviso MSBuild de dependencias de módulos en tercero llama.cpp conservado en log.
-- Skips CLI: dos pruebas Docker requieren `ALFRED_TEST_DOCKER_IMAGE`; prueba de junctions requiere permiso de creación de enlaces. No equivalen a PASS.
+- Skips CLI iniciales resueltos: junctions fuera del sandbox y Docker disponible al continuar. Suite final 123/123 PASS, cero skips, usando `node:22` ya instalado.
 - No hay segundo host/TLS de pruebas identificado. Validación remota real pendiente, no se sustituye por localhost.
 - Transporte HF validado en Windows; compilación/prueba de otros hosts pendiente. DirectURL deshabilitado por política.
-- Comparativa dirigida de RNG/KV y benchmarks finales quedan para fase 11; no se afirma mejora de rendimiento por el refactor.
+- Comparativas dirigidas RNG/KV y finales realizadas: seed caliente corregida; KV reutilizado 0 en ambos híbridos. Regresión inicial investigada y LTO restaurado; no se afirma mejora universal. Ver `docs/architecture/BENCHMARKS.md`.
+
+## Cierre de esta ejecución
+
+Código y evidencia local guardados en commits por repositorio, sin push. No se activa un perfil de producción ni se inicia OpenRouter. El gate global de fase 11 permanece parcial por los límites de calidad autónoma documentados y la validación de red externa pendiente; no se convierte una reparación asistida o una prueba no ejecutada en PASS.

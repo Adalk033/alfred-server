@@ -1,0 +1,407 @@
+{
+  "schema_version": 1,
+  "context_tokens": 8192,
+  "max_tokens": 1536,
+  "fixtures": "bugfix",
+  "turns": 30,
+  "runs": [
+    {
+      "model": "local/inkling-agent",
+      "fixture": "bugfix",
+      "repetition": 0,
+      "seed": 1234,
+      "exit_code": 0,
+      "report": {
+        "session": "8bdc83cf-ab17-4836-86bc-98c78c3bb4bd",
+        "result": "finished",
+        "phase": "completed",
+        "answer": "Fixed `solution.mjs`: `sumPositive(values)` now filters strictly positive numbers and uses a reduce with initial value `0`, so an empty array returns `0` (previously it would throw on an empty array). The input is left unchanged — no mutation occurs.\n\nThe authorized check-sum verification ran successfully (exit code 0). Note: this only confirms the file integrity/check passed; it does not itself prove runtime behavior, so I haven't claimed more than that.\n",
+        "verification": "verified",
+        "verificationScope": {
+          "levels": [
+            "integrity",
+            "declared-command"
+          ],
+          "semantic": "not-proven",
+          "uncheckedCriteria": [],
+          "originalRequestRetained": true,
+          "exhaustive": false
+        },
+        "files": [
+          {
+            "path": "solution.mjs",
+            "before": "eda0c3f8c63a84e1dab606c28d11f9ae3b83945de8f7afe5e39ac15eb7f841cc",
+            "after": "7966ebe59029c7c396c421b9ba2bbba1d1ad66987d2f4dd77e9e823edf010746"
+          }
+        ],
+        "checks": [
+          {
+            "name": "check-sum",
+            "kind": "command",
+            "revision": 1,
+            "attempt": 0,
+            "code": 0,
+            "durationMs": 56
+          }
+        ],
+        "requirementEvidence": [],
+        "journal": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\cli-state\\d52f0926-7b28-4645-b867-5dc3f4c7ea60.jsonl"
+      },
+      "stderr": "Fase: exploring\nHerramienta: list_dir\nHerramienta: read_file\nHerramienta: propose_edit\n--- solution.mjs\n+++ solution.mjs\n@@ línea 1 @@\n-export function sumPositive(values) { return values.filter(v => v > 0).reduce((a, b) => a + b); }\n-\n+export function sumPositive(values) { return values.filter(v => v > 0).reduce((a, b) => a + b, 0); }\n+\nHerramienta: apply_edit\nFase: implementing\nAplicado: solution.mjs\nHerramienta: run_command\nFase: verifying\ncheck-sum\nDirectorio: .\nComando: [\"C:\\\\Program Files\\\\nodejs\\\\node.exe\",\"-e\",\"const a=require('node:assert/strict');import(require('node:url').pathToFileURL(require('node:path').resolve('solution.mjs')).href).then(m=>{let v=[-3,2,5];a.equal(m.sumPositive(v),7);a.deepEqual(v,[-3,2,5]);a.equal(m.sumPositive([]),0);a.equal(m.sumPositive([0,-1]),0)})\"]\nCódigo de salida: 0\n\nFase: reviewing\nRutas modificadas: solution.mjs\ncheck-sum: código 0\nSesión: 8bdc83cf-ab17-4836-86bc-98c78c3bb4bd\nRegistro: H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\cli-state\\d52f0926-7b28-4645-b867-5dc3f4c7ea60.jsonl\n",
+      "stdout_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\transcripts\\1796317198849953500.stdout.txt",
+      "stderr_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\transcripts\\1796317198849953500.stderr.txt",
+      "artifacts": [
+        "solution.mjs"
+      ],
+      "evaluation": {
+        "exit_code": 0,
+        "stderr": ""
+      },
+      "artifact_pass": true,
+      "client_check_pass": true,
+      "elapsed_ms": 21681.412900041323
+    },
+    {
+      "model": "local/inkling-agent",
+      "fixture": "bugfix",
+      "repetition": 1,
+      "seed": 1235,
+      "exit_code": 0,
+      "report": {
+        "session": "e78dc683-bc35-4d1c-946b-5e6f240b1dfe",
+        "result": "finished",
+        "phase": "completed",
+        "answer": "Fixed `solution.mjs`:\n\n```js\nexport function sumPositive(values) { return values.filter(v => v > 0).reduce((a, b) => a + b, 0); }\n```\n\nThe change adds the initial value `0` to `reduce` so an empty array (or one with no positive numbers) returns `0` instead of throwing/returning undefined. The exported name is unchanged and other files were not touched.\n\nVerification: I ran the authorized `check-sum` command; it exited with code 0, indicating a pass. Note that this only confirms file integrity/checksum as far as the tool reports — it does not itself prove runtime behavior of the function beyond what the check covers.\n",
+        "verification": "verified",
+        "verificationScope": {
+          "levels": [
+            "integrity",
+            "declared-command"
+          ],
+          "semantic": "not-proven",
+          "uncheckedCriteria": [],
+          "originalRequestRetained": true,
+          "exhaustive": false
+        },
+        "files": [
+          {
+            "path": "solution.mjs",
+            "before": "eda0c3f8c63a84e1dab606c28d11f9ae3b83945de8f7afe5e39ac15eb7f841cc",
+            "after": "7966ebe59029c7c396c421b9ba2bbba1d1ad66987d2f4dd77e9e823edf010746"
+          }
+        ],
+        "checks": [
+          {
+            "name": "check-sum",
+            "kind": "command",
+            "revision": 1,
+            "attempt": 0,
+            "code": 0,
+            "durationMs": 52
+          }
+        ],
+        "requirementEvidence": [],
+        "journal": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\cli-state\\9dab2599-75d6-4ed5-b666-5ac140824421.jsonl"
+      },
+      "stderr": "Fase: exploring\nHerramienta: list_dir\nHerramienta: read_file\nHerramienta: propose_edit\n--- solution.mjs\n+++ solution.mjs\n@@ línea 1 @@\n-export function sumPositive(values) { return values.filter(v => v > 0).reduce((a, b) => a + b); }\n-\n+export function sumPositive(values) { return values.filter(v => v > 0).reduce((a, b) => a + b, 0); }\n+\nHerramienta: apply_edit\nFase: implementing\nAplicado: solution.mjs\nHerramienta: run_command\nFase: verifying\ncheck-sum\nDirectorio: .\nComando: [\"C:\\\\Program Files\\\\nodejs\\\\node.exe\",\"-e\",\"const a=require('node:assert/strict');import(require('node:url').pathToFileURL(require('node:path').resolve('solution.mjs')).href).then(m=>{let v=[-3,2,5];a.equal(m.sumPositive(v),7);a.deepEqual(v,[-3,2,5]);a.equal(m.sumPositive([]),0);a.equal(m.sumPositive([0,-1]),0)})\"]\nCódigo de salida: 0\n\nFase: reviewing\nRutas modificadas: solution.mjs\ncheck-sum: código 0\nSesión: e78dc683-bc35-4d1c-946b-5e6f240b1dfe\nRegistro: H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\cli-state\\9dab2599-75d6-4ed5-b666-5ac140824421.jsonl\n",
+      "stdout_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\transcripts\\1796317217948173400.stdout.txt",
+      "stderr_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\transcripts\\1796317217948173400.stderr.txt",
+      "artifacts": [
+        "solution.mjs"
+      ],
+      "evaluation": {
+        "exit_code": 0,
+        "stderr": ""
+      },
+      "artifact_pass": true,
+      "client_check_pass": true,
+      "elapsed_ms": 19047.07650002092
+    },
+    {
+      "model": "local/inkling-agent",
+      "fixture": "bugfix",
+      "repetition": 2,
+      "seed": 1236,
+      "exit_code": 0,
+      "report": {
+        "session": "cf93a19f-59f8-4e54-9602-12ea85d83606",
+        "result": "finished",
+        "phase": "completed",
+        "answer": "Fixed `solution.mjs`:\n\n```js\nexport function sumPositive(values) { return values.filter(v => v > 0).reduce((a, b) => a + b, 0); }\n```\n\n- Sums only strictly positive numbers (`v > 0`).\n- Empty array returns `0` via the reduce initial value.\n- Input is not mutated (filter creates a new array).\n- Exported name unchanged; no other files touched.\n\nThe authorized check-sum verification ran with exit code 0, so it passed. Note: I did not run any runtime tests beyond that authorized command — behavior of the function itself was verified by inspection only, not executed.\n",
+        "verification": "verified",
+        "verificationScope": {
+          "levels": [
+            "integrity",
+            "declared-command"
+          ],
+          "semantic": "not-proven",
+          "uncheckedCriteria": [],
+          "originalRequestRetained": true,
+          "exhaustive": false
+        },
+        "files": [
+          {
+            "path": "solution.mjs",
+            "before": "eda0c3f8c63a84e1dab606c28d11f9ae3b83945de8f7afe5e39ac15eb7f841cc",
+            "after": "7966ebe59029c7c396c421b9ba2bbba1d1ad66987d2f4dd77e9e823edf010746"
+          }
+        ],
+        "checks": [
+          {
+            "name": "check-sum",
+            "kind": "command",
+            "revision": 1,
+            "attempt": 0,
+            "code": 0,
+            "durationMs": 53
+          }
+        ],
+        "requirementEvidence": [],
+        "journal": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\cli-state\\5894b2da-b1ee-4bce-a67a-f6953ce57bd7.jsonl"
+      },
+      "stderr": "Fase: exploring\nHerramienta: list_dir\nHerramienta: read_file\nHerramienta: propose_edit\n--- solution.mjs\n+++ solution.mjs\n@@ línea 1 @@\n-export function sumPositive(values) { return values.filter(v => v > 0).reduce((a, b) => a + b); }\n-\n+export function sumPositive(values) { return values.filter(v => v > 0).reduce((a, b) => a + b, 0); }\n+\nHerramienta: apply_edit\nFase: implementing\nAplicado: solution.mjs\nHerramienta: run_command\nFase: verifying\ncheck-sum\nDirectorio: .\nComando: [\"C:\\\\Program Files\\\\nodejs\\\\node.exe\",\"-e\",\"const a=require('node:assert/strict');import(require('node:url').pathToFileURL(require('node:path').resolve('solution.mjs')).href).then(m=>{let v=[-3,2,5];a.equal(m.sumPositive(v),7);a.deepEqual(v,[-3,2,5]);a.equal(m.sumPositive([]),0);a.equal(m.sumPositive([0,-1]),0)})\"]\nCódigo de salida: 0\n\nFase: reviewing\nRutas modificadas: solution.mjs\ncheck-sum: código 0\nSesión: cf93a19f-59f8-4e54-9602-12ea85d83606\nRegistro: H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\cli-state\\5894b2da-b1ee-4bce-a67a-f6953ce57bd7.jsonl\n",
+      "stdout_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\transcripts\\1796317236928453300.stdout.txt",
+      "stderr_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\transcripts\\1796317236928453300.stderr.txt",
+      "artifacts": [
+        "solution.mjs"
+      ],
+      "evaluation": {
+        "exit_code": 0,
+        "stderr": ""
+      },
+      "artifact_pass": true,
+      "client_check_pass": true,
+      "elapsed_ms": 18914.2268000287
+    },
+    {
+      "model": "local/qwen-agent",
+      "fixture": "bugfix",
+      "repetition": 0,
+      "seed": 1234,
+      "exit_code": 0,
+      "report": {
+        "session": "56d09d95-71e6-41cc-b47d-32f3e2ddd34f",
+        "result": "finished",
+        "phase": "completed",
+        "answer": "I'll help you fix the `sumPositive` function in solution.mjs. Let me first examine the current implementation and then make the necessary changes.\nI can see the current implementation. The function already filters for positive values (v > 0), but it doesn't handle the empty array case explicitly - it will return `undefined` when reduce is called on an empty array. Let me fix this to return 0 for empty arrays and ensure the input remains unchanged.\nNow let me run the authorized check-sum verification:\n**Fix completed successfully.**\n\nThe `sumPositive` function in `solution.mjs` has been updated to:\n- Sum strictly positive numbers (v > 0)\n- Return 0 for empty arrays\n- Leave the input unchanged (no mutation of original array)\n\n**Check-sum verification result:** Exit code 0 (success)\n",
+        "verification": "verified",
+        "verificationScope": {
+          "levels": [
+            "integrity",
+            "declared-command"
+          ],
+          "semantic": "not-proven",
+          "uncheckedCriteria": [],
+          "originalRequestRetained": true,
+          "exhaustive": false
+        },
+        "files": [
+          {
+            "path": "solution.mjs",
+            "before": "eda0c3f8c63a84e1dab606c28d11f9ae3b83945de8f7afe5e39ac15eb7f841cc",
+            "after": "774e8920591078abd6227b1ff551e3bd4d05d89d9bca923d6dc4b7b741f308d7"
+          }
+        ],
+        "checks": [
+          {
+            "name": "check-sum",
+            "kind": "command",
+            "revision": 1,
+            "attempt": 0,
+            "code": 0,
+            "durationMs": 48
+          }
+        ],
+        "requirementEvidence": [],
+        "journal": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\cli-state\\2e177af5-17cb-4496-b2cd-cd9c67705606.jsonl"
+      },
+      "stderr": "Fase: exploring\nHerramienta: read_file\nHerramienta: propose_edit\n--- solution.mjs\n+++ solution.mjs\n@@ línea 1 @@\n-export function sumPositive(values) { return values.filter(v => v > 0).reduce((a, b) => a + b); }\n+export function sumPositive(values) { const positive = values.filter(v => v > 0); return positive.length === 0 ? 0 : positive.reduce((a, b) => a + b); }\nHerramienta: apply_edit\nFase: implementing\nAplicado: solution.mjs\nHerramienta: run_command\nFase: verifying\ncheck-sum\nDirectorio: .\nComando: [\"C:\\\\Program Files\\\\nodejs\\\\node.exe\",\"-e\",\"const a=require('node:assert/strict');import(require('node:url').pathToFileURL(require('node:path').resolve('solution.mjs')).href).then(m=>{let v=[-3,2,5];a.equal(m.sumPositive(v),7);a.deepEqual(v,[-3,2,5]);a.equal(m.sumPositive([]),0);a.equal(m.sumPositive([0,-1]),0)})\"]\nCódigo de salida: 0\n\nFase: reviewing\nRutas modificadas: solution.mjs\ncheck-sum: código 0\nSesión: 56d09d95-71e6-41cc-b47d-32f3e2ddd34f\nRegistro: H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\cli-state\\2e177af5-17cb-4496-b2cd-cd9c67705606.jsonl\n",
+      "stdout_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\transcripts\\1796317248295924800.stdout.txt",
+      "stderr_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\transcripts\\1796317248295924800.stderr.txt",
+      "artifacts": [
+        "solution.mjs"
+      ],
+      "evaluation": {
+        "exit_code": 0,
+        "stderr": ""
+      },
+      "artifact_pass": true,
+      "client_check_pass": true,
+      "elapsed_ms": 11317.087500006892
+    },
+    {
+      "model": "local/qwen-agent",
+      "fixture": "bugfix",
+      "repetition": 1,
+      "seed": 1235,
+      "exit_code": 0,
+      "report": {
+        "session": "0594df0f-56e2-43ec-853c-3b529f3949fd",
+        "result": "finished",
+        "phase": "completed",
+        "answer": "I'll help you fix the `sumPositive` function in solution.mjs. Let me first examine the current file to understand what needs to be changed.\nNow I can see the current implementation. The function currently filters for values > 0 and reduces them, but it doesn't handle the empty array case explicitly (though reduce on an empty array returns undefined, which is incorrect). Let me fix this to return 0 for empty arrays:\nNow let me run the authorized check-sum verification:\n**Fix complete.** The `sumPositive` function has been updated to:\n- Sum strictly positive numbers (v > 0)\n- Return 0 for empty arrays\n- Leave the input unchanged\n\nThe check-sum verification returned **code 0**, indicating success.\n",
+        "verification": "verified",
+        "verificationScope": {
+          "levels": [
+            "integrity",
+            "declared-command"
+          ],
+          "semantic": "not-proven",
+          "uncheckedCriteria": [],
+          "originalRequestRetained": true,
+          "exhaustive": false
+        },
+        "files": [
+          {
+            "path": "solution.mjs",
+            "before": "eda0c3f8c63a84e1dab606c28d11f9ae3b83945de8f7afe5e39ac15eb7f841cc",
+            "after": "774e8920591078abd6227b1ff551e3bd4d05d89d9bca923d6dc4b7b741f308d7"
+          }
+        ],
+        "checks": [
+          {
+            "name": "check-sum",
+            "kind": "command",
+            "revision": 1,
+            "attempt": 0,
+            "code": 0,
+            "durationMs": 56
+          }
+        ],
+        "requirementEvidence": [],
+        "journal": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\cli-state\\5412a3c2-ad88-4091-8123-ad95226c791b.jsonl"
+      },
+      "stderr": "Fase: exploring\nHerramienta: read_file\nHerramienta: propose_edit\n--- solution.mjs\n+++ solution.mjs\n@@ línea 1 @@\n-export function sumPositive(values) { return values.filter(v => v > 0).reduce((a, b) => a + b); }\n+export function sumPositive(values) { const positive = values.filter(v => v > 0); return positive.length === 0 ? 0 : positive.reduce((a, b) => a + b); }\nHerramienta: apply_edit\nFase: implementing\nAplicado: solution.mjs\nHerramienta: run_command\nFase: verifying\ncheck-sum\nDirectorio: .\nComando: [\"C:\\\\Program Files\\\\nodejs\\\\node.exe\",\"-e\",\"const a=require('node:assert/strict');import(require('node:url').pathToFileURL(require('node:path').resolve('solution.mjs')).href).then(m=>{let v=[-3,2,5];a.equal(m.sumPositive(v),7);a.deepEqual(v,[-3,2,5]);a.equal(m.sumPositive([]),0);a.equal(m.sumPositive([0,-1]),0)})\"]\nCódigo de salida: 0\n\nFase: reviewing\nRutas modificadas: solution.mjs\ncheck-sum: código 0\nSesión: 0594df0f-56e2-43ec-853c-3b529f3949fd\nRegistro: H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\cli-state\\5412a3c2-ad88-4091-8123-ad95226c791b.jsonl\n",
+      "stdout_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\transcripts\\1796317255499469400.stdout.txt",
+      "stderr_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\transcripts\\1796317255499469400.stderr.txt",
+      "artifacts": [
+        "solution.mjs"
+      ],
+      "evaluation": {
+        "exit_code": 0,
+        "stderr": ""
+      },
+      "artifact_pass": true,
+      "client_check_pass": true,
+      "elapsed_ms": 7148.421199992299
+    },
+    {
+      "model": "local/qwen-agent",
+      "fixture": "bugfix",
+      "repetition": 2,
+      "seed": 1236,
+      "exit_code": 0,
+      "report": {
+        "session": "a6ed807a-f305-483c-8b8e-f281d53191c5",
+        "result": "finished",
+        "phase": "completed",
+        "answer": "I'll fix the `sumPositive` function in solution.mjs to sum only strictly positive numbers, handle empty arrays by returning zero, and ensure the input remains unchanged. Then I'll run the check-sum verification.\n\nLet me first examine the current file:\nThe current implementation already filters for `v > 0` (strictly positive) and uses reduce. However, it doesn't handle the empty array case explicitly - if values is an empty array or undefined, this could cause issues. Let me fix it to ensure:\n1. Empty arrays return zero\n2. Input remains unchanged\nNow let me run the check-sum verification:\n**Fixed and verified.**\n\nThe `sumPositive` function now:\n- Returns 0 for empty or undefined arrays\n- Sums only strictly positive numbers (`v > 0`)\n- Leaves the input unchanged (no mutation)\n- Preserves the exported function name\n\n**check-sum verification result:** Exit code 0 (success)\n",
+        "verification": "verified",
+        "verificationScope": {
+          "levels": [
+            "integrity",
+            "declared-command"
+          ],
+          "semantic": "not-proven",
+          "uncheckedCriteria": [],
+          "originalRequestRetained": true,
+          "exhaustive": false
+        },
+        "files": [
+          {
+            "path": "solution.mjs",
+            "before": "eda0c3f8c63a84e1dab606c28d11f9ae3b83945de8f7afe5e39ac15eb7f841cc",
+            "after": "653bb50d3cba1fe077696baa70cb4140b6293c0a867a2efbce07f97a4ef17fa4"
+          }
+        ],
+        "checks": [
+          {
+            "name": "check-sum",
+            "kind": "command",
+            "revision": 1,
+            "attempt": 0,
+            "code": 0,
+            "durationMs": 54
+          }
+        ],
+        "requirementEvidence": [],
+        "journal": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\cli-state\\8bde6ab8-5b6b-4786-8cae-6e48d2c75901.jsonl"
+      },
+      "stderr": "Fase: exploring\nHerramienta: read_file\nHerramienta: propose_edit\n--- solution.mjs\n+++ solution.mjs\n@@ línea 1 @@\n-export function sumPositive(values) { return values.filter(v => v > 0).reduce((a, b) => a + b); }\n+export function sumPositive(values) { if (!values || values.length === 0) return 0; const positive = values.filter(v => v > 0); return positive.reduce((a, b) => a + b, 0); }\nHerramienta: apply_edit\nFase: implementing\nAplicado: solution.mjs\nHerramienta: run_command\nFase: verifying\ncheck-sum\nDirectorio: .\nComando: [\"C:\\\\Program Files\\\\nodejs\\\\node.exe\",\"-e\",\"const a=require('node:assert/strict');import(require('node:url').pathToFileURL(require('node:path').resolve('solution.mjs')).href).then(m=>{let v=[-3,2,5];a.equal(m.sumPositive(v),7);a.deepEqual(v,[-3,2,5]);a.equal(m.sumPositive([]),0);a.equal(m.sumPositive([0,-1]),0)})\"]\nCódigo de salida: 0\n\nFase: reviewing\nRutas modificadas: solution.mjs\ncheck-sum: código 0\nSesión: a6ed807a-f305-483c-8b8e-f281d53191c5\nRegistro: H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\cli-state\\8bde6ab8-5b6b-4786-8cae-6e48d2c75901.jsonl\n",
+      "stdout_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\transcripts\\1796317263344160400.stdout.txt",
+      "stderr_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\transcripts\\1796317263344160400.stderr.txt",
+      "artifacts": [
+        "solution.mjs"
+      ],
+      "evaluation": {
+        "exit_code": 0,
+        "stderr": ""
+      },
+      "artifact_pass": true,
+      "client_check_pass": true,
+      "elapsed_ms": 7784.2385999974795
+    }
+  ],
+  "workspace_root": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket",
+  "server_sha256": "1dedf6f8e3dfd4f1324cb425597ee13280dcb182943d6218fb9b4d7021280623",
+  "server_config": {
+    "backend": "cuda",
+    "data_dir": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\server",
+    "host": "127.0.0.1",
+    "import_roots": [],
+    "limits": {
+      "max_output_tokens": 8192,
+      "queue_size": 8,
+      "request_timeout_seconds": 180,
+      "usage_retention_days": 30
+    },
+    "logging": {
+      "level": "info"
+    },
+    "models": [],
+    "network": {
+      "huggingface_enabled": true,
+      "offline": true
+    },
+    "port": 8080,
+    "resources": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "n_batch": 512,
+      "n_ctx": 8192,
+      "n_gpu_layers": 99,
+      "n_threads": 0,
+      "n_threads_batch": 0,
+      "n_ubatch": 256,
+      "offload_kqv": true
+    },
+    "sampling": {
+      "max_completion_tokens": 1536,
+      "min_p": 0.05,
+      "repeat_last_n": 64,
+      "repeat_penalty": 1.1,
+      "seed": null,
+      "temperature": 0.7,
+      "top_k": 40,
+      "top_p": 0.9
+    },
+    "schema_version": 1
+  },
+  "cli_commit": "6b1fd7b4d75db52e9eb95bfe675e023b7c8a1faa",
+  "cli_version": "0.5.0",
+  "agent_config": {
+    "turns": 30,
+    "timeout": 600,
+    "inferenceTimeout": 180,
+    "recovery": 2,
+    "toolset": "compact",
+    "autoVerify": "required"
+  },
+  "stop_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-n89n4ket\\stop.flag",
+  "usage_summary": {
+    "active": 0,
+    "charged_tokens": 88886,
+    "requests": 33
+  }
+}

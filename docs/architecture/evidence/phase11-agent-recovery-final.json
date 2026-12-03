@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "context_tokens": 8192,
+  "max_tokens": 1536,
+  "fixtures": "recovery",
+  "turns": 30,
+  "runs": [
+    {
+      "model": "local/inkling-agent",
+      "fixture": "real-truncation-resume",
+      "first": {
+        "exit_code": 5,
+        "report": {
+          "session": "113034a1-7561-4eda-9f8e-9228efc9524d",
+          "result": "truncation",
+          "phase": "partially_completed",
+          "answer": "",
+          "verification": "not-required",
+          "files": [],
+          "checks": [],
+          "requirementEvidence": [],
+          "journal": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\cli-state\\2779d859-f3e3-4216-81b4-4b3f19469cef.jsonl"
+        },
+        "stderr": "La respuesta alcanzó el límite de generación.\nSesión: 113034a1-7561-4eda-9f8e-9228efc9524d\nRegistro: H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\cli-state\\2779d859-f3e3-4216-81b4-4b3f19469cef.jsonl\n",
+        "stdout_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\transcripts\\1796318336595898600.stdout.txt",
+        "stderr_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\transcripts\\1796318336595898600.stderr.txt"
+      },
+      "resumed": {
+        "exit_code": 4,
+        "report": {
+          "session": "113034a1-7561-4eda-9f8e-9228efc9524d",
+          "result": "unverified",
+          "phase": "partially_completed",
+          "answer": "Done. `resume.txt` contains exactly the literal string `recovered once` (with the space), with no extra text or trailing newline. No other files were touched.\n\nOne caveat: I could not independently verify byte-level absence of a trailing newline beyond the tool's confirmation and SHA-256 hash; if you need that checked in a shell, run `xxd resume.txt` or `wc -c resume.txt` (expected size: 14 bytes).\n",
+          "verification": "unverified",
+          "verificationScope": {
+            "levels": [
+              "integrity"
+            ],
+            "semantic": "not-proven",
+            "uncheckedCriteria": [],
+            "originalRequestRetained": true,
+            "exhaustive": false
+          },
+          "files": [
+            {
+              "path": "resume.txt",
+              "before": null,
+              "after": "b772400ba61308b91b5ed34e5ccc4c9de94e9710c3689930d9926c88d5c39dcb"
+            }
+          ],
+          "checks": [],
+          "requirementEvidence": [],
+          "journal": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\cli-state\\1ec01e79-30b1-486d-a848-1009428f79b6.jsonl"
+        },
+        "stderr": "Herramienta: list_dir\nHerramienta: create_file\nFase: implementing\nAplicado: resume.txt\nHerramienta: read_file\nFase: reviewing\nQuedan pasos o verificaciones pendientes.\nRutas modificadas: resume.txt\nSesión: 113034a1-7561-4eda-9f8e-9228efc9524d\nRegistro: H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\cli-state\\1ec01e79-30b1-486d-a848-1009428f79b6.jsonl\n",
+        "stdout_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\transcripts\\1796318356920377100.stdout.txt",
+        "stderr_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\transcripts\\1796318356920377100.stderr.txt"
+      },
+      "confirmed_file_writes": 1,
+      "artifact_pass": true
+    },
+    {
+      "model": "local/qwen-agent",
+      "fixture": "real-truncation-resume",
+      "first": {
+        "exit_code": 5,
+        "report": {
+          "session": "1df2f00b-cba3-4661-9522-6cbcb0d36e48",
+          "result": "truncation",
+          "phase": "partially_completed",
+          "answer": "",
+          "verification": "not-required",
+          "files": [],
+          "checks": [],
+          "requirementEvidence": [],
+          "journal": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\cli-state\\88573270-75f1-4363-9389-877f62bdb24b.jsonl"
+        },
+        "stderr": "La respuesta alcanzó el límite de generación.\nSesión: 1df2f00b-cba3-4661-9522-6cbcb0d36e48\nRegistro: H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\cli-state\\88573270-75f1-4363-9389-877f62bdb24b.jsonl\n",
+        "stdout_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\transcripts\\1796318361679729700.stdout.txt",
+        "stderr_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\transcripts\\1796318361679729700.stderr.txt"
+      },
+      "resumed": {
+        "exit_code": 4,
+        "report": {
+          "session": "1df2f00b-cba3-4661-9522-6cbcb0d36e48",
+          "result": "unverified",
+          "phase": "partially_completed",
+          "answer": "I'll create the file `resume.txt` with exactly the literal string \"recovered once\" and no extra text or newline.\nDone. I've created `resume.txt` containing exactly \"recovered once\" with no extra text or newline.\n",
+          "verification": "unverified",
+          "verificationScope": {
+            "levels": [
+              "integrity"
+            ],
+            "semantic": "not-proven",
+            "uncheckedCriteria": [],
+            "originalRequestRetained": true,
+            "exhaustive": false
+          },
+          "files": [
+            {
+              "path": "resume.txt",
+              "before": null,
+              "after": "b772400ba61308b91b5ed34e5ccc4c9de94e9710c3689930d9926c88d5c39dcb"
+            }
+          ],
+          "checks": [],
+          "requirementEvidence": [],
+          "journal": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\cli-state\\84351504-e69d-4536-babf-f3ce764162bd.jsonl"
+        },
+        "stderr": "Herramienta: create_file\nFase: implementing\nAplicado: resume.txt\nFase: reviewing\nQuedan pasos o verificaciones pendientes.\nRutas modificadas: resume.txt\nSesión: 1df2f00b-cba3-4661-9522-6cbcb0d36e48\nRegistro: H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\cli-state\\84351504-e69d-4536-babf-f3ce764162bd.jsonl\n",
+        "stdout_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\transcripts\\1796318364191063300.stdout.txt",
+        "stderr_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\transcripts\\1796318364191063300.stderr.txt"
+      },
+      "confirmed_file_writes": 1,
+      "artifact_pass": true
+    }
+  ],
+  "workspace_root": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz",
+  "server_sha256": "1dedf6f8e3dfd4f1324cb425597ee13280dcb182943d6218fb9b4d7021280623",
+  "server_config": {
+    "backend": "cuda",
+    "data_dir": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\server",
+    "host": "127.0.0.1",
+    "import_roots": [],
+    "limits": {
+      "max_output_tokens": 8192,
+      "queue_size": 8,
+      "request_timeout_seconds": 180,
+      "usage_retention_days": 30
+    },
+    "logging": {
+      "level": "info"
+    },
+    "models": [],
+    "network": {
+      "huggingface_enabled": true,
+      "offline": true
+    },
+    "port": 8080,
+    "resources": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "n_batch": 512,
+      "n_ctx": 8192,
+      "n_gpu_layers": 99,
+      "n_threads": 0,
+      "n_threads_batch": 0,
+      "n_ubatch": 256,
+      "offload_kqv": true
+    },
+    "sampling": {
+      "max_completion_tokens": 1536,
+      "min_p": 0.05,
+      "repeat_last_n": 64,
+      "repeat_penalty": 1.1,
+      "seed": null,
+      "temperature": 0.7,
+      "top_k": 40,
+      "top_p": 0.9
+    },
+    "schema_version": 1
+  },
+  "cli_commit": "6b1fd7b4d75db52e9eb95bfe675e023b7c8a1faa",
+  "cli_version": "0.5.0",
+  "agent_config": {
+    "turns": 30,
+    "timeout": 600,
+    "inferenceTimeout": 180,
+    "recovery": 2,
+    "toolset": "compact",
+    "autoVerify": "required"
+  },
+  "stop_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-93wa1miz\\stop.flag",
+  "verification_commands_by_fixture": {
+    "nexus": [
+      "check-nexus"
+    ],
+    "programming": [
+      "check-solution"
+    ],
+    "bugfix": [
+      "check-sum"
+    ],
+    "recovery": []
+  },
+  "usage_summary": {
+    "active": 0,
+    "charged_tokens": 20256,
+    "requests": 8
+  }
+}

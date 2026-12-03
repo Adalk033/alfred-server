@@ -1,0 +1,166 @@
+{
+  "backend": "cuda",
+  "cases": [
+    {
+      "case": "local/inkling-cross-external-official-sdk",
+      "status": "PASS",
+      "detail": {
+        "model": "local/inkling-cross",
+        "usage": {
+          "completion_tokens": 41,
+          "prompt_tokens": 27,
+          "total_tokens": 68,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "exact_preflight": true
+      },
+      "elapsed_ms": 4783.211899979506
+    },
+    {
+      "case": "local/inkling-cross-official-cli-standard-transport",
+      "status": "PASS",
+      "detail": {
+        "output": "{\n  \"scope\": \"conversation\",\n  \"answer\": \"¡Hola! ¿En qué puedo ayudarte hoy?\",\n  \"finish_reason\": \"stop\",\n  \"metrics\": {\n    \"tokens_prompt\": 84,\n    \"tokens_generated\": 78,\n    \"tokens_reused\": 0,\n    \"max_tokens\": 512\n  }\n}\n",
+        "stderr": ""
+      },
+      "elapsed_ms": 1741.6707999655046
+    },
+    {
+      "case": "local/inkling-cross-desktop-production-services",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "test": "same-production-client-auth-and-model-catalog",
+            "status": "PASS"
+          },
+          {
+            "test": "inference-key-sees-server-defaults-and-resources",
+            "status": "PASS"
+          },
+          {
+            "test": "http-sse-parameters-history-and-real-usage",
+            "status": "PASS"
+          },
+          {
+            "test": "client-close-preserves-shared-server",
+            "status": "PASS"
+          }
+        ]
+      },
+      "elapsed_ms": 1523.8482000422664
+    },
+    {
+      "case": "local/qwen-cross-external-official-sdk",
+      "status": "PASS",
+      "detail": {
+        "model": "local/qwen-cross",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 28,
+          "total_tokens": 30,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "exact_preflight": true
+      },
+      "elapsed_ms": 3451.1743999901228
+    },
+    {
+      "case": "local/qwen-cross-official-cli-standard-transport",
+      "status": "PASS",
+      "detail": {
+        "output": "{\n  \"scope\": \"conversation\",\n  \"answer\": \"¡Hola! ¿En qué puedo ayudarte hoy?\",\n  \"finish_reason\": \"stop\",\n  \"metrics\": {\n    \"tokens_prompt\": 83,\n    \"tokens_generated\": 10,\n    \"tokens_reused\": 0,\n    \"max_tokens\": 512\n  }\n}\n",
+        "stderr": ""
+      },
+      "elapsed_ms": 345.9333999780938
+    },
+    {
+      "case": "local/qwen-cross-desktop-production-services",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "test": "same-production-client-auth-and-model-catalog",
+            "status": "PASS"
+          },
+          {
+            "test": "inference-key-sees-server-defaults-and-resources",
+            "status": "PASS"
+          },
+          {
+            "test": "http-sse-parameters-history-and-real-usage",
+            "status": "PASS"
+          },
+          {
+            "test": "client-close-preserves-shared-server",
+            "status": "PASS"
+          }
+        ]
+      },
+      "elapsed_ms": 438.6505000293255
+    },
+    {
+      "case": "client-parameters-and-identities-remain-isolated",
+      "status": "PASS",
+      "detail": {
+        "distinct_keys": 3,
+        "defaults_unchanged": true
+      },
+      "elapsed_ms": 3.351600025780499
+    },
+    {
+      "case": "all-three-clients-own-usage-and-no-server-stop-permission",
+      "status": "PASS",
+      "detail": {
+        "sdk": {
+          "active": 0,
+          "charged_tokens": 98,
+          "requests": 2
+        },
+        "cli": {
+          "active": 0,
+          "charged_tokens": 255,
+          "requests": 2
+        },
+        "desktop": {
+          "active": 0,
+          "charged_tokens": 206,
+          "requests": 2
+        }
+      },
+      "elapsed_ms": 117.69220000132918
+    },
+    {
+      "case": "administration-estimates-idle-policy-and-honest-token-meter",
+      "status": "PASS",
+      "detail": {
+        "estimate_is_explicitly_approximate": true,
+        "idle_policy_unloaded": true,
+        "unloaded_tokenizer_is_unavailable": true
+      },
+      "elapsed_ms": 948.9533000160009
+    },
+    {
+      "case": "restart-preserves-all-clients-and-policy",
+      "status": "PASS",
+      "detail": {
+        "all_keys_and_usage_survived": true
+      },
+      "elapsed_ms": 62.49430001480505
+    }
+  ]
+}

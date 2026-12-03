@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "context_tokens": 16384,
+  "max_tokens": 4096,
+  "fixtures": "all",
+  "turns": 30,
+  "runs": [
+    {
+      "model": "local/inkling-agent",
+      "fixture": "nexus",
+      "repetition": 0,
+      "seed": 1234,
+      "exit_code": 124,
+      "report": {
+        "session": "1803ec1c-f0f1-4c64-aa90-1b5616993b02",
+        "result": "inference-timeout",
+        "phase": "partially_completed",
+        "answer": "",
+        "verification": "not-required",
+        "files": [],
+        "checks": [],
+        "requirementEvidence": [],
+        "journal": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-vrxkns44\\cli-state\\3dad0c8a-a33e-436d-bb59-88273c5583ac.jsonl"
+      },
+      "stderr": "Fase: exploring\nHerramienta: list_dir\nFase: recovering\nNueva conversación de Alfred: Generation exhausted its token budget. The incomplete call was discarded. Keep the next operation below approximately 2048 generated tokens, including reasoning and arguments. Create a compact complete artifact first, or continue a confirmed file with one small edit. Reuse recorded hashes; do not replay completed effects.\nHerramienta: list_dir\nLa inferencia excedió su plazo.\nSesión: 1803ec1c-f0f1-4c64-aa90-1b5616993b02\nRegistro: H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-vrxkns44\\cli-state\\3dad0c8a-a33e-436d-bb59-88273c5583ac.jsonl\n",
+      "stdout_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-vrxkns44\\transcripts\\1796315801038397300.stdout.txt",
+      "stderr_file": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-vrxkns44\\transcripts\\1796315801038397300.stderr.txt",
+      "artifacts": [],
+      "evaluation": {
+        "error": "node:internal/modules/run_main:111\n    triggerUncaughtException(\n    ^\n\n[Error: ENOENT: no such file or directory, open 'H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-vrxkns44\\inkling-agent-nexus-0\\index.html'] {\n  errno: -4058,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: 'H:\\\\Projects\\\\Alfreds\\\\alfred-server\\\\out\\\\agent-regression\\\\run-vrxkns44\\\\inkling-agent-nexus-0\\\\index.html'\n}\n\nNode.js v26.13.1\n"
+      },
+      "artifact_pass": false,
+      "elapsed_ms": 373956.38170000166
+    }
+  ],
+  "workspace_root": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-vrxkns44",
+  "server_sha256": "1dedf6f8e3dfd4f1324cb425597ee13280dcb182943d6218fb9b4d7021280623",
+  "server_config": {
+    "backend": "cuda",
+    "data_dir": "H:\\Projects\\Alfreds\\alfred-server\\out\\agent-regression\\run-vrxkns44\\server",
+    "host": "127.0.0.1",
+    "import_roots": [],
+    "limits": {
+      "max_output_tokens": 8192,
+      "queue_size": 8,
+      "request_timeout_seconds": 180,
+      "usage_retention_days": 30
+    },
+    "logging": {
+      "level": "info"
+    },
+    "models": [],
+    "network": {
+      "huggingface_enabled": true,
+      "offline": true
+    },
+    "port": 8080,
+    "resources": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "n_batch": 512,
+      "n_ctx": 16384,
+      "n_gpu_layers": 99,
+      "n_threads": 0,
+      "n_threads_batch": 0,
+      "n_ubatch": 256,
+      "offload_kqv": true
+    },
+    "sampling": {
+      "max_completion_tokens": 4096,
+      "min_p": 0.05,
+      "repeat_last_n": 64,
+      "repeat_penalty": 1.1,
+      "seed": null,
+      "temperature": 0.7,
+      "top_k": 40,
+      "top_p": 0.9
+    },
+    "schema_version": 1
+  },
+  "cli_commit": "271623c76637075d1e004d33243321ec9fdcc2d5",
+  "cli_version": "0.5.0",
+  "agent_config": {
+    "turns": 30,
+    "timeout": 600,
+    "inferenceTimeout": 180,
+    "recovery": 2,
+    "toolset": "compact",
+    "autoVerify": "required"
+  },
+  "interrupted_condition": {
+    "status": "FAIL",
+    "reason": "16K context at 4096 output produced inference timeout and near-full device VRAM; stop this owned condition before the 8K repeat",
+    "device_memory_observed_mib": 11863,
+    "usage_at_stop": [
+      {
+        "model": "local/inkling-agent",
+        "state": "completed",
+        "metrics": {
+          "cached_prompt_tokens": 0,
+          "completion_tokens": 33,
+          "decode_ms": 1214.8394,
+          "decode_tokens_per_second": 27.164084404901583,
+          "duration_ms": 13077.7438,
+          "engine_ttft_ms": 8124.694,
+          "finish_reason": "eog",
+          "model_load_ms": 3643.5105,
+          "prefill_ms": 8120.8506,
+          "preparation_ms": 3653.7047,
+          "processed_prompt_tokens": 2622,
+          "prompt_tokens": 2622,
+          "queue_ms": 0.3945,
+          "tokenize_ms": 6.9707,
+          "total_tokens": 2655,
+          "usage_status": "complete"
+        }
+      },
+      {
+        "model": "local/inkling-agent",
+        "state": "completed",
+        "metrics": {
+          "cached_prompt_tokens": 0,
+          "completion_tokens": 4096,
+          "decode_ms": 152477.9323,
+          "decode_tokens_per_second": 26.862903622939545,
+          "duration_ms": 161219.674,
+          "engine_ttft_ms": 8793.1752,
+          "finish_reason": "token_limit",
+          "model_load_ms": 0.0,
+          "prefill_ms": 8728.6881,
+          "preparation_ms": 5.6748,
+          "processed_prompt_tokens": 2655,
+          "prompt_tokens": 2655,
+          "queue_ms": 0.4063,
+          "tokenize_ms": 4.7483,
+          "total_tokens": 6751,
+          "usage_status": "complete"
+        }
+      },
+      {
+        "model": "local/inkling-agent",
+        "state": "completed",
+        "metrics": {
+          "cached_prompt_tokens": 0,
+          "completion_tokens": 121,
+          "decode_ms": 7230.0818,
+          "decode_tokens_per_second": 16.73563361343989,
+          "duration_ms": 19386.6269,
+          "engine_ttft_ms": 12196.0979,
+          "finish_reason": "eog",
+          "model_load_ms": 0.0,
+          "prefill_ms": 12143.2935,
+          "preparation_ms": 5.5174,
+          "processed_prompt_tokens": 3026,
+          "prompt_tokens": 3026,
+          "queue_ms": 0.4944,
+          "tokenize_ms": 4.8927,
+          "total_tokens": 3147,
+          "usage_status": "complete"
+        }
+      },
+      {
+        "model": "local/inkling-agent",
+        "state": "failed",
+        "metrics": {
+          "completion_tokens": null,
+          "duration_ms": 260317.8897,
+          "error_code": "request_timeout",
+          "model_load_ms": 0.0,
+          "preparation_ms": 4.8077,
+          "prompt_tokens": null,
+          "queue_ms": 0.4387,
+          "total_tokens": null,
+          "usage_status": "unknown"
+        }
+      },
+      {
+        "model": "local/inkling-agent",
+        "state": "active",
+        "metrics": {}
+      }
+    ]
+  }
+}
