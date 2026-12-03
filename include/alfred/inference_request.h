@@ -4,12 +4,14 @@
 
 namespace alfred {
 class RequestError : public std::runtime_error {
-public:
+  public:
     int status;
     std::string code;
     std::string param;
-    RequestError(std::string message, std::string parameter = {}, std::string error_code = "invalid_request", int http = 400)
-        : std::runtime_error(std::move(message)), status(http), code(std::move(error_code)), param(std::move(parameter)) {}
+    RequestError(std::string message, std::string parameter = {}, std::string error_code = "invalid_request",
+                 int http = 400)
+        : std::runtime_error(std::move(message)), status(http), code(std::move(error_code)),
+          param(std::move(parameter)) {}
 };
 struct InferenceRequest {
     std::string model;
@@ -18,6 +20,6 @@ struct InferenceRequest {
     bool stream = false;
     bool include_usage = false;
 };
-InferenceRequest parse_inference_request(const json& body, const LLMConfig& defaults, int output_limit);
-json parse_server_json(const std::string& body);
-}
+InferenceRequest parse_inference_request(const json &body, const LLMConfig &defaults, int output_limit);
+json parse_server_json(const std::string &body);
+} // namespace alfred

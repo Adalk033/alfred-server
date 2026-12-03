@@ -1,0 +1,359 @@
+#include "alfred/model_manager.h"
+#include "alfred/server_security.h"
+#include <atomic>
+#include <cstring>
+#include <fstream>
+#include <ggml.h>
+#include <gguf.h>
+#include <iostream>
+#include <thread>
+#ifdef _WIN32
+#include <windows.h>
+#include <winioctl.h>
+#endif
+
+using namespace alfred;
+static void check(bool ok, const char *message) {
+    if (!ok)
+        throw std::runtime_error(message);
+}
+template <class F> static void rejected(F work, int status = 400) {
+    try {
+        work();
+    } catch (const RequestError &e) {
+        check(e.status == status, "wrong rejection status");
+        return;
+    }
+    throw std::runtime_error("unsafe operation accepted");
+}
+static void fixture(const std::filesystem::path &path, int shard = -1) {
+    ggml_init_params params{4 * 1024 * 1024, nullptr, false};
+    auto *tensors = ggml_init(params);
+    check(tensors != nullptr, "fixture ggml init");
+    auto *tensor = ggml_new_tensor_1d(tensors, GGML_TYPE_F32, 524288);
+    ggml_set_name(tensor, "fixture.weight");
+    std::memset(tensor->data, 0, ggml_nbytes(tensor));
+    auto *gguf = gguf_init_empty();
+    gguf_set_val_str(gguf, "general.architecture", "llama");
+    gguf_set_val_u32(gguf, "llama.context_length", 4096);
+    if (shard >= 0) {
+        gguf_set_val_u16(gguf, "split.count", 2);
+        gguf_set_val_u16(gguf, "split.no", static_cast<uint16_t>(shard));
+    }
+    gguf_add_tensor(gguf, tensor);
+    check(gguf_write_to_file(gguf, path.string().c_str(), false), "fixture GGUF write");
+    gguf_free(gguf);
+    ggml_free(tensors);
+}
+static bool junction(const std::filesystem::path &path, const std::filesystem::path &target) {
+#ifdef _WIN32
+    std::filesystem::create_directory(path);
+    const auto handle = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_EXISTING,
+                                    FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+    if (handle == INVALID_HANDLE_VALUE)
+        return false;
+    const auto print = target.wstring(), substitute = L"\\??\\" + print;
+    const size_t names = (substitute.size() + print.size() + 2) * sizeof(wchar_t);
+    std::vector<unsigned char> buffer(16 + names, 0);
+    *reinterpret_cast<ULONG *>(buffer.data()) = IO_REPARSE_TAG_MOUNT_POINT;
+    auto *words = reinterpret_cast<USHORT *>(buffer.data() + 4);
+    words[0] = static_cast<USHORT>(8 + names);
+    words[2] = 0;
+    words[3] = static_cast<USHORT>(substitute.size() * sizeof(wchar_t));
+    words[4] = static_cast<USHORT>((substitute.size() + 1) * sizeof(wchar_t));
+    words[5] = static_cast<USHORT>(print.size() * sizeof(wchar_t));
+    std::memcpy(buffer.data() + 16, substitute.c_str(), (substitute.size() + 1) * sizeof(wchar_t));
+    std::memcpy(buffer.data() + 16 + words[4], print.c_str(), (print.size() + 1) * sizeof(wchar_t));
+    DWORD written = 0;
+    const bool result =
+        DeviceIoControl(handle, FSCTL_SET_REPARSE_POINT, buffer.data(), static_cast<DWORD>(buffer.size()),
+                        nullptr, 0, &written, nullptr) != 0;
+    CloseHandle(handle);
+    return result;
+#else
+    std::error_code error;
+    std::filesystem::create_directory_symlink(target, path, error);
+    return !error;
+#endif
+}
+class LoopbackHf final : public HfTransport {
+    httplib::Server server_;
+    std::thread thread_;
+    int port_ = 0;
+    std::mutex mutex_;
+    std::string blob_, filename_ = "fixture.gguf";
+    bool interrupt_ = false, corrupt_ = false, ignore_range_ = false, mismatch_ = false;
+    uint64_t reported_ = 0;
+
+  public:
+    std::atomic<int> ranges{0};
+    std::atomic<int> requests{0};
+    explicit LoopbackHf(std::string blob) : blob_(std::move(blob)) {
+        server_.Get("/metadata", [](const httplib::Request &, httplib::Response &res) {
+            res.set_content(
+                json{{"sha", std::string(40, 'a')}, {"cardData", {{"license", "test-fixture"}}}}.dump(),
+                "application/json");
+        });
+        server_.Get("/tree", [this](const httplib::Request &, httplib::Response &res) {
+            std::lock_guard lock(mutex_);
+            res.set_content(json::array({{{"type", "file"},
+                                          {"path", filename_},
+                                          {"size", reported_ ? reported_ : blob_.size()},
+                                          {"lfs", {{"oid", sha256_text(blob_)}}}}})
+                                .dump(),
+                            "application/json");
+        });
+        server_.Get("/blob", [this](const httplib::Request &req, httplib::Response &res) {
+            std::string bytes;
+            bool interrupt, ignore, mismatch;
+            {
+                std::lock_guard lock(mutex_);
+                bytes = blob_;
+                interrupt = interrupt_;
+                interrupt_ = false;
+                ignore = ignore_range_;
+                mismatch = mismatch_;
+                if (corrupt_)
+                    bytes.back() ^= 1;
+            }
+            uint64_t start = 0;
+            const auto range = req.get_header_value("Range");
+            if (!range.empty()) {
+                ++ranges;
+                if (!ignore)
+                    start = std::stoull(range.substr(6));
+            }
+            res.status = start ? 206 : 200;
+            res.set_header("ETag", mismatch ? "\"fixture-v2\"" : "\"fixture-v1\"");
+            res.set_header("Accept-Ranges", "bytes");
+            // httplib slices a 206 fixed-length provider and sets Content-Range.
+            const auto length = bytes.size();
+            res.set_content_provider(
+                length, "application/octet-stream",
+                [bytes = std::move(bytes), interrupt](size_t offset, size_t length, httplib::DataSink &sink) {
+                    if (interrupt && offset >= 65536)
+                        return false;
+                    const auto count = std::min<size_t>(32768, length);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                    return sink.write(bytes.data() + offset, count);
+                });
+        });
+        port_ = server_.bind_to_any_port("127.0.0.1");
+        check(port_ > 0, "fixture HTTP bind");
+        thread_ = std::thread([this] { server_.listen_after_bind(); });
+        for (int i = 0; i < 100 && !server_.is_running(); ++i)
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    ~LoopbackHf() override {
+        server_.stop();
+        if (thread_.joinable())
+            thread_.join();
+    }
+    void mode(const std::string &filename, bool interrupt = false, bool corrupt = false, bool ignore = false,
+              bool mismatch = false, uint64_t reported = 0) {
+        std::lock_guard lock(mutex_);
+        filename_ = filename;
+        interrupt_ = interrupt;
+        corrupt_ = corrupt;
+        ignore_range_ = ignore;
+        mismatch_ = mismatch;
+        reported_ = reported;
+    }
+    void get(const std::string &url, uint64_t offset, const std::string &etag, const HeadersCallback &headers,
+             const DataCallback &receive) override {
+        ++requests;
+        check(trusted_hf_url(url), "untrusted fixture origin");
+        httplib::Client client("127.0.0.1", port_);
+        client.set_read_timeout(5);
+        client.set_connection_timeout(3);
+        const auto path = url.find("/api/models/") != std::string::npos
+                              ? (url.find("/tree/") != std::string::npos ? "/tree" : "/metadata")
+                              : "/blob";
+        httplib::Headers request;
+        if (offset) {
+            request.emplace("Range", "bytes=" + std::to_string(offset) + "-");
+            request.emplace("If-Range", etag);
+        }
+        auto response = client.Get(
+            path, request,
+            [&](const httplib::Response &value) {
+                HttpHeaders meta;
+                for (const char *name : {"etag", "content-length", "content-range", "accept-ranges"})
+                    meta[name] = value.get_header_value(name);
+                return headers(value.status, meta);
+            },
+            receive);
+        if (!response)
+            throw RequestError("Fixture connection interrupted", {}, "network_error", 502);
+    }
+};
+static json wait(ModelManager &manager, const std::string &id, const std::string &state) {
+    for (int i = 0; i < 1000; ++i) {
+        auto job = manager.download_job(id);
+        if (job["state"] == state)
+            return job;
+        if ((job["state"] == "failed" || job["state"] == "cancelled") && state != "failed" &&
+            state != "cancelled")
+            throw std::runtime_error("job failed: " + job.dump());
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    throw std::runtime_error("job timeout");
+}
+int main(int argc, char **argv) {
+    try {
+        check(argc == 2, "test data root required");
+        const auto root = std::filesystem::absolute(argv[1]) / secure_random_hex(6);
+        const auto imports = root / "imports";
+        std::filesystem::create_directories(imports);
+        fixture(imports / "fixture.gguf");
+        std::ifstream input(imports / "fixture.gguf", std::ios::binary);
+        std::string blob((std::istreambuf_iterator<char>(input)), {});
+        auto transport = std::make_unique<LoopbackHf>(blob);
+        auto *remote = transport.get();
+        check(trusted_hf_url("https://huggingface.co/owner/repo/resolve/abc/file.gguf") &&
+                  trusted_hf_url("https://cas-bridge.xethub.hf.co/path?signature=123"),
+              "valid HF origin rejected");
+        check(public_network_address("1.1.1.1") && public_network_address("2606:4700:4700::1111"),
+              "public address rejected");
+        for (const char *address :
+             {"127.0.0.1", "10.0.0.1", "169.254.169.254", "172.16.0.1", "192.168.1.1", "100.100.100.200",
+              "168.63.129.16", "198.18.0.1", "::1", "fc00::1", "fe80::1", "::ffff:127.0.0.1"})
+            check(!public_network_address(address), "private or metadata IP accepted");
+        for (const char *url :
+             {"http://huggingface.co/file", "https://127.0.0.1/file", "https://169.254.169.254/file",
+              "https://huggingface.co.evil.test/file", "https://user@huggingface.co/file",
+              "https://huggingface.co:443/file", "file:///etc/passwd"})
+            check(!trusted_hf_url(url), "unsafe origin allowed");
+        ServerStore store(root / "server");
+        std::string interrupted_id;
+        LocalInferenceService inference;
+        inference.defaults.n_gpu_layers = 0;
+        {
+            ModelManager manager(store, inference, {imports}, std::move(transport));
+            auto imported = manager.import_model(imports / "fixture.gguf", "local/fixture");
+            const auto original_hash = sha256_file(imports / "fixture.gguf");
+            check(imported["sha256"] == original_hash && !imported.contains("path"), "import metadata");
+            check(manager.import_model(imports / "fixture.gguf", "local/fixture")["admin_id"] ==
+                      imported["admin_id"],
+                  "import not idempotent");
+            rejected([&] { manager.import_model(imports / "fixture.gguf", "local/other"); }, 409);
+            rejected([&] { manager.remove(imported["admin_id"].get<std::string>(), true); }, 403);
+            check(sha256_file(imports / "fixture.gguf") == original_hash, "original modified");
+            const auto outside = root / "outside.gguf";
+            fixture(outside);
+            rejected([&] { manager.import_model(outside, "local/outside"); });
+            const auto escaped = root / "escaped";
+            std::filesystem::create_directory(escaped);
+            fixture(escaped / "outside.gguf");
+            check(junction(imports / "escape-link", escaped), "cannot create junction security fixture");
+            rejected([&] {
+                manager.import_model(imports / "escape-link" / "outside.gguf", "local/junction-escape");
+            });
+            std::ofstream(imports / "bad.gguf", std::ios::binary) << "invalid";
+            rejected([&] { manager.import_model(imports / "bad.gguf", "local/bad"); });
+            {
+                std::ofstream truncated(imports / "truncated.gguf", std::ios::binary);
+                truncated.write(blob.data(), static_cast<std::streamsize>(blob.size() - 32));
+            }
+            rejected([&] { manager.import_model(imports / "truncated.gguf", "local/truncated"); });
+            fixture(imports / "split-00001-of-00002.gguf", 0);
+            rejected([&] { manager.import_model(imports / "split-00001-of-00002.gguf", "local/split"); });
+            fixture(imports / "split-00002-of-00002.gguf", 1);
+            auto split = manager.import_model(imports / "split-00001-of-00002.gguf", "local/split");
+            check(split["files"].size() == 2, "complete split import");
+            auto request = [](const std::string &name) {
+                return json{{"repo", "fixture/repo"}, {"filename", name + ".gguf"}, {"id", "local/" + name}};
+            };
+            remote->mode("resume.gguf", true);
+            auto job = manager.download(request("resume"), "key-A");
+            auto id = job["id"].get<std::string>();
+            wait(manager, id, "failed");
+            check(manager.models()["data"].size() == 2, "partial model published");
+            manager.control(id, "resume");
+            wait(manager, id, "completed");
+            check(remote->ranges > 0, "resume did not issue Range");
+            auto installed = manager.download_job(id);
+            manager.remove(installed["admin_model_id"].get<std::string>(), false);
+            auto reused = manager.download(request("resume"), "key-A");
+            check(reused["id"] == id && reused["reused_download"] == true,
+                  "unregistered download was copied");
+            installed = wait(manager, id, "completed");
+            manager.remove(installed["admin_model_id"].get<std::string>(), true);
+            auto fresh = manager.download(request("resume"), "key-A");
+            check(fresh["id"] != id, "deleted download cannot be fetched again");
+            wait(manager, fresh["id"].get<std::string>(), "completed");
+            remote->mode("ignored-range.gguf", true);
+            job = manager.download(request("ignored-range"), "key-A");
+            id = job["id"].get<std::string>();
+            wait(manager, id, "failed");
+            remote->mode("ignored-range.gguf", false, false, true);
+            manager.control(id, "resume");
+            auto done = wait(manager, id, "completed");
+            check(done.contains("resume_note"), "ignored Range not documented");
+            remote->mode("corrupt.gguf", false, true);
+            job = manager.download(request("corrupt"), "key-A");
+            auto corrupt = wait(manager, job["id"].get<std::string>(), "failed");
+            check(corrupt["error_code"] == "hash_mismatch", "corruption accepted");
+            remote->mode("pause.gguf");
+            job = manager.download(request("pause"), "key-A");
+            id = job["id"].get<std::string>();
+            wait(manager, id, "downloading");
+            std::this_thread::sleep_for(std::chrono::milliseconds(60));
+            manager.control(id, "pause");
+            wait(manager, id, "paused");
+            check(!manager.download_job(id).contains("admin_model_id"), "paused partial registered");
+            manager.control(id, "resume");
+            wait(manager, id, "completed");
+            remote->mode("cancel.gguf");
+            job = manager.download(request("cancel"), "key-A");
+            id = job["id"].get<std::string>();
+            manager.control(id, "cancel");
+            wait(manager, id, "cancelled");
+            check(!std::filesystem::exists(store.directory / "downloads" / "partial" / id),
+                  "cancelled partial not cleaned");
+            remote->mode("duplicate.gguf");
+            job = manager.download(request("duplicate"), "key-A");
+            id = job["id"].get<std::string>();
+            check(manager.download(request("duplicate"), "key-A")["id"] == id, "duplicate transfer created");
+            rejected(
+                [&] {
+                    auto another = request("duplicate");
+                    another["id"] = "local/another";
+                    manager.download(another, "key-B");
+                },
+                409);
+            manager.control(id, "cancel");
+            wait(manager, id, "cancelled");
+            const auto free = std::filesystem::space(store.directory / "models").available;
+            remote->mode("space.gguf", false, false, false, false, free + 2 * 1024 * 1024);
+            rejected([&] { manager.download(request("space"), "key-A"); }, 507);
+            manager.remove(imported["admin_id"].get<std::string>(), false);
+            check(std::filesystem::exists(imports / "fixture.gguf"), "unregister deleted original");
+            remote->mode("restart.gguf");
+            job = manager.download(request("restart"), "key-A");
+            interrupted_id = job["id"].get<std::string>();
+            wait(manager, interrupted_id, "downloading");
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+        {
+            LocalInferenceService independent;
+            independent.defaults.n_gpu_layers = 0;
+            auto transport = std::make_unique<LoopbackHf>(blob);
+            auto *restarted = transport.get();
+            restarted->mode("restart.gguf");
+            ModelManager manager(store, independent, {}, std::move(transport));
+            check(manager.models()["data"].size() >= 4, "registry lost on restart");
+            check(manager.download_job(interrupted_id)["state"] == "paused" && restarted->requests == 0,
+                  "restart made an implicit network call");
+            manager.control(interrupted_id, "resume");
+            wait(manager, interrupted_id, "completed");
+            check(restarted->ranges > 0, "restart lost safe resume identity");
+        }
+        std::cout << "model imports, shards, HTTP interruption/resume, integrity, cancellation and "
+                     "persistence passed\n";
+        return 0;
+    } catch (const std::exception &error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}

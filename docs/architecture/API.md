@@ -18,7 +18,7 @@ No hay `/v1/completions`, embeddings, Responses, audio ni imágenes nuevos. No e
 
 `model` y `messages` son obligatorios. Texto UTF-8, hasta 2048 mensajes / 4 MiB por body. Roles user/system/assistant/tool; developer se normaliza explícitamente a system para templates GGUF. Content string; assistant puede usar null si incluye tool_calls. Modalidades, content arrays y parámetros desconocidos se rechazan (400). Todas las respuestas tool deben correlacionarse una sola vez con llamadas anteriores.
 
-Sampling: `temperature` [0,2], `top_p` [0,1], seed entero [0,2147483647], stop string o hasta 4 strings no vacíos. `top_k` [0,100000], `min_p` [0,1], `repeat_penalty` [0,10] y `repeat_last_n` [-1,131072] son extensiones locales. Seed es best effort; 0 es válido. `max_completion_tokens` positivo con límite del servidor; alias `max_tokens`. Enviar ambos es error, incluso si coinciden. `n` solo admite 1.
+Sampling: `temperature` [0,2], `top_p` [0,1], seed entero [0,2147483647], stop string o hasta 4 strings no vacíos. `top_k` [0,100000], `min_p` [0,1], `repeat_penalty` [0.5,2] y `repeat_last_n` [-1,131072] son extensiones locales. Seed es best effort; 0 es válido. `max_completion_tokens` positivo con límite del servidor; alias `max_tokens`. Enviar ambos es error, incluso si coinciden. `n` solo admite 1.
 
 Ausente o null en parámetros opcionales escoge default; cero se conserva en campos cuyo rango lo permite. `max_*` cero se rechaza. Defaults no son modificados por requests. Contexto: prompt renderizado + reserva deben caber en contexto efectivo; no se recorta historial silenciosamente. El presupuesto incluye razonamiento/control del modelo, además de contenido visible.
 

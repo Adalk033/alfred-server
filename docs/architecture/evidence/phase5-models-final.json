@@ -1,0 +1,58 @@
+{
+  "cases": [
+    {
+      "case": "register-both-originals-offline-without-copying",
+      "status": "PASS",
+      "detail": [
+        {
+          "id": "local/inkling-2-mini-ud-iq1-s",
+          "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+          "architecture": "inkling2_loop"
+        },
+        {
+          "id": "local/qwen3.5-9b-q5-k-m",
+          "sha256": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c",
+          "architecture": "qwen35"
+        }
+      ]
+    },
+    {
+      "case": "load-and-unload-both-by-api",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "case": "cannot-delete-imported-originals",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "case": "model-defaults-and-request-overrides-isolated",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "case": "path-ssrf-and-administration-denials",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "case": "restart-preserves-models-roots-and-keys",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "case": "originals-intact-no-duplicate-weights",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "case": "hf-live-catalog-metadata-only",
+      "status": "PASS",
+      "detail": {
+        "repositories": 20,
+        "downloaded_weights": false
+      }
+    }
+  ]
+}

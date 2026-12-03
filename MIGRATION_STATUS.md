@@ -9,8 +9,8 @@ La instrucción posterior del usuario aplaza **todo OpenRouter** hasta terminar 
 | 2 Motor neutral | PASS | Build CUDA exit 0; CTest 8/8. `test_engine_contract` exit 0 en ambos GGUF: seed 0, restauración, scopes KV, exceso de contexto y cancelación. |
 | 3 API /v1 | PASS | Build headless exit 0; SDK oficial 3.63.0: 13/13 PASS incluyendo ambos GGUF, tools SSE/continuación y desconexión. Legacy smoke PASS. |
 | 4 Autenticación | PASS | Build exit 0; CTest 9/9; seguridad HTTP 13/13; SDK con claves persistentes 13/13. ACL, hash, rotación, expiración y RPM verificados. |
-| 5 Model Manager | IN_PROGRESS | Registro en sitio, HF y jobs persistentes. |
-| 6 Consola headless | NOT_STARTED | Binario independiente, configuración y bootstrap. |
+| 5 Model Manager | PASS | Build completo exit 0; CTest 10/10; API con ambos GGUF + HF metadata real 8/8. Shards, junctions, espacio, corrupción, Range, cancelación, reinicio y restauración probados. Ver `docs/architecture/MODELS.md`. |
+| 6 Consola headless | IN_PROGRESS | Target independiente existente; completar configuración versionada, comandos, doctor y cierre ordenado. |
 | 7 Providers locales | NOT_STARTED | LocalProvider; cero routing remoto. |
 | 8 OpenRouter | DEFERRED | Aplazado por instrucción del usuario. |
 | 9 Uso/cuotas locales | NOT_STARTED | Contabilidad real y reservas atómicas. |
@@ -30,3 +30,5 @@ La instrucción posterior del usuario aplaza **todo OpenRouter** hasta terminar 
 - Build CUDA inicial y reintento sandbox detenidos tras no producir progreso. Fuera del sandbox, Developer PowerShell con `/nodeReuse:false`: exit 0. Aviso MSBuild de dependencias de módulos en tercero llama.cpp conservado en log.
 - Skips CLI: dos pruebas Docker requieren `ALFRED_TEST_DOCKER_IMAGE`; prueba de junctions requiere permiso de creación de enlaces. No equivalen a PASS.
 - No hay segundo host/TLS de pruebas identificado. Validación remota real pendiente, no se sustituye por localhost.
+- Transporte HF validado en Windows; compilación/prueba de otros hosts pendiente. DirectURL deshabilitado por política.
+- Comparativa dirigida de RNG/KV y benchmarks finales quedan para fase 11; no se afirma mejora de rendimiento por el refactor.

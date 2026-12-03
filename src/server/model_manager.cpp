@@ -1,0 +1,512 @@
+#include "alfred/model_manager.h"
+#include "alfred/server_security.h"
+#include <algorithm>
+#include <fstream>
+#include <gguf.h>
+#include <llama.h>
+#include <regex>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
+namespace alfred {
+namespace {
+void valid(bool ok, const char *parameter, const char *message = "Invalid model configuration") {
+    if (!ok)
+        throw RequestError(message, parameter);
+}
+bool is_hex(const std::string &value, size_t length) {
+    return value.size() == length && value.find_first_not_of("0123456789abcdefABCDEF") == std::string::npos;
+}
+bool safe_relative(const std::string &value) {
+    if (value.empty() || value.size() > 512 || value.find_first_of("\\:%?#\r\n") != std::string::npos)
+        return false;
+    auto path = std::filesystem::path(value);
+    if (path.is_absolute())
+        return false;
+    for (const auto &part : path)
+        if (part == ".." || part == "." || part.empty())
+            return false;
+    return true;
+}
+bool repo_ok(const std::string &repo) {
+    return std::regex_match(repo,
+                            std::regex(R"([a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}/[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95})"));
+}
+std::string local_id(const std::filesystem::path &path) {
+    auto value = path.stem().string();
+    std::string slug;
+    for (unsigned char c : value) {
+        if (c >= 'A' && c <= 'Z')
+            slug += static_cast<char>(c - 'A' + 'a');
+        else if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.')
+            slug += static_cast<char>(c);
+        else if (slug.empty() || slug.back() != '-')
+            slug += '-';
+    }
+    while (!slug.empty() && (slug.back() == '-' || slug.back() == '.'))
+        slug.pop_back();
+    return "local/" + (slug.empty() ? "model-" + secure_random_hex(6) : slug);
+}
+json sanitized(json manifest) {
+    manifest.erase("path");
+    manifest.erase("mtime");
+    for (auto &file : manifest["files"]) {
+        file.erase("path");
+        file.erase("mtime");
+    }
+    return manifest;
+}
+int64_t mtime(const std::filesystem::path &path) {
+    return std::filesystem::last_write_time(path).time_since_epoch().count();
+}
+LLMConfig configured(const json &manifest, LLMConfig config) {
+    config.model_path = manifest.at("path").get<std::string>();
+    auto patch = manifest.value("defaults", json::object());
+    patch["model"] = manifest["id"];
+    patch["messages"] = json::array({{{"role", "user"}, {"content", ""}}});
+    auto resolved = parse_inference_request(patch, config, 8192).sampling;
+    for (const char *field : {"n_ctx", "n_gpu_layers", "n_batch", "n_ubatch", "n_threads"})
+        if (manifest.contains("resources") && manifest["resources"].contains(field)) {
+            const int value = manifest["resources"][field].get<int>();
+            if (std::string_view(field) == "n_ctx")
+                resolved.n_ctx = value;
+            else if (std::string_view(field) == "n_gpu_layers")
+                resolved.n_gpu_layers = value;
+            else if (std::string_view(field) == "n_batch")
+                resolved.n_batch = value;
+            else if (std::string_view(field) == "n_ubatch")
+                resolved.n_ubatch = value;
+            else
+                resolved.n_threads = value;
+        }
+    return resolved;
+}
+} // namespace
+bool safe_model_path(const std::filesystem::path &path, const std::vector<std::filesystem::path> &roots) {
+    if (!path.is_absolute())
+        return false;
+    std::error_code error;
+    const auto resolved = std::filesystem::canonical(path, error);
+    if (error || !std::filesystem::is_regular_file(resolved, error) || error)
+        return false;
+    auto current = path;
+    while (!current.empty()) {
+        if (std::filesystem::is_symlink(std::filesystem::symlink_status(current, error)) || error)
+            return false;
+#ifdef _WIN32
+        const auto flags = GetFileAttributesW(current.c_str());
+        if (flags == INVALID_FILE_ATTRIBUTES || (flags & FILE_ATTRIBUTE_REPARSE_POINT))
+            return false;
+#endif
+        const auto parent = current.parent_path();
+        if (parent == current)
+            break;
+        current = parent;
+    }
+    for (const auto &root : roots) {
+        const auto base = std::filesystem::weakly_canonical(root, error);
+        if (error)
+            continue;
+        const auto relative = resolved.lexically_relative(base);
+        if (!relative.empty() && *relative.begin() != ".." && !relative.is_absolute())
+            return true;
+    }
+    return false;
+}
+json inspect_gguf(const std::filesystem::path &path) {
+    std::ifstream file(path, std::ios::binary);
+    uint32_t magic = 0, version = 0;
+    uint64_t tensors = 0, keys = 0;
+    file.read(reinterpret_cast<char *>(&magic), 4);
+    file.read(reinterpret_cast<char *>(&version), 4);
+    file.read(reinterpret_cast<char *>(&tensors), 8);
+    file.read(reinterpret_cast<char *>(&keys), 8);
+    valid(file.good() && magic == 0x46554747 && (version == 2 || version == 3) && tensors > 0 &&
+              tensors < 1000000 && keys > 0 && keys < 1000000,
+          "path", "Invalid GGUF header");
+    const auto length = std::filesystem::file_size(path);
+    gguf_init_params params{true, nullptr};
+    auto *raw = gguf_init_from_file(path.string().c_str(), params);
+    valid(raw != nullptr, "path", "Invalid GGUF metadata");
+    std::unique_ptr<gguf_context, decltype(&gguf_free)> gguf(raw, gguf_free);
+    const auto data = gguf_get_data_offset(raw);
+    valid(data <= length, "path", "Truncated GGUF metadata");
+    for (int64_t i = 0; i < gguf_get_n_tensors(raw); ++i) {
+        const auto offset = gguf_get_tensor_offset(raw, i), size = gguf_get_tensor_size(raw, i);
+        valid(offset <= length - data && size <= length - data - offset, "path",
+              "Truncated GGUF tensor data");
+    }
+    const auto str = [&](const std::string &key) {
+        const auto index = gguf_find_key(raw, key.c_str());
+        return index >= 0 && gguf_get_kv_type(raw, index) == GGUF_TYPE_STRING
+                   ? std::string(gguf_get_val_str(raw, index))
+                   : std::string{};
+    };
+    const auto integer = [&](const std::string &key) -> uint64_t {
+        const auto index = gguf_find_key(raw, key.c_str());
+        if (index < 0)
+            return 0;
+        switch (gguf_get_kv_type(raw, index)) {
+        case GGUF_TYPE_UINT32:
+            return gguf_get_val_u32(raw, index);
+        case GGUF_TYPE_UINT16:
+            return gguf_get_val_u16(raw, index);
+        case GGUF_TYPE_UINT64:
+            return gguf_get_val_u64(raw, index);
+        default:
+            return 0;
+        }
+    };
+    const auto arch = str("general.architecture");
+    valid(!arch.empty(), "path", "GGUF architecture is missing");
+    json defaults = json::object();
+    for (const auto &[gguf_key, api_key] :
+         std::vector<std::pair<std::string, std::string>>{{"temp", "temperature"},
+                                                          {"top_p", "top_p"},
+                                                          {"top_k", "top_k"},
+                                                          {"min_p", "min_p"},
+                                                          {"penalty_repeat", "repeat_penalty"}}) {
+        const auto index = gguf_find_key(raw, ("general.sampling." + gguf_key).c_str());
+        if (index < 0)
+            continue;
+        const auto type = gguf_get_kv_type(raw, index);
+        if (type == GGUF_TYPE_FLOAT32)
+            defaults[api_key] = gguf_get_val_f32(raw, index);
+        else if (type == GGUF_TYPE_UINT32)
+            defaults[api_key] = gguf_get_val_u32(raw, index);
+        else if (type == GGUF_TYPE_INT32)
+            defaults[api_key] = gguf_get_val_i32(raw, index);
+    }
+    const auto file_type = integer("general.file_type");
+    return {{"architecture", arch},
+            {"gguf_version", version},
+            {"tensor_count", tensors},
+            {"context_train", integer(arch + ".context_length")},
+            {"file_type", file_type},
+            {"quantization", llama_ftype_name(static_cast<llama_ftype>(file_type))},
+            {"template_sha256", sha256_text(str("tokenizer.chat_template"))},
+            {"has_chat_template", !str("tokenizer.chat_template").empty()},
+            {"sampling_recommendations", defaults},
+            {"split_count", integer("split.count")},
+            {"split_no", integer("split.no")}};
+}
+ModelManager::ModelManager(ServerStore &store, LocalInferenceService &inference,
+                           std::vector<std::filesystem::path> roots, std::unique_ptr<HfTransport> transport)
+    : store_(store), inference_(inference), roots_(std::move(roots)),
+      http_(transport ? std::move(transport) : make_hf_transport()) {
+    std::filesystem::create_directories(store.directory / "models");
+    std::filesystem::create_directories(store.directory / "downloads" / "partial");
+    roots_.push_back(store.directory / "models");
+    for (const auto &old : store_.documents("import-roots"))
+        roots_.push_back(old["path"].get<std::string>());
+    for (const auto &root : roots_)
+        store_.put_document("import-roots", sha256_text(root.string()), {{"path", root.string()}});
+    for (const auto &manifest : store_.documents("models"))
+        activate(manifest);
+    for (auto job : store_.documents("downloads"))
+        if (job["state"] == "downloading" || job["state"] == "queued") {
+            job["state"] = "paused";
+            job["error_code"] = "interrupted_restart";
+            uint64_t bytes = 0;
+            const auto folder = store_.directory / "downloads" / "partial" / job["id"].get<std::string>();
+            for (size_t i = 0; i < job["files"].size(); ++i) {
+                const auto partial = folder / (std::to_string(i) + ".part");
+                const auto named =
+                    folder / std::filesystem::path(job["files"][i]["filename"].get<std::string>()).filename();
+                const auto path = std::filesystem::exists(partial) ? partial : named;
+                if (safe_model_path(path, {store_.directory / "downloads" / "partial"})) {
+                    const auto count = std::filesystem::file_size(path);
+                    job["files"][i]["downloaded"] = count;
+                    bytes += count;
+                }
+            }
+            if (!std::filesystem::exists(store_.directory / "models" / job["id"].get<std::string>()))
+                job["bytes_downloaded"] = bytes;
+            store_.put_document("downloads", job["id"].get<std::string>(), job);
+        }
+    worker_ = std::jthread([this] { worker(); });
+}
+ModelManager::~ModelManager() {
+    {
+        std::lock_guard lock(mutex_);
+        stopping_ = true;
+    }
+    changed_.notify_all();
+    if (worker_.joinable())
+        worker_.join();
+}
+void ModelManager::activate(const json &manifest) {
+    auto config = configured(manifest, inference_.defaults);
+    auto paths = roots_;
+    auto files = manifest["files"];
+    auto check = [files, paths] {
+        for (const auto &file : files) {
+            const std::filesystem::path path = file["path"].get<std::string>();
+            if (!safe_model_path(path, paths) ||
+                std::filesystem::file_size(path) != file["size_bytes"].get<uint64_t>() ||
+                mtime(path) != file["mtime"].get<int64_t>())
+                throw RequestError("Registered model file changed; import it again", "model", "model_changed",
+                                   409);
+        }
+    };
+    inference_.register_model({manifest["id"].get<std::string>(), config,
+                               manifest.value("capabilities", json(nullptr)),
+                               manifest.value("revision", uint64_t{1}), std::move(check)});
+}
+json ModelManager::import_model(const std::filesystem::path &requested, const std::string &id,
+                                const json &source, bool managed) {
+    std::lock_guard lock(mutex_);
+    valid(safe_model_path(requested, roots_), "path",
+          "Import path is outside approved roots or traverses a link");
+    const auto path = std::filesystem::canonical(requested);
+    valid(path.extension() == ".gguf", "path", "Only complete GGUF files may be imported");
+    json previous;
+    for (const auto &old : store_.documents("models"))
+        if (old["path"] == path.string()) {
+            if (!id.empty() && old["id"] != id)
+                throw RequestError("This file already has a stable model ID", "id", "model_conflict", 409);
+            previous = old;
+            bool unchanged = true;
+            for (const auto &entry : old["files"]) {
+                const std::filesystem::path part = entry["path"].get<std::string>();
+                if (!safe_model_path(part, roots_) ||
+                    std::filesystem::file_size(part) != entry["size_bytes"].get<uint64_t>() ||
+                    mtime(part) != entry["mtime"].get<int64_t>()) {
+                    unchanged = false;
+                    break;
+                }
+            }
+            if (unchanged)
+                return sanitized(old);
+        }
+    auto metadata = inspect_gguf(path);
+    json files = json::array();
+    std::vector<std::filesystem::path> parts{path};
+    const auto count = metadata["split_count"].get<uint64_t>();
+    if (count > 1) {
+        valid(count <= 99999 && metadata["split_no"] == 0, "path",
+              "Import the first shard of a complete split GGUF");
+        std::smatch match;
+        const auto filename = path.filename().string();
+        valid(std::regex_match(filename, match, std::regex(R"((.*)-00001-of-([0-9]{5})\.gguf)")), "path",
+              "Invalid shard name");
+        valid(std::stoull(match[2]) == count, "path");
+        parts.clear();
+        for (uint64_t i = 1; i <= count; ++i) {
+            auto number = std::to_string(i);
+            number.insert(0, 5 - number.size(), '0');
+            auto part =
+                path.parent_path() / (match[1].str() + "-" + number + "-of-" + match[2].str() + ".gguf");
+            valid(safe_model_path(part, roots_), "path", "Missing or unsafe GGUF shard");
+            auto info = inspect_gguf(part);
+            valid(info["split_count"] == count && info["split_no"] == i - 1 &&
+                      info["architecture"] == metadata["architecture"],
+                  "path", "GGUF shard identity mismatch");
+            parts.push_back(part);
+        }
+    }
+    uint64_t total = 0;
+    std::string identity;
+    for (const auto &part : parts) {
+        const auto size = std::filesystem::file_size(part);
+        const auto before = mtime(part);
+        const auto hash = sha256_file(part);
+        valid(size == std::filesystem::file_size(part) && before == mtime(part), "path",
+              "Model changed during import");
+        files.push_back({{"path", part.string()},
+                         {"filename", part.filename().string()},
+                         {"size_bytes", size},
+                         {"mtime", before},
+                         {"sha256", hash}});
+        total += size;
+        identity += hash;
+    }
+    const auto model_id = previous.is_object() ? previous["id"].get<std::string>()
+                          : id.empty()         ? local_id(path)
+                                               : id;
+    valid(std::regex_match(model_id, std::regex(R"(local/[a-z0-9][a-z0-9._-]{0,191})")), "id");
+    for (const auto &old : store_.documents("models"))
+        if (old["id"] == model_id && old["path"] != path.string())
+            throw RequestError("Model ID already exists", "id", "model_conflict", 409);
+    auto defaults = metadata["sampling_recommendations"];
+    auto warnings = json::array();
+    for (auto it = defaults.begin(); it != defaults.end();) {
+        json body = {{"model", model_id},
+                     {"messages", json::array({{{"role", "user"}, {"content", ""}}})},
+                     {it.key(), it.value()}};
+        try {
+            parse_inference_request(body, inference_.defaults, inference_.output_limit);
+            ++it;
+        } catch (const RequestError &) {
+            warnings.push_back(it.key());
+            it = defaults.erase(it);
+        }
+    }
+    json manifest = {
+        {"admin_id", "mdl_" + secure_random_hex(8)},
+        {"id", model_id},
+        {"path", path.string()},
+        {"filename", path.filename().string()},
+        {"size_bytes", std::filesystem::file_size(path)},
+        {"total_size_bytes", total},
+        {"mtime", mtime(path)},
+        {"files", files},
+        {"sha256", parts.size() == 1 ? files[0]["sha256"].get<std::string>() : sha256_text(identity)},
+        {"hash_kind", parts.size() == 1 ? "file_sha256" : "ordered_shard_hashes_sha256"},
+        {"managed", managed},
+        {"source", source},
+        {"metadata", metadata},
+        {"defaults", defaults},
+        {"default_warnings", warnings},
+        {"resources", json::object()},
+        {"capabilities", nullptr},
+        {"revision", 1},
+        {"installed", true}};
+    for (const auto &old : store_.documents("models"))
+        if (old["path"] == path.string()) {
+            manifest["admin_id"] = old["admin_id"];
+            manifest["revision"] = old.value("revision", uint64_t{1}) + 1;
+            manifest["defaults"] = old["defaults"];
+        }
+    store_.put_document("models", manifest["admin_id"].get<std::string>(), manifest);
+    activate(manifest);
+    return sanitized(manifest);
+}
+json ModelManager::models() {
+    std::lock_guard lock(mutex_);
+    auto result = json::array();
+    const auto status = inference_.status();
+    for (const auto &manifest : store_.documents("models")) {
+        auto value = sanitized(manifest);
+        value["loaded"] = status["loaded_model"] == manifest["id"];
+        result.push_back(value);
+    }
+    return {{"data", result}, {"runtime", status}};
+}
+json ModelManager::model(const std::string &id) {
+    std::lock_guard lock(mutex_);
+    return sanitized(store_.document("models", id));
+}
+void ModelManager::remove(const std::string &id, bool physical) {
+    std::lock_guard lock(mutex_);
+    const auto manifest = store_.document("models", id);
+    if (physical && !manifest.value("managed", false))
+        throw RequestError("Imported originals cannot be deleted through this API", {}, "unmanaged_model",
+                           403);
+    if (physical)
+        for (const auto &file : manifest["files"]) {
+            const std::filesystem::path path = file["path"].get<std::string>();
+            if (std::filesystem::exists(path))
+                valid(safe_model_path(path, {store_.directory / "models"}), "path", "Unsafe deletion path");
+        }
+    inference_.unregister_model(manifest["id"].get<std::string>());
+    if (physical)
+        for (const auto &file : manifest["files"]) {
+            const std::filesystem::path path = file["path"].get<std::string>();
+            if (std::filesystem::exists(path))
+                std::filesystem::remove(path);
+        }
+    store_.erase_document("models", id);
+}
+void ModelManager::load(const std::string &id) {
+    std::lock_guard lock(mutex_);
+    auto manifest = store_.document("models", id);
+    auto prepared = inference_.prepare({{"model", manifest["id"]},
+                                        {"messages", json::array({{{"role", "user"}, {"content", ""}}})},
+                                        {"max_completion_tokens", 1}},
+                                       "administration");
+    manifest["capabilities"] = inference_.model(manifest["id"].get<std::string>())["alfred"]["capabilities"];
+    store_.put_document("models", id, manifest);
+}
+void ModelManager::unload(const std::string &id) {
+    std::lock_guard lock(mutex_);
+    auto manifest = store_.document("models", id);
+    inference_.unload_model(manifest["id"].get<std::string>());
+}
+json ModelManager::settings(const std::string &id, const json &patch) {
+    std::lock_guard lock(mutex_);
+    valid(patch.is_object(), "body");
+    auto manifest = store_.document("models", id);
+    for (const auto &[name, value] : patch.items()) {
+        if (name == "n_ctx" || name == "n_gpu_layers" || name == "n_batch" || name == "n_ubatch" ||
+            name == "n_threads") {
+            valid(value.is_number_integer(), name.c_str());
+            const auto n = value.get<int64_t>();
+            valid(n >= 0 && n <= (name == "n_ctx" ? 131072 : 8192) && (name != "n_ctx" || n >= 512) &&
+                      (name != "n_batch" || n > 0),
+                  name.c_str());
+            manifest["resources"][name] = value;
+        } else {
+            static const std::set<std::string> allowed = {
+                "temperature",    "top_p",         "top_k", "min_p",
+                "repeat_penalty", "repeat_last_n", "seed",  "max_completion_tokens"};
+            valid(allowed.contains(name), name.c_str());
+            manifest["defaults"][name] = value;
+        }
+    }
+    (void)configured(manifest, inference_.defaults);
+    manifest["revision"] = manifest.value("revision", uint64_t{1}) + 1;
+    store_.put_document("models", id, manifest);
+    activate(manifest);
+    return sanitized(manifest);
+}
+json ModelManager::search(const std::string &query) {
+    valid(!query.empty() && query.size() <= 256, "query");
+    std::lock_guard lock(network_mutex_);
+    auto result =
+        http_->get_json("https://huggingface.co/api/models?filter=gguf&search=" + url_encode(query) +
+                        "&limit=20&sort=downloads&direction=-1");
+    valid(result.is_array(), "catalog", "Unexpected catalog response");
+    auto repos = json::array();
+    for (const auto &row : result)
+        if (row.is_object() && row.contains("id") && row["id"].is_string() &&
+            repo_ok(row["id"].get<std::string>()))
+            repos.push_back({{"id", row["id"]},
+                             {"downloads", row.value("downloads", json(nullptr))},
+                             {"likes", row.value("likes", json(nullptr))},
+                             {"gated", row.value("gated", json(nullptr))}});
+    return {{"data", repos}};
+}
+json ModelManager::files(const std::string &repo, const std::string &revision) {
+    valid(repo_ok(repo), "repo");
+    valid(!revision.empty() && revision.size() <= 128 && safe_relative(revision), "revision");
+    std::lock_guard lock(network_mutex_);
+    const auto metadata = http_->get_json("https://huggingface.co/api/models/" + url_encode(repo, true) +
+                                          "/revision/" + url_encode(revision));
+    valid(metadata.is_object() && metadata.contains("sha") && metadata["sha"].is_string() &&
+              is_hex(metadata["sha"].get<std::string>(), 40),
+          "revision", "Catalog did not resolve an immutable revision");
+    const auto commit = metadata["sha"].get<std::string>();
+    auto entries = http_->get_json("https://huggingface.co/api/models/" + url_encode(repo, true) + "/tree/" +
+                                   commit + "?recursive=true&limit=1000");
+    valid(entries.is_array(), "catalog");
+    auto rows = json::array();
+    for (const auto &row : entries)
+        if (row.is_object() && row.value("type", json{}) == "file" && row.contains("path") &&
+            row["path"].is_string()) {
+            auto path = row["path"].get<std::string>();
+            if (!safe_relative(path) || !path.ends_with(".gguf"))
+                continue;
+            json hash = nullptr;
+            if (row.contains("lfs") && row["lfs"].is_object() && row["lfs"].contains("oid") &&
+                row["lfs"]["oid"].is_string() && is_hex(row["lfs"]["oid"].get<std::string>(), 64))
+                hash = row["lfs"]["oid"];
+            rows.push_back({{"repo", repo},
+                            {"filename", path},
+                            {"revision", commit},
+                            {"size_bytes", row.value("size", json(nullptr))},
+                            {"sha256", hash}});
+        }
+    const auto card = metadata.value("cardData", json::object());
+    const json license = card.is_object() ? card.value("license", json(nullptr)) : json(nullptr);
+    return {{"repo", repo},
+            {"revision", commit},
+            {"license", license},
+            {"data", rows},
+            {"pagination", "First 1000 entries; select a repository with a bounded GGUF file list"}};
+}
+} // namespace alfred
