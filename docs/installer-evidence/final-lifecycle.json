@@ -1,0 +1,94 @@
+{
+  "product": "Alfred Server",
+  "setup": "H:\\Projects\\Alfreds\\alfred-server\\out\\installers\\20261203-155946-c7c204\\Alfred-Server-v1.0.0-win-x64-cuda-sm120a-setup.exe",
+  "setup_sha256": "e75b6c6318bd204ecbeaf86266deb2ac6ec1f41c2f7d53875e7a7c033490d6fa",
+  "root": "H:\\Projects\\Alfreds\\alfred-server\\out\\setup-qa-916022r2",
+  "installed": "H:\\Projects\\Alfreds\\alfred-server\\out\\setup-qa-916022r2\\Alfred Server",
+  "checks": [
+    {
+      "case": "install-exit-zero",
+      "status": "PASS"
+    },
+    {
+      "case": "windows-app-registration",
+      "status": "PASS"
+    },
+    {
+      "case": "all-payload-hashes-match",
+      "status": "PASS"
+    },
+    {
+      "case": "start-menu-shortcuts",
+      "status": "PASS"
+    },
+    {
+      "case": "shortcut-resolves-installed-executable",
+      "status": "PASS"
+    },
+    {
+      "case": "installed-server-health-minimal-path",
+      "status": "PASS"
+    },
+    {
+      "case": "installed-server-real-gguf-inference",
+      "status": "PASS"
+    },
+    {
+      "case": "installed-server-orderly-shutdown",
+      "status": "PASS"
+    },
+    {
+      "case": "upgrade-exit-zero",
+      "status": "PASS"
+    },
+    {
+      "case": "upgrade-retains-user-data",
+      "status": "PASS"
+    },
+    {
+      "case": "uninstall-exit-zero",
+      "status": "PASS"
+    },
+    {
+      "case": "uninstall-removes-only-app-registration",
+      "status": "PASS"
+    },
+    {
+      "case": "uninstall-preserves-user-data",
+      "status": "PASS"
+    },
+    {
+      "case": "uninstall-preserves-unowned-file",
+      "status": "PASS"
+    },
+    {
+      "case": "uninstall-removes-app-executable",
+      "status": "PASS"
+    },
+    {
+      "case": "uninstall-removes-created-shortcuts",
+      "status": "PASS"
+    }
+  ],
+  "shortcuts": [
+    "Alfred Server.lnk",
+    "Consola de administraci\u00f3n.lnk",
+    "Desinstalar Alfred Server.lnk",
+    "Primeros pasos.lnk"
+  ],
+  "application_shortcut": {
+    "arguments": "/K \"\"H:\\Projects\\Alfreds\\alfred-server\\out\\setup-qa-916022r2\\Alfred Server\\alfred-server.exe\" serve\"",
+    "target": "C:\\Windows\\System32\\cmd.exe",
+    "working_directory": "H:\\Projects\\Alfreds\\alfred-server\\out\\setup-qa-916022r2\\Alfred Server"
+  },
+  "payload_file_count": 40,
+  "inference_usage": {
+    "completion_tokens": 1,
+    "prompt_tokens": 19,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 20
+  },
+  "status": "PASS"
+}

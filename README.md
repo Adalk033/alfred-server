@@ -9,7 +9,9 @@ Windows de referencia: VS 2026 v145, CMake, CUDA 13.5 para RTX 5070 (`120a`). Bu
 ./scripts/build-server.ps1 -Backend cpu -Tests
 ```
 
-Configure `-VisualStudioRoot` para su instalación; `H:` no es obligatorio. Dependencias fijadas por commit en CMake; primer build requiere acceso a sus repositorios. `-OfflineDependencies` usa fuentes ya disponibles en `out/dependencies/{llama_cpp,httplib,json,spdlog,sqlitecpp}` o el cache propio de CMake. No usa rutas de repositorios hermanos. Los runtimes CUDA deben estar instalados/en PATH; no se añadió instalador ni servicio.
+Configure `-VisualStudioRoot` para su instalación; `H:` no es obligatorio. Dependencias fijadas por commit en CMake; primer build requiere acceso a sus repositorios. `-OfflineDependencies` usa fuentes ya disponibles en `out/dependencies/{llama_cpp,httplib,json,spdlog,sqlitecpp}` o el cache propio de CMake. No usa rutas de repositorios hermanos. Ejecutar el build directamente requiere DLL CUDA en PATH; el setup incluye las DLL necesarias junto al ejecutable.
+
+Para generar el instalador independiente Windows x64: `./installer.ps1 -OfflineDependencies`. Compila Release, ejecuta CTest y genera `out/installers/<ejecución>/Alfred-Server-v1.0.0-win-x64-cuda-sm120a-setup.exe`. Requiere Inno Setup 6/7 (o `-InnoCompiler <ISCC.exe>`); `-SkipBuild` empaqueta un Release existente. Instala por usuario, con entrada en Aplicaciones, accesos directos y desinstalador. No crea servicio/autostart ni incluye GGUF o credenciales. [Instalación y primeros pasos](docs/INSTALLATION.md).
 
 Inicio y credenciales: [SERVER.md](docs/architecture/SERVER.md). Contrato: [API.md](docs/architecture/API.md), [OpenAPI](docs/architecture/openapi.json). Modelos: [MODELS.md](docs/architecture/MODELS.md). Cuotas: [USAGE.md](docs/architecture/USAGE.md). Proveedores: [PROVIDERS.md](docs/architecture/PROVIDERS.md). Nunca genera claves en parámetros de proceso, nunca ejecuta herramientas ni activa fallback remoto. OpenRouter está aplazado.
 

@@ -1,6 +1,6 @@
 # Alfred Server: compilación y operación manual
 
-Server es un ejecutable C++ headless. No requiere WinUI, .NET, CLI, PDFium ni internet para inferencia local. El adaptador del asistente anterior sigue disponible en el original para la transición y se puede excluir completamente con `ALFRED_BUILD_LEGACY_BACKEND=OFF`. No se añaden instaladores, servicios Windows, Docker ni publicación automática.
+Server es un ejecutable C++ headless. No requiere WinUI, .NET, CLI, PDFium ni internet para inferencia local. El adaptador del asistente anterior sigue disponible en el original para la transición y se puede excluir completamente con `ALFRED_BUILD_LEGACY_BACKEND=OFF`. Por petición posterior al roadmap, `installer.ps1` genera el setup independiente; véase [instalación](../INSTALLATION.md). No crea servicio Windows, Docker ni publicación automática.
 
 ## Compilar en el entorno verificado
 

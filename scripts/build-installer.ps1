@@ -1,0 +1,67 @@
+#Requires -Version 5.1
+[CmdletBinding()]
+param(
+    [ValidateSet('cuda','cpu')][string]$Backend='cuda',
+    [string]$CudaArchitecture='120a',
+    [string]$VisualStudioRoot='H:\ProgramData\Microsoft\Microsoft_Visual_Studio\18\Community',
+    [string]$InnoCompiler,
+    [switch]$OfflineDependencies,
+    [switch]$SkipBuild
+)
+$ErrorActionPreference='Stop'
+$repo=Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'installer-common.ps1')
+$compiler=Find-InnoCompiler $repo $InnoCompiler
+if (-not $SkipBuild) {
+    & (Join-Path $PSScriptRoot 'build-server.ps1') -Backend $Backend -CudaArchitecture $CudaArchitecture -VisualStudioRoot $VisualStudioRoot -OfflineDependencies:$OfflineDependencies -Tests
+}
+$build=Join-Path $repo "cmake-build-server-$Backend"
+$cache=Get-Content -LiteralPath (Join-Path $build 'CMakeCache.txt') -Raw
+$version=[regex]::Match($cache,'(?m)^CMAKE_PROJECT_VERSION:STATIC=(\d+\.\d+\.\d+)\r?$').Groups[1].Value
+if (-not $version) { throw 'No se pudo leer la versión del build.' }
+$actualCuda=$cache -match '(?m)^ALFRED_CUDA:BOOL=ON\r?$'
+if ($actualCuda -ne ($Backend -eq 'cuda')) { throw 'El backend de la caché no corresponde al paquete solicitado.' }
+$architecture=[regex]::Match($cache,'(?m)^ALFRED_CUDA_ARCH:STRING=(.+)\r?$').Groups[1].Value.Trim()
+if ($actualCuda -and $architecture -ne $CudaArchitecture) { throw "Arquitectura real $architecture distinta de $CudaArchitecture" }
+$stamp=(Get-Date -Format 'yyyyMMdd-HHmmss')+'-'+[guid]::NewGuid().ToString('N').Substring(0,6)
+$output=Join-Path $repo "out/installers/$stamp"
+$payload=Join-Path $output 'payload'
+New-Item -ItemType Directory -Path $payload -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $build 'Release/alfred-server.exe') -Destination $payload
+Add-VcRuntime $VisualStudioRoot $payload
+$thirdParty=Join-Path $payload 'third-party'
+New-Item -ItemType Directory -Path $thirdParty | Out-Null
+if ($actualCuda) {
+    $cudaRoot=[regex]::Match($cache,'(?m)^CUDAToolkit_ROOT:PATH=(.+)\r?$').Groups[1].Value.Trim()
+    if (-not $cudaRoot) { $cudaRoot=Join-Path $env:ProgramFiles 'NVIDIA GPU Computing Toolkit/CUDA/v13.5' }
+    foreach ($dll in 'cudart64_13.dll','cublas64_13.dll','cublasLt64_13.dll') {
+        Copy-Item -LiteralPath (Join-Path $cudaRoot "bin/x64/$dll") -Destination $payload
+    }
+    Copy-Item -LiteralPath (Join-Path $cudaRoot 'EULA.txt') -Destination (Join-Path $thirdParty 'NVIDIA-CUDA-EULA.txt')
+    Copy-Item -LiteralPath (Join-Path $cudaRoot 'LICENSE') -Destination (Join-Path $thirdParty 'NVIDIA-CUDA-LICENSE.txt')
+}
+foreach ($dependency in 'llama_cpp','httplib','json','spdlog','sqlitecpp') {
+    $source=$null
+    $override=[regex]::Match($cache,('(?m)^FETCHCONTENT_SOURCE_DIR_'+$dependency.ToUpper()+':PATH=(.+)\r?$')).Groups[1].Value.Trim()
+    foreach ($candidate in @($override, (Join-Path $repo "out/dependencies/$dependency"), (Join-Path $build "_deps/$dependency-src"))) {
+        if ($candidate -and (Test-Path -LiteralPath $candidate)) { $source=(Resolve-Path -LiteralPath $candidate).Path; break }
+    }
+    if (-not $source) { throw "Faltan las fuentes/licencias del build de $dependency" }
+    foreach ($file in Get-ChildItem -LiteralPath $source -Recurse -File | Where-Object { $_.Name -match '^(LICENSE|COPYING|NOTICE)(\.|-|$)' }) {
+        $relative=$file.FullName.Substring($source.Length+1)
+        $target=Join-Path $thirdParty "$dependency/$relative"
+        New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
+        Copy-Item -LiteralPath $file.FullName -Destination $target
+    }
+}
+foreach ($name in 'LICENSE.txt','THIRD_PARTY_NOTICES.md') { Copy-Item -LiteralPath (Join-Path $repo $name) -Destination $payload }
+Copy-Item -LiteralPath (Join-Path $repo 'docs/INSTALLATION.md') -Destination (Join-Path $payload 'PRIMEROS-PASOS.txt')
+Write-PayloadManifest $repo $payload 'Alfred Server' $version @{ backend=$Backend; cuda_architecture=$architecture; weights_included=$false }
+$previousPath=$env:PATH
+try {
+    $env:PATH="$payload;$env:SystemRoot/System32;$env:SystemRoot"
+    & (Join-Path $payload 'alfred-server.exe') --help | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'El Server empaquetado no arranca.' }
+} finally { $env:PATH=$previousPath }
+$suffix=if ($actualCuda) { 'cuda-sm'+$architecture.Replace(';','-') } else { 'cpu' }
+Invoke-SetupCompiler $compiler (Join-Path $repo 'installer/alfred-server.iss') $payload $output "Alfred-Server-v$version-win-x64-$suffix-setup" $version

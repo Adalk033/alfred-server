@@ -36,3 +36,7 @@ La instrucción posterior del usuario aplaza **todo OpenRouter** hasta terminar 
 ## Cierre de esta ejecución
 
 Código y evidencia local guardados en commits por repositorio, sin push. No se activa un perfil de producción ni se inicia OpenRouter. El gate global de fase 11 permanece parcial por los límites de calidad autónoma documentados y la validación de red externa pendiente; no se convierte una reparación asistida o una prueba no ejecutada en PASS.
+
+## Ampliación posterior autorizada: instaladores
+
+El usuario solicitó después setup.exe independientes de Desktop y Server. Este repositorio añade `installer.ps1`, `scripts/build-installer.ps1` e Inno Setup en `installer/`. Instalación por usuario, entrada propia de Windows y desinstalador, DLL CUDA/Visual C++ app-local, sin modelos, claves, servicio o arranque automático. Guía en `docs/INSTALLATION.md`; pruebas de ciclo de instalación en `docs/installer-evidence/`. La evidencia histórica de fases 1–11 conserva su alcance original.

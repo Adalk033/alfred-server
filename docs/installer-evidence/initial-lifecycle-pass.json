@@ -1,0 +1,81 @@
+{
+  "product": "Alfred Server",
+  "setup": "H:\\Projects\\Alfreds\\alfred-server\\out\\installers\\20261203-155016-eb4627\\Alfred-Server-v1.0.0-win-x64-cuda-sm120a-setup.exe",
+  "setup_sha256": "9062951a657c44a50535c5390148fe28d14ca92808aaf021b8b1a5a507d52623",
+  "root": "H:\\Projects\\Alfreds\\alfred-server\\out\\setup-qa-d9m6ddpf",
+  "installed": "H:\\Projects\\Alfreds\\alfred-server\\out\\setup-qa-d9m6ddpf\\Alfred Server",
+  "checks": [
+    {
+      "case": "install-exit-zero",
+      "status": "PASS"
+    },
+    {
+      "case": "windows-app-registration",
+      "status": "PASS"
+    },
+    {
+      "case": "all-payload-hashes-match",
+      "status": "PASS"
+    },
+    {
+      "case": "start-menu-shortcuts",
+      "status": "PASS"
+    },
+    {
+      "case": "installed-server-health-minimal-path",
+      "status": "PASS"
+    },
+    {
+      "case": "installed-server-real-gguf-inference",
+      "status": "PASS"
+    },
+    {
+      "case": "installed-server-orderly-shutdown",
+      "status": "PASS"
+    },
+    {
+      "case": "upgrade-exit-zero",
+      "status": "PASS"
+    },
+    {
+      "case": "upgrade-retains-user-data",
+      "status": "PASS"
+    },
+    {
+      "case": "uninstall-exit-zero",
+      "status": "PASS"
+    },
+    {
+      "case": "uninstall-removes-only-app-registration",
+      "status": "PASS"
+    },
+    {
+      "case": "uninstall-preserves-user-data",
+      "status": "PASS"
+    },
+    {
+      "case": "uninstall-removes-app-executable",
+      "status": "PASS"
+    },
+    {
+      "case": "uninstall-removes-created-shortcuts",
+      "status": "PASS"
+    }
+  ],
+  "shortcuts": [
+    "Alfred Server.lnk",
+    "Consola de administraci\u00f3n.lnk",
+    "Desinstalar Alfred Server.lnk",
+    "Primeros pasos.lnk"
+  ],
+  "payload_file_count": 40,
+  "inference_usage": {
+    "completion_tokens": 1,
+    "prompt_tokens": 19,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 20
+  },
+  "status": "PASS"
+}
