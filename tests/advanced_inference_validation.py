@@ -487,9 +487,11 @@ def main():
     state.mkdir()
     report = {"schema_version": 1, "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "criteria_declared_before_execution": CRITERIA, "command": vars(args).copy(), "state": str(state),
-        "binary_sha256": sha256(args.server), "models": {}, "candidates": [], "runs": [], "cases": [],
+        "binary_sha256": sha256(args.server), "harness_sha256": sha256(Path(__file__).resolve()),
+        "models": {}, "candidates": [], "runs": [], "cases": [],
         "limitations": ["Synthetic exact retrieval/JSON fixtures do not certify broad language, code or summary quality",
             "OS file cache not flushed; no claim of cold disk loading", "GPU snapshots have device scope, not per-request attribution or true peaks",
+            "Resource snapshots describe device/process memory; OS process peaks cover process lifetime, not one request or a certified soak test",
             "No live prefill phase query: disconnect stage may remain unknown", "Client HTTP durations are distinct from engine monotonic timings",
             "Streaming fragments are never counted as tokens", "No independent reasoning budget or exact separated token counts inferred"]}
     report["command"] = {key: str(value) if isinstance(value, Path) else value for key, value in report["command"].items()}
@@ -591,6 +593,16 @@ def main():
                 candidate.update({"status": "FAIL", "error": experiment.redact(str(error))})
                 blocked = True
             finally:
+                if experiment.process is not None and experiment.process.poll() is None:
+                    try:
+                        candidate["runtime_after"] = experiment.api("/api/v1/system/status", timeout=5)
+                        if candidate["runtime_after"].get("state") != "processing":
+                            candidate["resources_after"] = experiment.api("/api/v1/system/resources", timeout=10)
+                            candidate["resources_after_scope"] = "device_and_process_snapshot; OS process peak covers process lifetime"
+                        else:
+                            candidate["resources_after_observation_error"] = "Engine still processing; idle resource snapshot unavailable"
+                    except Exception as error:
+                        candidate["resources_after_observation_error"] = experiment.redact(str(error))
                 candidate["gpu_after"] = gpu_observation()
                 experiment.stop()
                 if not evidence_failed:
