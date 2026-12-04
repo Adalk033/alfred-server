@@ -316,7 +316,8 @@ json LocalInferenceService::resource_plan(const std::string &id, std::optional<i
     if (!lease)
         throw RequestError("Resource planning requires an idle engine", {}, "engine_busy", 409);
     if (model.validate) model.validate();
-    if (loaded_ == id && (!context || *context == model.config.n_ctx)) return engine_.resource_plan();
+    if (loaded_ == id && loaded_revision_ == model.revision &&
+        (!context || *context == model.config.n_ctx)) return engine_.resource_plan();
     if (!loaded_.empty())
         throw RequestError("Unload the current model before estimating available memory", {}, "engine_busy", 409);
     if (context) model.config.n_ctx = *context;
@@ -333,7 +334,7 @@ json LocalInferenceService::token_budget(const json &body) {
         model = found->second;
     }
     std::unique_lock lease(execution_, std::try_to_lock);
-    if (!lease || loaded_ != model.id || stopping_.load())
+    if (!lease || loaded_ != model.id || loaded_revision_ != model.revision || stopping_.load())
         return {{"available", false}};
     if (model.validate)
         model.validate();
