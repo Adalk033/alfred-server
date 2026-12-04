@@ -25,4 +25,17 @@ La prueba de Hugging Face es una descarga real explícita, acotada a un único a
 python tests/hf_weights_contract.py --server <alfred-server-cpu.exe> --output out/hf-weights.json
 ```
 
-Para comprobar el motor sin HTTP, `test_engine_contract <modelo.gguf> cpu|cuda` verifica semillas, aislamiento, exceso de contexto y cancelación. `test_resource_planner <modelo.gguf> cpu|cuda` distingue estimaciones de asignaciones reales y verifica la descarga. No ejecute estas pruebas a la vez que una medición de rendimiento. Los reportes, logs y resultados de inferencia son artefactos locales; no deben incluirse en commits funcionales.
+Para comprobar el motor sin HTTP, `test_engine_contract <modelo.gguf> cpu|cuda` verifica semillas, aislamiento, exceso de contexto y cancelación. También registra coincidencias/descartes de prefijo, continuaciones, cambios de historial/system/razonamiento/sampling y cancelación controlada durante prefill con recuperación. `test_resource_planner <modelo.gguf> cpu|cuda` distingue estimaciones de asignaciones reales y verifica la descarga. No ejecute estas pruebas a la vez que una medición de rendimiento. Los reportes, logs y resultados de inferencia son artefactos locales; no deben incluirse en commits funcionales.
+
+## Validación avanzada opt-in
+
+```powershell
+python -m unittest discover -s tests -p test_advanced_inference_validation.py -v
+python tests/advanced_inference_validation.py --server <CUDAexe> --model-dir <pesos-existentes> --output out/context-f16.json --contexts 4096,8192 --occupancies .25,.5,.75,.925 --max-tokens 512 --repetitions 3
+```
+
+El harness crea perfiles aislados/offline en loopback, utiliza `/api/v1/tokenize` con template y reserva reales, y conserva hashes, planes, configuración, respuestas sintéticas públicas, fallos y warmups. Un archivo de salida existente se rechaza. Su criterio de calidad se declara antes de ejecutar: JSON exacto con tres identificadores al principio/centro/final y terminación `stop`. Recuperación de constantes de código, instrucciones distribuidas y resumen extractivo están disponibles con `--fixtures retrieval,code,instructions,summary,json`; no certifican calidad semántica general ni generación de programas.
+
+Un fallo impide escalar ventanas; `--continue-on-quality-failure` permite terminar ocupaciones dentro de la misma ventana, conservando los fallos. `--cache q8_0|q4_0`, `--flash-attn -1|0|1`, `--batch`, `--ubatch`, `--threads`, `--thinking on|off` y `--reasoning-effort` permiten candidatos controlados. Compare cachés primero a igual ventana/prompt/control/presupuesto. No cambie varias variables para atribuir una aceleración. `--skip-error-recovery` separa comparaciones de throughput de overflow/cancelación. La cancelación HTTP registra la fase como desconocida cuando no puede observarla; el contrato directo del motor comprueba el prefill mediante checkpoints de batches.
+
+`--suite scheduler` compara 1/2/4 clientes con credenciales distintas, presupuestos tokenizados antes de concurrencia y registros de uso aislados. Hay un único slot de inferencia, aunque existan varias conexiones. Esta prueba breve no sustituye un soak prolongado. Los tiempos HTTP del cliente se separan de los del servidor y los snapshots GPU son de dispositivo, sin atribución por solicitud ni afirmación de pico real. El SDK de pruebas puede instalarse en un directorio aislado de `out/` y añadirse a `PYTHONPATH`, sin dependencia de producción.
