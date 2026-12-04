@@ -120,6 +120,11 @@ struct LLMResult {
     std::string text;
     int tokens_generated = 0;
     int tokens_prompt = 0;
+    // Confirmed successful decode batches in the final prefill attempt. A
+    // failed batch may have evaluated a partial ubatch, so its count is unknown.
+    std::optional<int> tokens_prompt_evaluated;
+    std::optional<int> tokens_prompt_evaluation_work; // includes discarded retry work
+    bool prompt_evaluation_complete = false;
     double generation_time_ms = 0.0;
     double tokenize_time_ms = -1.0;
     double prefill_time_ms = -1.0;
@@ -127,8 +132,15 @@ struct LLMResult {
     double first_token_time_ms = -1.0; // sin primer token
     double first_visible_time_ms = -1.0;
     json resource_metrics = json::object();
+    json server_metrics = json::object();
     double decode_tokens_per_second = 0.0;
     int tokens_reused = 0;
+    // Token identity matches before policy/runtime checks are candidates only.
+    // No token values, prompts or authorization scope identifiers are exposed.
+    int tokens_prefix_candidate = 0;
+    int tokens_prefix_attempted = 0;
+    std::string prefix_cache_status = "not_evaluated";
+    bool prefix_cache_scope_changed = false;
     int context_tokens = 0;
     int max_tokens = 0;
     bool success = true;

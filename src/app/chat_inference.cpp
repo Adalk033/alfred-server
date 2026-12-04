@@ -199,11 +199,13 @@ ChatResult LLMEngine::generate_chat(const ChatRequest& request, const TokenCallb
         ~RestoreConfig() { target = std::move(saved); }
     } restore{config_, config_};
     if (request.sampling) apply_sampling_config(*request.sampling);
-    if (request.cache_scope != last_cache_scope_) {
+    const bool cache_scope_changed = request.cache_scope != last_cache_scope_;
+    if (cache_scope_changed) {
         last_tokens_.clear();
         llama_memory_clear(llama_get_memory(ctx_), true);
         last_cache_scope_ = request.cache_scope;
     }
+    result.inference.prefix_cache_scope_changed = cache_scope_changed;
 
     auto& state = chat_template();
     const auto started = std::chrono::steady_clock::now();
@@ -321,6 +323,7 @@ ChatResult LLMEngine::generate_chat(const ChatRequest& request, const TokenCallb
     };
     result.inference = generate_tokens(std::move(ids), on_piece, cancel, request.enforce_output_reserve,
                                        consumer_alive, session ? &*session : nullptr);
+    result.inference.prefix_cache_scope_changed = cache_scope_changed;
     result.inference.termination.prompt_format = mode;
     result.inference.tokenize_time_ms = tokenize_ms;
     result.inference.termination.diagnostics = std::move(diagnostics);

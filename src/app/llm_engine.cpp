@@ -582,6 +582,10 @@ bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* can
     resource_plan_["effective"]["n_ctx"] = llama_n_ctx(ctx_);
     resource_plan_["effective"]["n_batch"] = llama_n_batch(ctx_);
     resource_plan_["effective"]["n_ubatch"] = llama_n_ubatch(ctx_);
+    resource_plan_["effective"]["n_threads"] = llama_n_threads(ctx_);
+    resource_plan_["effective"]["n_threads_batch"] = llama_n_threads_batch(ctx_);
+    resource_plan_["effective"]["parallel_slots"] = llama_n_seq_max(ctx_);
+    resource_plan_["parallel_slots"] = llama_n_seq_max(ctx_);
     resource_plan_["model_load_time_ms"] = ms;
 
     model_name_ = std::filesystem::path(config.model_path).filename().string();
@@ -735,6 +739,8 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
                                      const std::function<bool()>& consumer_alive, common_chat_session* chat) {
     std::lock_guard<std::recursive_mutex> planning_guard(planning_mutex);
     LLMResult result;
+    result.tokens_prompt_evaluated = 0;
+    result.tokens_prompt_evaluation_work = 0;
     if (!is_loaded()) {
         result.success = false;
         result.termination.end = GenerationEnd::model_unavailable;
@@ -810,6 +816,8 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
     for (; common_prefix < cmp_len; ++common_prefix) {
         if (tokens[common_prefix] != last_tokens_[common_prefix]) break;
     }
+    result.tokens_prefix_candidate = static_cast<int>(common_prefix);
+    result.prefix_cache_status = last_tokens_.empty() ? "empty_state" : "no_common_prefix";
     // Heuristica: si el prefijo comun es todo el prompt nuevo, debemos reprocesar al menos
     // el ultimo token (para producir logits). Lo recortamos a tokens.size()-1.
     if (common_prefix > 0 && common_prefix == tokens.size())
@@ -818,6 +826,9 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
     if (common_prefix < tokens.size() / 4) {
         common_prefix = 0;
     }
+    result.tokens_prefix_attempted = static_cast<int>(common_prefix);
+    if (result.tokens_prefix_candidate > 0)
+        result.prefix_cache_status = common_prefix > 0 ? "reuse_attempted" : "below_reuse_threshold";
 
     // Crear batch y procesar tokens del prompt.
     llama_batch batch = llama_batch_init(config_.n_batch, 0, 1);
@@ -825,14 +836,28 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
     std::unique_ptr<llama_batch, decltype(free_batch)> batch_guard(&batch, free_batch);
     int total_tokens = static_cast<int>(tokens.size());
 
+    bool prefix_removal_rejected = false;
     auto decode_prompt_from = [&](size_t prefix_to_reuse) -> bool {
+        result.tokens_prompt_evaluated = 0;
         if (prefix_to_reuse == 0) {
             llama_memory_clear(llama_get_memory(ctx_), true);
         } else if (!llama_memory_seq_rm(llama_get_memory(ctx_), 0,
                                         static_cast<int32_t>(prefix_to_reuse), -1)) {
+            prefix_removal_rejected = true;
             return false;
         }
 
+        const auto decode_batch = [&]() {
+            if (llama_decode(ctx_, batch) != 0) {
+                result.tokens_prompt_evaluated.reset();
+                result.tokens_prompt_evaluation_work.reset();
+                return false;
+            }
+            *result.tokens_prompt_evaluated += batch.n_tokens;
+            if (result.tokens_prompt_evaluation_work)
+                *result.tokens_prompt_evaluation_work += batch.n_tokens;
+            return true;
+        };
         batch.n_tokens = 0;
         for (int i = static_cast<int>(prefix_to_reuse); i < total_tokens; ++i) {
             if (cancel && cancel->load()) return false;
@@ -844,7 +869,7 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
             batch.n_tokens++;
 
             if (batch.n_tokens >= config_.n_batch) {
-                if (stop_requested() || llama_decode(ctx_, batch) != 0) {
+                if (stop_requested() || !decode_batch()) {
                     return false;
                 }
                 batch.n_tokens = 0;
@@ -853,7 +878,7 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
 
         if (stop_requested()) return false;
         if (batch.n_tokens > 0) {
-            if (llama_decode(ctx_, batch) != 0) {
+            if (!decode_batch()) {
                 return false;
             }
         }
@@ -870,6 +895,8 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
     // Algunos modelos (p.ej. ciertas variantes Qwen) pueden fallar al reutilizar
     // KV cache entre turnos. Si falla con prefijo, reintentar una vez con KV limpio.
     if (!decode_prompt_from(common_prefix)) {
+        if (common_prefix > 0)
+            result.prefix_cache_status = prefix_removal_rejected ? "runtime_rejected" : "prefix_prefill_failed";
         if (!stop_requested() && common_prefix > 0) {
             log_debug("Prefill completo tras invalidar el prefijo KV");
             common_prefix = 0;
@@ -889,7 +916,9 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
         }
     }
     finish_prefill();
+    result.prompt_evaluation_complete = true;
     result.tokens_reused = static_cast<int>(common_prefix);
+    if (common_prefix > 0) result.prefix_cache_status = "reused";
     const auto decode_start = std::chrono::steady_clock::now();
 
     // El sampler nativo de chat incorpora la gramática y sus disparadores.
