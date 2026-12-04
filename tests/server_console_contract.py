@@ -113,14 +113,16 @@ try:
         assert all('key' not in key for key in command(['keys','list'],admin['key'])['data'])
     run('console-key-inspect-rotate-revoke',key_lifecycle)
     def stop():
-        assert command(['stop'],admin['key'])['stopping'];child.wait(timeout=20);assert child.returncode==0
+        assert command(['stop'],admin['key'])['stopping'];child.wait(timeout=20)
+        assert child.returncode==0,{'stage':'authenticated-graceful-stop','exit_code':child.returncode}
     run('authenticated-graceful-stop',stop)
     if child.poll() is None:child.terminate();child.wait(timeout=10)
     child=launch()
     def restart():
         assert len(command(['models','list'],admin['key'])['data'])==1
         assert command(['status'],admin['key'])['offline']
-        assert command(['stop'],admin['key'])['stopping'];child.wait(timeout=20);assert child.returncode==0
+        assert command(['stop'],admin['key'])['stopping'];child.wait(timeout=20)
+        assert child.returncode==0,{'stage':'restart-graceful-stop','exit_code':child.returncode}
     run('restart-preserves-keys-models-and-offline-policy',restart)
     def privacy():
         log.flush()
