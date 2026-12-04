@@ -1,4 +1,5 @@
 """Headless console/API smoke using a standalone binary and isolated state."""
+from model_paths import existing_models_dir
 import json
 import os
 from pathlib import Path
@@ -19,7 +20,7 @@ env.pop('ALFRED_API_KEY',None);env.pop('ALFRED_SERVER_CONFIG',None);env.pop('ALF
 report={'cases':[]};secrets=[];admin=None;child=None;reader=None;imported=None
 output.parent.mkdir(parents=True,exist_ok=True);log=open(str(output)+'.server.log','w',encoding='utf8')
 with socket.socket() as listener:listener.bind(('127.0.0.1',0));port=listener.getsockname()[1]
-base=f'http://127.0.0.1:{port}';models=Path(os.environ['APPDATA'])/'Alfred'/'models'
+base=f'http://127.0.0.1:{port}';models=existing_models_dir()
 
 def command(args,key=None,ok=True):
     local=dict(env)

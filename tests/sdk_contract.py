@@ -1,4 +1,5 @@
 """Opt-in integration: official OpenAI SDK against a loopback Alfred Server."""
+from model_paths import existing_models_dir
 import json
 import os
 import secrets
@@ -14,7 +15,7 @@ from openai import OpenAI, APIStatusError
 import openai
 
 backend = Path(sys.argv[1]).resolve()
-models_dir = Path(os.environ['APPDATA']) / 'Alfred' / 'models'
+models_dir = existing_models_dir()
 evidence = Path(sys.argv[2]).resolve()
 data_dir = tempfile.mkdtemp(prefix='alfred-sdk-contract-')
 env = dict(os.environ)

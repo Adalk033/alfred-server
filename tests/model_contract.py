@@ -1,4 +1,5 @@
 """Real installed GGUF + administrative API E2E; never downloads model weights."""
+from model_paths import existing_models_dir
 import json
 import os
 from pathlib import Path
@@ -14,7 +15,7 @@ exe=Path(sys.argv[1]).resolve();output=Path(sys.argv[2]).resolve()
 os.environ['PATH']='C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.5/bin/x64;'+os.environ['PATH']
 root=Path(tempfile.mkdtemp(prefix='alfred-model-contract-'))
 admin=json.loads(subprocess.check_output([str(exe),'keys','bootstrap','--data-dir',str(root)],text=True))
-models=Path(os.environ['APPDATA'])/'Alfred'/'models'
+models=existing_models_dir()
 names={'local/inkling-2-mini-ud-iq1-s':'Inkling-2-Mini-UD-IQ1_S.gguf','local/qwen3.5-9b-q5-k-m':'Qwen3.5-9B-Q5_K_M.gguf'}
 hashes={'Inkling-2-Mini-UD-IQ1_S.gguf':'17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db','Qwen3.5-9B-Q5_K_M.gguf':'dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c'}
 before={name:((models/name).stat().st_size,(models/name).stat().st_mtime_ns) for name in names.values()}

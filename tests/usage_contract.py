@@ -1,4 +1,5 @@
 """Real local tokenizer/stream usage and authenticated quota integration. No network upstream."""
+from model_paths import existing_models_dir
 import json, os, socket, sqlite3, subprocess, sys, tempfile, time, urllib.request, urllib.error
 from pathlib import Path
 exe=Path(sys.argv[1]).resolve(); output=Path(sys.argv[2]).resolve()
@@ -7,7 +8,7 @@ env=dict(os.environ); env['PATH']='C:/Program Files/NVIDIA GPU Computing Toolkit
 admin=json.loads(subprocess.check_output([str(exe),'keys','bootstrap','--data-dir',str(root)],env=env,text=True))
 with socket.socket() as listener: listener.bind(('127.0.0.1',0));port=listener.getsockname()[1]
 base=f'http://127.0.0.1:{port}'; model='local/qwen-test'
-weights=Path(os.environ['APPDATA'])/'Alfred/models/Qwen3.5-9B-Q5_K_M.gguf'
+weights=existing_models_dir()/'Qwen3.5-9B-Q5_K_M.gguf'
 report={'cases':[]}; log=open(str(output)+'.server.log','w',encoding='utf8'); child=None
 def api(path,key,body=None,expected=200,stream=False):
     request=urllib.request.Request(base+path,data=None if body is None else json.dumps(body).encode(),

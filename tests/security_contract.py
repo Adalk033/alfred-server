@@ -1,4 +1,5 @@
 """No-network security E2E. All keys live only in memory; output is sanitized."""
+from model_paths import existing_models_dir
 import json
 import os
 from pathlib import Path
@@ -27,7 +28,7 @@ child=None
 
 def launch():
     args=[str(exe),'serve','--data-dir',str(root),'--port',str(port),'--backend','cpu']
-    models=Path(os.environ['APPDATA'])/'Alfred'/'models'
+    models=existing_models_dir()
     args+=['--model','local/one='+str(models/'Inkling-2-Mini-UD-IQ1_S.gguf'),'--model','local/two='+str(models/'Qwen3.5-9B-Q5_K_M.gguf')]
     process=subprocess.Popen(args,stdout=log,stderr=log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     for _ in range(100):

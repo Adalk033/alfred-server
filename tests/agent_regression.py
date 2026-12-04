@@ -1,4 +1,5 @@
 """Opt-in real CLI agent fixtures against Server v1. All workspaces and keys are temporary."""
+from model_paths import existing_models_dir
 import argparse, hashlib, json, os, socket, subprocess, tempfile, time, urllib.request
 from pathlib import Path
 parser=argparse.ArgumentParser();parser.add_argument('--server',required=True,type=Path);parser.add_argument('--cli',required=True,type=Path)
@@ -92,7 +93,7 @@ def evaluate(workspace,name):
     return {'artifacts':artifacts,'evaluation':detail,'artifact_pass':result.returncode==0 and artifacts==(['index.html'] if name=='nexus' else ['solution.mjs'])}
 save()
 log=open(str(output)+'.server.log','w',encoding='utf8');command=[str(exe),'serve','--data-dir',str(root/'server'),'--port',str(port)]
-for model,name in models.items():command+=['--model',model+'='+str(Path(os.environ['APPDATA'])/'Alfred/models'/name)]
+for model,name in models.items():command+=['--model',model+'='+str(existing_models_dir()/name)]
 child=subprocess.Popen(command,env=env,stdout=log,stderr=log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
 try:
     for _ in range(600):
