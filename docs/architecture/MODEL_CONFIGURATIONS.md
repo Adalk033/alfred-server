@@ -18,7 +18,7 @@ Primary sources: [Qwen3.5-9B manufacturer card](https://huggingface.co/Qwen/Qwen
 | Qwen thinking, general task | 1.0 | 0.95 | 20 | 0 | 1.0 | 1.5 |
 | Qwen non-thinking, general task | 0.7 | 0.8 | 20 | 0 | 1.0 | 1.5 |
 
-The established neutral API reasoning default is preserved: Qwen uses non-thinking, and effort-based models use the lowest detected effort when thinking is not explicitly enabled. This is a compatibility default, distinct from Inkling's native template default (`high`, 0.9). Effort does not promise a fixed token budget or a hard reasoning-off switch.
+Without a stored preference or request override, the established neutral API reasoning default is preserved: Qwen uses non-thinking, and effort-based models use the lowest detected effort. This is a compatibility default, distinct from Inkling's native template default (`high`, 0.9). Effort does not promise a fixed token budget or a hard reasoning-off switch.
 
 ## Request controls
 
@@ -30,6 +30,14 @@ Capability publication distinguishes detected/native/runtime support from valida
 
 `controls` includes type, values, default, dependencies, restrictions, provenance, validation and lifecycle. Controls apply per request, without model reload. `enable_thinking` is available for a genuinely toggled template; an effort-based model cannot silently turn an unsupported boolean off request into a low-effort request. Native Inkling effort levels include `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and alias `max`, with a continuous 0–0.99 range when the actual template passes the probes. The `none` label does not independently establish zero reasoning tokens.
 
+## Persistent native preferences
+
+The existing model settings endpoint accepts canonical `enable_thinking` and `reasoning_effort` fields in addition to sampling and resources. A non-null value is saved in `manifest.defaults`, with its key recorded in `explicit_default_keys`. JSON `null` removes that preference and its explicit provenance; it does not request an off mode. Clearing one preference preserves other saved values. Arbitrary template kwargs and a separate reasoning budget are not persistent controls.
+
+Settings validate the request schema and the model's inspected native template capabilities before saving, without allocating weights. The thinking preference must be boolean and requires an independently detected native toggle. Effort must belong to the template's detected levels or verified numeric range. For example, a Qwen thinking preference is valid, while an Inkling `enable_thinking=false` preference is rejected because that template has no independent toggle. Inference validates the chosen values again against the loaded runtime's capabilities.
+
+Omitted request controls inherit the saved native preferences. Explicit request values, including `false` and numeric zero, override them only for that request. The configuration trace retains the original requested value (`null` when omitted), the effective value and `model_preferences`, `request` or `legacy_default` as the source. An unsupported thinking toggle has a `null` effective default and explains its absence, rather than advertising a false off switch. Qwen's configured sampling mode follows its saved thinking preference; explicit persistent sampling values remain higher priority than that mode's recommendations.
+
 ## Resolution and lifecycle
 
 Administrator output limits remain enforced by the request schema and service. Explicit non-null request sampling values take precedence over persistent model preferences; GGUF sampling recommendations take precedence over family recommendations; general defaults fill the remainder. New imports keep GGUF recommendations separate from explicit preferences. Settings writes record explicit preference keys. Legacy stored defaults retain their values and report `legacy_model_defaults` because their original provenance is ambiguous; this compatibility choice avoids silently overwriting prior manual settings.
@@ -38,8 +46,8 @@ The server's CPU-only backend policy rejects per-model GPU offload settings. An 
 
 The service first fills per-model defaults, then the resolver applies the selected family/mode only to fields not explicitly chosen by a request or persistent model preference. Every resolved sampling parameter records requested/effective values, source, support, lifecycle and reload requirement in `configuration_trace`. Zero-valued samplers, `seed=0`, `false` reasoning controls and `repeat_last_n=-1` remain explicit values. Presence/frequency penalties use the real llama sampler. The scoped sampler is restored after each request.
 
-Sampling and reasoning controls are request-scoped. Context/cache/batch controls require a new context, and the current service conservatively reloads the model for a changed registered resource revision. Model-device placement and mmap/mlock are model-loading parameters. Dynamic controls do not imply parallel inference slots or context shifting; these require separate implementation and validation.
+Sampling and reasoning controls apply per request without inherently requiring a model reload. Administrative settings currently advance the registered model revision, so changing a saved default conservatively reloads the model on its next use. Context/cache/batch controls require a new context; model-device placement and mmap/mlock are model-loading parameters. Dynamic controls do not imply parallel inference slots or context shifting; these require separate implementation and validation.
 
 ## Verification
 
-`test_model_profiles` exercises family identity checks, upstream Inkling/Qwen Jinja fixtures, dynamic control detection, numeric effort application, unsupported controls, conflicting aliases, request-zero preservation, persistent defaults and sampling by mode. This is a schema/template/resolver test, not a substitute for real GGUF inference. Real GGUF execution remains a separate opt-in integration check.
+`test_model_profiles` exercises family identity checks, upstream Inkling/Qwen Jinja fixtures, dynamic control detection, numeric effort application, unsupported controls, conflicting aliases, request-zero preservation, stored native preferences and sampling by mode. `test_model_manager` uses GGUF fixtures with those actual templates to validate persistence, type/range/capability errors, null removal and preservation of other preferences without loading weights. These are schema/template/resolver tests, not substitutes for real GGUF inference. Real GGUF execution remains a separate opt-in integration check.

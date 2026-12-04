@@ -10,17 +10,42 @@
 namespace alfred {
 namespace {
 json public_model(const RegisteredModel &model) {
+    auto capabilities = model.capabilities;
+    auto discovered = model.metadata.value("discovered_controls", json::object());
+    const auto publish_defaults = [&](json &controls) {
+        if (!controls.is_object()) return;
+        for (const char *name : {"enable_thinking", "reasoning_effort"}) {
+            if (!controls.contains(name) || !controls[name].is_object()) continue;
+            auto &control = controls[name];
+            // Administrative load caches public capabilities. Preserve the
+            // runtime policy default so clearing a preference restores it.
+            if (!control.contains("server_default"))
+                control["server_default"] = control.value("default", json(nullptr));
+            control["default"] = control["server_default"];
+            control["default_source"] = "server_default";
+            if (model.persistent_defaults.contains(name) && !model.persistent_defaults[name].is_null()) {
+                control["default"] = model.persistent_defaults[name];
+                control["default_source"] = "model_preferences";
+            }
+        }
+    };
+    publish_defaults(discovered);
+    if (capabilities.is_object() && capabilities.contains("controls")) {
+        publish_defaults(capabilities["controls"]);
+        if (capabilities["controls"].contains("reasoning_effort"))
+            capabilities["default_reasoning_effort"] = capabilities["controls"]["reasoning_effort"]["default"];
+    }
     return {{"id", model.id},
             {"object", "model"},
             {"created", 0},
             {"owned_by", "local"},
             {"alfred",
              {{"provider", "local"},
-              {"capabilities", model.capabilities},
+              {"capabilities", capabilities},
               {"profile", describe_model_profile(model.metadata)},
               {"metadata", {{"architecture", model.metadata.value("architecture", json(nullptr))},
                             {"native_context_length", model.metadata.value("native_context_length", json(nullptr))},
-                            {"discovered_controls", model.metadata.value("discovered_controls", json::object())}}},
+                            {"discovered_controls", discovered}}},
               {"defaults",
                {{"temperature", model.config.temperature},
                 {"top_p", model.config.top_p},

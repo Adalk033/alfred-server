@@ -362,6 +362,33 @@
           "200": {
             "description": "models:manage; validated persistent model defaults"
           }
+        },
+        "description": "Persists supported canonical enable_thinking/reasoning_effort defaults; null removes the preference and its provenance. Request overrides never change stored preferences. Native template compatibility is checked without allocating weights and runtime support is revalidated at inference.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enable_thinking": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ],
+                    "description": "A native model-specific toggle; null removes the stored preference."
+                  },
+                  "reasoning_effort": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ],
+                    "description": "Model-specific native values/range from controls; null removes the stored preference."
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -758,7 +785,7 @@
             "description": "Local extension: provider and verified capabilities"
           }
         },
-        "description": "Model catalog with alfred.profile manufacturer recommendations and alfred.metadata.discovered_controls before load (detected, runtime not yet verified), and alfred.capabilities.controls after load. Controls report support, type, values/range, default, restrictions, dependencies, source, validation and reload lifecycle."
+        "description": "Model catalog with alfred.profile manufacturer recommendations and alfred.metadata.discovered_controls before load (detected, runtime not yet verified), and alfred.capabilities.controls after load. Controls report support, type, values/range, default, restrictions, dependencies, source, validation and reload lifecycle. Control default_source distinguishes model_preferences from server_default; server_default survives clearing a preference even after administrative capability caching."
       },
       "ChatRequest": {
         "type": "object",

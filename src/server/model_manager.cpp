@@ -70,12 +70,30 @@ LLMConfig configured(const json &manifest, LLMConfig config, bool cpu_only) {
     const auto metadata = manifest.value("metadata", json::object());
     const auto profile = describe_model_profile(metadata);
     const auto modes = profile["sampling_by_mode"];
-    auto patch = modes.value(profile["family"] == "qwen3.5" ? "non_thinking" : "default", json::object());
+    const auto preferences = manifest.value("defaults", json::object());
+    const bool thinking = preferences.contains("enable_thinking") && preferences["enable_thinking"].is_boolean() &&
+        preferences["enable_thinking"].get<bool>();
+    const auto mode = profile["family"] == "qwen3.5" ? (thinking ? "thinking" : "non_thinking") : "default";
+    auto patch = modes.value(mode, json::object());
     patch.update(metadata.value("sampling_recommendations", json::object()));
-    patch.update(manifest.value("defaults", json::object()));
+    patch.update(preferences);
     patch["model"] = manifest["id"];
     patch["messages"] = json::array({{{"role", "user"}, {"content", ""}}});
-    auto resolved = parse_inference_request(patch, config, 8192).sampling;
+    auto parsed = parse_inference_request(patch, config, 8192);
+    if (parsed.chat.enable_thinking || !parsed.chat.reasoning_effort.is_null()) {
+        // Validate native controls from the already inspected template without
+        // allocating model weights. Runtime support is checked again at inference.
+        auto native_controls = metadata.value("discovered_controls", json::object());
+        for (auto &[name, control] : native_controls.items()) {
+            (void)name;
+            control["supported"] = control.value("native", false) && control.value("detected", false);
+        }
+        const auto effort = native_controls.value("reasoning_effort", json::object());
+        const json capabilities = {{"controls", native_controls},
+            {"default_reasoning_effort", effort.value("default", json(nullptr))}};
+        resolve_model_request(parsed, capabilities, metadata, preferences);
+    }
+    auto resolved = parsed.sampling;
     for (const char *field : {"n_ctx", "n_gpu_layers", "n_batch", "n_ubatch", "n_threads"})
         if (manifest.contains("resources") && manifest["resources"].contains(field)) {
             const int value = manifest["resources"][field].get<int>();
@@ -519,8 +537,12 @@ json ModelManager::import_model(const std::filesystem::path &requested, const st
             manifest["admin_id"] = old["admin_id"];
             manifest["revision"] = old.value("revision", uint64_t{1}) + 1;
             manifest["defaults"] = old["defaults"];
+            manifest["resources"] = old.value("resources", json::object());
             if (old.contains("explicit_default_keys")) manifest["explicit_default_keys"] = old["explicit_default_keys"];
         }
+    // Re-importing changed bytes may change native controls. Validate retained
+    // preferences before replacing the durable record or active registration.
+    (void)configured(manifest, inference_.defaults, inference_.cpu_only);
     store_.put_document("models", manifest["admin_id"].get<std::string>(), manifest);
     activate(manifest);
     return sanitized(manifest);
@@ -599,7 +621,19 @@ json ModelManager::settings(const std::string &id, const json &patch) {
     valid(patch.is_object(), "body");
     auto manifest = store_.document("models", id);
     for (const auto &[name, value] : patch.items()) {
-        if (name == "n_ctx" || name == "n_gpu_layers" || name == "n_batch" || name == "n_ubatch" ||
+        if (name == "enable_thinking" || name == "reasoning_effort") {
+            if (value.is_null()) {
+                manifest["defaults"].erase(name);
+                auto keys = manifest.value("explicit_default_keys", std::vector<std::string>{});
+                std::erase(keys, name);
+                manifest["explicit_default_keys"] = keys;
+            } else {
+                manifest["defaults"][name] = value;
+                auto keys = manifest.value("explicit_default_keys", std::vector<std::string>{});
+                if (std::find(keys.begin(), keys.end(), name) == keys.end()) keys.push_back(name);
+                manifest["explicit_default_keys"] = keys;
+            }
+        } else if (name == "n_ctx" || name == "n_gpu_layers" || name == "n_batch" || name == "n_ubatch" ||
             name == "n_threads" || name == "n_threads_batch") {
             valid(value.is_number_integer(), name.c_str());
             const auto n = value.get<int64_t>();

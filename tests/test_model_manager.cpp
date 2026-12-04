@@ -1,5 +1,6 @@
 #include "alfred/model_manager.h"
 #include "alfred/server_security.h"
+#include <algorithm>
 #include <atomic>
 #include <cstring>
 #include <fstream>
@@ -26,7 +27,9 @@ template <class F> static void rejected(F work, int status = 400) {
     }
     throw std::runtime_error("unsafe operation accepted");
 }
-static void fixture(const std::filesystem::path &path, int shard = -1) {
+static void fixture(const std::filesystem::path &path, int shard = -1,
+                    const std::string &architecture = "llama", const std::string &name = {},
+                    const std::string &chat_template = {}) {
     ggml_init_params params{4 * 1024 * 1024, nullptr, false};
     auto *tensors = ggml_init(params);
     check(tensors != nullptr, "fixture ggml init");
@@ -34,11 +37,15 @@ static void fixture(const std::filesystem::path &path, int shard = -1) {
     ggml_set_name(tensor, "fixture.weight");
     std::memset(tensor->data, 0, ggml_nbytes(tensor));
     auto *gguf = gguf_init_empty();
-    gguf_set_val_str(gguf, "general.architecture", "llama");
-    gguf_set_val_u32(gguf, "llama.context_length", 4096);
-    gguf_set_val_f32(gguf, "general.sampling.temp", 0.4f);
-    gguf_set_val_u32(gguf, "general.sampling.top_k", 0);
-    gguf_set_val_f32(gguf, "general.sampling.top_p", 1.5f); // invalid metadata recommendation
+    gguf_set_val_str(gguf, "general.architecture", architecture.c_str());
+    gguf_set_val_u32(gguf, (architecture + ".context_length").c_str(), 4096);
+    if (!name.empty()) gguf_set_val_str(gguf, "general.name", name.c_str());
+    if (!chat_template.empty()) gguf_set_val_str(gguf, "tokenizer.chat_template", chat_template.c_str());
+    if (architecture == "llama") {
+        gguf_set_val_f32(gguf, "general.sampling.temp", 0.4f);
+        gguf_set_val_u32(gguf, "general.sampling.top_k", 0);
+        gguf_set_val_f32(gguf, "general.sampling.top_p", 1.5f); // invalid metadata recommendation
+    }
     if (shard >= 0) {
         gguf_set_val_u16(gguf, "split.count", 2);
         gguf_set_val_u16(gguf, "split.no", static_cast<uint16_t>(shard));
@@ -204,7 +211,7 @@ static json wait(ModelManager &manager, const std::string &id, const std::string
 }
 int main(int argc, char **argv) {
     try {
-        check(argc == 2, "test data root required");
+        check(argc == 3, "test data root and upstream template directory required");
         const auto root = std::filesystem::absolute(argv[1]) / secure_random_hex(6);
         const auto imports = root / "imports";
         std::filesystem::create_directories(imports);
@@ -269,6 +276,77 @@ int main(int argc, char **argv) {
             rejected([&] { manager.settings(admin_id, {{"n_gpu_layers", 1}}); });
             check(!manager.model(admin_id)["resources"].contains("n_gpu_layers"),
                   "Rejected GPU override changed persistent CPU policy");
+            const auto template_text = [&](const char *filename) {
+                std::ifstream file(std::filesystem::path(argv[2]) / filename, std::ios::binary);
+                check(static_cast<bool>(file), "Missing native template fixture");
+                return std::string(std::istreambuf_iterator<char>(file), {});
+            };
+            const auto has_explicit = [](const json &manifest, const std::string &key) {
+                const auto keys = manifest.at("explicit_default_keys").get<std::vector<std::string>>();
+                return std::find(keys.begin(), keys.end(), key) != keys.end();
+            };
+            fixture(imports / "qwen-preferences.gguf", -1, "qwen35", "Qwen3.5-9B",
+                    template_text("Qwen3.5-4B.jinja"));
+            const auto qwen_preferences = manager.import_model(imports / "qwen-preferences.gguf", "local/qwen-preferences");
+            const auto qwen_id = qwen_preferences.at("admin_id").get<std::string>();
+            check(qwen_preferences["metadata"]["discovered_controls"]["enable_thinking"]["detected"] == true &&
+                      qwen_preferences["metadata"]["discovered_controls"]["enable_thinking"]["supported"] == false,
+                  "Preload controls must be detected without claiming runtime support");
+            auto thinking_preferences = manager.settings(qwen_id, {{"enable_thinking", true}});
+            check(thinking_preferences["defaults"]["enable_thinking"] == true && has_explicit(thinking_preferences, "enable_thinking"),
+                  "Native thinking preference not persisted");
+            auto qwen_defaults = inference.model("local/qwen-preferences")["alfred"]["defaults"];
+            check(qwen_defaults["temperature"] == 1.0f && qwen_defaults["top_p"].get<double>() > 0.94,
+                  "Persistent thinking did not select thinking sampling profile");
+            thinking_preferences = manager.settings(qwen_id, {{"enable_thinking", false}, {"temperature", 0}});
+            qwen_defaults = inference.model("local/qwen-preferences")["alfred"]["defaults"];
+            check(thinking_preferences["defaults"]["enable_thinking"] == false &&
+                      qwen_defaults["temperature"] == 0 && qwen_defaults["top_p"].get<double>() < 0.81,
+                  "False thinking or explicit sampling preference lost");
+            rejected([&] { manager.settings(qwen_id, {{"reasoning_effort", "high"}}); });
+            rejected([&] { manager.settings(qwen_id, {{"enable_thinking", 0}}); });
+            rejected([&] { manager.settings(qwen_id, {{"enable_thinking", "true"}}); });
+            check(manager.model(qwen_id)["defaults"] == thinking_preferences["defaults"],
+                  "Rejected native control changed stored preferences");
+            auto cleared = manager.settings(qwen_id, {{"enable_thinking", nullptr}});
+            check(!cleared["defaults"].contains("enable_thinking") && !has_explicit(cleared, "enable_thinking") &&
+                      cleared["defaults"]["temperature"] == 0,
+                  "Null did not remove only the thinking preference and its provenance");
+            auto retained_qwen = manager.settings(qwen_id, {{"enable_thinking", true}, {"n_ctx", 8192}});
+            fixture(imports / "qwen-preferences.gguf", -1, "inkling2_loop", "Inkling-2-Mini",
+                    template_text("thinkingmachines-Inkling-2-Small.jinja"));
+            rejected([&] { manager.import_model(imports / "qwen-preferences.gguf", "local/qwen-preferences"); });
+            check(manager.model(qwen_id) == retained_qwen,
+                  "Incompatible re-import replaced the stored model or preferences");
+            manager.remove(qwen_id, false);
+
+            fixture(imports / "inkling-preferences.gguf", -1, "inkling2_loop", "Inkling-2-Mini",
+                    template_text("thinkingmachines-Inkling-2-Small.jinja"));
+            const auto inkling_preferences = manager.import_model(imports / "inkling-preferences.gguf", "local/inkling-preferences");
+            const auto inkling_id = inkling_preferences.at("admin_id").get<std::string>();
+            auto effort_preferences = manager.settings(inkling_id, {{"reasoning_effort", "high"}});
+            check(effort_preferences["defaults"]["reasoning_effort"] == "high" && has_explicit(effort_preferences, "reasoning_effort"),
+                  "Native effort preference not persisted");
+            effort_preferences = manager.settings(inkling_id, {{"reasoning_effort", 0}});
+            check(effort_preferences["defaults"]["reasoning_effort"] == 0, "Numeric zero effort preference lost");
+            rejected([&] { manager.settings(inkling_id, {{"reasoning_effort", 1}}); });
+            rejected([&] { manager.settings(inkling_id, {{"reasoning_effort", "invalid"}}); });
+            rejected([&] { manager.settings(inkling_id, {{"reasoning_effort", false}}); });
+            rejected([&] { manager.settings(inkling_id, {{"enable_thinking", false}}); });
+            check(manager.model(inkling_id)["defaults"] == effort_preferences["defaults"],
+                  "Rejected effort altered persistent preference");
+            cleared = manager.settings(inkling_id, {{"reasoning_effort", nullptr}});
+            check(!cleared["defaults"].contains("reasoning_effort") && !has_explicit(cleared, "reasoning_effort"),
+                  "Null did not remove effort preference and provenance");
+            const auto retained_inkling = manager.settings(inkling_id, {{"n_ctx", 4096}, {"temperature", 0.6}});
+            { std::ofstream changed(imports / "inkling-preferences.gguf", std::ios::binary | std::ios::app); changed.put('\0'); }
+            const auto reimported_inkling = manager.import_model(imports / "inkling-preferences.gguf", "local/inkling-preferences");
+            check(reimported_inkling["resources"] == retained_inkling["resources"] &&
+                      reimported_inkling["defaults"] == retained_inkling["defaults"] &&
+                      reimported_inkling["explicit_default_keys"] == retained_inkling["explicit_default_keys"],
+                  "Compatible re-import reset explicit resources or sampling preferences");
+            check(inference.status()["loaded_model"].is_null(), "Native preference validation loaded fixture weights");
+            manager.remove(inkling_id, false);
             const auto outside = root / "outside.gguf";
             fixture(outside);
             rejected([&] { manager.import_model(outside, "local/outside"); });

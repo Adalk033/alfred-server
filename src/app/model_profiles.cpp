@@ -63,7 +63,8 @@ json describe_template_controls(const common_chat_templates *templates) {
     };
     auto thinking = control(toggle, "boolean");
     thinking["values"] = json::array({false, true});
-    thinking["default"] = false; // preserves the preexisting neutral API default
+    thinking["default"] = toggle ? json(false) : json(nullptr); // preserve the established API default when supported
+    if (!toggle) thinking["reason"] = "Template does not implement an independent thinking toggle";
     auto effort = control(!accepted.empty(), numeric ? "enum_or_number" : "enum");
     effort["values"] = accepted;
     effort["numeric_supported"] = numeric;
@@ -123,6 +124,21 @@ json sampling_values(const LLMConfig &c) {
 }
 void resolve_model_request(InferenceRequest &request, const json &caps, const json &metadata,
                            const json &persistent) {
+    // Capture the client's original choices before filling omitted controls.
+    // An explicit false/zero is a value, while null retains omission semantics.
+    const auto requested_thinking = request.chat.enable_thinking;
+    const auto requested_effort = request.chat.reasoning_effort;
+    bool preferred_thinking = false, preferred_effort = false;
+    if (!requested_thinking && persistent.contains("enable_thinking") && !persistent["enable_thinking"].is_null()) {
+        if (!persistent["enable_thinking"].is_boolean())
+            throw RequestError("Stored thinking preference must be a boolean", "enable_thinking");
+        request.chat.enable_thinking = persistent["enable_thinking"].get<bool>();
+        preferred_thinking = true;
+    }
+    if (requested_effort.is_null() && persistent.contains("reasoning_effort") && !persistent["reasoning_effort"].is_null()) {
+        request.chat.reasoning_effort = persistent["reasoning_effort"];
+        preferred_effort = true;
+    }
     const auto controls = caps.value("controls", json::object());
     if (request.chat.enable_thinking && !controls.value("enable_thinking", json::object()).value("supported", false))
         throw RequestError("This model has no verified thinking toggle; inspect model capabilities",
@@ -136,7 +152,7 @@ void resolve_model_request(InferenceRequest &request, const json &caps, const js
             const auto selected = request.chat.reasoning_effort.get<std::string>();
             if (std::find(levels.begin(), levels.end(), selected) == levels.end())
                 throw RequestError("Unsupported reasoning effort level; inspect model capabilities", "reasoning_effort");
-        } else if (!effort.value("numeric_supported", false)) {
+        } else if (!request.chat.reasoning_effort.is_number() || !effort.value("numeric_supported", false)) {
             throw RequestError("Numeric effort is unavailable for this model", "reasoning_effort", "unsupported_capability");
         } else {
             const auto value = request.chat.reasoning_effort.get<double>();
@@ -183,16 +199,16 @@ void resolve_model_request(InferenceRequest &request, const json &caps, const js
     }
     request.configuration_trace["reasoning_mode"] = mode;
     const bool toggle_supported = controls.value("enable_thinking", json::object()).value("supported", false);
-    request.configuration_trace["enable_thinking"] = {{"requested", request.chat.enable_thinking ? json(*request.chat.enable_thinking) : json(nullptr)},
+    request.configuration_trace["enable_thinking"] = {{"requested", requested_thinking ? json(*requested_thinking) : json(nullptr)},
         {"effective", toggle_supported ? json(thinking) : json(nullptr)},
-        {"source", toggle_supported ? (request.chat.enable_thinking ? "request" : "legacy_default") : "unavailable"},
+        {"source", toggle_supported ? (requested_thinking ? "request" : preferred_thinking ? "model_preferences" : "legacy_default") : "unavailable"},
         {"supported", toggle_supported}, {"reload_required", false}, {"lifecycle", "request"}};
     const auto effort_control = controls.value("reasoning_effort", json::object());
     const auto default_effort = thinking ? effort_control.value("native_default", json(nullptr)) :
         caps.value("default_reasoning_effort", json(nullptr));
-    request.configuration_trace["reasoning_effort"] = {{"requested", request.chat.reasoning_effort},
+    request.configuration_trace["reasoning_effort"] = {{"requested", requested_effort},
         {"effective", request.chat.reasoning_effort.is_null() ? default_effort : request.chat.reasoning_effort},
-        {"source", request.chat.reasoning_effort.is_null() ? "legacy_default" : "request"},
+        {"source", !requested_effort.is_null() ? "request" : preferred_effort ? "model_preferences" : "legacy_default"},
         {"reload_required", false}, {"lifecycle", "request"}};
     request.chat.sampling = request.sampling;
 }

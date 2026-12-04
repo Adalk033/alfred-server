@@ -347,6 +347,37 @@ def main():
                 return {"stale_budget": budget, "stale_plan": error, "reloaded_context": 4096}
             record(model + "/settings-invalidate-plan-and-token-budget", stale_resources)
 
+            def reasoning_preferences():
+                name, preferred, override = ("reasoning_effort", "high", "low") if "inkling" in model else ("enable_thinking", True, False)
+                original_default = api("/v1/models/" + model)["alfred"]["capabilities"]["controls"][name]["default"]
+                try:
+                    saved = api(route + "/settings", {name: preferred}, method="PATCH")
+                    require(saved["defaults"][name] == preferred, "Reasoning preference not persisted")
+                    public = api("/v1/models/" + model)["alfred"]["capabilities"]["controls"][name]
+                    require(public["default"] == preferred and public["default_source"] == "model_preferences",
+                            "Published reasoning default does not match preference")
+                    implicit = generation(model, body(model, max_tokens=512), "persistent-reasoning-default")
+                    item = trace(implicit, name, preferred, "model_preferences")
+                    require(item["requested"] is None, "Persistent value mislabeled as an explicit request")
+                    explicit = generation(model, body(model, max_tokens=512, **{name: override}), "reasoning-request-override")
+                    trace(explicit, name, override, "request")
+                    require(api(route)["defaults"][name] == preferred, "Request modified persistent reasoning")
+                    # Exercise the administrative capability cache while the
+                    # preferred value is active before clearing it.
+                    api(route + "/load", {})
+                finally:
+                    cleared = api(route + "/settings", {name: None}, method="PATCH")
+                require(name not in cleared["defaults"] and name not in cleared["explicit_default_keys"],
+                        "Null did not clear the preference and provenance")
+                reset = api("/v1/models/" + model)["alfred"]["capabilities"]["controls"][name]
+                require(reset["default"] == original_default and reset["default_source"] == "server_default",
+                        "Cleared preference left a stale public default")
+                incompatible = {"enable_thinking": False} if "inkling" in model else {"reasoning_effort": "high"}
+                api(route + "/settings", incompatible, method="PATCH", expected=400)
+                return {"control": name, "preferred": preferred, "request_override": override,
+                        "cleared_default": reset["default"], "incompatible_preference_rejected": True}
+            record(model + "/persistent-reasoning-and-request-override", reasoning_preferences)
+
             def overflow_recovery():
                 options = body(model, max_tokens=1)
                 options["messages"][0]["content"] = " hello" * 6000

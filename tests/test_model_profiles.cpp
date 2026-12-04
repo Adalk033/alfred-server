@@ -41,6 +41,28 @@ int main(int argc, char **argv) {
                 rejected([&] { auto r = parse_inference_request(options, defaults, 4096); resolve_model_request(r, caps, metadata, {}); });
                 options["reasoning_effort"] = nullptr; options["enable_thinking"] = false;
                 rejected([&] { auto r = parse_inference_request(options, defaults, 4096); resolve_model_request(r, caps, metadata, {}); });
+                request = parse_inference_request(body, defaults, 4096);
+                resolve_model_request(request, caps, metadata, {{"reasoning_effort", "high"}});
+                check(request.chat.reasoning_effort == "high" &&
+                          request.configuration_trace["reasoning_effort"]["requested"].is_null() &&
+                          request.configuration_trace["reasoning_effort"]["effective"] == "high" &&
+                          request.configuration_trace["reasoning_effort"]["source"] == "model_preferences",
+                      "Omitted effort preference or original requested value lost");
+                options = body; options["reasoning_effort"] = "low";
+                request = parse_inference_request(options, defaults, 4096);
+                resolve_model_request(request, caps, metadata, {{"reasoning_effort", "high"}});
+                check(request.chat.reasoning_effort == "low" &&
+                          request.configuration_trace["reasoning_effort"]["requested"] == "low" &&
+                          request.configuration_trace["reasoning_effort"]["source"] == "request",
+                      "Explicit effort did not override model preference");
+                options["reasoning_effort"] = 0;
+                request = parse_inference_request(options, defaults, 4096);
+                resolve_model_request(request, caps, metadata, {{"reasoning_effort", "high"}});
+                check(request.chat.reasoning_effort == 0, "Numeric zero effort replaced by preference");
+                rejected([&] { auto r = parse_inference_request(body, defaults, 4096); resolve_model_request(r, caps, metadata, {{"enable_thinking", false}}); });
+                rejected([&] { auto r = parse_inference_request(body, defaults, 4096); resolve_model_request(r, caps, metadata, {{"reasoning_effort", 1}}); });
+                auto unavailable = caps; unavailable["controls"]["reasoning_effort"]["supported"] = false;
+                rejected([&] { auto r = parse_inference_request(body, defaults, 4096); resolve_model_request(r, unavailable, metadata, {{"reasoning_effort", "high"}}); });
             } else {
                 check(controls["enable_thinking"]["supported"] == true, "Qwen toggle not detected");
                 auto options = body;
@@ -56,6 +78,29 @@ int main(int argc, char **argv) {
                 rejected([&] { (void)parse_inference_request(options, defaults, 4096); });
                 options = body; options["reasoning_effort"] = "high";
                 rejected([&] { auto r = parse_inference_request(options, defaults, 4096); resolve_model_request(r, caps, metadata, {}); });
+                request = parse_inference_request(body, defaults, 4096);
+                resolve_model_request(request, caps, metadata, {{"enable_thinking", true}});
+                check(request.chat.enable_thinking == true && request.configuration_trace["reasoning_mode"] == "thinking" &&
+                          request.configuration_trace["enable_thinking"]["requested"].is_null() &&
+                          request.configuration_trace["enable_thinking"]["source"] == "model_preferences" &&
+                          request.sampling.temperature == 1.0f,
+                      "Persistent thinking did not choose thinking-mode defaults");
+                options = body; options["enable_thinking"] = false;
+                request = parse_inference_request(options, defaults, 4096);
+                resolve_model_request(request, caps, metadata, {{"enable_thinking", true}});
+                check(request.chat.enable_thinking == false && request.configuration_trace["reasoning_mode"] == "non_thinking" &&
+                          request.configuration_trace["enable_thinking"]["requested"] == false &&
+                          request.configuration_trace["enable_thinking"]["source"] == "request" &&
+                          request.sampling.temperature == 0.7f,
+                      "Explicit thinking false replaced by model preference");
+                defaults.top_p = 0.4f;
+                request = parse_inference_request(body, defaults, 4096);
+                resolve_model_request(request, caps, metadata, {{"enable_thinking", true}, {"top_p", 0.4}});
+                check(request.sampling.top_p == 0.4f && request.configuration_trace["top_p"]["source"] == "model_preferences",
+                      "Thinking mode replaced persistent sampling");
+                rejected([&] { auto r = parse_inference_request(body, defaults, 4096); resolve_model_request(r, caps, metadata, {{"reasoning_effort", "high"}}); });
+                auto unavailable = caps; unavailable["controls"]["enable_thinking"]["supported"] = false;
+                rejected([&] { auto r = parse_inference_request(body, defaults, 4096); resolve_model_request(r, unavailable, metadata, {{"enable_thinking", true}}); });
             }
             check(controls["reasoning_budget"]["supported"] == false, "Invented budget control");
         }
