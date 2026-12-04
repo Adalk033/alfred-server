@@ -19,6 +19,7 @@
 #include <mutex>
 #include <atomic>
 #include <optional>
+#include <cstdint>
 #include "alfred/tool_protocol.h"
 
 // Forward declarations de llama.cpp
@@ -35,6 +36,11 @@ struct LLMConfig {
     int n_ctx           = 2048;
     int n_gpu_layers    = 20;
     int configured_gpu_layers = -1;
+    // Automatic fitting is opt-in. Zero context and -1 GPU layers are auto only
+    // for non-manual profiles; explicit positive values are never reduced.
+    std::string load_profile = "manual";
+    uint64_t fit_margin_bytes = 1024ULL * 1024ULL * 1024ULL;
+    int fit_min_context = 4096;
     int n_batch         = 128;   // batch logico (tokens por llama_decode)
     int n_ubatch        = 0;     // micro-batch (0 = usar n_batch)
     int n_threads       = 0;     // 0 = auto (cores fisicos)
@@ -57,6 +63,8 @@ struct LLMConfig {
     int   top_k          = 40;
     float min_p          = 0.05f;
     float repeat_penalty = 1.10f;
+    float presence_penalty = 0.0f;
+    float frequency_penalty = 0.0f;
     int   repeat_last_n  = 64;
     int   max_tokens     = 1024;
     int   seed           = -1;
@@ -117,6 +125,8 @@ struct LLMResult {
     double prefill_time_ms = -1.0;
     double decode_time_ms = -1.0;
     double first_token_time_ms = -1.0; // sin primer token
+    double first_visible_time_ms = -1.0;
+    json resource_metrics = json::object();
     double decode_tokens_per_second = 0.0;
     int tokens_reused = 0;
     int context_tokens = 0;
@@ -135,7 +145,13 @@ struct LLMRuntimeInfo {
     int gpu_layers_estimated = 0;
     std::string mode;
     std::string fallback_reason;
+    json resource_plan = nullptr;
 };
+
+// Estimates use llama.cpp's architecture-aware no_alloc graph. No weights are
+// allocated. Allocation fields remain null until a real load succeeds.
+json plan_model_resources(const LLMConfig& config);
+json engine_capabilities();
 
 struct ChatMessage {
     std::string role;
@@ -151,6 +167,8 @@ struct ChatRequest {
     std::vector<ChatMessage> turn;
     std::vector<ToolSpec> tools;
     bool thinking_enabled = false;
+    std::optional<bool> enable_thinking;
+    json reasoning_effort = nullptr;
     bool enforce_output_reserve = false;
     bool truncate_history = true; // legacy adapter only; public inference rejects overflow
     bool trim_output = true;
@@ -211,6 +229,7 @@ public:
     // esta ocupado (p.ej. inferencia en curso) y no pudo tomar el lock.
     bool try_get_status(bool& loaded, std::string& model_name) const;
     std::optional<LLMRuntimeInfo> try_runtime_info() const;
+    json resource_plan() const;
 
     // Cuenta tokens reales usando el tokenizer del modelo cargado.
     // Devuelve -1 si no hay modelo. No agrega BOS ni tokens especiales salvo
@@ -238,6 +257,7 @@ private:
     LLMConfig config_;
     std::string model_name_;
     std::string last_error_;
+    json resource_plan_ = nullptr;
     mutable std::recursive_mutex state_mutex_;
 
     // Prefix caching: tokens de la ultima generacion para detectar prefijo comun

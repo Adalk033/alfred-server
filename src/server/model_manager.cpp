@@ -1,9 +1,11 @@
 #include "alfred/model_manager.h"
 #include "alfred/server_security.h"
+#include "alfred/model_profiles.h"
 #include <algorithm>
 #include <fstream>
 #include <gguf.h>
 #include <llama.h>
+#include "chat.h"
 #include <regex>
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -63,9 +65,14 @@ json sanitized(json manifest) {
 int64_t mtime(const std::filesystem::path &path) {
     return std::filesystem::last_write_time(path).time_since_epoch().count();
 }
-LLMConfig configured(const json &manifest, LLMConfig config) {
+LLMConfig configured(const json &manifest, LLMConfig config, bool cpu_only) {
     config.model_path = manifest.at("path").get<std::string>();
-    auto patch = manifest.value("defaults", json::object());
+    const auto metadata = manifest.value("metadata", json::object());
+    const auto profile = describe_model_profile(metadata);
+    const auto modes = profile["sampling_by_mode"];
+    auto patch = modes.value(profile["family"] == "qwen3.5" ? "non_thinking" : "default", json::object());
+    patch.update(metadata.value("sampling_recommendations", json::object()));
+    patch.update(manifest.value("defaults", json::object()));
     patch["model"] = manifest["id"];
     patch["messages"] = json::array({{{"role", "user"}, {"content", ""}}});
     auto resolved = parse_inference_request(patch, config, 8192).sampling;
@@ -91,6 +98,13 @@ LLMConfig configured(const json &manifest, LLMConfig config) {
     resolved.use_mlock = resources.value("use_mlock", resolved.use_mlock);
     resolved.cache_type_k = resources.value("cache_type_k", resolved.cache_type_k);
     resolved.cache_type_v = resources.value("cache_type_v", resolved.cache_type_v);
+    resolved.load_profile = resources.value("load_profile", resolved.load_profile);
+    resolved.fit_margin_bytes = resources.value("fit_margin_bytes", resolved.fit_margin_bytes);
+    resolved.fit_min_context = resources.value("fit_min_context", resolved.fit_min_context);
+    valid(resolved.load_profile != "manual" || (resolved.n_ctx > 0 && resolved.n_gpu_layers >= 0),
+          "load_profile", "Auto context/layers require an automatic load profile");
+    valid(!cpu_only || resolved.n_gpu_layers == 0, "n_gpu_layers",
+          "CPU-only server policy prohibits GPU offload; select zero layers explicitly");
     return resolved;
 }
 } // namespace
@@ -225,17 +239,83 @@ json inspect_gguf(const std::filesystem::path &path) {
             defaults[api_key] = gguf_get_val_i32(raw, index);
     }
     const auto file_type = integer("general.file_type");
-    return {{"architecture", arch},
+    auto recommendation_warnings = json::array();
+    for (auto it = defaults.begin(); it != defaults.end();) {
+        try {
+            const json probe = {{"model", "local/metadata-validation"},
+                {"messages", json::array({{{"role", "user"}, {"content", ""}}})}, {it.key(), it.value()}};
+            (void)parse_inference_request(probe, LLMConfig{}, 8192);
+            ++it;
+        } catch (const RequestError &) {
+            recommendation_warnings.push_back(it.key());
+            it = defaults.erase(it);
+        }
+    }
+    json selected = json::object();
+    for (int64_t i = 0; i < gguf_get_n_kv(raw); ++i) {
+        const std::string key = gguf_get_key(raw, i);
+        if (!key.starts_with(arch + ".")) continue;
+        switch (gguf_get_kv_type(raw, i)) {
+        case GGUF_TYPE_UINT32: selected[key] = gguf_get_val_u32(raw, i); break;
+        case GGUF_TYPE_INT32: selected[key] = gguf_get_val_i32(raw, i); break;
+        case GGUF_TYPE_FLOAT32: selected[key] = gguf_get_val_f32(raw, i); break;
+        case GGUF_TYPE_BOOL: selected[key] = gguf_get_val_bool(raw, i); break;
+        case GGUF_TYPE_ARRAY:
+            if (gguf_get_arr_type(raw, i) == GGUF_TYPE_UINT32 && gguf_get_arr_n(raw, i) <= 8192) {
+                auto values = json::array();
+                const auto *data = static_cast<const uint32_t *>(gguf_get_arr_data(raw, i));
+                for (size_t j = 0; j < gguf_get_arr_n(raw, i); ++j) values.push_back(data[j]);
+                selected[key] = std::move(values);
+            }
+            break;
+        default: break;
+        }
+    }
+    json special = json::object();
+    for (const char *token : {"bos", "eos", "eot", "padding", "separator", "unknown"}) {
+        const std::string key = std::string("tokenizer.ggml.") + token + "_token_id";
+        special[token] = gguf_find_key(raw, key.c_str()) >= 0 ? json(integer(key)) : json(nullptr);
+    }
+    json info = {{"architecture", arch},
+            {"name", str("general.name")}, {"basename", str("general.basename")},
+            {"size_label", str("general.size_label")}, {"model_type", str("general.type")},
             {"gguf_version", version},
             {"tensor_count", tensors},
             {"context_train", integer(arch + ".context_length")},
-            {"file_type", file_type},
-            {"quantization", llama_ftype_name(static_cast<llama_ftype>(file_type))},
+            {"file_type", gguf_find_key(raw, "general.file_type") >= 0 ? json(file_type) : json(nullptr)},
+            {"quantization", gguf_find_key(raw, "general.file_type") >= 0 ? json(llama_ftype_name(static_cast<llama_ftype>(file_type))) : json(nullptr)},
             {"template_sha256", sha256_text(str("tokenizer.chat_template"))},
             {"has_chat_template", !str("tokenizer.chat_template").empty()},
+            {"tokenizer", str("tokenizer.ggml.model")}, {"special_tokens", special},
+            {"architecture_metadata", selected},
+            {"native_context_length", gguf_find_key(raw, (arch + ".context_length").c_str()) >= 0 ? json(integer(arch + ".context_length")) : json(nullptr)},
+            {"layers", gguf_find_key(raw, (arch + ".block_count").c_str()) >= 0 ? json(integer(arch + ".block_count")) : json(nullptr)},
+            {"has_ssm_state", gguf_find_key(raw, (arch + ".ssm.state_size").c_str()) >= 0},
+            {"has_shared_layer_loops", gguf_find_key(raw, (arch + ".loop.count").c_str()) >= 0},
+            {"runtime_modalities", json::array({"text"})},
             {"sampling_recommendations", defaults},
+            {"sampling_recommendation_warnings", recommendation_warnings},
             {"split_count", integer("split.count")},
             {"split_no", integer("split.no")}};
+    info["profile"] = describe_model_profile(info);
+    info["discovered_controls"] = json::object();
+    const auto template_source = str("tokenizer.chat_template");
+    if (!template_source.empty()) {
+        try {
+            const auto templates = common_chat_templates_init(nullptr, template_source);
+            auto controls = describe_template_controls(templates.get());
+            for (auto &[name, control] : controls.items()) {
+                (void)name;
+                control["runtime_supported"] = false;
+                control["supported"] = false;
+                control["runtime_validation"] = "model_not_loaded";
+            }
+            info["discovered_controls"] = std::move(controls);
+        } catch (...) {
+            info["template_detection_error"] = "Template controls could not be probed before loading";
+        }
+    }
+    return info;
 }
 ModelManager::ModelManager(ServerStore &store, LocalInferenceService &inference,
                            std::vector<std::filesystem::path> roots, std::unique_ptr<HfTransport> transport)
@@ -279,7 +359,6 @@ ModelManager::~ModelManager() {
         worker_.join();
 }
 void ModelManager::activate(const json &manifest) {
-    auto config = configured(manifest, inference_.defaults);
     auto paths = roots_;
     auto files = manifest["files"];
     auto check = [files, paths] {
@@ -292,9 +371,38 @@ void ModelManager::activate(const json &manifest) {
                                    409);
         }
     };
+    auto metadata = manifest.value("metadata", json::object());
+    if (!metadata.contains("profile")) {
+        // Upgrade only descriptive metadata from an unchanged approved file.
+        // Persistent sampling/resource choices are preserved byte-for-byte.
+        try {
+            check();
+            const std::filesystem::path path = manifest.at("path").get<std::string>();
+            metadata = inspect_gguf(path);
+            auto upgraded = manifest;
+            upgraded["metadata"] = metadata;
+            store_.put_document("models", manifest.at("admin_id").get<std::string>(), upgraded);
+        } catch (...) {
+            // Keep missing/changed models in the catalog so validation can
+            // return its existing controlled error when selected.
+        }
+    }
+    metadata["legacy_default_keys"] = json::array();
+    const auto explicit_keys = manifest.value("explicit_default_keys", std::vector<std::string>{});
+    const auto stored_defaults = manifest.value("defaults", json::object());
+    for (const auto &[key, value] : stored_defaults.items()) {
+        (void)value;
+        if (std::find(explicit_keys.begin(), explicit_keys.end(), key) == explicit_keys.end())
+            metadata["legacy_default_keys"].push_back(key);
+    }
+    auto effective_manifest = manifest;
+    effective_manifest["metadata"] = metadata;
+    auto config = configured(effective_manifest, inference_.defaults, inference_.cpu_only);
     inference_.register_model({manifest["id"].get<std::string>(), config,
                                manifest.value("capabilities", json(nullptr)),
-                               manifest.value("revision", uint64_t{1}), std::move(check)});
+                               manifest.value("revision", uint64_t{1}), std::move(check),
+                               metadata,
+                               manifest.value("defaults", json::object())});
 }
 json ModelManager::import_model(const std::filesystem::path &requested, const std::string &id,
                                 const json &source, bool managed, const std::function<void()> &tick) {
@@ -399,7 +507,8 @@ json ModelManager::import_model(const std::filesystem::path &requested, const st
         {"managed", managed},
         {"source", source},
         {"metadata", metadata},
-        {"defaults", defaults},
+        {"defaults", json::object()},
+        {"explicit_default_keys", json::array()},
         {"default_warnings", warnings},
         {"resources", json::object()},
         {"capabilities", nullptr},
@@ -410,6 +519,7 @@ json ModelManager::import_model(const std::filesystem::path &requested, const st
             manifest["admin_id"] = old["admin_id"];
             manifest["revision"] = old.value("revision", uint64_t{1}) + 1;
             manifest["defaults"] = old["defaults"];
+            if (old.contains("explicit_default_keys")) manifest["explicit_default_keys"] = old["explicit_default_keys"];
         }
     store_.put_document("models", manifest["admin_id"].get<std::string>(), manifest);
     activate(manifest);
@@ -442,6 +552,11 @@ json ModelManager::models() {
 json ModelManager::model(const std::string &id) {
     std::lock_guard lock(mutex_);
     return sanitized(store_.document("models", id));
+}
+json ModelManager::plan(const std::string &id) {
+    std::lock_guard lock(mutex_);
+    const auto manifest = store_.document("models", id);
+    return inference_.resource_plan(manifest.at("id").get<std::string>());
 }
 void ModelManager::remove(const std::string &id, bool physical) {
     std::lock_guard lock(mutex_);
@@ -488,9 +603,18 @@ json ModelManager::settings(const std::string &id, const json &patch) {
             name == "n_threads" || name == "n_threads_batch") {
             valid(value.is_number_integer(), name.c_str());
             const auto n = value.get<int64_t>();
-            valid(n >= 0 && n <= (name == "n_ctx" ? 131072 : 8192) && (name != "n_ctx" || n >= 512) &&
+            valid(n >= (name == "n_gpu_layers" ? -1 : 0) && n <= (name == "n_ctx" ? 131072 : 8192) && (name != "n_ctx" || n == 0 || n >= 512) &&
                       (name != "n_batch" || n > 0),
                   name.c_str());
+            manifest["resources"][name] = value;
+        } else if (name == "load_profile") {
+            valid(value == "manual" || value == "auto" || value == "performance" || value == "long_context", name.c_str());
+            manifest["resources"][name] = value;
+        } else if (name == "fit_margin_bytes") {
+            valid(value.is_number_integer() && value.get<double>() >= 0 && value.get<double>() <= 1099511627776.0, name.c_str());
+            manifest["resources"][name] = value;
+        } else if (name == "fit_min_context") {
+            valid(value.is_number_integer() && value.get<double>() >= 512 && value.get<double>() <= 131072, name.c_str());
             manifest["resources"][name] = value;
         } else if (name == "flash_attn") {
             valid(value.is_number_integer() && value.get<double>() >= -1 && value.get<double>() <= 1, name.c_str());
@@ -504,12 +628,16 @@ json ModelManager::settings(const std::string &id, const json &patch) {
         } else {
             static const std::set<std::string> allowed = {
                 "temperature",    "top_p",         "top_k", "min_p",
-                "repeat_penalty", "repeat_last_n", "seed",  "max_completion_tokens"};
+                "repeat_penalty", "repeat_last_n", "seed",  "max_completion_tokens",
+                "presence_penalty", "frequency_penalty"};
             valid(allowed.contains(name), name.c_str());
             manifest["defaults"][name] = value;
+            auto keys = manifest.value("explicit_default_keys", std::vector<std::string>{});
+            if (std::find(keys.begin(), keys.end(), name) == keys.end()) keys.push_back(name);
+            manifest["explicit_default_keys"] = keys;
         }
     }
-    (void)configured(manifest, inference_.defaults);
+    (void)configured(manifest, inference_.defaults, inference_.cpu_only);
     manifest["revision"] = manifest.value("revision", uint64_t{1}) + 1;
     store_.put_document("models", id, manifest);
     activate(manifest);

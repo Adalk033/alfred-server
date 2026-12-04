@@ -1,4 +1,5 @@
 #include "alfred/usage_accounting.h"
+#include "alfred/inference_metrics.h"
 namespace alfred {
 namespace {
 json measured(double value) { return value < 0 ? json(nullptr) : json(value); }
@@ -28,7 +29,13 @@ void UsageAccounting::finish(const ChatResult &result) {
     const auto &inference = result.inference;
     json metrics = preparation_;
     metrics.update(
-        {{"prompt_tokens", inference.tokens_prompt},
+        {{"timings", inference_timings(inference)},
+         {"resource_plan", inference.resource_metrics},
+         {"first_visible_ms", measured(inference.first_visible_time_ms)},
+         {"prefill_tokens_per_second", inference.prefill_time_ms > 0
+            ? json((inference.tokens_prompt - inference.tokens_reused) * 1000.0 / inference.prefill_time_ms)
+            : json(nullptr)},
+         {"prompt_tokens", inference.tokens_prompt},
          {"completion_tokens", inference.tokens_generated},
          {"total_tokens", inference.tokens_prompt + inference.tokens_generated},
          {"cached_prompt_tokens", inference.tokens_reused},

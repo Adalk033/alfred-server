@@ -106,6 +106,7 @@ int main(int argc, char **argv) {
                             config["logging"]["level"].get<std::string>());
         alfred::LocalInferenceService service;
         service.defaults = alfred::server_engine_config(config);
+        service.cpu_only = config["backend"] == "cpu";
         service.output_limit = config["limits"]["max_output_tokens"];
         service.queue_limit = config["limits"]["queue_size"];
         service.timeout_seconds = config["limits"]["request_timeout_seconds"];
@@ -294,7 +295,6 @@ int main(int argc, char **argv) {
                 gpu.refresh();
                 const auto memory = gpu.memory_snapshot();
                 const auto estimate = alfred::estimate_model_fit(memory, size, context);
-                const auto tune = gpu.auto_tune(size / 1048576, memory);
                 const alfred::json fit = {
                     {"assessment", estimate.assessment},
                     {"mode", estimate.mode},
@@ -303,23 +303,18 @@ int main(int argc, char **argv) {
                                                    : alfred::json(nullptr)},
                     {"reason_codes", estimate.reasons}};
                 auto hardware = alfred::server_hardware();
-                alfred::json recommendation = {{"n_ctx", tune.n_ctx},
-                                               {"n_gpu_layers", tune.n_gpu_layers},
-                                               {"n_batch", tune.n_batch},
-                                               {"n_ubatch", tune.n_ubatch},
-                                               {"n_threads", tune.n_threads},
-                                               {"max_tokens", tune.max_tokens},
-                                               {"flash_attn", tune.flash_attn},
-                                               {"offload_kqv", tune.offload_kqv},
-                                               {"cache_type_k", tune.cache_type_k},
-                                               {"cache_type_v", tune.cache_type_v},
-                                               {"estimate", fit},
-                                               {"hardware",
-                                                {{"gpu_available", memory.gpu_available},
-                                                 {"cpu_cores", tune.cpu_cores},
-                                                 {"vram_total_mb", tune.vram_total_mb},
-                                                 {"vram_free_mb", tune.vram_free_mb}}}};
+                alfred::json plan = nullptr;
+                alfred::json recommendation = nullptr;
+                if (body.contains("model_id") && !body["model_id"].is_null()) {
+                    authorize(req, "models:manage");
+                    plan = service.resource_plan(body["model_id"].get<std::string>(),
+                        body.contains("n_ctx") && !body["n_ctx"].is_null()
+                            ? std::optional<int>(context) : std::nullopt);
+                    if (plan.value("status", std::string{}) == "estimated_fit")
+                        recommendation = plan.value("effective", alfred::json(nullptr));
+                }
                 res.set_content(alfred::json{{"estimate", fit},
+                                             {"resource_plan", plan},
                                              {"hardware", hardware},
                                              {"recommendation", recommendation}}
                                     .dump(),

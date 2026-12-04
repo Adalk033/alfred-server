@@ -120,10 +120,22 @@ json validate_server_config(const json &input) {
     const auto &r = config["resources"];
     unknown(r,
             {"n_ctx", "n_gpu_layers", "n_batch", "n_ubatch", "n_threads", "n_threads_batch", "cache_type_k",
-             "cache_type_v", "flash_attn", "offload_kqv"},
+             "cache_type_v", "flash_attn", "offload_kqv", "load_profile", "fit_margin_bytes", "fit_min_context",
+             "use_mmap", "use_mlock"},
             "resources.");
-    number(r, "n_ctx", 512, 131072, "resources.");
-    number(r, "n_gpu_layers", 0, 8192, "resources.");
+    const auto profile = r.value("load_profile", json("manual"));
+    valid(profile == "manual" || profile == "auto" || profile == "performance" || profile == "long_context", "resources.load_profile");
+    const int context = number(r, "n_ctx", 0, 131072, "resources.");
+    valid(context >= 512 || (context == 0 && profile != "manual"), "resources.n_ctx", "Auto context requires an automatic load_profile");
+    const int layers = number(r, "n_gpu_layers", -1, 8192, "resources.");
+    valid(layers >= 0 || profile != "manual", "resources.n_gpu_layers", "Auto GPU placement requires an automatic load_profile");
+    if (r.contains("fit_margin_bytes"))
+        valid(r["fit_margin_bytes"].is_number_integer() && r["fit_margin_bytes"].get<double>() >= 0 &&
+              r["fit_margin_bytes"].get<double>() <= 1099511627776.0, "resources.fit_margin_bytes");
+    if (r.contains("fit_min_context"))
+        number(r, "fit_min_context", 512, 131072, "resources.");
+    for (const char *field : {"use_mmap", "use_mlock"})
+        if (r.contains(field)) valid(r[field].is_boolean(), std::string("resources.") + field);
     number(r, "n_batch", 1, 8192, "resources.");
     number(r, "n_ubatch", 0, 8192, "resources.");
     number(r, "n_threads", 0, 256, "resources.");
@@ -148,7 +160,7 @@ json validate_server_config(const json &input) {
     const auto level = config["logging"].value("level", json{});
     valid(level == "info" || level == "warn" || level == "error" || level == "debug", "logging.level");
     unknown(config["sampling"],
-            {"temperature", "top_p", "top_k", "min_p", "repeat_penalty", "repeat_last_n",
+            {"temperature", "top_p", "top_k", "min_p", "repeat_penalty", "repeat_last_n", "presence_penalty", "frequency_penalty",
              "max_completion_tokens", "seed"},
             "sampling.");
     LLMConfig initial;
@@ -158,7 +170,7 @@ json validate_server_config(const json &input) {
     body["messages"] = json::array({{{"role", "user"}, {"content", ""}}});
     const auto sampling =
         parse_inference_request(body, initial, limits["max_output_tokens"].get<int>()).sampling;
-    valid(sampling.max_tokens < r["n_ctx"].get<int>(), "sampling.max_completion_tokens",
+    valid(context == 0 || sampling.max_tokens < context, "sampling.max_completion_tokens",
           "Output default must leave room for messages");
     return config;
 }
@@ -358,6 +370,11 @@ LLMConfig server_engine_config(const json &config) {
     result.n_ctx = resources["n_ctx"];
     result.n_gpu_layers = config["backend"] == "cpu" ? 0 : resources["n_gpu_layers"].get<int>();
     result.configured_gpu_layers = result.n_gpu_layers;
+    result.load_profile = resources.value("load_profile", std::string("manual"));
+    result.fit_margin_bytes = resources.value("fit_margin_bytes", result.fit_margin_bytes);
+    result.fit_min_context = resources.value("fit_min_context", result.fit_min_context);
+    result.use_mmap = resources.value("use_mmap", result.use_mmap);
+    result.use_mlock = resources.value("use_mlock", result.use_mlock);
     result.n_batch = resources["n_batch"];
     result.n_ubatch = resources["n_ubatch"];
     result.n_threads = resources["n_threads"];

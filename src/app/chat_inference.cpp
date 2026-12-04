@@ -1,6 +1,7 @@
 #include "alfred/llm_engine.h"
 #include "alfred/stop_sequence.h"
 #include "alfred/string_utils.h"
+#include "alfred/model_profiles.h"
 
 #include "chat.h"
 #include "log.h"
@@ -68,6 +69,8 @@ LLMEngine::ChatTemplateState& LLMEngine::chat_template() {
             {"bos_token", llama_vocab_bos(vocab)}, {"eos_token", llama_vocab_eos(vocab)},
             {"eot_token", llama_vocab_eot(vocab)}, {"eog_tokens", json::array()},
             {"prompt_format", has_template ? "unsupported_template" : "completion"}};
+    info["model_profile"] = describe_model_profile({{"architecture", metadata("general.architecture")},
+        {"name", metadata("general.name")}, {"basename", metadata("general.basename")}});
     for (int32_t token = 0; token < llama_vocab_n_tokens(vocab); ++token) {
         if (llama_vocab_is_eog(vocab, token)) info["eog_tokens"].push_back(token);
     }
@@ -93,6 +96,13 @@ LLMEngine::ChatTemplateState& LLMEngine::chat_template() {
                     : common_chat_templates_support_enable_thinking(templates.get()) ? "toggle"
                     : applied.supports_thinking ? "always_on" : "unavailable";
                 info["prompt_format"] = "gguf_jinja";
+                info["controls"] = describe_template_controls(templates.get());
+                info["default_reasoning_effort"] = info["controls"]["reasoning_effort"]["default"];
+                info["reasoning_effort_levels"] = info["controls"]["reasoning_effort"]["values"];
+                // Effort and thinking toggles are independent mechanisms.
+                if (!result->minimum_effort.empty()) info["reasoning"] = "effort";
+                else if (info["controls"]["enable_thinking"]["supported"] == true) info["reasoning"] = "toggle";
+                else info["reasoning"] = applied.supports_thinking ? "always_on" : "unavailable";
                 result->templates = std::move(templates);
             }
         } catch (const std::exception&) {
@@ -129,8 +139,10 @@ common_chat_session LLMEngine::prepare_chat(const ChatRequest& request, size_t b
     auto& state = chat_template();
     common_chat_templates_inputs inputs;
     inputs.reasoning_format = COMMON_REASONING_FORMAT_AUTO;
-    inputs.enable_thinking = request.thinking_enabled;
-    if (!request.thinking_enabled && !state.minimum_effort.empty()) {
+    inputs.enable_thinking = request.enable_thinking.value_or(request.thinking_enabled);
+    if (!request.reasoning_effort.is_null()) {
+        inputs.chat_template_kwargs["reasoning_effort"] = request.reasoning_effort.dump();
+    } else if (!inputs.enable_thinking && !state.minimum_effort.empty()) {
         inputs.chat_template_kwargs["reasoning_effort"] = json(state.minimum_effort).dump();
     }
     if (!request.system.empty()) inputs.messages.push_back(native_message({"system", request.system}));

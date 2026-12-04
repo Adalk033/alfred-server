@@ -217,7 +217,7 @@
         },
         "responses": {
           "200": {
-            "description": "Completion JSON, or SSE chat.completion.chunk events followed by [DONE] on success",
+            "description": "Completion JSON, or SSE chat.completion.chunk events followed by [DONE] on success; timings and alfred.configuration extensions are included in normal JSON and final finish-reason SSE chunk, independently of stream_options.include_usage.",
             "content": {
               "application/json": {
                 "schema": {
@@ -637,7 +637,7 @@
     },
     "/api/v1/models/estimate": {
       "post": {
-        "description": "system:read; bounded model_size_bytes or permitted model_id, optional n_ctx. Explicitly approximate memory fit and tuning recommendation; no persisted changes.",
+        "description": "Requires system:read. Size-only is unknown with weights lower bound and no tuning recommendation. A permitted model_id additionally requires models:manage and uses the native resource planner; optional n_ctx is ephemeral and never persisted. Unload occupied engine before estimating a different configuration. 409 while busy.",
         "responses": {
           "200": {
             "description": "estimate, hardware snapshot and recommendation"
@@ -659,6 +659,40 @@
         "responses": {
           "200": {
             "description": "Persisted policy"
+          }
+        }
+      }
+    },
+    "/api/v1/models/{id}/plan": {
+      "get": {
+        "description": "Requires models:manage AND system:read plus model ACL. Current registered configuration: no weights allocated when unloaded. 409 if another model occupies memory or engine is busy. No persistence or automatic unload.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^mdl_[a-f0-9]{16}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Load plan, estimate or actual allocation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourcePlan"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -723,7 +757,8 @@
             "type": "object",
             "description": "Local extension: provider and verified capabilities"
           }
-        }
+        },
+        "description": "Model catalog with alfred.profile manufacturer recommendations and alfred.metadata.discovered_controls before load (detected, runtime not yet verified), and alfred.capabilities.controls after load. Controls report support, type, values/range, default, restrictions, dependencies, source, validation and reload lifecycle."
       },
       "ChatRequest": {
         "type": "object",
@@ -912,6 +947,201 @@
             ],
             "minimum": -1,
             "maximum": 131072
+          },
+          "enable_thinking": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Model-specific real template toggle; unsupported controls return 400. Discover controls in /v1/models."
+          },
+          "reasoning_effort": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ],
+            "description": "Model-specific values/range from capabilities. Inkling template accepts enum or 0..0.99; Qwen toggle does not imply effort support."
+          },
+          "chat_template_kwargs": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "enable_thinking": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "Model-specific real template toggle; unsupported controls return 400. Discover controls in /v1/models."
+              },
+              "reasoning_effort": {
+                "type": [
+                  "string",
+                  "number",
+                  "null"
+                ],
+                "description": "Model-specific values/range from capabilities. Inkling template accepts enum or 0..0.99; Qwen toggle does not imply effort support."
+              }
+            },
+            "description": "Aliases for top-level reasoning controls; conflicting aliases return 400."
+          },
+          "presence_penalty": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": -2,
+            "maximum": 2
+          },
+          "frequency_penalty": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": -2,
+            "maximum": 2
+          }
+        }
+      },
+      "ResourcePlan": {
+        "type": "object",
+        "description": "Model-architecture-aware llama-common no_alloc estimate, followed by actual allocation verification. Estimated memory rows include recurrent state, KV and compute; these are not process RSS or global GPU usage. Single inference slot.",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "allocation_verified": {
+            "type": "boolean"
+          },
+          "native_context_length": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "requested_context_length": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "0 means opt-in automatic context."
+          },
+          "estimated_fit_context_length": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "allocated_context_length": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "effective_context_per_slot": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "used_context_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "available_context_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "estimated_memory": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "allocated_memory": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "Timings": {
+        "type": "object",
+        "description": "Monotonic engine metrics; prompt_n excludes cached prompt tokens. predicted_n includes generated reasoning/control tokens, excludes terminal EOG. Counts of separated reasoning/visible tokens are null until measurable.",
+        "properties": {
+          "prompt_n": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "prompt_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "prompt_per_second": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "predicted_n": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "predicted_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "predicted_per_second": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "tokenize_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "first_token_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "first_visible_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "reasoning_tokens": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "visible_tokens": {
+            "type": [
+              "number",
+              "null"
+            ]
           }
         }
       }

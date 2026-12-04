@@ -25,6 +25,7 @@ class ModelManager {
     void remove(const std::string &admin_id, bool delete_file);
     void load(const std::string &admin_id);
     void unload(const std::string &admin_id);
+    json plan(const std::string &admin_id);
     json settings(const std::string &admin_id, const json &patch);
     json search(const std::string &query);
     json files(const std::string &repo, const std::string &revision = "main");

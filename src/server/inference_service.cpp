@@ -1,6 +1,8 @@
 #include "alfred/inference_service.h"
 #include "alfred/usage_accounting.h"
 #include "alfred/server_security.h"
+#include "alfred/model_profiles.h"
+#include "alfred/inference_metrics.h"
 #include <ctime>
 #include <random>
 #include <thread>
@@ -15,6 +17,10 @@ json public_model(const RegisteredModel &model) {
             {"alfred",
              {{"provider", "local"},
               {"capabilities", model.capabilities},
+              {"profile", describe_model_profile(model.metadata)},
+              {"metadata", {{"architecture", model.metadata.value("architecture", json(nullptr))},
+                            {"native_context_length", model.metadata.value("native_context_length", json(nullptr))},
+                            {"discovered_controls", model.metadata.value("discovered_controls", json::object())}}},
               {"defaults",
                {{"temperature", model.config.temperature},
                 {"top_p", model.config.top_p},
@@ -120,7 +126,16 @@ ChatResult LocalInferenceService::Prepared::run(const TokenCallback &callback,
     };
     if (!active())
         throw RequestError("Request timed out", {}, "request_timeout", 504);
-    auto result = service.engine_.generate_chat(request.chat, callback, &service.stopping_, active);
+    const auto generation_started = std::chrono::steady_clock::now();
+    double first_visible_ms = -1;
+    auto result = service.engine_.generate_chat(request.chat, [&](const std::string &content) {
+        if (content.find_first_not_of(" \t\r\n") != std::string::npos && first_visible_ms < 0)
+            first_visible_ms = std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - generation_started).count();
+        return !callback || callback(content);
+    }, &service.stopping_, active);
+    result.inference.first_visible_time_ms = first_visible_ms;
+    result.inference.resource_metrics = service.engine_.resource_plan();
     service.last_activity_ = std::chrono::steady_clock::now();
     if (std::chrono::steady_clock::now() >= deadline)
         throw RequestError("Request timed out", {}, "request_timeout", 504);
@@ -155,6 +170,8 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
     DEFAULT_FIELD(top_k, "top_k");
     DEFAULT_FIELD(min_p, "min_p");
     DEFAULT_FIELD(repeat_penalty, "repeat_penalty");
+    DEFAULT_FIELD(presence_penalty, "presence_penalty");
+    DEFAULT_FIELD(frequency_penalty, "frequency_penalty");
     DEFAULT_FIELD(repeat_last_n, "repeat_last_n");
     DEFAULT_FIELD(seed, "seed");
     if (!request.explicit_sampling.contains("max_tokens") &&
@@ -213,6 +230,15 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
         register_model(model);
     }
     const auto caps = engine_.chat_capabilities();
+    resolve_model_request(request, caps, model.metadata, model.persistent_defaults);
+    if (!request.explicit_sampling.contains("max_tokens") &&
+        !request.explicit_sampling.contains("max_completion_tokens") && model.config.max_tokens > output_limit) {
+        auto &trace = request.configuration_trace["max_completion_tokens"];
+        trace["source"] = "administrator_limit";
+        trace["reason"] = "Model output default exceeds the server output limit";
+        trace["configured_default"] = model.config.max_tokens;
+    }
+    request.chat.sampling = request.sampling;
     if (!request.chat.tools.empty() && !caps.value("tool_calls", false))
         throw RequestError("Model does not support tools", "tools", "unsupported_capability");
     for (const auto &message : request.chat.turn)
@@ -231,6 +257,7 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
     prepared->prompt_tokens = count;
     last_activity_ = std::chrono::steady_clock::now();
     prepared->preparation_metrics = {
+        {"configuration", prepared->request.configuration_trace},
         {"queue_ms", queue_ms},
         {"model_load_ms", model_load_ms},
         {"preparation_ms",
@@ -273,7 +300,27 @@ json LocalInferenceService::status() {
     if (!lock)
         return {{"state", "processing"}, {"loaded_model", nullptr}};
     return {{"state", loaded_.empty() ? "idle" : "loaded"},
-            {"loaded_model", loaded_.empty() ? json(nullptr) : json(loaded_)}};
+            {"loaded_model", loaded_.empty() ? json(nullptr) : json(loaded_)},
+            {"resource_plan", engine_.resource_plan()}};
+}
+json LocalInferenceService::resource_plan(const std::string &id, std::optional<int> context) {
+    RegisteredModel model;
+    {
+        std::lock_guard registry(registry_mutex_);
+        const auto found = registry_.find(id);
+        if (found == registry_.end())
+            throw RequestError("Model not found", "model", "model_not_found", 404);
+        model = found->second;
+    }
+    std::unique_lock lease(execution_, std::try_to_lock);
+    if (!lease)
+        throw RequestError("Resource planning requires an idle engine", {}, "engine_busy", 409);
+    if (model.validate) model.validate();
+    if (loaded_ == id && (!context || *context == model.config.n_ctx)) return engine_.resource_plan();
+    if (!loaded_.empty())
+        throw RequestError("Unload the current model before estimating available memory", {}, "engine_busy", 409);
+    if (context) model.config.n_ctx = *context;
+    return plan_model_resources(model.config);
 }
 json LocalInferenceService::token_budget(const json &body) {
     auto request = parse_inference_request(body, defaults, output_limit);
@@ -290,6 +337,7 @@ json LocalInferenceService::token_budget(const json &body) {
         return {{"available", false}};
     if (model.validate)
         model.validate();
+    resolve_model_request(request, engine_.chat_capabilities(), model.metadata, model.persistent_defaults);
     const int count = engine_.count_chat_tokens(request.chat);
     if (count < 0)
         throw RequestError("Could not render template", "messages", "chat_template_error");
@@ -332,7 +380,9 @@ json completion_result(const ChatResult &result, const InferenceRequest &request
                                       {"message", message},
                                       {"finish_reason", finish_reason(result)},
                                       {"logprobs", nullptr}}})},
-            {"usage", usage(result)}};
+            {"usage", usage(result)},
+            {"timings", inference_timings(result.inference)},
+            {"alfred", {{"configuration", request.configuration_trace}}}};
 }
 void register_inference_endpoints(httplib::Server &http, InferenceRouter &service,
                                   const Authorizer &authorize, ServerStore &store) {
@@ -447,7 +497,10 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
                         if (!send(chunk({{"tool_calls", json::array({calls[i]})}}, nullptr)))
                             return false;
                     }
-                    if (!send(chunk(json::object(), finish_reason(result))))
+                    auto final_chunk = chunk(json::object(), finish_reason(result));
+                    final_chunk["timings"] = inference_timings(result.inference);
+                    final_chunk["alfred"] = {{"configuration", prepared->request.configuration_trace}};
+                    if (!send(final_chunk))
                         return false;
                     if (prepared->request.include_usage && !send({{"id", id},
                                                                   {"object", "chat.completion.chunk"},

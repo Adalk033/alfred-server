@@ -11,8 +11,8 @@ static void check(bool ok, const char *message) {
     }
 }
 int main(int argc, char **argv) {
-    if (argc != 2) {
-        std::cerr << "Usage: test_engine_contract <existing.gguf>\n";
+    if (argc < 2 || argc > 3) {
+        std::cerr << "Usage: test_engine_contract <existing.gguf> [cpu|cuda]\n";
         return 2;
     }
 #ifdef _WIN32
@@ -23,7 +23,7 @@ int main(int argc, char **argv) {
     LLMConfig config;
     config.model_path = argv[1];
     config.n_ctx = 2048;
-    config.n_gpu_layers = 99;
+    config.n_gpu_layers = argc == 3 && std::string(argv[2]) == "cpu" ? 0 : 99;
     config.n_batch = 512;
     config.n_ubatch = 256;
     config.max_tokens = 256;

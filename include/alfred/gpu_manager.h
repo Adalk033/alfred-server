@@ -46,7 +46,9 @@ struct ModelFitEstimate {
     std::vector<std::string> reasons;
 };
 
-// Estimacion orientativa: no conoce arquitectura, KV ni distribucion efectiva.
+// Size-only compatibility helper. estimated_memory_bytes is serialized weights
+// only, never total memory or proof of fit. Use plan_model_resources with GGUF
+// metadata for architecture-aware planning. No GPU placement is inferred here.
 ModelFitEstimate estimate_model_fit(const HardwareMemorySnapshot& hardware,
                                     uint64_t model_bytes, int n_ctx);
 

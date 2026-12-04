@@ -23,6 +23,18 @@ int main(int argc, char **argv) {
         std::filesystem::create_directories(root);
         auto config = default_server_config(root);
         check(validate_server_config(config) == config, "default schema");
+        auto automatic = config;
+        automatic["resources"]["load_profile"] = "auto";
+        automatic["resources"]["n_ctx"] = 0;
+        automatic["resources"]["n_gpu_layers"] = -1;
+        auto resolved_auto = server_engine_config(validate_server_config(automatic));
+        check(resolved_auto.n_ctx == 0 && resolved_auto.n_gpu_layers == -1 &&
+                  resolved_auto.load_profile == "auto", "Auto intent was not preserved");
+        automatic["resources"]["fit_margin_bytes"] = 4294967296ULL;
+        check(server_engine_config(validate_server_config(automatic)).fit_margin_bytes == 4294967296ULL,
+              "Resource headroom was narrowed to 32 bits");
+        automatic["resources"]["load_profile"] = "manual";
+        rejected([&] { validate_server_config(automatic); });
         for (const auto &patch : std::vector<json>{{{"host", "0.0.0.0"}},
                                                    {{"port", 0}},
                                                    {{"port", "8080"}},

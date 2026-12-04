@@ -19,6 +19,7 @@ struct InferenceRequest {
     ChatRequest chat;
     LLMConfig sampling;
     std::set<std::string> explicit_sampling;
+    json configuration_trace = json::object();
     bool stream = false;
     bool include_usage = false;
 };

@@ -1,0 +1,91 @@
+// Unit checks do not need weights; optional GGUF exercises real allocation.
+#include "alfred/llm_engine.h"
+#include <cstdlib>
+#include <iostream>
+using namespace alfred;
+namespace alfred::detail {
+std::optional<uint32_t> bounded_fit_context_search(uint32_t minimum, uint32_t maximum,
+    size_t budget, const std::function<bool(uint32_t)>& fits);
+}
+static void require(bool value, const char* message) {
+    if (!value) { std::cerr << message << '\n'; std::exit(1); }
+}
+int main(int argc, char** argv) {
+    {
+        std::vector<uint32_t> tried;
+        auto found = detail::bounded_fit_context_search(4096, 262144, 12, [&](uint32_t context) {
+            tried.push_back(context); return context <= 50000;
+        });
+        require(found == 49920 && tried.size() <= 12, "Bounded search missed the largest aligned feasible context");
+        require(tried.front() == 262144 && tried[1] == 4096, "Search did not bracket native and minimum");
+        for (const auto context : tried) require(context % 256 == 0, "Unaligned context candidate");
+        tried.clear();
+        found = detail::bounded_fit_context_search(4097, 10000, 12, [&](uint32_t context) {
+            tried.push_back(context); return context <= 6000;
+        });
+        require(found == 5888 && tried.size() <= 12, "Search violated non-aligned minimum or maximum");
+        tried.clear();
+        found = detail::bounded_fit_context_search(4096, 262144, 12, [&](uint32_t context) {
+            tried.push_back(context); return true;
+        });
+        require(found == 262144 && tried.size() == 1, "Native fit triggered unnecessary probing");
+        tried.clear();
+        found = detail::bounded_fit_context_search(4096, 262144, 12, [&](uint32_t context) {
+            tried.push_back(context); return false;
+        });
+        require(!found && tried.size() == 2, "No-fit search fabricated a context or retried without a bound");
+        tried.clear();
+        found = detail::bounded_fit_context_search(4096, 2147483647u, 3, [&](uint32_t context) {
+            tried.push_back(context); return context <= 100000;
+        });
+        require(found == 4096 && tried.size() == 3, "Budget exhaustion must preserve the checked feasible candidate");
+        require(!detail::bounded_fit_context_search(4096, 2048, 12, [](uint32_t) { return true; }),
+                "Search crossed its minimum constraint");
+        require(!detail::bounded_fit_context_search(4096, 262144, 0, [](uint32_t) { return true; }),
+                "Zero-budget search evaluated a candidate");
+    }
+    auto capabilities = engine_capabilities();
+    require(capabilities["devices"].is_array() && !capabilities["devices"].empty(), "No actual backend devices");
+    require(capabilities["parallel_slots"] == 1, "Unsupported concurrency advertised");
+    require(capabilities["flash_attention"]["available"].is_null(), "Model-independent Flash Attention claim");
+    LLMConfig config;
+    config.n_gpu_layers = 0;
+    config.n_ctx = 0;
+    auto manual = plan_model_resources(config);
+    require(manual["status"] == "error" && manual["allocated_context_length"].is_null(), "Manual auto context accepted");
+    config.n_ctx = 512;
+    config.cache_type_v = "q8_0";
+    config.flash_attn = 0;
+    auto incompatible = plan_model_resources(config);
+    require(incompatible["status"] == "error" && !incompatible["allocation_verified"].get<bool>(), "Invalid cache accepted");
+    config.cache_type_v = "invented";
+    require(plan_model_resources(config)["status"] == "error", "Unknown cache silently became f16");
+    config.cache_type_v = "f16";
+    config.load_profile = "invented";
+    require(plan_model_resources(config)["status"] == "error", "Unknown profile accepted");
+    config.load_profile = "manual";
+    config.model_path = "missing-resource-planner-fixture.gguf";
+    auto missing = plan_model_resources(config);
+    require(missing["status"] == "error" && missing["allocated_context_length"].is_null(), "Missing model allocation fabricated");
+    if (argc > 1) {
+        config.model_path = argv[1];
+        config.n_ctx = 4096;
+        config.n_batch = 512;
+        config.n_ubatch = 256;
+        config.flash_attn = -1;
+        config.n_gpu_layers = argc > 2 && std::string(argv[2]) == "cuda" ? 99 : 0;
+        auto plan = plan_model_resources(config);
+        std::cout << plan.dump() << '\n';
+        require(plan["status"] == "estimated_fit", "Real model does not fit");
+        require(plan["native_context_length"].get<int>() > 0, "Native context missing");
+        require(plan["allocated_context_length"].is_null(), "Estimate presented as allocation");
+        LLMEngine engine;
+        require(engine.load_model(config), engine.last_error().c_str());
+        auto allocated = engine.resource_plan();
+        require(allocated["allocation_verified"] == true && allocated["allocated_context_length"] == engine.context_length(), "Actual allocation missing");
+        require(allocated["allocated_memory"].is_array(), "Actual buffer breakdown missing");
+        std::cout << allocated.dump() << '\n';
+        engine.unload_model();
+        require(engine.resource_plan()["allocated_context_length"].is_null() && !engine.resource_plan()["allocation_verified"].get<bool>(), "Stale allocation after unload");
+    }
+}

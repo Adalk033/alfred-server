@@ -6,6 +6,7 @@
 // ============================================================================
 #include "alfred/gpu_manager.h"
 #include "alfred/logger.h"
+#include "alfred/llm_engine.h"
 
 #include <sstream>
 #include <array>
@@ -13,6 +14,7 @@
 #include <thread>
 #include <vector>
 #include <algorithm>
+#include <cstring>
 #include <nlohmann/json.hpp>
 
 #ifdef _WIN32
@@ -20,6 +22,10 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <psapi.h>
+#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+#include <intrin.h>
+#endif
 #endif
 
 #ifndef ALFRED_CUDA_ENABLED
@@ -38,6 +44,8 @@ struct CudaRuntimeProbeResult {
     std::string cublas_dll;
     bool cuda_api_available = false;
     int device_count = -1;
+    int compute_major = 0;
+    int compute_minor = 0;
     std::string status;
 };
 
@@ -104,6 +112,14 @@ static CudaRuntimeProbeResult probe_cuda_runtime() {
     int count = 0;
     int err = p_cudaGetDeviceCount(&count);
     r.device_count = count;
+    // Attribute IDs are cudaDevAttrComputeCapabilityMajor/Minor from the CUDA
+    // runtime ABI. Probe the actual device; never infer CC from its name.
+    using cudaDeviceGetAttributeFn = int(*)(int*, int, int);
+    const auto attribute = reinterpret_cast<cudaDeviceGetAttributeFn>(GetProcAddress(cudart, "cudaDeviceGetAttribute"));
+    if (err == 0 && count > 0 && attribute) {
+        if (attribute(&r.compute_major, 75, 0) != 0) r.compute_major = 0;
+        if (attribute(&r.compute_minor, 76, 0) != 0) r.compute_minor = 0;
+    }
     const char* err_str = p_cudaGetErrorString(err);
     r.status = err_str ? err_str : "cudaGetErrorString devolvio nullptr";
 
@@ -113,7 +129,6 @@ static CudaRuntimeProbeResult probe_cuda_runtime() {
 }
 #endif
 
-#if ALFRED_CUDA_ENABLED
 // Ejecutar comando y capturar salida
 static std::string exec_command(const std::string& cmd) {
     std::array<char, 256> buffer;
@@ -129,7 +144,6 @@ static std::string exec_command(const std::string& cmd) {
     }
     return result;
 }
-#endif
 
 GPUManager& GPUManager::instance() {
     static GPUManager mgr;
@@ -160,10 +174,11 @@ void GPUManager::detect_locked() {
     // real y evitar autoajustes con capas GPU que no puede usar.
     log_info("Binario compilado sin soporte CUDA - usando CPU solamente");
     gpu_info_.available = false;
-    return;
-#else
-#ifdef _WIN32
+#endif
+#if ALFRED_CUDA_ENABLED && defined(_WIN32)
     auto cuda_probe = probe_cuda_runtime();
+    gpu_info_.compute_capability_major = cuda_probe.compute_major;
+    gpu_info_.compute_capability_minor = cuda_probe.compute_minor;
     log_info("CUDA runtime cudart: " + std::string(cuda_probe.cudart_loaded ? "OK" : "NO") +
              (cuda_probe.cudart_dll.empty() ? "" : " (" + cuda_probe.cudart_dll + ")"));
     log_info("CUDA runtime cublas: " + std::string(cuda_probe.cublas_loaded ? "OK" : "NO") +
@@ -196,7 +211,7 @@ void GPUManager::detect_locked() {
         std::count(first_line.begin(), first_line.end(), ',') >= 4;
 
     if (output.empty() || !has_expected_csv) {
-#ifdef _WIN32
+#if ALFRED_CUDA_ENABLED && defined(_WIN32)
         // nvidia-smi aporta nombre y VRAM, pero no debe ser la unica fuente
         // de verdad. Si cudart enumero dispositivos, CUDA es utilizable aun
         // cuando nvidia-smi no este en PATH o no devuelva el formato esperado.
@@ -246,10 +261,12 @@ void GPUManager::detect_locked() {
         trim_space(free_str);
         trim_space(used_str);
 
-#ifdef _WIN32
+#if ALFRED_CUDA_ENABLED && defined(_WIN32)
         gpu_info_.available = cuda_probe.cuda_api_available && cuda_probe.device_count > 0 && cuda_probe.cublas_loaded;
-#else
+#elif ALFRED_CUDA_ENABLED
         gpu_info_.available = true;
+#else
+        gpu_info_.available = false;
 #endif
         gpu_info_.device_name = name;
         gpu_info_.driver_version = driver;
@@ -268,7 +285,7 @@ void GPUManager::detect_locked() {
         while (std::getline(stream, line)) {
             if (!line.empty()) ++count;
         }
-#ifdef _WIN32
+#if ALFRED_CUDA_ENABLED && defined(_WIN32)
         gpu_info_.device_count = std::max(count, cuda_probe.device_count);
 #else
         gpu_info_.device_count = count;
@@ -277,7 +294,6 @@ void GPUManager::detect_locked() {
         log_info("GPU detectada: " + gpu_info_.device_name +
                  " (" + std::to_string(gpu_info_.total_vram_mb) + " MB VRAM)");
     }
-#endif
 }
 
 GPUInfo GPUManager::info() const {
@@ -365,6 +381,72 @@ std::string GPUManager::status_json() const {
     j["free_vram_mb"] = snapshot.free_vram_mb;
     j["used_vram_mb"] = snapshot.used_vram_mb;
     j["device_count"] = snapshot.device_count;
+    j["vram_known"] = snapshot.vram_known;
+    j["dedicated_memory_total_bytes"] = snapshot.vram_known
+        ? json(static_cast<uint64_t>(snapshot.total_vram_mb) * 1024ULL * 1024ULL) : json(nullptr);
+    j["dedicated_memory_available_bytes"] = snapshot.vram_known
+        ? json(static_cast<uint64_t>(snapshot.free_vram_mb) * 1024ULL * 1024ULL) : json(nullptr);
+    j["shared_memory_bytes"] = nullptr;
+    j["shared_memory_reason"] = "Not queried; shared host memory is never counted as dedicated VRAM";
+    j["cuda_compute_capability"] = snapshot.compute_capability_major > 0
+        ? json(std::to_string(snapshot.compute_capability_major) + "." + std::to_string(snapshot.compute_capability_minor))
+        : json(nullptr);
+    const auto memory = memory_snapshot();
+    j["ram_total_bytes"] = memory.ram_total_bytes ? json(*memory.ram_total_bytes) : json(nullptr);
+    j["ram_available_bytes"] = memory.ram_available_bytes ? json(*memory.ram_available_bytes) : json(nullptr);
+    j["cpu_logical_threads"] = std::thread::hardware_concurrency();
+    j["cpu_physical_cores"] = nullptr;
+#ifdef _WIN32
+    j["os"] = "windows";
+    DWORD length = 0;
+    GetLogicalProcessorInformationEx(RelationProcessorCore, nullptr, &length);
+    if (length > 0) {
+        std::vector<unsigned char> storage(length);
+        auto* data = reinterpret_cast<PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX>(storage.data());
+        if (GetLogicalProcessorInformationEx(RelationProcessorCore, data, &length)) {
+            size_t cores = 0;
+            for (DWORD offset = 0; offset < length;) {
+                const auto* item = reinterpret_cast<PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX>(storage.data() + offset);
+                if (item->Size == 0 || item->Size > length - offset) break;
+                if (item->Relationship == RelationProcessorCore) ++cores;
+                offset += item->Size;
+            }
+            if (cores) j["cpu_physical_cores"] = cores;
+        }
+    }
+    PROCESS_MEMORY_COUNTERS_EX process{};
+    if (K32GetProcessMemoryInfo(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&process), sizeof(process))) {
+        j["process_working_set_bytes"] = process.WorkingSetSize;
+        j["process_peak_working_set_bytes"] = process.PeakWorkingSetSize;
+        j["process_private_bytes"] = process.PrivateUsage;
+    }
+#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+    int regs[4]{};
+    __cpuid(regs, static_cast<int>(0x80000000u));
+    if (static_cast<unsigned int>(regs[0]) >= 0x80000004u) {
+        char brand[49]{};
+        for (int i = 0; i < 3; ++i) {
+            __cpuid(regs, static_cast<int>(0x80000002u) + i);
+            std::memcpy(brand + i * 16, regs, 16);
+        }
+        j["cpu_name"] = brand;
+    }
+#endif
+#elif defined(__linux__)
+    j["os"] = "linux";
+#elif defined(__APPLE__)
+    j["os"] = "macos";
+#else
+    j["os"] = "unknown";
+#endif
+#if defined(_M_X64) || defined(__x86_64__)
+    j["architecture"] = "x86_64";
+#elif defined(_M_ARM64) || defined(__aarch64__)
+    j["architecture"] = "arm64";
+#else
+    j["architecture"] = "unknown";
+#endif
+    j["engine_capabilities"] = engine_capabilities();
     return j.dump();
 }
 

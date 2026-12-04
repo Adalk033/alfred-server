@@ -157,6 +157,7 @@ json server_hardware() {
     gpu.detect();
     const auto memory = gpu.memory_snapshot();
     return {{"logical_processors", std::thread::hardware_concurrency()},
+            {"engine", engine_capabilities()},
             {"gpu", json::parse(gpu.status_json())},
             {"ram_total_bytes", memory.ram_total_bytes ? json(*memory.ram_total_bytes) : json(nullptr)},
             {"ram_available_bytes",

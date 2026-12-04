@@ -14,6 +14,8 @@ struct RegisteredModel {
     json capabilities = nullptr;
     uint64_t revision = 0;
     std::function<void()> validate;
+    json metadata = json::object();
+    json persistent_defaults = json::object();
 };
 class LocalInferenceService {
   public:
@@ -40,8 +42,10 @@ class LocalInferenceService {
     void unregister_model(const std::string &id);
     json status();
     json token_budget(const json &body);
+    json resource_plan(const std::string &id, std::optional<int> context = {});
     void unload_if_idle(int seconds);
     LLMConfig defaults;
+    bool cpu_only = false;
     int output_limit = 8192;
     int queue_limit = 8;
     int timeout_seconds = 120;

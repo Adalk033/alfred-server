@@ -42,7 +42,8 @@ InferenceRequest parse_inference_request(const json &body, const LLMConfig &defa
     require(body.is_object(), "body", "Expected a JSON object");
     fields(body, {"model", "messages", "temperature", "top_p", "top_k", "min_p", "repeat_penalty",
                   "repeat_last_n", "seed", "max_tokens", "max_completion_tokens", "stream", "stream_options",
-                  "stop", "tools", "tool_choice", "parallel_tool_calls", "n"});
+                  "stop", "tools", "tool_choice", "parallel_tool_calls", "n", "presence_penalty",
+                  "frequency_penalty", "enable_thinking", "reasoning_effort", "chat_template_kwargs"});
     InferenceRequest result;
     require(body.contains("model"), "model", "Model is required");
     result.model = text(body.at("model"), "model", 256);
@@ -83,6 +84,33 @@ InferenceRequest parse_inference_request(const json &body, const LLMConfig &defa
     result.sampling.repeat_last_n =
         static_cast<int>(number("repeat_last_n", defaults.repeat_last_n, -1, 131072, true));
     result.sampling.seed = static_cast<int>(number("seed", defaults.seed, 0, 2147483647, true));
+    result.sampling.presence_penalty = static_cast<float>(number("presence_penalty", defaults.presence_penalty, -2, 2, false));
+    result.sampling.frequency_penalty = static_cast<float>(number("frequency_penalty", defaults.frequency_penalty, -2, 2, false));
+    auto reasoning = [&](const json &settings, const std::string &prefix) {
+        if (settings.contains("enable_thinking") && !settings["enable_thinking"].is_null()) {
+            require(settings["enable_thinking"].is_boolean(), prefix + "enable_thinking");
+            const bool enabled = settings["enable_thinking"].get<bool>();
+            require(!result.chat.enable_thinking || *result.chat.enable_thinking == enabled,
+                    prefix + "enable_thinking", "Conflicting thinking controls");
+            result.chat.enable_thinking = enabled;
+        }
+        if (settings.contains("reasoning_effort") && !settings["reasoning_effort"].is_null()) {
+            const auto &effort = settings["reasoning_effort"];
+            require((effort.is_string() && !effort.get<std::string>().empty() && effort.get<std::string>().size() <= 32) ||
+                        (effort.is_number() && std::isfinite(effort.get<double>()) && effort.get<double>() >= 0 && effort.get<double>() <= 1),
+                    prefix + "reasoning_effort");
+            require(result.chat.reasoning_effort.is_null() || result.chat.reasoning_effort == effort,
+                    prefix + "reasoning_effort", "Conflicting reasoning effort controls");
+            result.chat.reasoning_effort = effort;
+        }
+    };
+    reasoning(body, "");
+    if (body.contains("chat_template_kwargs") && !body["chat_template_kwargs"].is_null()) {
+        const auto &kwargs = body["chat_template_kwargs"];
+        require(kwargs.is_object(), "chat_template_kwargs");
+        fields(kwargs, {"enable_thinking", "reasoning_effort"}, "chat_template_kwargs.");
+        reasoning(kwargs, "chat_template_kwargs.");
+    }
     result.stream = boolean("stream", false);
     result.chat.parallel_tool_calls = boolean("parallel_tool_calls", true);
     if (body.contains("n") && !body["n"].is_null())

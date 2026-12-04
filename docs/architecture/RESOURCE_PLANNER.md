@@ -1,0 +1,44 @@
+# Planificación de recursos
+
+Este documento describe el contrato y las políticas del planificador. Los resultados de cada ejecución se conservan por separado.
+
+El motor conserva llama.cpp `171527522610996f5f0acf12334e185156ca8f44`. Su biblioteca `llama-common` expone `common_fit_params`, `common_fit_measure` y `common_memory_breakdown_rows` en `common/fit.h`; no es necesario ejecutar llama-server ni trasladar sus argumentos a Alfred por analogía.
+
+`plan_model_resources(LLMConfig)` crea un modelo y contexto con `no_alloc`: llama.cpp construye el grafo específico de la arquitectura y desglosa pesos, contexto y cómputo por dispositivo/host. El componente de contexto incluye la memoria recurrente cuando el modelo la utiliza. No se aplica una fórmula universal de bytes KV por token ni se asignan pesos para esta estimación. La simulación sí consume memoria de metadatos y trabajo del planificador.
+
+La medición se repite para la configuración final. Alfred verifica memoria libre por dispositivo y RAM disponible, con la reserva configurada. Esto complementa el ajuste de llama.cpp, que declara asumir RAM ilimitada. La comprobación es conservadora con pesos en mmap y no garantiza una carga si otros procesos consumen memoria entre la estimación y la asignación. No se suman RAM y VRAM como una capacidad intercambiable. El estado `estimated_fit` siempre tiene `allocated_context_length: null` y `allocation_verified: false`.
+
+La carga realiza primero su propio plan con los recursos presentes, una única asignación de pesos y contexto, y ninguna secuencia ilimitada de recuperación. Si no cabe, devuelve error con alternativas explícitas. No reduce un contexto positivo ni cambia una selección GPU a CPU total. Al finalizar una carga real se consultan `llama_n_ctx`, `llama_n_ctx_seq`, `llama_n_batch`, `llama_n_ubatch` y el desglose de buffers del contexto real. Solo entonces el estado pasa a `allocated` y `allocation_verified: true`. Descargar el modelo invalida esos campos. Un plan consultado mientras existe otro modelo en memoria es conservador: esa ocupación continúa incluida en la memoria disponible.
+
+## Perfiles y parámetros
+
+`load_profile` es `manual` por defecto, preservando la configuración existente. `n_ctx: 0` y `n_gpu_layers: -1` son valores auto que requieren un perfil automático. Un contexto positivo y capas GPU no negativas son restricciones del usuario en todos los perfiles. `n_gpu_layers: 0` selecciona CPU explícitamente.
+
+| Perfil | Política cuando los parámetros son auto |
+|---|---|
+| `manual` | No ajusta contexto ni ubicación. Rechaza los valores auto. |
+| `auto` | Ajuste de llama.cpp según memoria actual, contexto nativo y reserva. |
+| `performance` | Exige offload GPU completo y ajusta contexto; falla si el conjunto no cabe. |
+| `long_context` | Intenta contexto nativo con offload parcial si hace falta; si no cabe, busca el mayor contexto viable verificado por debajo del nativo. |
+
+Los perfiles pueden producir el mismo resultado cuando todas las restricciones caben. El resultado cambia con arquitectura, cuantización, caché, batch, microbatch y hardware; no son tablas de tamaños idénticos para todos los modelos. `fit_min_context` (4096 por defecto) es el mínimo para contexto auto y `fit_margin_bytes` (1 GiB por defecto) reserva memoria en cada dispositivo y en el host. El primer intento Long Context solicita contexto nativo mediante el mecanismo oficial `UINT32_MAX` de fit.
+
+Si ese intento falla, o un ajuste Auto/Performance cabe en los dispositivos pero supera RAM, se buscan contextos menores sin asignar pesos. Cada candidato vuelve a resolver capas auto y verifica el grafo frente a RAM, VRAM y reserva. La búsqueda binaria utiliza múltiplos de 256, respeta `fit_min_context` (o el contexto nativo si fuera menor), conserva todos los candidatos y fallos y permite como máximo doce evaluaciones incluyendo el intento inicial. Los contextos positivos nunca entran en esta búsqueda. Tampoco se autoriza CPU total implícita. El resultado es el mayor candidato viable efectivamente verificado bajo el presupuesto; no se promete un óptimo global sobre ubicaciones no exploradas ni sobre memoria cambiante. Cada llamada de fit de llama.cpp puede hacer probes `no_alloc` internos adicionales: el límite de doce aplica candidatos y medidas explícitas de Alfred, no los pasos privados del algoritmo de llama.cpp.
+
+El plan registra contexto nativo, solicitado y estimado; contexto asignado, por slot, utilizado y disponible; configuración enviada al motor; cambios del ajuste y su causa; memoria simulada y buffers asignados. Solo existe un slot de ejecución en esta versión. El número utilizado se basa en el prefijo que el motor realmente decodificó; el último token emitido puede no haberse evaluado aún para producir logits.
+
+La selección efectiva de Flash Attention no tiene getter en la API pública de contexto de esta revisión. Se registra el parámetro enviado y el campo `flash_attention_active` permanece `null`, sin convertir `auto` en una afirmación de activación. La compatibilidad de caché se verifica mediante la construcción del grafo; V cuantizada con Flash Attention explícitamente desactivada se rechaza antes de llamar al motor. La antigua desactivación global basada en `head_dim > 256` se elimina: no representa las capacidades de todos los kernels de esta revisión.
+
+## Concurrencia y observabilidad
+
+Las funciones fit cambian temporalmente el logger global de llama.cpp. Un mutex compartido serializa planificación, carga, limpieza y decode en todas las instancias Alfred del proceso. La consulta de planificación puede esperar a una generación; no implica múltiples contextos simultáneos.
+
+`engine_capabilities()` enumera dispositivos y propiedades reales de ggml, revisión y compilador del runtime, offload, mmap/mlock y tipos de caché aceptados por Alfred. Distingue memoria dedicada, compartida/unificada y de sistema. Disponibilidad de Flash Attention y compatibilidad de formatos requieren un modelo concreto; tensor split existe en el motor pero aún no es configurable por Alfred. No se anuncian estas funciones como verificadas universalmente.
+
+El reporte de hardware conserva aliases existentes y añade sistema/arquitectura, CPU, hilos y núcleos físicos observados, RAM total/disponible, working set/privados/pico del proceso en Windows, VRAM dedicada y compute capability obtenida del runtime CUDA. La memoria compartida no consultada se devuelve como `null`. El pico del proceso es un contador OS de toda su vida; no es un pico por solicitud ni la memoria global de GPU.
+
+## Validación
+
+`test_resource_planner` sin argumentos prueba errores controlados, ausencia de asignaciones inventadas y búsqueda sintética (límite de intentos, alineación, brackets, mayor contexto válido, mínimos y agotamiento de presupuesto) sin pesos. Su variante opt-in `test_resource_planner <modelo.gguf> cuda|cpu` compara plan y asignación real, incluyendo invalidación al descargar. Los resultados y tiempos de los modelos locales deben conservarse en evidencia del plan; una prueba unitaria o compilación satisfactoria no demuestra un perfil de rendimiento.
+
+El helper compatible `estimate_model_fit` acepta únicamente tamaño de archivo y contexto; devuelve `assessment: unknown`, sin fórmula KV, elección de GPU ni suma de RAM/VRAM. Su campo histórico `estimated_memory_bytes` contiene únicamente el tamaño serializado de pesos, etiquetado explícitamente como insuficiente para calcular memoria total. No representa un mínimo de RAM residente cuando se usa mmap. Las solicitudes con identidad de modelo pueden utilizar el nuevo planificador con metadatos.

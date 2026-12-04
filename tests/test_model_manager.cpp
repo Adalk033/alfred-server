@@ -36,6 +36,9 @@ static void fixture(const std::filesystem::path &path, int shard = -1) {
     auto *gguf = gguf_init_empty();
     gguf_set_val_str(gguf, "general.architecture", "llama");
     gguf_set_val_u32(gguf, "llama.context_length", 4096);
+    gguf_set_val_f32(gguf, "general.sampling.temp", 0.4f);
+    gguf_set_val_u32(gguf, "general.sampling.top_k", 0);
+    gguf_set_val_f32(gguf, "general.sampling.top_p", 1.5f); // invalid metadata recommendation
     if (shard >= 0) {
         gguf_set_val_u16(gguf, "split.count", 2);
         gguf_set_val_u16(gguf, "split.no", static_cast<uint16_t>(shard));
@@ -228,6 +231,7 @@ int main(int argc, char **argv) {
         std::string interrupted_id;
         LocalInferenceService inference;
         inference.defaults.n_gpu_layers = 0;
+        inference.cpu_only = true;
         {
             ModelManager manager(store, inference, {imports}, std::move(transport));
             check(!safe_model_path(std::filesystem::path("\\\\127.0.0.1\\never-contacted\\model.gguf"),
@@ -238,6 +242,11 @@ int main(int argc, char **argv) {
             auto imported = manager.import_model(imports / "fixture.gguf", "local/fixture");
             const auto original_hash = sha256_file(imports / "fixture.gguf");
             check(imported["sha256"] == original_hash && !imported.contains("path"), "import metadata");
+            check(imported["defaults"].empty() && imported["explicit_default_keys"].empty(),
+                  "GGUF recommendations mislabeled as manual preferences");
+            check(imported["metadata"]["sampling_recommendations"]["top_k"] == 0 &&
+                      !imported["metadata"]["sampling_recommendations"].contains("top_p"),
+                  "GGUF zero recommendation lost or invalid recommendation accepted");
             check(manager.import_model(imports / "fixture.gguf", "local/fixture")["admin_id"] ==
                       imported["admin_id"],
                   "import not idempotent");
@@ -245,6 +254,10 @@ int main(int argc, char **argv) {
             rejected([&] { manager.remove(imported["admin_id"].get<std::string>(), true); }, 403);
             check(sha256_file(imports / "fixture.gguf") == original_hash, "original modified");
             const auto admin_id = imported["admin_id"].get<std::string>();
+            const auto preferences = manager.settings(admin_id, {{"temperature", 0}, {"seed", 0}});
+            check(preferences["defaults"]["temperature"] == 0 && preferences["defaults"]["seed"] == 0 &&
+                      preferences["explicit_default_keys"].size() == 2,
+                  "Manual zero sampling provenance lost");
             auto resources = manager.settings(admin_id, {{"n_threads_batch", 2}, {"flash_attn", 0},
                 {"cache_type_k", "q8_0"}, {"offload_kqv", false}, {"use_mmap", true}});
             check(resources["resources"]["n_threads_batch"] == 2 && resources["resources"]["cache_type_k"] == "q8_0",
@@ -253,6 +266,9 @@ int main(int argc, char **argv) {
             rejected([&] { manager.settings(admin_id, {{"flash_attn", int64_t{4294967296}}}); });
             rejected([&] { manager.settings(admin_id, {{"cache_type_k", "unknown"}}); });
             rejected([&] { manager.settings(admin_id, {{"offload_kqv", 1}}); });
+            rejected([&] { manager.settings(admin_id, {{"n_gpu_layers", 1}}); });
+            check(!manager.model(admin_id)["resources"].contains("n_gpu_layers"),
+                  "Rejected GPU override changed persistent CPU policy");
             const auto outside = root / "outside.gguf";
             fixture(outside);
             rejected([&] { manager.import_model(outside, "local/outside"); });

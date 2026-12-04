@@ -10,6 +10,9 @@
 #include "llama.h"
 #include "chat.h"
 #include "sampling.h"
+#include "fit.h"
+#include "build-info.h"
+#include "ggml-backend.h"
 
 #include <chrono>
 #include <cstdint>
@@ -18,8 +21,77 @@
 #include <thread>
 #include <filesystem>
 #include <mutex>
+#include <limits>
+#include <stdexcept>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#elif defined(__linux__)
+#include <sys/sysinfo.h>
+#endif
 
 namespace alfred {
+
+namespace detail {
+// Returns the largest checked feasible context, not an unmeasured estimate.
+// The callback may change offload placement for each candidate. The predicate
+// is expected to become feasible as context shrinks; a bounded search never
+// claims that untested placements are globally optimal.
+std::optional<uint32_t> bounded_fit_context_search(uint32_t minimum, uint32_t maximum,
+        size_t budget, const std::function<bool(uint32_t)>& fits) {
+    constexpr uint64_t alignment = 256;
+    uint64_t low = (static_cast<uint64_t>(minimum) + alignment - 1) / alignment;
+    uint64_t high = static_cast<uint64_t>(maximum) / alignment;
+    if (low > high || budget == 0) return {};
+    if (fits(static_cast<uint32_t>(high * alignment))) return static_cast<uint32_t>(high * alignment);
+    if (--budget == 0 || low == high) return {};
+    if (!fits(static_cast<uint32_t>(low * alignment))) return {};
+    --budget;
+    while (high - low > 1 && budget > 0) {
+        const uint64_t mid = low + (high - low) / 2;
+        if (fits(static_cast<uint32_t>(mid * alignment))) low = mid;
+        else high = mid;
+        --budget;
+    }
+    return static_cast<uint32_t>(low * alignment);
+}
+} // namespace detail
+
+namespace {
+// common_fit_* temporarily replaces llama.cpp's global logger. Serialize its
+// use with loading and decoding in all Alfred engine instances.
+std::recursive_mutex planning_mutex;
+void initialize_backend() {
+    static std::once_flag once;
+    std::call_once(once, [] { llama_backend_init(); });
+}
+std::optional<uint64_t> available_system_memory() {
+#ifdef _WIN32
+    MEMORYSTATUSEX state{};
+    state.dwLength = sizeof(state);
+    if (GlobalMemoryStatusEx(&state)) return state.ullAvailPhys;
+#elif defined(__linux__)
+    struct sysinfo state{};
+    if (sysinfo(&state) == 0)
+        return static_cast<uint64_t>(state.freeram) * state.mem_unit;
+#endif
+    return {};
+}
+json memory_rows(const std::vector<common_memory_breakdown_row>& rows) {
+    json result = json::array();
+    for (const auto& row : rows) {
+        const bool device = row.kind == common_memory_breakdown_row::DEVICE;
+        result.push_back({{"kind", device ? "device" : row.kind == common_memory_breakdown_row::HOST ? "host" : "buffer_type"},
+                          {"name", row.name}, {"model_bytes", row.model},
+                          {"context_bytes", row.context}, {"compute_bytes", row.compute},
+                          {"total_bytes", device && row.total > 0 ? json(row.total) : json(nullptr)},
+                          {"free_bytes", device && row.total > 0 ? json(row.free) : json(nullptr)}});
+    }
+    return result;
+}
+} // namespace
 
 static ggml_type parse_cache_type(const std::string& s) {
     if (s == "q8_0") return GGML_TYPE_Q8_0;
@@ -27,13 +99,260 @@ static ggml_type parse_cache_type(const std::string& s) {
     if (s == "q5_0") return GGML_TYPE_Q5_0;
     if (s == "q5_1") return GGML_TYPE_Q5_1;
     if (s == "q4_1") return GGML_TYPE_Q4_1;
-    return GGML_TYPE_F16;
+    if (s == "f16") return GGML_TYPE_F16;
+    throw std::invalid_argument("Unsupported KV cache type: " + s);
 }
 
 static llama_flash_attn_type to_flash_attn(int v) {
     if (v == 0) return LLAMA_FLASH_ATTN_TYPE_DISABLED;
     if (v == 1) return LLAMA_FLASH_ATTN_TYPE_ENABLED;
     return LLAMA_FLASH_ATTN_TYPE_AUTO;
+}
+
+namespace {
+struct PlannedLoad {
+    llama_model_params model = llama_model_default_params();
+    llama_context_params context = llama_context_default_params();
+    std::vector<float> split = std::vector<float>(llama_max_devices(), 0.0f);
+    std::vector<llama_model_tensor_buft_override> overrides =
+        std::vector<llama_model_tensor_buft_override>(llama_max_tensor_buft_overrides());
+    json report;
+};
+PlannedLoad prepare_load_candidate(const LLMConfig& config) {
+    initialize_backend();
+    PlannedLoad plan;
+    auto& m = plan.model;
+    auto& c = plan.context;
+    if (config.load_profile != "manual" && config.load_profile != "auto" &&
+        config.load_profile != "performance" && config.load_profile != "long_context")
+        throw std::invalid_argument("Unknown load_profile");
+    const bool automatic = config.load_profile != "manual";
+    if (config.n_ctx < 0 || config.n_gpu_layers < -1 || config.n_batch < 1 || config.n_ubatch < 0 ||
+        config.fit_min_context < 512 || config.fit_min_context > 131072 ||
+        config.flash_attn < -1 || config.flash_attn > 1)
+        throw std::invalid_argument("Invalid context, batch, GPU layers or fitting limits");
+    if (!automatic && (config.n_ctx == 0 || config.n_gpu_layers < 0))
+        throw std::invalid_argument("Auto context/GPU layers require an automatic load_profile");
+    if (config.n_gpu_layers != 0 && !llama_supports_gpu_offload())
+        throw std::invalid_argument("GPU offload requested but unavailable; select CPU explicitly");
+    if (config.use_mlock && !llama_supports_mlock())
+        throw std::invalid_argument("mlock is unavailable in this runtime");
+    m.n_gpu_layers = config.n_gpu_layers;
+    // Performance permits context fitting but requires full GPU placement when
+    // GPU layers were left auto. Long Context can trade GPU layers for native
+    // context. Positive manual values remain constraints in every profile.
+    if (config.load_profile == "performance" && m.n_gpu_layers == -1) m.n_gpu_layers = -2;
+    m.load_mode = config.use_mmap
+        ? (config.use_mlock ? LLAMA_LOAD_MODE_MMAP_MLOCK : LLAMA_LOAD_MODE_MMAP)
+        : (config.use_mlock ? LLAMA_LOAD_MODE_MLOCK : LLAMA_LOAD_MODE_NONE);
+    c.n_ctx = static_cast<uint32_t>(config.n_ctx);
+    c.n_batch = static_cast<uint32_t>(config.n_batch);
+    c.n_ubatch = static_cast<uint32_t>(config.n_ubatch > 0 ? config.n_ubatch : config.n_batch);
+    c.n_threads = config.n_threads > 0 ? config.n_threads :
+        std::max(1, static_cast<int>(std::thread::hardware_concurrency()) / 2);
+    c.n_threads_batch = config.n_threads_batch > 0 ? config.n_threads_batch : c.n_threads;
+    c.flash_attn_type = to_flash_attn(config.flash_attn);
+    c.offload_kqv = config.offload_kqv;
+    c.type_k = parse_cache_type(config.cache_type_k);
+    c.type_v = parse_cache_type(config.cache_type_v);
+    if (config.flash_attn == 0 && ggml_is_quantized(c.type_v))
+        throw std::invalid_argument("Quantized V cache requires Flash Attention; use auto/on or f16 V cache");
+    const std::vector<std::string> paths{config.model_path};
+    plan.report = {{"schema_version", 1}, {"profile", config.load_profile},
+                   {"method", "llama.cpp common_fit no_alloc graph"},
+                   {"status", "estimating"}, {"allocated_context_length", nullptr},
+                   {"effective_context_per_slot", nullptr}, {"used_context_tokens", nullptr},
+                   {"available_context_tokens", nullptr}, {"parallel_slots", 1},
+                   {"requested_context_length", config.n_ctx},
+                   {"gpu_layers_requested", config.n_gpu_layers},
+                   {"reserve_bytes_per_device", config.fit_margin_bytes},
+                   {"allocation_verified", false}, {"changes", json::array()}};
+    if (automatic) {
+        std::vector<size_t> margins(llama_max_devices(), static_cast<size_t>(config.fit_margin_bytes));
+        const uint32_t minimum = config.load_profile == "long_context" && config.n_ctx == 0
+            ? std::numeric_limits<uint32_t>::max() : static_cast<uint32_t>(config.fit_min_context);
+        const auto fit = common_fit_params(paths, &m, &c, plan.split.data(), plan.overrides.data(),
+                                           margins.data(), minimum, nullptr, GGML_LOG_LEVEL_ERROR);
+        if (fit != COMMON_PARAMS_FIT_STATUS_SUCCESS)
+            throw std::runtime_error("Automatic memory fitting failed; try a smaller context, partial offload or explicit CPU");
+        if (config.n_gpu_layers == -1 && m.n_gpu_layers == 0)
+            throw std::runtime_error("Automatic plan would use CPU only; choose CPU explicitly or reduce context");
+    }
+    uint32_t native = 0, estimated = 0;
+    const auto rows = common_fit_measure(paths, &m, &c, &native, &estimated, GGML_LOG_LEVEL_ERROR);
+    plan.report["native_context_length"] = native;
+    plan.report["estimated_fit_context_length"] = estimated;
+    plan.report["estimated_memory"] = memory_rows(rows);
+    plan.report["flash_attention_active"] = nullptr;
+    plan.report["flash_attention_observability"] = "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn";
+    plan.report["effective"] = {{"n_ctx", estimated}, {"n_gpu_layers", m.n_gpu_layers},
+        {"n_batch", c.n_batch}, {"n_ubatch", c.n_ubatch}, {"n_threads", c.n_threads},
+        {"n_threads_batch", c.n_threads_batch}, {"cache_type_k", config.cache_type_k},
+        {"cache_type_v", config.cache_type_v}, {"flash_attn", config.flash_attn},
+        {"offload_kqv", config.offload_kqv}, {"use_mmap", config.use_mmap}, {"use_mlock", config.use_mlock}};
+    if (config.n_ctx == 0)
+        plan.report["changes"].push_back({{"parameter", "n_ctx"}, {"requested", 0},
+            {"effective", estimated}, {"source", "llama.cpp fit"}, {"reason", "auto context bounded by native metadata and device memory"}});
+    if (m.n_gpu_layers != config.n_gpu_layers)
+        plan.report["changes"].push_back({{"parameter", "n_gpu_layers"}, {"requested", config.n_gpu_layers},
+            {"effective", m.n_gpu_layers}, {"source", "llama.cpp fit"}, {"reason", "profile placement and free device memory"}});
+    uint64_t host = 0;
+    bool fits = true;
+    for (const auto& row : rows) {
+        const uint64_t bytes = static_cast<uint64_t>(row.model) + row.context + row.compute;
+        if (row.kind == common_memory_breakdown_row::DEVICE) {
+            if (row.total <= 0 || row.free < 0 || bytes > static_cast<uint64_t>(row.free) ||
+                config.fit_margin_bytes > static_cast<uint64_t>(row.free) - bytes) fits = false;
+        } else {
+            host += bytes;
+        }
+    }
+    const auto ram = available_system_memory();
+    plan.report["ram_available_bytes"] = ram ? json(*ram) : json(nullptr);
+    plan.report["estimated_host_memory_bytes"] = host;
+    if (ram && (host > *ram || config.fit_margin_bytes > *ram - host)) fits = false;
+    plan.report["host_memory_verified"] = ram.has_value();
+    plan.report["status"] = fits ? "estimated_fit" : "does_not_fit";
+    if (!fits) plan.report["reason"] = "Estimated allocation exceeds current available memory or reserved headroom";
+    c.n_ctx = estimated;
+    return plan;
+}
+
+PlannedLoad prepare_load_plan(const LLMConfig& config) {
+    // Explicit contexts are a single immutable constraint, including when an
+    // automatic profile was selected. Only context=0 enables the search.
+    if (config.n_ctx != 0 || config.load_profile == "manual") return prepare_load_candidate(config);
+    std::optional<PlannedLoad> initial;
+    std::string initial_error;
+    json attempts = json::array();
+    try {
+        initial.emplace(prepare_load_candidate(config));
+        attempts.push_back({{"requested_context_length", 0},
+            {"estimated_context_length", initial->report["estimated_fit_context_length"]},
+            {"status", initial->report["status"]},
+            {"reason", initial->report.value("reason", "")},
+            {"estimated_memory", initial->report["estimated_memory"]},
+            {"estimated_host_memory_bytes", initial->report["estimated_host_memory_bytes"]}});
+        if (initial->report["status"] == "estimated_fit") {
+            initial->report["candidates"] = attempts;
+            initial->report["candidate_limit"] = 12;
+            return std::move(*initial);
+        }
+    } catch (const std::invalid_argument&) {
+        throw; // Bad configuration is not an invitation to retry.
+    } catch (const std::exception& error) {
+        initial_error = error.what();
+        attempts.push_back({{"requested_context_length", 0}, {"status", "error"},
+            {"reason", initial_error}});
+    }
+    uint32_t native = initial ? initial->report["native_context_length"].get<uint32_t>() : 0;
+    if (native == 0) {
+        // A failed fit may not publish the native context. Read metadata only,
+        // with no context graph or weights, before selecting bounded candidates.
+        auto metadata = llama_model_default_params();
+        metadata.no_alloc = true;
+        metadata.load_mode = LLAMA_LOAD_MODE_NONE;
+        metadata.n_gpu_layers = 0;
+        std::unique_ptr<llama_model, decltype(&llama_model_free)> model(
+            llama_model_load_from_file(config.model_path.c_str(), metadata), llama_model_free);
+        if (!model) throw std::runtime_error(initial_error.empty() ? "Cannot read model metadata" : initial_error);
+        native = static_cast<uint32_t>(llama_model_n_ctx_train(model.get()));
+    }
+    if (native == 0) throw std::runtime_error("Model does not publish a positive native context length");
+    const uint32_t upper = initial
+        ? std::min(native, initial->report["estimated_fit_context_length"].get<uint32_t>()) : native;
+    // The failed initial candidate counts toward the twelve-candidate budget.
+    // Exclude it when its exact context was observed; the next aligned value
+    // below it is the largest remaining candidate.
+    const uint32_t remaining_upper = initial && upper > 0 ? upper - 1 : upper;
+    const uint32_t minimum = std::min<uint32_t>(static_cast<uint32_t>(config.fit_min_context), native);
+    std::optional<PlannedLoad> best;
+    detail::bounded_fit_context_search(minimum, remaining_upper, 11, [&](uint32_t context) {
+        auto candidate_config = config;
+        candidate_config.n_ctx = static_cast<int>(context);
+        try {
+            auto candidate = prepare_load_candidate(candidate_config);
+            const bool fits = candidate.report["status"] == "estimated_fit";
+            attempts.push_back({{"requested_context_length", context},
+                {"estimated_context_length", candidate.report["estimated_fit_context_length"]},
+                {"status", candidate.report["status"]},
+                {"reason", candidate.report.value("reason", "")},
+                {"gpu_layers", candidate.model.n_gpu_layers},
+                {"estimated_memory", candidate.report["estimated_memory"]},
+                {"estimated_host_memory_bytes", candidate.report["estimated_host_memory_bytes"]}});
+            if (fits) best.emplace(std::move(candidate));
+            return fits;
+        } catch (const std::exception& error) {
+            attempts.push_back({{"requested_context_length", context}, {"status", "error"},
+                {"reason", error.what()}});
+            return false;
+        }
+    });
+    PlannedLoad result;
+    if (best) result = std::move(*best);
+    else if (initial) result = std::move(*initial);
+    else {
+        result.report = {{"schema_version", 1}, {"profile", config.load_profile},
+            {"method", "llama.cpp common_fit no_alloc graph"}, {"status", "does_not_fit"},
+            {"allocated_context_length", nullptr}, {"allocation_verified", false},
+            {"native_context_length", native}, {"changes", json::array()},
+            {"reason", "No candidate fits the available device/host memory and explicit placement constraints"}};
+    }
+    result.report["requested_context_length"] = 0;
+    result.report["candidates"] = std::move(attempts);
+    result.report["candidate_limit"] = 12;
+    result.report["search_alignment"] = 256;
+    result.report["search_method"] = "bounded_binary_largest_verified_candidate";
+    result.report["search_limit_scope"] = "candidate evaluations; llama.cpp fit may perform additional internal no_alloc probes";
+    if (best) {
+        result.report["changes"].push_back({{"parameter", "n_ctx"}, {"requested", 0},
+            {"effective", result.report["estimated_fit_context_length"]},
+            {"source", "bounded llama.cpp no_alloc search"},
+            {"reason", "native/device-only fit exceeded memory; highest verified candidate under RAM, VRAM and placement constraints"}});
+    }
+    return result;
+}
+} // namespace
+
+json plan_model_resources(const LLMConfig& config) {
+    std::lock_guard<std::recursive_mutex> guard(planning_mutex);
+    try { return prepare_load_plan(config).report; }
+    catch (const std::exception& error) {
+        return {{"schema_version", 1}, {"status", "error"}, {"reason", error.what()},
+                {"allocated_context_length", nullptr}, {"allocation_verified", false},
+                {"requested_context_length", config.n_ctx}, {"profile", config.load_profile}};
+    }
+}
+
+json engine_capabilities() {
+    std::lock_guard<std::recursive_mutex> guard(planning_mutex);
+    initialize_backend();
+    json devices = json::array();
+    for (size_t i = 0; i < ggml_backend_dev_count(); ++i) {
+        auto device = ggml_backend_dev_get(i);
+        ggml_backend_dev_props props{};
+        ggml_backend_dev_get_props(device, &props);
+        const bool dedicated = props.type == GGML_BACKEND_DEVICE_TYPE_GPU;
+        devices.push_back({{"name", props.name ? props.name : ""},
+            {"description", props.description ? props.description : ""},
+            {"backend", ggml_backend_reg_name(ggml_backend_dev_backend_reg(device))},
+            {"device_id", props.device_id ? json(props.device_id) : json(nullptr)},
+            {"memory_kind", dedicated ? "dedicated" : props.type == GGML_BACKEND_DEVICE_TYPE_IGPU ? "unified_or_shared" : "system"},
+            {"total_bytes", props.memory_total ? json(props.memory_total) : json(nullptr)},
+            {"free_bytes", props.memory_total ? json(props.memory_free) : json(nullptr)},
+            {"async", props.caps.async}, {"host_buffer", props.caps.host_buffer},
+            {"mmap", props.caps.mmap_support}});
+    }
+    return {{"runtime", "llama.cpp"}, {"runtime_revision", llama_commit()},
+            {"runtime_build", llama_build_info()}, {"compiler", llama_compiler()},
+            {"gpu_offload", llama_supports_gpu_offload()},
+            {"mmap", llama_supports_mmap()}, {"mlock", llama_supports_mlock()},
+            {"automatic_memory_fit", true}, {"memory_fit_requires_model", true},
+            {"flash_attention", {{"available", nullptr}, {"reason", "requires model and backend graph validation"}}},
+            {"cache_types", {"f16", "q8_0", "q4_0", "q5_0", "q5_1", "q4_1"}},
+            {"cache_type_compatibility", "validated against model graph; quantized V requires Flash Attention"},
+            {"tensor_split", {{"engine_available", true}, {"server_configurable", false}}},
+            {"parallel_slots", 1}, {"devices", devices}, {"system_info", llama_print_system_info()}};
 }
 
 // Lee un metadato GGUF (string) del modelo cargado. Devuelve "" si no existe.
@@ -95,6 +414,7 @@ LLMEngine& LLMEngine::operator=(LLMEngine&& other) noexcept {
 
 void LLMEngine::cleanup() {
     std::lock_guard<std::recursive_mutex> lock(state_mutex_);
+    std::lock_guard<std::recursive_mutex> planning_guard(planning_mutex);
     if (ctx_) {
         llama_free(ctx_);
         ctx_ = nullptr;
@@ -106,6 +426,15 @@ void LLMEngine::cleanup() {
     last_tokens_.clear();
     last_cache_scope_.clear();
     chat_template_.reset();
+    if (resource_plan_.is_object()) {
+        if (resource_plan_.value("status", "") == "allocated") resource_plan_["status"] = "unloaded";
+        resource_plan_["allocation_verified"] = false;
+        resource_plan_["allocated_context_length"] = nullptr;
+        resource_plan_["effective_context_per_slot"] = nullptr;
+        resource_plan_["used_context_tokens"] = nullptr;
+        resource_plan_["available_context_tokens"] = nullptr;
+        resource_plan_.erase("allocated_memory");
+    }
 }
 
 bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* cancel) {
@@ -118,16 +447,12 @@ bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* can
         }
     }
     if (cancel && cancel->load()) return false;
+    std::lock_guard<std::recursive_mutex> planning_guard(planning_mutex);
     cleanup();
     config_ = config;
     last_error_.clear();
-
-    static std::once_flag llama_backend_once;
-    std::call_once(llama_backend_once, []() {
-        log_info("Inicializando backend llama.cpp/ggml...");
-        llama_backend_init();
-        log_info("Backend llama.cpp inicializado correctamente");
-    });
+    resource_plan_ = nullptr;
+    initialize_backend();
 
     const bool gpu_offload_supported = llama_supports_gpu_offload();
 
@@ -137,8 +462,9 @@ bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* can
     log_info("  Context: " + std::to_string(config.n_ctx));
     log_info("  Batch: " + std::to_string(config.n_batch));
 
-    if (config.n_gpu_layers > 0 && !gpu_offload_supported) {
-        log_warn("GPU offload solicitado pero backend reporta soporte GPU OFF. Se puede usar CPU fallback.");
+    if (config.n_gpu_layers != 0 && !gpu_offload_supported) {
+        last_error_ = "GPU offload requested but unavailable; select CPU explicitly";
+        return false;
     }
 
     // Verificar que el archivo existe y es accesible
@@ -153,14 +479,26 @@ bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* can
         log_info("  Archivo: " + std::to_string(fsize / (1024*1024)) + " MB");
     }
 
-    // Parametros del modelo
-    auto model_params = llama_model_default_params();
-    model_params.n_gpu_layers = gpu_offload_supported ? config.n_gpu_layers : 0;
-    if (config.use_mmap) {
-        model_params.load_mode = config.use_mlock ? LLAMA_LOAD_MODE_MMAP_MLOCK : LLAMA_LOAD_MODE_MMAP;
-    } else {
-        model_params.load_mode = config.use_mlock ? LLAMA_LOAD_MODE_MLOCK : LLAMA_LOAD_MODE_NONE;
+    const auto planning_start = std::chrono::steady_clock::now();
+    std::optional<PlannedLoad> planned;
+    try {
+        planned.emplace(prepare_load_plan(config));
+        resource_plan_ = planned->report;
+        resource_plan_["planning_time_ms"] = std::chrono::duration<double, std::milli>(
+            std::chrono::steady_clock::now() - planning_start).count();
+        if (resource_plan_["status"] != "estimated_fit") {
+            last_error_ = resource_plan_.value("reason", "Resource plan does not fit");
+            return false;
+        }
+    } catch (const std::exception& error) {
+        last_error_ = std::string("Resource planning failed: ") + error.what();
+        resource_plan_ = {{"status", "error"}, {"reason", last_error_},
+            {"allocation_verified", false}, {"allocated_context_length", nullptr}};
+        return false;
     }
+    auto model_params = planned->model;
+    config_.n_ctx = static_cast<int>(planned->context.n_ctx);
+    config_.n_gpu_layers = model_params.n_gpu_layers;
     if (cancel) {
         model_params.progress_callback = [](float, void* data) {
             return !static_cast<const std::atomic<bool>*>(data)->load();
@@ -172,6 +510,7 @@ bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* can
 
     model_ = llama_model_load_from_file(config.model_path.c_str(), model_params);
     if (!model_) {
+        resource_plan_["status"] = "load_failed";
         if (cancel && cancel->load()) { last_error_ = "Carga cancelada"; return false; }
         last_error_ = "llama.cpp no pudo cargar el modelo. Puede ser un archivo GGUF invalido, "
                        "corrupto, o memoria insuficiente (GPU layers: " +
@@ -187,55 +526,22 @@ bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* can
     }
     const int model_layers = llama_model_n_layer(model_);
     int effective_gpu_layers = 0;
-    if (gpu_offload_supported && config.n_gpu_layers != 0) {
-        if (config.n_gpu_layers < 0) {
+    if (gpu_offload_supported && config_.n_gpu_layers != 0) {
+        if (config_.n_gpu_layers < 0) {
             effective_gpu_layers = model_layers;
         } else {
-            effective_gpu_layers = std::min(config.n_gpu_layers, model_layers);
+            effective_gpu_layers = std::min(config_.n_gpu_layers, model_layers);
         }
     }
     log_info("  Model layers total: " + std::to_string(model_layers));
     log_info("  Effective GPU layers (estimado): " + std::to_string(effective_gpu_layers));
 
-    // Parametros del contexto
-    auto ctx_params = llama_context_default_params();
-    ctx_params.n_ctx           = static_cast<uint32_t>(config.n_ctx);
-    ctx_params.n_batch         = static_cast<uint32_t>(config.n_batch);
-    ctx_params.n_ubatch        = config.n_ubatch > 0
-        ? static_cast<uint32_t>(config.n_ubatch)
-        : static_cast<uint32_t>(config.n_batch);
-
-    // FlashAttention en CUDA solo soporta head_dim hasta 256. Modelos con
-    // head_dim mayor (p.ej. Gemma 4 E4B usa 512) abortan dentro de
-    // llama_init_from_model si pedimos auto/on. Detectamos head_dim leyendo
-    // el metadato GGUF '<arch>.attention.key_length' y, si supera 256,
-    // forzamos OFF aunque el usuario haya pedido otra cosa.
-    int requested_fa = config.flash_attn;
-    int head_dim_k = detect_head_dim_k();
-    if (head_dim_k > 0) {
-        log_info("  Model head_dim (K): " + std::to_string(head_dim_k));
-    }
-    if (head_dim_k > 256 && requested_fa != 0) {
-        log_warn("FlashAttention deshabilitado: head_dim=" + std::to_string(head_dim_k) +
-                 " supera lo soportado por el kernel CUDA (256).");
-        requested_fa = 0;
-    }
-    ctx_params.flash_attn_type = to_flash_attn(requested_fa);
-    ctx_params.offload_kqv     = config.offload_kqv;
-    ctx_params.type_k          = parse_cache_type(config.cache_type_k);
-    ctx_params.type_v          = parse_cache_type(config.cache_type_v);
-
-    // Threads: si es 0, usar cores fisicos (logicos / 2, minimo 4)
-    int threads = config.n_threads;
-    if (threads <= 0) {
-        int hw = static_cast<int>(std::thread::hardware_concurrency());
-        threads = std::max(4, hw / 2);
-    }
-    int threads_batch = config.n_threads_batch > 0
-        ? config.n_threads_batch
-        : threads;
-    ctx_params.n_threads       = static_cast<int32_t>(threads);
-    ctx_params.n_threads_batch = static_cast<int32_t>(threads_batch);
+    // The exact context graph was validated with no_alloc by the planner.
+    // Flash Attention compatibility comes from llama.cpp, not a fixed head-dim
+    // guess; explicit choices are never silently changed by Alfred.
+    auto ctx_params = planned->context;
+    const int threads = ctx_params.n_threads;
+    const int threads_batch = ctx_params.n_threads_batch;
     log_info("  Threads CPU: " + std::to_string(threads));
     log_info("  flash_attn: " + std::string(llama_flash_attn_type_name(ctx_params.flash_attn_type)));
     log_info("  offload_kqv: " + std::string(config.offload_kqv ? "true" : "false"));
@@ -245,6 +551,7 @@ bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* can
 
     ctx_ = llama_init_from_model(model_, ctx_params);
     if (!ctx_) {
+        resource_plan_["status"] = "context_allocation_failed";
         last_error_ = "Error creando contexto LLM (n_ctx=" + std::to_string(config.n_ctx) +
                        "). Puede que el modelo no soporte este tamano de contexto o no haya "
                        "suficiente memoria";
@@ -264,6 +571,18 @@ bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* can
 
     auto end = std::chrono::steady_clock::now();
     double ms = std::chrono::duration<double, std::milli>(end - start).count();
+
+    resource_plan_["status"] = "allocated";
+    resource_plan_["allocation_verified"] = true;
+    resource_plan_["allocated_context_length"] = llama_n_ctx(ctx_);
+    resource_plan_["effective_context_per_slot"] = llama_n_ctx_seq(ctx_);
+    resource_plan_["used_context_tokens"] = 0;
+    resource_plan_["available_context_tokens"] = llama_n_ctx_seq(ctx_);
+    resource_plan_["allocated_memory"] = memory_rows(common_memory_breakdown_rows(ctx_));
+    resource_plan_["effective"]["n_ctx"] = llama_n_ctx(ctx_);
+    resource_plan_["effective"]["n_batch"] = llama_n_batch(ctx_);
+    resource_plan_["effective"]["n_ubatch"] = llama_n_ubatch(ctx_);
+    resource_plan_["model_load_time_ms"] = ms;
 
     model_name_ = std::filesystem::path(config.model_path).filename().string();
 
@@ -341,17 +660,18 @@ llama_sampler* LLMEngine::create_sampler() {
     llama_sampler* smpl = llama_sampler_chain_init(sparams);
 
     // 1. Repeat penalty (si esta habilitado)
-    if (config_.repeat_penalty != 1.0f && config_.repeat_last_n != 0) {
+    const bool output_penalties = config_.presence_penalty != 0.0f || config_.frequency_penalty != 0.0f;
+    if ((config_.repeat_penalty != 1.0f && config_.repeat_last_n != 0) || output_penalties) {
         const auto* vocab = llama_model_get_vocab(model_);
-        const int32_t penalty_last_n = config_.repeat_last_n == -1
+        const int32_t penalty_last_n = config_.repeat_last_n == -1 || (config_.repeat_last_n == 0 && output_penalties)
             ? static_cast<int32_t>(llama_n_ctx(ctx_))
             : config_.repeat_last_n;
         llama_sampler_chain_add(smpl, llama_sampler_init_penalties(
             llama_vocab_n_tokens(vocab),
             penalty_last_n,
-            config_.repeat_penalty,
-            0.0f,   // freq penalty
-            0.0f)); // presence penalty
+            config_.repeat_last_n == 0 ? 1.0f : config_.repeat_penalty,
+            config_.frequency_penalty,
+            config_.presence_penalty));
     }
 
     // 2. Top-K (0 = desactivado)
@@ -413,6 +733,7 @@ LLMResult LLMEngine::generate_streaming(const std::string& prompt, TokenCallback
 LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedCallback& callback,
                                      const std::atomic<bool>* cancel, bool enforce_output_reserve,
                                      const std::function<bool()>& consumer_alive, common_chat_session* chat) {
+    std::lock_guard<std::recursive_mutex> planning_guard(planning_mutex);
     LLMResult result;
     if (!is_loaded()) {
         result.success = false;
@@ -582,8 +903,12 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
         sampling.min_p = config_.min_p;
         sampling.min_keep = 1;
         sampling.temp = config_.temperature;
-        sampling.penalty_repeat = config_.repeat_penalty;
-        sampling.penalty_last_n = config_.repeat_last_n == -1 ? static_cast<int>(llama_n_ctx(ctx_)) : config_.repeat_last_n;
+        sampling.penalty_repeat = config_.repeat_last_n == 0 ? 1.0f : config_.repeat_penalty;
+        sampling.penalty_present = config_.presence_penalty;
+        sampling.penalty_freq = config_.frequency_penalty;
+        sampling.penalty_last_n = config_.repeat_last_n == -1 ||
+            (config_.repeat_last_n == 0 && (config_.presence_penalty != 0.0f || config_.frequency_penalty != 0.0f))
+            ? static_cast<int>(llama_n_ctx(ctx_)) : config_.repeat_last_n;
         sampling.samplers = {COMMON_SAMPLER_TYPE_PENALTIES, COMMON_SAMPLER_TYPE_TOP_K,
                              COMMON_SAMPLER_TYPE_TOP_P, COMMON_SAMPLER_TYPE_MIN_P,
                              COMMON_SAMPLER_TYPE_TEMPERATURE};
@@ -674,6 +999,12 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
     if (result.decode_time_ms > 0 && n_generated > 0)
         result.decode_tokens_per_second = n_generated * 1000.0 / result.decode_time_ms;
     result.generation_time_ms = std::chrono::duration<double, std::milli>(end - start).count();
+    if (resource_plan_.is_object()) {
+        const auto used = result.success ? static_cast<uint32_t>(last_tokens_.size()) : 0u;
+        resource_plan_["used_context_tokens"] = used;
+        resource_plan_["available_context_tokens"] = llama_n_ctx_seq(ctx_) > used ? llama_n_ctx_seq(ctx_) - used : 0;
+        result.resource_metrics = resource_plan_;
+    }
 
     if (result.tokens_generated > 0 && result.success) {
         double tokens_per_sec = result.decode_tokens_per_second;
@@ -720,15 +1051,22 @@ std::optional<LLMRuntimeInfo> LLMEngine::try_runtime_info() const {
     info.n_ctx = static_cast<int>(llama_n_ctx(ctx_));
     info.n_batch = static_cast<int>(llama_n_batch(ctx_));
     info.n_ubatch = static_cast<int>(llama_n_ubatch(ctx_));
-    info.gpu_layers_requested = config_.n_gpu_layers;
+    info.gpu_layers_requested = resource_plan_.is_object()
+        ? resource_plan_.value("gpu_layers_requested", config_.n_gpu_layers) : config_.n_gpu_layers;
     info.gpu_layers_estimated = estimated;
     info.mode = estimated > 0 ? "gpu_requested" : "cpu";
+    info.resource_plan = resource_plan_;
     if (config_.configured_gpu_layers > 0 && !gpu_supported) {
         info.fallback_reason = "gpu_unavailable";
     } else if (config_.configured_gpu_layers > 0 && config_.n_gpu_layers != config_.configured_gpu_layers) {
         info.fallback_reason = estimated > 0 ? "reduced_gpu_layers" : "cpu_after_gpu_selection";
     }
     return info;
+}
+
+json LLMEngine::resource_plan() const {
+    std::lock_guard<std::recursive_mutex> lock(state_mutex_);
+    return resource_plan_;
 }
 
 int LLMEngine::count_tokens(const std::string& text) const {
@@ -768,6 +1106,8 @@ void LLMEngine::apply_sampling_config(const LLMConfig& config) {
     config_.top_k = config.top_k;
     config_.min_p = config.min_p;
     config_.repeat_penalty = config.repeat_penalty;
+    config_.presence_penalty = config.presence_penalty;
+    config_.frequency_penalty = config.frequency_penalty;
     config_.repeat_last_n = config.repeat_last_n;
     config_.max_tokens = config.max_tokens;
     config_.seed = config.seed;
