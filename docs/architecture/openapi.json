@@ -1071,7 +1071,7 @@
             "description": "Resolved load configuration before planner/runtime normalization; preserves zero/false/sentinels."
           },
           "recommended": {
-            "description": "GGUF/family recommendation for sampling; runtime-policy candidate for automatic load controls. Null when unavailable; not a benchmark-certified optimum."
+              "description": "GGUF/family recommendation for sampling; public-settings-compatible runtime-policy candidate for automatic load controls. Null when unavailable or a native result cannot be copied to public settings (GPU -2 or auto context above 131072); planned/effective remain exact and reason explains the public automatic configuration. Not a benchmark-certified optimum."
           },
           "recommendation_source": {
             "type": "string"

@@ -261,6 +261,16 @@ json describe_load_configuration(const LLMConfig &config, const json &plan,
                 ? value : json(nullptr));
         const bool getter = key == "n_ctx" || key == "n_batch" || key == "n_ubatch" ||
             key == "n_threads" || key == "n_threads_batch" || key == "parallel_slots";
+        // llama.cpp uses -2 for full placement under the Performance policy.
+        // Preserve that native input in the plan, but do not offer a value that
+        // Alfred's public settings schema cannot accept as a recommendation.
+        const bool native_gpu_sentinel = key == "n_gpu_layers" &&
+            candidate.is_number_integer() && candidate.get<int64_t>() < -1;
+        const bool context_exceeds_explicit_range = key == "n_ctx" &&
+            candidate.is_number_integer() && candidate.get<int64_t>() > 131072;
+        const auto recommendation = measured_fit && automatic && key != "flash_attn" &&
+            !native_gpu_sentinel && !context_exceeds_explicit_range
+            ? candidate : json(nullptr);
         auto effective_value = allocated ? candidate : json(nullptr);
         std::string verification = allocated ? (getter ? "runtime_getter" : "runtime_input_only") :
             measured_fit ? "no_alloc_graph_only" : "unverified";
@@ -275,13 +285,19 @@ json describe_load_configuration(const LLMConfig &config, const json &plan,
             reason = "Requested memory locking mode; successful load does not verify OS page-lock residency";
         } else if (key == "n_gpu_layers") {
             reason += "; placement input is not an exact count of resident GPU layers";
+            if (native_gpu_sentinel)
+                reason += "; native placement sentinel is not accepted by Alfred settings; select load_profile=" +
+                    config.load_profile + " and n_gpu_layers=-1 to reproduce this policy";
+        } else if (context_exceeds_explicit_range) {
+            reason += "; automatic allocation exceeds the explicit settings range; keep n_ctx=0 and load_profile=" +
+                config.load_profile + " to reproduce this policy";
         }
         const bool reload = key == "n_gpu_layers" || key == "use_mmap" || key == "use_mlock" ||
             key == "load_profile" || key == "fit_margin_bytes" || key == "fit_min_context";
         const bool recreate = !reload && key != "load_profile" && key != "fit_margin_bytes" && key != "fit_min_context";
         trace[key] = {{"requested", stored ? preferences[key] : json(nullptr)},
             {"requested_scope", "model_resource_preference"}, {"configured", value},
-            {"recommended", automatic && key != "flash_attn" ? candidate : json(nullptr)},
+            {"recommended", recommendation},
             {"recommendation_source", automatic ? "runtime_policy_not_benchmark" : "unavailable"},
             {"planned", candidate}, {"effective", effective_value},
             {"source", key == "parallel_slots" ? "runtime_constraint" : stored ? "model_preferences" : "server_defaults"},

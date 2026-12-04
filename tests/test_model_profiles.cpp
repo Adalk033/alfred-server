@@ -56,11 +56,52 @@ int main(int argc, char **argv) {
                       trace["parallel_slots"]["administrative_constraint"]["maximum"] == 1,
                   "Load control lifecycle or slot restriction missing");
             const auto rejected_trace = describe_load_configuration(config,
-                {{"status", "does_not_fit"}, {"reason", "headroom"}}, preferences);
+                {{"status", "does_not_fit"}, {"reason", "headroom"},
+                 {"effective", {{"n_ctx", 8192}}}}, preferences);
             check(rejected_trace["n_ctx"]["effective"].is_null() &&
                       rejected_trace["n_ctx"]["rejection_reason"] == "headroom" &&
-                      rejected_trace["n_ctx"]["runtime_supported"].is_null(),
+                      rejected_trace["n_ctx"]["runtime_supported"].is_null() &&
+                      rejected_trace["n_ctx"]["planned"] == 8192 &&
+                      rejected_trace["n_ctx"]["recommended"].is_null(),
                   "Rejected plan advertised a supported allocation");
+            auto performance = config;
+            performance.load_profile = "performance";
+            performance.n_gpu_layers = -1;
+            auto performance_plan = allocated;
+            performance_plan["effective"]["n_gpu_layers"] = -2;
+            trace = describe_load_configuration(performance, performance_plan, {{"n_gpu_layers", -1}});
+            check(trace["n_gpu_layers"]["requested"] == -1 &&
+                      trace["n_gpu_layers"]["configured"] == -1 &&
+                      trace["n_gpu_layers"]["planned"] == -2 &&
+                      trace["n_gpu_layers"]["effective"] == -2 &&
+                      trace["n_gpu_layers"]["verification"] == "runtime_input_only" &&
+                      trace["n_gpu_layers"]["recommended"].is_null() &&
+                      trace["n_gpu_layers"]["reason"].get<std::string>().find(
+                          "load_profile=performance and n_gpu_layers=-1") != std::string::npos,
+                  "Native full-offload sentinel was offered as a public settings recommendation");
+            performance_plan["allocation_verified"] = false;
+            performance_plan["status"] = "estimated_fit";
+            trace = describe_load_configuration(performance, performance_plan);
+            check(trace["n_gpu_layers"]["planned"] == -2 &&
+                      trace["n_gpu_layers"]["effective"].is_null() &&
+                      trace["n_gpu_layers"]["recommended"].is_null(),
+                  "Estimated native full-offload sentinel was offered as a public recommendation");
+            performance_plan["allocation_verified"] = true;
+            performance_plan["status"] = "allocated";
+            performance_plan["effective"]["n_gpu_layers"] = 25;
+            trace = describe_load_configuration(performance, performance_plan);
+            check(trace["n_gpu_layers"]["recommended"] == 25,
+                  "Valid public GPU layer recommendation was discarded");
+            auto long_context = performance;
+            long_context.load_profile = "long_context";
+            auto long_plan = performance_plan;
+            long_plan["effective"]["n_ctx"] = 262144;
+            trace = describe_load_configuration(long_context, long_plan);
+            check(trace["n_ctx"]["configured"] == 0 && trace["n_ctx"]["planned"] == 262144 &&
+                      trace["n_ctx"]["effective"] == 262144 && trace["n_ctx"]["recommended"].is_null() &&
+                      trace["n_ctx"]["reason"].get<std::string>().find(
+                          "keep n_ctx=0 and load_profile=long_context") != std::string::npos,
+                  "Automatic native context was offered outside the explicit settings range");
         }
         for (const auto &[filename, metadata] : std::vector<std::pair<std::string, json>>{
                 {"thinkingmachines-Inkling-2-Small.jinja", inkling}, {"Qwen3.5-4B.jinja", qwen}}) {
