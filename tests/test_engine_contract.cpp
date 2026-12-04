@@ -171,6 +171,28 @@ int main(int argc, char **argv) {
         reasoning_changed.reasoning_effort = caps["reasoning_effort_levels"].back();
         run_chat("reasoning_effort_changed", reasoning_changed);
     }
+    // A render failure without invalidation preserves the retained context.
+    // The same error after an authorization-scope change must expose an empty
+    // retained state, rather than the previous request's usage snapshot.
+    auto invalid_render = bounded;
+    invalid_render.tool_choice = {{"type", "unsupported_engine_fixture"}};
+    const auto retained_before_error = engine.resource_plan();
+    auto render_error = engine.generate_chat(invalid_render);
+    check(!render_error.inference.success && render_error.inference.error_code == "chat_template_error" &&
+              retained_before_error["used_context_tokens"].get<int>() > 0 &&
+              engine.resource_plan()["used_context_tokens"] == retained_before_error["used_context_tokens"] &&
+              engine.resource_plan()["available_context_tokens"] == retained_before_error["available_context_tokens"],
+          "render rejection changed retained context without clearing it");
+    invalid_render.cache_scope = "render-error-new-scope";
+    auto scoped_render_error = engine.generate_chat(invalid_render);
+    check(!scoped_render_error.inference.success &&
+              scoped_render_error.inference.error_code == "chat_template_error" &&
+              engine.resource_plan()["used_context_tokens"] == 0 &&
+              engine.resource_plan()["available_context_tokens"] == config.n_ctx &&
+              scoped_render_error.inference.resource_metrics["used_context_tokens"] == 0,
+          "scope clear followed by render error retained an old context snapshot");
+    run_chat("after_scoped_render_error", bounded);
+
     std::atomic<bool> cancel_during{false};
     auto cancel_request = bounded;
     cancel_request.sampling->max_tokens = 32;
@@ -190,6 +212,9 @@ int main(int argc, char **argv) {
     }, &cancel_during);
     check(!raw_cancel.success && raw_cancel.termination.end == GenerationEnd::cancelled,
           "cancellation after a generated token ignored");
+    check(engine.resource_plan()["used_context_tokens"] == 0 &&
+              engine.resource_plan()["available_context_tokens"] == config.n_ctx,
+          "cancelled decode retained an old context snapshot after clearing memory");
     cache_evidence("cancel_after_token", raw_cancel);
     run_chat("after_active_cancel", bounded);
 
@@ -213,6 +238,11 @@ int main(int argc, char **argv) {
               prefill_cancelled.inference.tokens_prompt_evaluation_work == config.n_batch &&
               prefill_cancelled.inference.tokens_prompt > config.n_batch,
           "cancelled prefill reported full prompt as evaluated");
+    check(engine.resource_plan()["used_context_tokens"] == 0 &&
+              engine.resource_plan()["available_context_tokens"] == config.n_ctx &&
+              prefill_cancelled.inference.resource_metrics["used_context_tokens"] == 0 &&
+              prefill_cancelled.inference.resource_metrics["available_context_tokens"] == config.n_ctx,
+          "cancelled prefill retained an old context snapshot after clearing memory");
     cache_evidence("cancel_during_prefill_after_batch", prefill_cancelled.inference);
     run_chat("after_prefill_cancel", bounded);
 

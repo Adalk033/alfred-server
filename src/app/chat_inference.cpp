@@ -201,8 +201,7 @@ ChatResult LLMEngine::generate_chat(const ChatRequest& request, const TokenCallb
     if (request.sampling) apply_sampling_config(*request.sampling);
     const bool cache_scope_changed = request.cache_scope != last_cache_scope_;
     if (cache_scope_changed) {
-        last_tokens_.clear();
-        llama_memory_clear(llama_get_memory(ctx_), true);
+        clear_context_memory();
         last_cache_scope_ = request.cache_scope;
     }
     result.inference.prefix_cache_scope_changed = cache_scope_changed;
@@ -214,6 +213,7 @@ ChatResult LLMEngine::generate_chat(const ChatRequest& request, const TokenCallb
         result.inference.success = false;
         result.inference.error_code = code;
         result.inference.termination.prompt_format = mode;
+        result.inference.resource_metrics = resource_plan_;
         return result;
     };
     if (!request.tools.empty() && (!state.templates || !state.capabilities.value("tool_calls", false))) {
@@ -238,7 +238,10 @@ ChatResult LLMEngine::generate_chat(const ChatRequest& request, const TokenCallb
         if (!fits() && pairs != 0 && request.truncate_history) {
             size_t lo = 1, hi = pairs;
             while (lo < hi) {
-                if (stopped()) return result;
+                if (stopped()) {
+                    result.inference.resource_metrics = resource_plan_;
+                    return result;
+                }
                 const size_t mid = lo + (hi - lo) / 2;
                 render(mid);
                 if (fits()) hi = mid;

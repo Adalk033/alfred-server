@@ -412,6 +412,15 @@ LLMEngine& LLMEngine::operator=(LLMEngine&& other) noexcept {
     return *this;
 }
 
+void LLMEngine::clear_context_memory() {
+    if (ctx_) llama_memory_clear(llama_get_memory(ctx_), true);
+    last_tokens_.clear();
+    if (ctx_ && resource_plan_.is_object()) {
+        resource_plan_["used_context_tokens"] = 0;
+        resource_plan_["available_context_tokens"] = llama_n_ctx_seq(ctx_);
+    }
+}
+
 void LLMEngine::cleanup() {
     std::lock_guard<std::recursive_mutex> lock(state_mutex_);
     std::lock_guard<std::recursive_mutex> planning_guard(planning_mutex);
@@ -909,9 +918,9 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
                 result.termination.end = GenerationEnd::prefill_error;
                 result.error = "Error decodificando prompt";
             }
-            llama_memory_clear(llama_get_memory(ctx_), true);
-            last_tokens_.clear();
+            clear_context_memory();
             finish_prefill();
+            result.resource_metrics = resource_plan_;
             return result;
         }
     }
@@ -947,9 +956,10 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
         sampler.reset(create_sampler());
     }
     if (!grammar_sampler && !sampler) {
-        last_tokens_.clear();
+        clear_context_memory();
         result.success = false;
         result.error = "No se pudo inicializar el sampler";
+        result.resource_metrics = resource_plan_;
         return result;
     }
 
@@ -1011,15 +1021,13 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
     }
 
     stop_requested();
-    if (!result.success) llama_memory_clear(llama_get_memory(ctx_), true);
-
     // Preserve the exact decoded prefix, including generated tokens in the KV state.
     // Recurrent models cannot roll back to the old prompt after each continuation.
     // A changed template or content still goes through seq_rm and its clean fallback.
     if (result.success) {
         last_tokens_ = std::move(tokens);
     } else {
-        last_tokens_.clear();
+        clear_context_memory();
     }
 
     auto end = std::chrono::steady_clock::now();

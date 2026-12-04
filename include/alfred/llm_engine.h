@@ -301,6 +301,9 @@ private:
     // Detecta head_dim de la K-cache leyendo metadatos GGUF. 0 si no se sabe.
     int detect_head_dim_k() const;
 
+    // Call while holding state_mutex_: clearing retained state also invalidates
+    // its usage snapshot, including early failure paths before decode finishes.
+    void clear_context_memory();
     void cleanup();
 };
 

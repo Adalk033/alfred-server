@@ -11,7 +11,7 @@ Los tiempos usan `std::chrono::steady_clock`. La contabilidad administrativa de 
 | `resource_plan.planning_time_ms` | Planificación previa mediante grafo sin asignación de pesos. |
 | `resource_plan.model_load_time_ms` | Carga efectiva de pesos y contexto posterior a la planificación. |
 | `tokenize_ms` | Render del template y tokenización de la generación; el conteo previo de presupuesto pertenece a preparación. |
-| `prompt_ms` | Desde el inicio del prefill hasta completar su procesamiento, incluyendo invalidación y un eventual reintento acotado. |
+| `prompt_ms` | Desde el inicio del prefill hasta completar su procesamiento, incluyendo invalidación dentro del prefill y un eventual reintento acotado. Excluye el clear previo por cambio de ámbito y la comparación de prefijos; estos sí quedan dentro de `generation_ms`. |
 | `predicted_ms` | Después del prefill hasta salir del bucle de generación: sampler, decode posterior, parser incremental y callbacks. |
 | `first_token_ms` | Inicio del procesamiento del motor hasta el primer token generado; excluye la tokenización previa y puede incluir razonamiento/control. |
 | `first_visible_ms` | Inicio de `generate_chat` hasta el primer callback de contenido con un carácter distinto de espacio ASCII, tabulación o salto de línea. Incluye render y tokenización. Es `null` si no hay contenido visible. |
@@ -28,6 +28,8 @@ En un prefill completo, `prompt_n = prompt_tokens - cached_prompt_tokens`; `prom
 `predicted_n` coincide con `usage.completion_tokens`; `predicted_per_second = predicted_n * 1000 / predicted_ms`. Un intervalo no disponible o no positivo no produce una tasa inventada. En un fallo con reintento, el contador de prompt describe los tokens finalmente evaluados; el intervalo puede incluir trabajo fallido adicional, por lo que no es un microbenchmark puro del prefill.
 
 El total generado incluye razonamiento, contenido y tokens de control no terminales. `reasoning_tokens` y `visible_tokens` permanecen `null`: volver a tokenizar el texto separado no demuestra cuáles fueron los tokens originalmente generados. `reasoning_content` se separa usando el parser del template, sin afirmar un presupuesto fijo por nivel de esfuerzo.
+
+Trabajo evaluado y estado retenido son medidas distintas. Una cancelación puede confirmar 512 tokens procesados y después limpiar todo el estado: el plan debe publicar `used_context_tokens:0` y `available_context_tokens` igual al contexto por slot. Un cambio de ámbito también sincroniza el snapshot al limpiar, incluso si después falla el render. Un rechazo temprano en el mismo ámbito que conserva la memoria puede seguir mostrando el contexto anterior; no representa trabajo de la solicitud rechazada. Las evidencias anteriores al fix de esta continuación conservan un snapshot obsoleto tras ciertos abortos; sus verificaciones de calidad y conteos procesados siguen siendo resultados independientes.
 
 `resource_plan.estimated_memory` representa buffers proyectados por el grafo. `allocated_memory` procede del contexto real y solo existe después de una carga verificada. Ninguno equivale a RAM residente del proceso ni a memoria global de la GPU. `/api/v1/system/resources` distingue RAM/VRAM total y libre, working set/privados del proceso y pico OS de toda su vida. Las métricas no observables son desconocidas; el pico OS no se presenta como pico por solicitud.
 
