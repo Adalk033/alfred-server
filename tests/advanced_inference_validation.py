@@ -29,7 +29,7 @@ CRITERIA = {
     "protocol": "HTTP 200; native preflight count equals usage; engine timings/counters coherent",
     "quality": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
     "progression": "Do not increase context after any quality/protocol failure. Occupancy within that window may continue only when explicitly requested",
-    "repetitions": "One unmeasured warmup, then at least three measured repetitions per viable candidate; no outliers removed",
+    "repetitions": "One unmeasured warmup, then at least three measured repetitions only for viable candidates; stop after a protocol/transport failure, retaining that row. HTTP 200 quality failures retain all repetitions; no outliers removed",
     "cancellation": "Client disconnect followed by settled usage and successful independent recovery; cancellation stage separately reported",
     "context_validation": "A successful allocation is not quality validation. Record actual prompt and generated tokens separately.",
 }
@@ -552,6 +552,8 @@ def main():
                                 save()
                                 print(model, context, kind, occupancy, repetition, row["protocol_status"], row["quality"]["status"], flush=True)
                                 occupancy_failed |= row["protocol_status"] != "PASS" or row["quality"]["status"] != "PASS"
+                                if row["protocol_status"] != "PASS":
+                                    break
                             if not args.skip_error_recovery:
                                 for label, action in (("overflow", lambda: experiment.overflow(prompt)),
                                                       ("cancel", lambda: experiment.cancel(prompt))):
