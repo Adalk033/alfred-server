@@ -217,19 +217,11 @@
         },
         "responses": {
           "200": {
-            "description": "Completion JSON, or SSE chat.completion.chunk events followed by [DONE] on success; timings and alfred.configuration extensions are included in normal JSON and final finish-reason SSE chunk, independently of stream_options.include_usage.",
+            "description": "Completion JSON, or SSE chat.completion.chunk events followed by [DONE] on success; timings, alfred.configuration and alfred.telemetry extensions are included in normal JSON and final finish-reason SSE chunk, independently of stream_options.include_usage. Server telemetry excludes HTTP delivery time; clients can ignore these additive extensions.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "id",
-                    "object",
-                    "created",
-                    "model",
-                    "choices",
-                    "usage"
-                  ]
+                  "$ref": "#/components/schemas/Completion"
                 }
               },
               "text/event-stream": {
@@ -363,13 +355,43 @@
             "description": "models:manage; validated persistent model defaults"
           }
         },
-        "description": "Persists supported canonical enable_thinking/reasoning_effort defaults; null removes the preference and its provenance. Request overrides never change stored preferences. Native template compatibility is checked without allocating weights and runtime support is revalidated at inference.",
+        "description": "Persists supported sampling and canonical enable_thinking/reasoning_effort defaults. Null removes the preference and its provenance, restoring the GGUF/family/general default chain. Request overrides never change stored preferences. Native template compatibility is checked without allocating weights and runtime support is revalidated at inference.",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
                 "properties": {
+                  "temperature": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/temperature"
+                  },
+                  "top_p": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/top_p"
+                  },
+                  "top_k": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/top_k"
+                  },
+                  "min_p": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/min_p"
+                  },
+                  "seed": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/seed"
+                  },
+                  "repeat_penalty": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/repeat_penalty"
+                  },
+                  "repeat_last_n": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/repeat_last_n"
+                  },
+                  "presence_penalty": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/presence_penalty"
+                  },
+                  "frequency_penalty": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/frequency_penalty"
+                  },
+                  "max_completion_tokens": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/max_completion_tokens"
+                  },
                   "enable_thinking": {
                     "type": [
                       "boolean",
@@ -1033,10 +1055,188 @@
           }
         }
       },
+      "ConfigurationResolution": {
+        "type": "object",
+        "required": ["requested", "recommended", "effective", "source", "administrative_constraint", "reason", "modification_reason", "supported", "runtime_supported", "verification", "reload_required", "context_recreation_required", "lifecycle"],
+        "description": "One supported parameter's resolution. Null means unavailable or not explicitly selected; explicit zero, false and automatic sentinels retain their meanings. Load parameters use canonical resource names (n_ctx, n_gpu_layers, n_batch, n_ubatch, n_threads, n_threads_batch, flash_attn, cache_type_k, cache_type_v, parallel_slots, use_mmap, use_mlock, offload_kqv, load_profile, fit_margin_bytes, fit_min_context). A planned/runtime input is not proof of an active kernel or OS memory residency.",
+        "properties": {
+          "requested": {
+            "description": "Explicit request value for request controls; explicit model resource preference for load controls, otherwise null."
+          },
+          "requested_scope": {
+            "type": "string",
+            "description": "Load preference scope, or ephemeral_plan_query for administrative context estimates."
+          },
+          "configured": {
+            "description": "Resolved load configuration before planner/runtime normalization; preserves zero/false/sentinels."
+          },
+          "recommended": {
+            "description": "GGUF/family recommendation for sampling; runtime-policy candidate for automatic load controls. Null when unavailable; not a benchmark-certified optimum."
+          },
+          "recommendation_source": {
+            "type": "string"
+          },
+          "planned": {
+            "description": "Load planner/runtime input candidate; may be non-null before allocation."
+          },
+          "effective": {
+            "description": "Effective selected request value, or allocated runtime value/input with verification method. Null before allocation and when active Flash Attention state is unknown."
+          },
+          "configured_default": {
+            "description": "Uncapped model output default when an administrator output limit applies."
+          },
+          "source": {
+            "type": "string",
+            "description": "Selected precedence source, such as request, model_preferences, gguf_metadata, family_profile, server_defaults, administrator_limit, runtime_constraint or administrative_plan_query."
+          },
+          "selection_source": {
+            "type": "string"
+          },
+          "administrative_constraint": {
+            "type": ["object", "null"],
+            "description": "Applicable limit/policy, or null."
+          },
+          "reason": {
+            "type": "string"
+          },
+          "modification_reason": {
+            "type": ["string", "null"]
+          },
+          "rejection_reason": {
+            "description": "Planner rejection reason when no compatible allocation was verified."
+          },
+          "supported": {
+            "type": ["boolean", "null"]
+          },
+          "runtime_supported": {
+            "type": ["boolean", "null"],
+            "description": "Compatibility at the reported verification level; null when not established."
+          },
+          "verification": {
+            "type": "string",
+            "description": "Examples: validated_sampler_input, template_render_verified, runtime_getter, runtime_input_only, no_alloc_graph_only, unknown_no_public_getter, unverified or unavailable."
+          },
+          "reload_required": {
+            "type": "boolean"
+          },
+          "context_recreation_required": {
+            "type": "boolean"
+          },
+          "lifecycle": {
+            "enum": ["request", "load"]
+          }
+        }
+      },
+      "ConfigurationTrace": {
+        "type": "object",
+        "description": "Flat per-parameter trace; load controls and request controls share the resolution contract. reasoning_mode is the selected mode label, not a parameter resolution entry.",
+        "properties": {
+          "reasoning_mode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/ConfigurationResolution"
+        }
+      },
+      "MeasuredMilliseconds": {
+        "type": ["number", "null"],
+        "minimum": 0,
+        "description": "Measured monotonic milliseconds; null when unavailable."
+      },
+      "ServerTelemetry": {
+        "type": "object",
+        "description": "Server-origin monotonic timing, delivered in JSON and final finish-reason SSE chunk, also retained in administrative usage. Durations overlap: model_load_ms includes resource_planning_ms and preparation_ms includes loading/token budgeting. server_latency_ms begins at local service preparation, after HTTP parsing/authentication; it excludes response delivery and client/network latency.",
+        "properties": {
+          "queue_ms": {
+            "$ref": "#/components/schemas/MeasuredMilliseconds",
+            "description": "Local service preparation entry through scheduler admission and exclusive execution lease."
+          },
+          "model_load_ms": {
+            "$ref": "#/components/schemas/MeasuredMilliseconds",
+            "description": "Model loading operation including planning; zero on a resident compatible model."
+          },
+          "resource_planning_ms": {
+            "$ref": "#/components/schemas/MeasuredMilliseconds",
+            "description": "Planner time associated with this request's model load; zero when no load occurred."
+          },
+          "token_budget_ms": {
+            "$ref": "#/components/schemas/MeasuredMilliseconds",
+            "description": "Preflight native template rendering and token counting; distinct from generation tokenization."
+          },
+          "preparation_ms": {
+            "$ref": "#/components/schemas/MeasuredMilliseconds",
+            "description": "Exclusive admission through completed configuration resolution and token budget preparation."
+          },
+          "generation_ms": {
+            "$ref": "#/components/schemas/MeasuredMilliseconds",
+            "description": "generate_chat entry through result return, including tokenization, prefill, decode and parsing."
+          },
+          "server_latency_ms": {
+            "$ref": "#/components/schemas/MeasuredMilliseconds"
+          },
+          "first_visible_from_admission_ms": {
+            "$ref": "#/components/schemas/MeasuredMilliseconds",
+            "description": "Historical field name: elapsed since local service preparation entry (includes queue), through first non-whitespace visible callback; null if no visible content."
+          },
+          "resource_plan": {
+            "$ref": "#/components/schemas/ResourcePlan"
+          }
+        }
+      },
+      "Completion": {
+        "type": "object",
+        "required": ["id", "object", "created", "model", "choices", "usage"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "const": "chat.completion"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "model": {
+            "type": "string"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "usage": {
+            "type": "object",
+            "description": "Native prompt/completion counters; prompt_tokens_details.cached_tokens counts only confirmed reused tokens."
+          },
+          "timings": {
+            "$ref": "#/components/schemas/Timings"
+          },
+          "alfred": {
+            "type": "object",
+            "properties": {
+              "configuration": {
+                "$ref": "#/components/schemas/ConfigurationTrace"
+              },
+              "telemetry": {
+                "$ref": "#/components/schemas/ServerTelemetry"
+              }
+            }
+          }
+        }
+      },
       "ResourcePlan": {
         "type": "object",
         "description": "Model-architecture-aware llama-common no_alloc estimate, followed by actual allocation verification. Estimated memory rows include recurrent state, KV and compute; these are not process RSS or global GPU usage. Single inference slot.",
         "properties": {
+          "configuration": {
+            "type": "object",
+            "description": "Load-control resolutions attached by the administrative plan endpoint. Estimated candidates keep effective=null until a compatible allocation is verified.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ConfigurationResolution"
+            }
+          },
           "status": {
             "type": "string"
           },
@@ -1102,13 +1302,45 @@
       },
       "Timings": {
         "type": "object",
-        "description": "Monotonic engine metrics; prompt_n excludes cached prompt tokens. predicted_n includes generated reasoning/control tokens, excludes terminal EOG. Counts of separated reasoning/visible tokens are null until measurable.",
+        "description": "Monotonic engine metrics. prompt_n counts successful llama_decode batches in the last prefill attempt and excludes cached tokens; it may be null when an aborted runtime batch has unknown partial progress. prompt_eval_work_n also includes discarded attempts. A complete prefill satisfies prompt_n+cached_n=prompt usage; that equality is not asserted for cancellation/failure. predicted_n includes generated reasoning/control tokens and excludes terminal EOG. Separated reasoning/visible token counts remain null until measurable.",
         "properties": {
           "prompt_n": {
             "type": [
-              "number",
+              "integer",
               "null"
-            ]
+            ],
+            "minimum": 0
+          },
+          "prompt_eval_work_n": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "description": "Successful evaluated prompt work across attempts, including discarded prefix retries; null if any aborted batch has unknown partial work."
+          },
+          "prompt_evaluation_complete": {
+            "type": "boolean"
+          },
+          "prompt_n_method": {
+            "enum": ["successful_llama_decode_batches_last_attempt", "unknown_partial_runtime_evaluation"]
+          },
+          "cached_n": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Reused prefix tokens confirmed only after complete prefill; candidate/attempt counters do not imply reuse."
+          },
+          "prefix_candidate_n": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "prefix_attempted_n": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "prefix_cache_status": {
+            "enum": ["not_evaluated", "empty_state", "no_common_prefix", "below_reuse_threshold", "reuse_attempted", "runtime_rejected", "prefix_prefill_failed", "reused"]
+          },
+          "prefix_cache_scope_changed": {
+            "type": "boolean",
+            "description": "Private state was invalidated by an authorization scope/model change; no credential identifier is disclosed."
           },
           "prompt_ms": {
             "type": [

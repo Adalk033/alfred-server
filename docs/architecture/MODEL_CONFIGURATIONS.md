@@ -22,7 +22,7 @@ Without a stored preference or request override, the established neutral API rea
 
 ## Request controls
 
-`enable_thinking` accepts a boolean. `reasoning_effort` accepts a model-validated string or number. They can also appear under `chat_template_kwargs`; equal aliases are accepted, conflicting aliases return an HTTP 400 validation error. Arbitrary template kwargs are rejected. A control unsupported by the loaded model returns `unsupported_capability` before prompt generation. `reasoning_budget` is explicitly unavailable: this runtime has no mechanism that guarantees a separate reasoning-token quota.
+`enable_thinking` accepts a boolean. `reasoning_effort` accepts a model-validated string or number. They can also appear under `chat_template_kwargs`; equal aliases are accepted, conflicting aliases return an HTTP 400 validation error. Arbitrary template kwargs are rejected. A control unsupported by the loaded model returns `unsupported_capability` before prompt generation. `reasoning_budget` is unavailable in Alfred. The pinned upstream llama-common sampler has `reasoning_budget_tokens` and `common_sampler_reasoning_budget_force`, which force a closing sequence when compatible template tags exist. Alfred does not integrate that policy. It is not a native guarantee of the model's weights or an independently measured reasoning-token quota; no unsupported request field is advertised as functional.
 
 These values are applied through llama-common's actual template inputs, with JSON-encoded kwargs. No generic instructions or personality are injected into user messages. The native model template itself may emit its trained effort directive; that is the model's defined control mechanism.
 

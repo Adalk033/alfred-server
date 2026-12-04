@@ -173,7 +173,7 @@ void resolve_model_request(InferenceRequest &request, const json &caps, const js
         const bool explicit_value = request.explicit_sampling.contains(key) ||
             (key == "max_completion_tokens" && request.explicit_sampling.contains("max_tokens"));
         if (explicit_value) { sources[key] = "request"; continue; }
-        if (persistent.contains(key)) {
+        if (persistent.contains(key) && !persistent[key].is_null()) {
             const auto legacy = metadata.value("legacy_default_keys", std::vector<std::string>{});
             sources[key] = std::find(legacy.begin(), legacy.end(), key) == legacy.end()
                 ? "model_preferences" : "legacy_model_defaults";
@@ -193,23 +193,111 @@ void resolve_model_request(InferenceRequest &request, const json &caps, const js
     const auto effective = sampling_values(request.sampling);
     for (const auto &[key, value] : effective.items()) {
         const bool explicit_value = sources.value(key, std::string{}) == "request";
+        const auto recommendation = model.contains(key) ? model[key] : family.value(key, json(nullptr));
         request.configuration_trace[key] = {{"requested", explicit_value ? before[key] : json(nullptr)},
+            {"recommended", recommendation},
             {"effective", value}, {"source", sources[key]}, {"lifecycle", "request"},
-            {"reload_required", false}, {"supported", true}, {"reason", nullptr}};
+            {"administrative_constraint", nullptr},
+            {"reload_required", false}, {"context_recreation_required", false},
+            {"supported", true}, {"runtime_supported", true},
+            {"verification", "validated_sampler_input"},
+            {"reason", "Highest-priority non-null value under the request schema"},
+            {"modification_reason", nullptr}};
     }
     request.configuration_trace["reasoning_mode"] = mode;
     const bool toggle_supported = controls.value("enable_thinking", json::object()).value("supported", false);
     request.configuration_trace["enable_thinking"] = {{"requested", requested_thinking ? json(*requested_thinking) : json(nullptr)},
+        {"recommended", nullptr},
         {"effective", toggle_supported ? json(thinking) : json(nullptr)},
         {"source", toggle_supported ? (requested_thinking ? "request" : preferred_thinking ? "model_preferences" : "legacy_default") : "unavailable"},
-        {"supported", toggle_supported}, {"reload_required", false}, {"lifecycle", "request"}};
+        {"supported", toggle_supported}, {"runtime_supported", toggle_supported},
+        {"administrative_constraint", nullptr}, {"reload_required", false},
+        {"context_recreation_required", false}, {"lifecycle", "request"},
+        {"verification", toggle_supported ? "template_render_verified" : "unavailable"},
+        {"reason", toggle_supported ? "Native template control" : "No independently verified thinking toggle"},
+        {"modification_reason", nullptr}};
     const auto effort_control = controls.value("reasoning_effort", json::object());
     const auto default_effort = thinking ? effort_control.value("native_default", json(nullptr)) :
         caps.value("default_reasoning_effort", json(nullptr));
     request.configuration_trace["reasoning_effort"] = {{"requested", requested_effort},
+        {"recommended", nullptr},
         {"effective", request.chat.reasoning_effort.is_null() ? default_effort : request.chat.reasoning_effort},
         {"source", !requested_effort.is_null() ? "request" : preferred_effort ? "model_preferences" : "legacy_default"},
+        {"administrative_constraint", nullptr},
+        {"supported", effort_control.value("supported", false)},
+        {"runtime_supported", effort_control.value("supported", false)},
+        {"verification", effort_control.value("supported", false) ? "template_render_verified" : "unavailable"},
+        {"reason", "Template effort controls are not independent token budgets"},
+        {"modification_reason", nullptr}, {"context_recreation_required", false},
         {"reload_required", false}, {"lifecycle", "request"}};
     request.chat.sampling = request.sampling;
+}
+
+json describe_load_configuration(const LLMConfig &config, const json &plan,
+                                 const json &preferences, bool cpu_only) {
+    const json configured = {{"n_ctx", config.n_ctx}, {"n_gpu_layers", config.n_gpu_layers},
+        {"n_batch", config.n_batch}, {"n_ubatch", config.n_ubatch},
+        {"n_threads", config.n_threads}, {"n_threads_batch", config.n_threads_batch},
+        {"flash_attn", config.flash_attn}, {"cache_type_k", config.cache_type_k},
+        {"cache_type_v", config.cache_type_v}, {"parallel_slots", 1},
+        {"use_mmap", config.use_mmap}, {"use_mlock", config.use_mlock},
+        {"offload_kqv", config.offload_kqv}, {"load_profile", config.load_profile},
+        {"fit_margin_bytes", config.fit_margin_bytes}, {"fit_min_context", config.fit_min_context}};
+    const auto planned = plan.is_object() ? plan.value("effective", json::object()) : json::object();
+    const bool allocated = plan.is_object() && plan.value("allocation_verified", false);
+    const auto status = plan.is_object() ? plan.value("status", std::string{}) : std::string{};
+    const bool measured_fit = status == "estimated_fit" || allocated;
+    json trace = json::object();
+    for (const auto &[key, value] : configured.items()) {
+        const bool stored = preferences.is_object() && preferences.contains(key);
+        const bool automatic = (key == "n_ctx" && config.n_ctx == 0) ||
+            (key == "n_gpu_layers" && config.n_gpu_layers == -1) ||
+            (key == "n_ubatch" && config.n_ubatch == 0) ||
+            (key == "n_threads" && config.n_threads == 0) ||
+            (key == "n_threads_batch" && config.n_threads_batch == 0) ||
+            (key == "flash_attn" && config.flash_attn == -1);
+        const auto candidate = key == "parallel_slots" ? (plan.is_object() ? plan.value("parallel_slots", json(1)) : json(1)) :
+            planned.value(key, key == "load_profile" || key == "fit_margin_bytes" || key == "fit_min_context"
+                ? value : json(nullptr));
+        const bool getter = key == "n_ctx" || key == "n_batch" || key == "n_ubatch" ||
+            key == "n_threads" || key == "n_threads_batch" || key == "parallel_slots";
+        auto effective_value = allocated ? candidate : json(nullptr);
+        std::string verification = allocated ? (getter ? "runtime_getter" : "runtime_input_only") :
+            measured_fit ? "no_alloc_graph_only" : "unverified";
+        std::string reason = automatic ? "Explicit automatic sentinel resolved by runtime policy and current resources" :
+            "Configured value retained; load controls cannot be overridden by a completion request";
+        if (key == "parallel_slots") reason = "The scheduler supports one active local inference sequence";
+        if (key == "flash_attn") {
+            effective_value = allocated ? plan.value("flash_attention_active", json(nullptr)) : json(nullptr);
+            verification = effective_value.is_null() ? "unknown_no_public_getter" : "runtime_observed";
+            reason = "Requested Flash Attention mode is an input; active kernel state has no public getter";
+        } else if (key == "use_mlock") {
+            reason = "Requested memory locking mode; successful load does not verify OS page-lock residency";
+        } else if (key == "n_gpu_layers") {
+            reason += "; placement input is not an exact count of resident GPU layers";
+        }
+        const bool reload = key == "n_gpu_layers" || key == "use_mmap" || key == "use_mlock" ||
+            key == "load_profile" || key == "fit_margin_bytes" || key == "fit_min_context";
+        const bool recreate = !reload && key != "load_profile" && key != "fit_margin_bytes" && key != "fit_min_context";
+        trace[key] = {{"requested", stored ? preferences[key] : json(nullptr)},
+            {"requested_scope", "model_resource_preference"}, {"configured", value},
+            {"recommended", automatic && key != "flash_attn" ? candidate : json(nullptr)},
+            {"recommendation_source", automatic ? "runtime_policy_not_benchmark" : "unavailable"},
+            {"planned", candidate}, {"effective", effective_value},
+            {"source", key == "parallel_slots" ? "runtime_constraint" : stored ? "model_preferences" : "server_defaults"},
+            {"selection_source", automatic ? "runtime_policy" : "configured_value"},
+            {"administrative_constraint", key == "parallel_slots" ? json{{"maximum", 1}} :
+                key == "n_gpu_layers" && cpu_only ? json{{"maximum", 0}, {"policy", "cpu_only"}} : json(nullptr)},
+            {"reason", reason},
+            {"modification_reason", !candidate.is_null() && candidate != value ?
+                json(automatic ? "Automatic value resolved" : "Runtime normalized the configured value") : json(nullptr)},
+            {"supported", measured_fit ? json(true) : json(nullptr)},
+            {"runtime_supported", measured_fit ? json(true) : json(nullptr)},
+            {"verification", verification}, {"reload_required", reload},
+            {"context_recreation_required", recreate}, {"lifecycle", "load"}};
+        if (!measured_fit && plan.is_object() && plan.contains("reason"))
+            trace[key]["rejection_reason"] = plan["reason"];
+    }
+    return trace;
 }
 } // namespace alfred

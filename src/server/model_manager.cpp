@@ -70,7 +70,13 @@ LLMConfig configured(const json &manifest, LLMConfig config, bool cpu_only) {
     const auto metadata = manifest.value("metadata", json::object());
     const auto profile = describe_model_profile(metadata);
     const auto modes = profile["sampling_by_mode"];
-    const auto preferences = manifest.value("defaults", json::object());
+    auto preferences = manifest.value("defaults", json::object());
+    // Legacy null entries have omission semantics too. They must not mask a
+    // GGUF/family recommendation when rebuilding an existing registration.
+    for (auto entry = preferences.begin(); entry != preferences.end();) {
+        if (entry.value().is_null()) entry = preferences.erase(entry);
+        else ++entry;
+    }
     const bool thinking = preferences.contains("enable_thinking") && preferences["enable_thinking"].is_boolean() &&
         preferences["enable_thinking"].get<bool>();
     const auto mode = profile["family"] == "qwen3.5" ? (thinking ? "thinking" : "non_thinking") : "default";
@@ -420,7 +426,8 @@ void ModelManager::activate(const json &manifest) {
                                manifest.value("capabilities", json(nullptr)),
                                manifest.value("revision", uint64_t{1}), std::move(check),
                                metadata,
-                               manifest.value("defaults", json::object())});
+                               manifest.value("defaults", json::object()),
+                               manifest.value("resources", json::object())});
 }
 json ModelManager::import_model(const std::filesystem::path &requested, const std::string &id,
                                 const json &source, bool managed, const std::function<void()> &tick) {
@@ -665,9 +672,14 @@ json ModelManager::settings(const std::string &id, const json &patch) {
                 "repeat_penalty", "repeat_last_n", "seed",  "max_completion_tokens",
                 "presence_penalty", "frequency_penalty"};
             valid(allowed.contains(name), name.c_str());
-            manifest["defaults"][name] = value;
             auto keys = manifest.value("explicit_default_keys", std::vector<std::string>{});
-            if (std::find(keys.begin(), keys.end(), name) == keys.end()) keys.push_back(name);
+            if (value.is_null()) {
+                manifest["defaults"].erase(name);
+                std::erase(keys, name);
+            } else {
+                manifest["defaults"][name] = value;
+                if (std::find(keys.begin(), keys.end(), name) == keys.end()) keys.push_back(name);
+            }
             manifest["explicit_default_keys"] = keys;
         }
     }

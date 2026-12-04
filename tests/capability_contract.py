@@ -141,6 +141,8 @@ def main():
             require(result["choices"][0]["finish_reason"] in ("stop", "length", "tool_calls"), "Invalid finish reason")
             require(result["usage"]["completion_tokens"] > 0, "No engine generation count")
             timings_valid(result.get("timings"), result["usage"])
+            configuration_valid(result["alfred"]["configuration"], allocated=True)
+            telemetry_valid(result["alfred"]["telemetry"], result["timings"])
             row["protocol_status"] = "PASS"
             visible = result["choices"][0]["message"].get("content") or ""
             row["quality"] = {"visible_content": bool(visible.strip()), "contains_ready": "ready" in visible.lower(),
@@ -168,6 +170,45 @@ def main():
         if source:
             require(item["source"] == source, "Wrong source: " + key)
         return item
+
+    def configuration_valid(configuration, allocated):
+        required = {"requested", "recommended", "effective", "source", "administrative_constraint",
+                    "reason", "modification_reason", "runtime_supported", "verification",
+                    "reload_required", "context_recreation_required"}
+        for name in ("n_ctx", "n_gpu_layers", "n_batch", "n_ubatch", "n_threads", "n_threads_batch",
+                     "flash_attn", "cache_type_k", "cache_type_v", "parallel_slots", "use_mmap", "use_mlock"):
+            item = configuration[name]
+            require(required.issubset(item), "Incomplete load configuration trace: " + name)
+            require("configured" in item and "planned" in item, "Missing configured/planned value: " + name)
+            if not allocated:
+                require(item["effective"] is None, "Estimate claimed an effective runtime value: " + name)
+        require(configuration["flash_attn"]["effective"] is None,
+                "Unobservable Flash Attention kernel mode presented as verified")
+        require(configuration["parallel_slots"]["administrative_constraint"] == {"maximum": 1},
+                "One-active-sequence restriction missing")
+        if allocated:
+            for name in ("n_ctx", "n_batch", "n_ubatch", "n_threads", "n_threads_batch", "parallel_slots"):
+                require(configuration[name]["verification"] == "runtime_getter" and
+                        configuration[name]["effective"] > 0, "Missing runtime getter result: " + name)
+
+    def telemetry_valid(telemetry, timings):
+        for name in ("queue_ms", "model_load_ms", "resource_planning_ms", "token_budget_ms",
+                     "preparation_ms", "generation_ms", "server_latency_ms"):
+            value = telemetry[name]
+            require(isinstance(value, (int, float)) and math.isfinite(value) and value >= 0,
+                    "Invalid server telemetry duration: " + name)
+        require(telemetry["server_latency_ms"] >= telemetry["generation_ms"],
+                "Server latency excludes generation")
+        require(telemetry["preparation_ms"] >= telemetry["model_load_ms"],
+                "Preparation duration excludes model loading")
+        visible = telemetry["first_visible_from_admission_ms"]
+        require((visible is None) == (timings["first_visible_ms"] is None),
+                "Visible-content timing availability differs")
+        if visible is not None:
+            require(visible >= timings["first_visible_ms"] and visible <= telemetry["server_latency_ms"],
+                    "Visible-content timing boundary is invalid")
+        require(telemetry["resource_plan"]["allocation_verified"] is True,
+                "Completion omitted its actual resource assignment")
 
     client = OpenAI(base_url=base + "/v1", api_key=admin, timeout=260, max_retries=0)
     log = (state / "server.log").open("w", encoding="utf8")
@@ -219,6 +260,7 @@ def main():
                 require(plan["requested_context_length"] == 4096 and plan["estimated_fit_context_length"] >= 4096,
                         "Manual requested context silently reduced")
                 require(plan["status"] == "estimated_fit", "Reference configuration does not fit: " + json.dumps(plan))
+                configuration_valid(plan["configuration"], allocated=False)
                 return plan
             record(model + "/plan-before-load", estimate)
 
@@ -242,6 +284,7 @@ def main():
                 plan = api(route + "/plan")
                 require(plan["allocation_verified"] is True and plan["allocated_context_length"] >= 4096,
                         "Real allocation not distinguished from estimate")
+                configuration_valid(plan["configuration"], allocated=True)
                 return {"public": public, "admin": detail, "allocated_plan": plan}
             record(model + "/capabilities-and-real-allocation", load_capabilities)
 
@@ -284,6 +327,8 @@ def main():
                                                         extra_body={"top_k": 0}).model_dump()
                 duration = (time.perf_counter() - began) * 1000
                 timings_valid(result.get("timings"), result["usage"])
+                configuration_valid(result["alfred"]["configuration"], allocated=True)
+                telemetry_valid(result["alfred"]["telemetry"], result["timings"])
                 for key in ("temperature", "top_k", "seed"):
                     trace(result, key, 0, "request")
                 return {"response": result, "http_ms": duration}
@@ -297,6 +342,8 @@ def main():
                 usage = next(chunk["usage"] for chunk in chunks if chunk.get("usage"))
                 final = next(chunk for chunk in chunks if chunk.get("timings"))
                 timings_valid(final["timings"], usage)
+                configuration_valid(final["alfred"]["configuration"], allocated=True)
+                telemetry_valid(final["alfred"]["telemetry"], final["timings"])
                 require(any(choice.get("finish_reason") in ("length", "stop")
                     for chunk in chunks for choice in chunk.get("choices", [])), "No SSE finish chunk")
                 trace(final, "seed", 0, "request")

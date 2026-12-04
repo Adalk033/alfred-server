@@ -20,6 +20,48 @@ int main(int argc, char **argv) {
         check(describe_model_profile(inkling)["family"] == "inkling2", "Inkling GGUF identity");
         check(describe_model_profile(qwen)["family"] == "qwen3.5", "Qwen GGUF identity");
         check(describe_model_profile({{"architecture", "llama"}, {"name", "Qwen3.5-9B"}})["family"] == "unknown", "Filename/name impersonation");
+        {
+            LLMConfig config;
+            config.n_ctx = 0;
+            config.n_gpu_layers = 0;
+            config.n_threads = 0;
+            config.use_mmap = false;
+            const json planned = {{"status", "estimated_fit"}, {"allocation_verified", false},
+                {"parallel_slots", 1}, {"flash_attention_active", nullptr},
+                {"effective", {{"n_ctx", 8192}, {"n_gpu_layers", 0}, {"n_threads", 8},
+                    {"n_threads_batch", 8}, {"n_batch", 128}, {"n_ubatch", 128},
+                    {"flash_attn", -1}, {"use_mmap", false}}}};
+            const json preferences = {{"n_ctx", 0}, {"use_mmap", false}, {"n_gpu_layers", 0}};
+            auto trace = describe_load_configuration(config, planned, preferences, true);
+            check(trace["n_ctx"]["requested"] == 0 && trace["n_ctx"]["configured"] == 0 &&
+                      trace["n_ctx"]["planned"] == 8192 && trace["n_ctx"]["effective"].is_null(),
+                  "Estimated load trace fabricated allocation or lost explicit auto");
+            check(trace["use_mmap"]["requested"] == false && trace["n_gpu_layers"]["requested"] == 0 &&
+                      trace["n_gpu_layers"]["administrative_constraint"]["maximum"] == 0,
+                  "Load trace lost false/zero/admin policy");
+            check(trace["n_threads"]["requested"].is_null() && trace["n_threads"]["source"] == "server_defaults" &&
+                      trace["n_threads"]["recommended"] == 8,
+                  "Load trace lost provenance or auto thread decision");
+            auto allocated = planned;
+            allocated["status"] = "allocated"; allocated["allocation_verified"] = true;
+            trace = describe_load_configuration(config, allocated, preferences);
+            check(trace["n_ctx"]["effective"] == 8192 && trace["n_ctx"]["verification"] == "runtime_getter" &&
+                      trace["n_threads"]["effective"] == 8 && trace["use_mmap"]["effective"] == false &&
+                      trace["use_mmap"]["verification"] == "runtime_input_only" &&
+                      trace["flash_attn"]["effective"].is_null() && trace["flash_attn"]["planned"] == -1,
+                  "Trace confused runtime observations with input modes");
+            check(trace["n_ctx"]["context_recreation_required"] == true &&
+                      trace["n_gpu_layers"]["reload_required"] == true &&
+                      trace["load_profile"]["reload_required"] == true &&
+                      trace["parallel_slots"]["administrative_constraint"]["maximum"] == 1,
+                  "Load control lifecycle or slot restriction missing");
+            const auto rejected_trace = describe_load_configuration(config,
+                {{"status", "does_not_fit"}, {"reason", "headroom"}}, preferences);
+            check(rejected_trace["n_ctx"]["effective"].is_null() &&
+                      rejected_trace["n_ctx"]["rejection_reason"] == "headroom" &&
+                      rejected_trace["n_ctx"]["runtime_supported"].is_null(),
+                  "Rejected plan advertised a supported allocation");
+        }
         for (const auto &[filename, metadata] : std::vector<std::pair<std::string, json>>{
                 {"thinkingmachines-Inkling-2-Small.jinja", inkling}, {"Qwen3.5-4B.jinja", qwen}}) {
             std::ifstream file(std::filesystem::path(argv[1]) / filename, std::ios::binary);
@@ -98,6 +140,10 @@ int main(int argc, char **argv) {
                 resolve_model_request(request, caps, metadata, {{"enable_thinking", true}, {"top_p", 0.4}});
                 check(request.sampling.top_p == 0.4f && request.configuration_trace["top_p"]["source"] == "model_preferences",
                       "Thinking mode replaced persistent sampling");
+                request = parse_inference_request(body, defaults, 4096);
+                resolve_model_request(request, caps, metadata, {{"top_p", nullptr}});
+                check(request.sampling.top_p == 0.8f && request.configuration_trace["top_p"]["source"] == "family_profile",
+                      "Legacy null preference masked the family default");
                 rejected([&] { auto r = parse_inference_request(body, defaults, 4096); resolve_model_request(r, caps, metadata, {{"reasoning_effort", "high"}}); });
                 auto unavailable = caps; unavailable["controls"]["enable_thinking"]["supported"] = false;
                 rejected([&] { auto r = parse_inference_request(body, defaults, 4096); resolve_model_request(r, unavailable, metadata, {{"enable_thinking", true}}); });

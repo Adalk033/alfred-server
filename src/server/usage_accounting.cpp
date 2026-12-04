@@ -28,18 +28,23 @@ void UsageAccounting::finish(const ChatResult &result) {
         return;
     const auto &inference = result.inference;
     json metrics = preparation_;
+    metrics.update(inference.server_metrics);
     metrics.update(
         {{"timings", inference_timings(inference)},
          {"resource_plan", inference.resource_metrics},
          {"first_visible_ms", measured(inference.first_visible_time_ms)},
-         {"prefill_tokens_per_second", inference.prefill_time_ms > 0
-            ? json((inference.tokens_prompt - inference.tokens_reused) * 1000.0 / inference.prefill_time_ms)
+         {"prefill_tokens_per_second", inference.prefill_time_ms > 0 && inference.tokens_prompt_evaluated
+            ? json(*inference.tokens_prompt_evaluated * 1000.0 / inference.prefill_time_ms)
             : json(nullptr)},
          {"prompt_tokens", inference.tokens_prompt},
          {"completion_tokens", inference.tokens_generated},
          {"total_tokens", inference.tokens_prompt + inference.tokens_generated},
          {"cached_prompt_tokens", inference.tokens_reused},
-         {"processed_prompt_tokens", inference.tokens_prompt - inference.tokens_reused},
+         {"processed_prompt_tokens", inference.tokens_prompt_evaluated
+            ? json(*inference.tokens_prompt_evaluated) : json(nullptr)},
+         {"prompt_evaluation_work_tokens", inference.tokens_prompt_evaluation_work
+            ? json(*inference.tokens_prompt_evaluation_work) : json(nullptr)},
+         {"prompt_evaluation_complete", inference.prompt_evaluation_complete},
          {"tokenize_ms", measured(inference.tokenize_time_ms)},
          {"prefill_ms", measured(inference.prefill_time_ms)},
          {"decode_ms", measured(inference.decode_time_ms)},

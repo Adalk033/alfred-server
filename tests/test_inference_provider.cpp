@@ -91,6 +91,49 @@ int main() {
     check(scheduler.queued() == 0);
     held.reset();
     check(bool(scheduler.acquire(1, deadline(), {})));
+    // No weights are needed: validation holds the execution lease while the
+    // next request queues, then controlled errors reveal which revision ran.
+    {
+        LocalInferenceService service;
+        std::promise<void> entered, release, queued;
+        auto ready = entered.get_future();
+        auto released = release.get_future().share();
+        auto waiter_ready = queued.get_future();
+        std::atomic<int> validations{0};
+        std::atomic<bool> announced{false};
+        RegisteredModel old;
+        old.id = "local/revision-test";
+        old.revision = 1;
+        old.validate = [&] {
+            if (validations.fetch_add(1) == 0) {
+                entered.set_value();
+                check(released.wait_for(std::chrono::seconds(5)) == std::future_status::ready);
+            }
+            throw RequestError("old revision", {}, "old_revision", 409);
+        };
+        service.register_model(old);
+        const json input = {{"model", old.id},
+            {"messages", json::array({{{"role", "user"}, {"content", "fixture"}}})}};
+        auto active = std::async(std::launch::async, [&] {
+            rejects([&] { service.prepare(input, "key-a"); }, 409);
+        });
+        check(ready.wait_for(std::chrono::seconds(5)) == std::future_status::ready);
+        auto waiter = std::async(std::launch::async, [&] {
+            rejects([&] { service.prepare(input, "key-b", [&] {
+                if (!announced.exchange(true)) queued.set_value();
+                return true;
+            }); }, 410);
+        });
+        check(waiter_ready.wait_for(std::chrono::seconds(5)) == std::future_status::ready);
+        auto current = old;
+        current.revision = 2;
+        current.validate = [] { throw RequestError("current revision", {}, "new_revision", 410); };
+        service.register_model(std::move(current));
+        release.set_value();
+        active.get();
+        waiter.get();
+        check(validations.load() == 1);
+    }
     std::cout << "Provider routing, streaming, tools, cancellation, bounded FIFO: PASS\n";
     return 0;
 }

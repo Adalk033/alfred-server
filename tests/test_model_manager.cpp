@@ -265,6 +265,13 @@ int main(int argc, char **argv) {
             check(preferences["defaults"]["temperature"] == 0 && preferences["defaults"]["seed"] == 0 &&
                       preferences["explicit_default_keys"].size() == 2,
                   "Manual zero sampling provenance lost");
+            const auto cleared_sampling = manager.settings(admin_id, {{"temperature", nullptr}});
+            check(!cleared_sampling["defaults"].contains("temperature") &&
+                      cleared_sampling["defaults"]["seed"] == 0 &&
+                      cleared_sampling["explicit_default_keys"] == json::array({"seed"}),
+                  "Null sampling preference blocked inheritance or removed an explicit zero");
+            check(!manager.model(admin_id)["defaults"].contains("temperature"),
+                  "Null sampling clear was not persisted");
             auto resources = manager.settings(admin_id, {{"n_threads_batch", 2}, {"flash_attn", 0},
                 {"cache_type_k", "q8_0"}, {"offload_kqv", false}, {"use_mmap", true}});
             check(resources["resources"]["n_threads_batch"] == 2 && resources["resources"]["cache_type_k"] == "q8_0",

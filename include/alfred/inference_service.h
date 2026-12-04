@@ -16,6 +16,7 @@ struct RegisteredModel {
     std::function<void()> validate;
     json metadata = json::object();
     json persistent_defaults = json::object();
+    json resource_preferences = json::object();
 };
 class LocalInferenceService {
   public:

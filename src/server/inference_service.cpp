@@ -159,8 +159,18 @@ ChatResult LocalInferenceService::Prepared::run(const TokenCallback &callback,
                 std::chrono::steady_clock::now() - generation_started).count();
         return !callback || callback(content);
     }, &service.stopping_, active);
+    const auto ended = std::chrono::steady_clock::now();
     result.inference.first_visible_time_ms = first_visible_ms;
     result.inference.resource_metrics = service.engine_.resource_plan();
+    result.inference.server_metrics = preparation_metrics;
+    result.inference.server_metrics.erase("configuration");
+    result.inference.server_metrics["generation_ms"] =
+        std::chrono::duration<double, std::milli>(ended - generation_started).count();
+    result.inference.server_metrics["server_latency_ms"] =
+        std::chrono::duration<double, std::milli>(ended - started).count();
+    result.inference.server_metrics["first_visible_from_admission_ms"] = first_visible_ms < 0
+        ? json(nullptr) : json(std::chrono::duration<double, std::milli>(generation_started - started).count() + first_visible_ms);
+    result.inference.server_metrics["resource_plan"] = result.inference.resource_metrics;
     service.last_activity_ = std::chrono::steady_clock::now();
     if (std::chrono::steady_clock::now() >= deadline)
         throw RequestError("Request timed out", {}, "request_timeout", 504);
@@ -186,7 +196,31 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
             throw RequestError("Model not found", "model", "model_not_found", 404);
         model = found->second;
     }
-    // Preserve explicit request values and fill omitted sampling from this model.
+    const auto deadline = began + std::chrono::seconds(timeout_seconds);
+    auto active = [&] { return !stopping_.load() && (!alive || alive()); };
+    auto slot = scheduler_.acquire(queue_limit, deadline, active);
+    std::unique_lock<std::timed_mutex> lease(execution_, std::defer_lock);
+    while (!lease.try_lock_for(std::chrono::milliseconds(20))) {
+        if (stopping_.load())
+            throw RequestError("Server is stopping", {}, "server_stopping", 503);
+        if (alive && !alive())
+            throw RequestError("Client disconnected", {}, "cancelled", 499);
+        if (std::chrono::steady_clock::now() >= deadline)
+            throw RequestError("Queue wait timed out", {}, "request_timeout", 504);
+    }
+    const auto admitted = std::chrono::steady_clock::now();
+    // Settings may have changed while waiting. A request starts from the current
+    // registered revision at admission; it must not reload or republish a stale
+    // snapshot captured before the queue.
+    {
+        std::lock_guard lock(registry_mutex_);
+        auto found = registry_.find(request.model);
+        if (found == registry_.end())
+            throw RequestError("Model not found", "model", "model_not_found", 404);
+        model = found->second;
+    }
+    // Preserve explicit request values and fill omitted sampling only after
+    // taking the current registered revision under exclusive execution.
 #define DEFAULT_FIELD(field, key)                                                                            \
     if (!request.explicit_sampling.contains(key))                                                            \
     request.sampling.field = model.config.field
@@ -204,22 +238,10 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
         request.sampling.max_tokens = std::min(model.config.max_tokens, output_limit);
 #undef DEFAULT_FIELD
     request.chat.sampling = request.sampling;
-    const auto deadline = began + std::chrono::seconds(timeout_seconds);
-    auto active = [&] { return !stopping_.load() && (!alive || alive()); };
-    auto slot = scheduler_.acquire(queue_limit, deadline, active);
-    std::unique_lock<std::timed_mutex> lease(execution_, std::defer_lock);
-    while (!lease.try_lock_for(std::chrono::milliseconds(20))) {
-        if (stopping_.load())
-            throw RequestError("Server is stopping", {}, "server_stopping", 503);
-        if (alive && !alive())
-            throw RequestError("Client disconnected", {}, "cancelled", 499);
-        if (std::chrono::steady_clock::now() >= deadline)
-            throw RequestError("Queue wait timed out", {}, "request_timeout", 504);
-    }
     if (model.validate)
         model.validate();
     const auto loading = std::chrono::steady_clock::now();
-    const double queue_ms = std::chrono::duration<double, std::milli>(loading - began).count();
+    const double queue_ms = std::chrono::duration<double, std::milli>(admitted - began).count();
     double model_load_ms = 0;
     if (loaded_ != model.id || loaded_revision_ != model.revision) {
         std::atomic<bool> cancelled{false};
@@ -252,17 +274,28 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
             throw RequestError("CUDA requested but unavailable", {}, "backend_unavailable", 503);
         }
         model.capabilities = engine_.chat_capabilities();
-        register_model(model);
+        // A settings update may also arrive during a load. Publish capabilities
+        // only for the revision actually loaded; never overwrite newer settings.
+        std::lock_guard registry(registry_mutex_);
+        auto current = registry_.find(model.id);
+        if (current != registry_.end() && current->second.revision == model.revision)
+            current->second.capabilities = model.capabilities;
     }
     const auto caps = engine_.chat_capabilities();
     resolve_model_request(request, caps, model.metadata, model.persistent_defaults);
+    const auto plan = engine_.resource_plan();
+    request.configuration_trace.update(describe_load_configuration(
+        model.config, plan, model.resource_preferences, cpu_only));
     if (!request.explicit_sampling.contains("max_tokens") &&
         !request.explicit_sampling.contains("max_completion_tokens") && model.config.max_tokens > output_limit) {
         auto &trace = request.configuration_trace["max_completion_tokens"];
         trace["source"] = "administrator_limit";
         trace["reason"] = "Model output default exceeds the server output limit";
         trace["configured_default"] = model.config.max_tokens;
+        trace["administrative_constraint"] = {{"maximum", output_limit}};
+        trace["modification_reason"] = "Model output default was capped by administrator policy";
     }
+    request.configuration_trace["max_completion_tokens"]["administrative_constraint"] = {{"maximum", output_limit}};
     request.chat.sampling = request.sampling;
     if (!request.chat.tools.empty() && !caps.value("tool_calls", false))
         throw RequestError("Model does not support tools", "tools", "unsupported_capability");
@@ -271,7 +304,9 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
             throw RequestError("Model does not support system messages", "messages",
                                "unsupported_capability");
     request.chat.cache_scope = scope + "/" + model.id;
+    const auto budget_started = std::chrono::steady_clock::now();
     const int count = engine_.count_chat_tokens(request.chat);
+    const auto budget_ended = std::chrono::steady_clock::now();
     if (count < 0)
         throw RequestError("Model template could not render messages", "messages", "chat_template_error");
     if (static_cast<int64_t>(count) + request.sampling.max_tokens > engine_.context_length())
@@ -285,8 +320,10 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
         {"configuration", prepared->request.configuration_trace},
         {"queue_ms", queue_ms},
         {"model_load_ms", model_load_ms},
+        {"resource_planning_ms", model_load_ms > 0 ? plan.value("planning_time_ms", json(nullptr)) : json(0.0)},
+        {"token_budget_ms", std::chrono::duration<double, std::milli>(budget_ended - budget_started).count()},
         {"preparation_ms",
-         std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - loading).count()}};
+         std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - admitted).count()}};
     return prepared;
 }
 void LocalInferenceService::unload() {
@@ -340,13 +377,38 @@ json LocalInferenceService::resource_plan(const std::string &id, std::optional<i
     std::unique_lock lease(execution_, std::try_to_lock);
     if (!lease)
         throw RequestError("Resource planning requires an idle engine", {}, "engine_busy", 409);
+    {
+        std::lock_guard registry(registry_mutex_);
+        const auto found = registry_.find(id);
+        if (found == registry_.end())
+            throw RequestError("Model not found", "model", "model_not_found", 404);
+        model = found->second;
+    }
     if (model.validate) model.validate();
     if (loaded_ == id && loaded_revision_ == model.revision &&
-        (!context || *context == model.config.n_ctx)) return engine_.resource_plan();
+        (!context || *context == model.config.n_ctx)) {
+        auto plan = engine_.resource_plan();
+        auto preferences = model.resource_preferences;
+        if (context) preferences["n_ctx"] = *context;
+        plan["configuration"] = describe_load_configuration(model.config, plan, preferences, cpu_only);
+        if (context) {
+            plan["configuration"]["n_ctx"]["source"] = "administrative_plan_query";
+            plan["configuration"]["n_ctx"]["requested_scope"] = "ephemeral_plan_query";
+        }
+        return plan;
+    }
     if (!loaded_.empty())
         throw RequestError("Unload the current model before estimating available memory", {}, "engine_busy", 409);
     if (context) model.config.n_ctx = *context;
-    return plan_model_resources(model.config);
+    auto plan = plan_model_resources(model.config);
+    auto preferences = model.resource_preferences;
+    if (context) preferences["n_ctx"] = *context;
+    plan["configuration"] = describe_load_configuration(model.config, plan, preferences, cpu_only);
+    if (context) {
+        plan["configuration"]["n_ctx"]["source"] = "administrative_plan_query";
+        plan["configuration"]["n_ctx"]["requested_scope"] = "ephemeral_plan_query";
+    }
+    return plan;
 }
 json LocalInferenceService::token_budget(const json &body) {
     auto request = parse_inference_request(body, defaults, output_limit);
@@ -359,7 +421,16 @@ json LocalInferenceService::token_budget(const json &body) {
         model = found->second;
     }
     std::unique_lock lease(execution_, std::try_to_lock);
-    if (!lease || loaded_ != model.id || loaded_revision_ != model.revision || stopping_.load())
+    if (!lease || stopping_.load())
+        return {{"available", false}};
+    {
+        std::lock_guard registry(registry_mutex_);
+        const auto found = registry_.find(request.model);
+        if (found == registry_.end())
+            throw RequestError("Model not found", "model", "model_not_found", 404);
+        model = found->second;
+    }
+    if (loaded_ != model.id || loaded_revision_ != model.revision)
         return {{"available", false}};
     if (model.validate)
         model.validate();
@@ -408,7 +479,8 @@ json completion_result(const ChatResult &result, const InferenceRequest &request
                                       {"logprobs", nullptr}}})},
             {"usage", usage(result)},
             {"timings", inference_timings(result.inference)},
-            {"alfred", {{"configuration", request.configuration_trace}}}};
+            {"alfred", {{"configuration", request.configuration_trace},
+                        {"telemetry", result.inference.server_metrics}}}};
 }
 void register_inference_endpoints(httplib::Server &http, InferenceRouter &service,
                                   const Authorizer &authorize, ServerStore &store) {
@@ -525,7 +597,8 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
                     }
                     auto final_chunk = chunk(json::object(), finish_reason(result));
                     final_chunk["timings"] = inference_timings(result.inference);
-                    final_chunk["alfred"] = {{"configuration", prepared->request.configuration_trace}};
+                    final_chunk["alfred"] = {{"configuration", prepared->request.configuration_trace},
+                                             {"telemetry", result.inference.server_metrics}};
                     if (!send(final_chunk))
                         return false;
                     if (prepared->request.include_usage && !send({{"id", id},
