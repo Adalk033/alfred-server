@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "started_utc": "2026-12-04T05:33:38Z",
+  "binary": "H:\\Projects\\Alfreds\\alfred-server\\cmake-build-improvement-cpu\\Release\\alfred-server.exe",
+  "binary_sha256": "7aeb4c4dc5e61dbc7a5ba0de5fa171d01a610f2a73d012b4dc44dfc43b3c57cc",
+  "backend": "cpu",
+  "workspace": "H:\\Projects\\Alfreds\\alfred-server\\out\\improvement-hf-weights-state-1796362418287275900",
+  "source": {
+    "repo": "ggml-org/tiny-llamas",
+    "revision": "def3e2dd70df35ecbf6403ea347de4c5977220c1",
+    "filename": "stories260K.gguf",
+    "max_bytes": 5242880,
+    "primary_url": "https://huggingface.co/ggml-org/tiny-llamas/blob/def3e2dd70df35ecbf6403ea347de4c5977220c1/stories260K.gguf"
+  },
+  "cases": [
+    {
+      "case": "offline-blocks-catalog-and-weights",
+      "status": "PASS",
+      "detail": {
+        "catalog": {
+          "error": {
+            "code": "network_disabled",
+            "message": "Hugging Face network access is disabled",
+            "param": null,
+            "type": "server_error"
+          }
+        },
+        "download": {
+          "error": {
+            "code": "network_disabled",
+            "message": "Hugging Face network access is disabled",
+            "param": null,
+            "type": "server_error"
+          }
+        },
+        "jobs_created": 0
+      },
+      "duration_ms": 29.793899971991777
+    },
+    {
+      "case": "immutable-catalog-size-and-hash",
+      "status": "FAIL",
+      "error": "('/api/v1/catalog/files?repo=ggml-org%2Ftiny-llamas&revision=def3e2dd70df35ecbf6403ea347de4c5977220c1', 502, 200, {'error': {'code': 'network_error', 'message': 'Hugging Face DNS resolution failed', 'param': None, 'type': 'server_error'}})",
+      "duration_ms": 9.983700001612306
+    }
+  ],
+  "job_transitions": [],
+  "quality_evaluation": "NOT_APPLICABLE_TINY_TRANSPORT_FIXTURE",
+  "finished_utc": "2026-12-04T05:34:19Z",
+  "summary": {
+    "passed": 1,
+    "failed": 1,
+    "weights_downloaded": false,
+    "cpu_generation_verified": false
+  }
+}

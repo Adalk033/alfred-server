@@ -1,0 +1,122 @@
+{
+  "engine": {
+    "automatic_memory_fit": true,
+    "cache_type_compatibility": "validated against model graph; quantized V requires Flash Attention",
+    "cache_types": [
+      "f16",
+      "q8_0",
+      "q4_0",
+      "q5_0",
+      "q5_1",
+      "q4_1"
+    ],
+    "compiler": "MSVC 19.52.37029.0",
+    "devices": [
+      {
+        "async": false,
+        "backend": "CPU",
+        "description": "Intel(R) Core(TM) i5-14400F",
+        "device_id": null,
+        "free_bytes": 17364549632,
+        "host_buffer": false,
+        "memory_kind": "system",
+        "mmap": true,
+        "name": "CPU",
+        "total_bytes": 34112798720
+      }
+    ],
+    "flash_attention": {
+      "available": null,
+      "reason": "requires model and backend graph validation"
+    },
+    "gpu_offload": false,
+    "memory_fit_requires_model": true,
+    "mlock": true,
+    "mmap": true,
+    "parallel_slots": 1,
+    "runtime": "llama.cpp",
+    "runtime_build": "b12774-171527522",
+    "runtime_revision": "171527522",
+    "system_info": "CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | ",
+    "tensor_split": {
+      "engine_available": true,
+      "server_configurable": false
+    }
+  },
+  "gpu": {
+    "architecture": "x86_64",
+    "available": false,
+    "cpu_logical_threads": 16,
+    "cpu_name": "Intel(R) Core(TM) i5-14400F",
+    "cpu_physical_cores": 10,
+    "cuda_compute_capability": null,
+    "dedicated_memory_available_bytes": 9831448576,
+    "dedicated_memory_total_bytes": 12820938752,
+    "device_count": 1,
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "driver_version": "621.01",
+    "engine_capabilities": {
+      "automatic_memory_fit": true,
+      "cache_type_compatibility": "validated against model graph; quantized V requires Flash Attention",
+      "cache_types": [
+        "f16",
+        "q8_0",
+        "q4_0",
+        "q5_0",
+        "q5_1",
+        "q4_1"
+      ],
+      "compiler": "MSVC 19.52.37029.0",
+      "devices": [
+        {
+          "async": false,
+          "backend": "CPU",
+          "description": "Intel(R) Core(TM) i5-14400F",
+          "device_id": null,
+          "free_bytes": 17364553728,
+          "host_buffer": false,
+          "memory_kind": "system",
+          "mmap": true,
+          "name": "CPU",
+          "total_bytes": 34112798720
+        }
+      ],
+      "flash_attention": {
+        "available": null,
+        "reason": "requires model and backend graph validation"
+      },
+      "gpu_offload": false,
+      "memory_fit_requires_model": true,
+      "mlock": true,
+      "mmap": true,
+      "parallel_slots": 1,
+      "runtime": "llama.cpp",
+      "runtime_build": "b12774-171527522",
+      "runtime_revision": "171527522",
+      "system_info": "CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | ",
+      "tensor_split": {
+        "engine_available": true,
+        "server_configurable": false
+      }
+    },
+    "free_vram_mb": 9376,
+    "has_cuda": false,
+    "os": "windows",
+    "process_peak_working_set_bytes": 9596928,
+    "process_private_bytes": 2764800,
+    "process_working_set_bytes": 9596928,
+    "ram_available_bytes": 17364553728,
+    "ram_total_bytes": 34112798720,
+    "shared_memory_bytes": null,
+    "shared_memory_reason": "Not queried; shared host memory is never counted as dedicated VRAM",
+    "total_vram_mb": 12227,
+    "used_vram_mb": 2568,
+    "vram_free_mb": 9376,
+    "vram_known": true,
+    "vram_total_mb": 12227,
+    "vram_used_mb": 2568
+  },
+  "logical_processors": 16,
+  "ram_available_bytes": 17364553728,
+  "ram_total_bytes": 34112798720
+}

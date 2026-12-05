@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "closed_utc": "2026-12-04T08:39:08.141701+00:00",
+  "branch": "codex/inference-hardening",
+  "head": "d1b6da53dadadeba3f40b765addcf056af0f30a3c384f90380e71dfe2b09a924",
+  "commits": [
+    "d1b6da5 feat(server): persist native reasoning preferences safely",
+    "e48d875 test(server): add isolated model and download validation workflows",
+    "6e79114 fix(server): invalidate stale plans and token budgets after settings changes",
+    "fa9d5e1 feat(server): plan resources and expose model configuration capabilities"
+  ],
+  "binary_sha256": {
+    "cuda": "d7edac379472dfd95e64354711b4aa70d795d4b81657e19859b0f2b8a39c5c7d",
+    "cpu": "4e29860aabab25629907de82cafdf9b4473951d8ccfcec9322258865d11ad39a"
+  },
+  "models": {
+    "local/inkling-benchmark": {
+      "path": "C:\\Users\\adal_\\AppData\\Local\\AlfredServer\\models\\Inkling-2-Mini-UD-IQ1_S.gguf",
+      "size_bytes": 7764293056,
+      "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db"
+    },
+    "local/qwen-benchmark": {
+      "path": "C:\\Users\\adal_\\AppData\\Local\\AlfredServer\\models\\Qwen3.5-9B-Q5_K_M.gguf",
+      "size_bytes": 6577841376,
+      "sha256": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c"
+    }
+  },
+  "original_model_hashes_reverified": true,
+  "staging_empty": true,
+  "committed_paths_audited": [
+    "CMakeLists.txt",
+    "README.md",
+    "docs/architecture/API.md",
+    "docs/architecture/INFERENCE_TELEMETRY.md",
+    "docs/architecture/MODEL_CONFIGURATIONS.md",
+    "docs/architecture/RESOURCE_PLANNER.md",
+    "docs/architecture/openapi.json",
+    "include/alfred/gpu_manager.h",
+    "include/alfred/inference_metrics.h",
+    "include/alfred/inference_request.h",
+    "include/alfred/inference_service.h",
+    "include/alfred/llm_engine.h",
+    "include/alfred/model_manager.h",
+    "include/alfred/model_profiles.h",
+    "src/app/chat_inference.cpp",
+    "src/app/gpu_manager.cpp",
+    "src/app/inference_request.cpp",
+    "src/app/llm_engine.cpp",
+    "src/app/model_fit.cpp",
+    "src/app/model_profiles.cpp",
+    "src/server/inference_service.cpp",
+    "src/server/main.cpp",
+    "src/server/model_api.cpp",
+    "src/server/model_manager.cpp",
+    "src/server/server_config.cpp",
+    "src/server/server_console.cpp",
+    "src/server/usage_accounting.cpp",
+    "tests/README.md",
+    "tests/agent_regression.py",
+    "tests/capability_contract.py",
+    "tests/cross_client_contract.py",
+    "tests/hf_weights_contract.py",
+    "tests/model_contract.py",
+    "tests/model_paths.py",
+    "tests/sdk_contract.py",
+    "tests/security_contract.py",
+    "tests/server_console_contract.py",
+    "tests/test_engine_contract.cpp",
+    "tests/test_model_fit.cpp",
+    "tests/test_model_manager.cpp",
+    "tests/test_model_profiles.cpp",
+    "tests/test_resource_planner.cpp",
+    "tests/test_server_config.cpp",
+    "tests/usage_contract.py"
+  ],
+  "reports_results_benchmarks_committed": false,
+  "reference_code_dependencies_or_added_name": false,
+  "tracked_uncommitted": [
+    "tests/final_inference_benchmark.py"
+  ],
+  "first_load_observations": {
+    "local/inkling-benchmark": {
+      "baseline_ms": 3681.6196,
+      "final_ms": 3985.2028
+    },
+    "local/qwen-benchmark": {
+      "baseline_ms": 3759.4175,
+      "final_ms": 4262.6313
+    }
+  },
+  "suites": {
+    "improvement-capabilities-persistence.json": {
+      "passed": 46,
+      "failed": 0,
+      "visible_generations": 20,
+      "generations_without_visible_content": 6,
+      "length_finishes": 6
+    },
+    "improvement-sdk-persistence.json": {
+      "passed": 13,
+      "failed": 0
+    },
+    "improvement-model-manager-persistence.json": {
+      "passed": 7,
+      "failed": 0
+    },
+    "improvement-usage.json": {
+      "passed": 7,
+      "failed": 0
+    },
+    "improvement-security.json": {
+      "passed": 13,
+      "failed": 0
+    },
+    "improvement-console.json": {
+      "passed": 13,
+      "failed": 0
+    },
+    "improvement-hf-weights-resumed.json": {
+      "passed": 6,
+      "failed": 0,
+      "weights_downloaded": true,
+      "cpu_generation_verified": true
+    }
+  },
+  "evidence_sha256": {
+    "improvement-after-final.json": "c29f7c4b2459b78bc23922e61f860ba8b344fc69b55092370a423feb5d8846e3",
+    "improvement-after-persistence.json": "07c7fc7acd968d2a07ab440ac4a09feeb04949f476a6faf7d9e0a01cbde7eb57",
+    "improvement-after.json": "3e850870f0815352df4cf6ceb089cf61f499c4b3b24d32562d061b81028e2fbb",
+    "improvement-baseline.json": "c2ba9fd3bd73f2f85b91c12c5217f21a1db6686a5de20d14fd49e6dca64b0b2d",
+    "improvement-cache-q4.json": "9d9673bc806f5f2b42969165a2aa7f2154d251da5752670875d078a17763c826",
+    "improvement-capabilities-budget512.json": "95a4cf1de915ef0c887fa8fba7e9968866673ffb1d2524c84a9f104eba1bf29a",
+    "improvement-capabilities-final.json": "c5c6d3b09e43d588b747e3a5e71a4e78c498da0bb3842bfac3481a3ef92f0929",
+    "improvement-capabilities-persistence.json": "645d20dc57c638558bd9a79b501cd69b018de2a3fa17c76974870626ef2b1d1d",
+    "improvement-capabilities.json": "95e3d4ab5d9d82df15826add76bb767ee3df65c3b5114cf357f6064a6f28aff4",
+    "improvement-comparison-final.json": "d08a8f7d73d3c3bbd838cbbe592fefa046917eff817dc893b3413668f5d572ac",
+    "improvement-comparison-persistence.json": "c4e8ba1cc4ab91ca6f400aa05af88767a18dae820f88318abffe0aa901030bd2",
+    "improvement-comparison.json": "093e542a0848a80829bcb13aadf503cf159b161ae112657b232db1d7a23b0f87",
+    "improvement-console.json": "f41de0d41970155063cb0532f93a639ae8d4a27a10f6c5eac5f59da06ed62264",
+    "improvement-contexts-f16.json": "9b4ec959c178335ccee354a9e17d6f70425f8c7bf55f16d7eea9753ea8530266",
+    "improvement-contexts-q8.json": "6336f9e34fe381ba2bc14fd4bdff8d0c835ed776d946666c113761b4b89a7010",
+    "improvement-cpu-tests.txt": "d575c663a9814d53ef021d1210317c0c829afdca0933cfa24e488ca65eaa526f",
+    "improvement-cuda-tests-attempt1.txt": "d86225ac31eed88f6963994a9e7b5bbfae457a6d95958ca8ff715870e28efd84",
+    "improvement-cuda-tests.txt": "377a1030849afb28c68f6f063166ceeecb9918edd2bb41bbccd59a82e26df35a",
+    "improvement-engine-inkling-cpu.txt": "a00bd29d6af928fa21567e1552e33f4654e709262ed5d66cb41b9dbb701b7315",
+    "improvement-engine-inkling-cuda.txt": "d895997d634f2051c3d6b6cdb70f0515578cfb2bea718bc35433157edfbb5a01",
+    "improvement-engine-qwen-cpu.txt": "4997ad7ecd8f761fa5679e434f09de6b934edc45ecbc971602ccacf8c072ea64",
+    "improvement-engine-qwen-cuda.txt": "0f00cd21bb242c9d5057898c7f23e19669921a59eb9f9bee96cd4755d6e3e832",
+    "improvement-external-cli.json": "12a7442ade16fde3374490281a942ca74d5e4cf30865bfb385d3bfd02a50a0b9",
+    "improvement-flash-off.json": "a71d5504b8b338c8e62fec02db68b42995f0b08ac9f6eb930fb3db5861bac212",
+    "improvement-hardware-cpu.json": "437f2d843b06bcdb9a0318ed49b1b0fce2d0b951591361386c6f337ba4296bcb",
+    "improvement-hf-weights-attempt1.json": "07368de409e96ca01b4141b94f8a7ce6be169260ee815ebdcde292d9be9cef6d",
+    "improvement-hf-weights-resumed.json": "e76acfa2db93318c5bc6af9360d006e23fad2085b8977f8c91a1126b4ef0693b",
+    "improvement-hf-weights.json": "d68b603493f3ed9a5d611673fd6be6f8bba4e325ec87f562f0052e0ad7c750b8",
+    "improvement-long-prefill-budget512.json": "4f1cf33e9b139e14cee06018e7ba59b8d591a001c7b25e62685c2000ba68b236",
+    "improvement-long-prefill.json": "71729e6df8a57d04d257e514d31a3c43850df8a54f842e3f1633867e6738960e",
+    "improvement-manual-rejection.json": "6a02caac6fcc7d94b09b7d6abf981161afa475ec259812179119741bfe7ac61c",
+    "improvement-model-hashes.json": "1c1aba8863c3ef8213f64117adc4af3524a4d2909f7396ff3f60421d48a6fc80",
+    "improvement-model-manager-persistence.json": "5352878952d6722cd83614f811573cf9e7980f01ac3b5980f7c245d3705f2132",
+    "improvement-model-manager.json": "5352878952d6722cd83614f811573cf9e7980f01ac3b5980f7c245d3705f2132",
+    "improvement-model-metadata.json": "3c855e12775d63afa8961273cefe16bffe1b81e714a45948a351e6d0fe60eb0a",
+    "improvement-partial-offload.json": "a493a8ff8e41475dc6bd08460f61a6db95457230d0818245c65ec30fe79d0a13",
+    "improvement-planner-inkling-cpu.txt": "285adbd72ecd8c4ca839945318b6a9f0fe996d4461d4eee498b630644f5d29ce",
+    "improvement-planner-qwen-cpu.txt": "f10550860dff8e2e676c10e64be13d4538a35048bbff2d3caa1f0d045b6623c2",
+    "improvement-profile-auto.json": "949e155555dcb614560fc5e58e1252889497defb8fb4f133dbd015c39ff6c141",
+    "improvement-profile-long.json": "e0bcf387c840ba40b6855577fd8d89b0449674378943a4940ffbd9ef7f269862",
+    "improvement-profile-performance.json": "ac861b663c6426883a3c927cabf46c1d9d4d086073e8da93b5c5eb4813bb41d9",
+    "improvement-quality512.json": "85da635f89fae1ef0896b80dfa6a8e3cd333edcec988bf6c2c78114903b73411",
+    "improvement-sdk-persistence.json": "ce8f7e7283e15666e23d5e05fb61afde134c038ad20eafbde1f2c0c6690eef55",
+    "improvement-sdk.json": "790daee283506bbcd58189b19b7b13352859191e6182e7b2a35bb97c08ff6173",
+    "improvement-security.json": "ecdd686337e46ec29473305477f2382b64f6a6e4110b907c0f2cbb28f1392f7e",
+    "improvement-usage.json": "bc7331cc8553bd1a60137f9fb83593eb9fe648ae25d5ed177b3907ccd536f591"
+  }
+}

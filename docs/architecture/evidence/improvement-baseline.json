@@ -1,0 +1,961 @@
+{
+  "schema_version": 1,
+  "label": "baseline-e9d5b84",
+  "started_utc": "2026-12-04T06:57:14Z",
+  "binary": "H:\\Projects\\Alfreds\\alfred-server\\cmake-build-baseline-cuda\\Release\\alfred-server.exe",
+  "binary_sha256": "e1b21877945e595d193411ca130516d8a85d65cb8fc2cb255d24a3261533b133",
+  "models": {
+    "local/inkling-benchmark": {
+      "path": "C:\\Users\\adal_\\AppData\\Local\\AlfredServer\\models\\Inkling-2-Mini-UD-IQ1_S.gguf",
+      "size_bytes": 7764293056,
+      "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db"
+    },
+    "local/qwen-benchmark": {
+      "path": "C:\\Users\\adal_\\AppData\\Local\\AlfredServer\\models\\Qwen3.5-9B-Q5_K_M.gguf",
+      "size_bytes": 6577841376,
+      "sha256": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c"
+    }
+  },
+  "runs": [
+    {
+      "model": "local/inkling-benchmark",
+      "context": 4096,
+      "warmup": true,
+      "repetition": -1,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/inkling-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128
+      },
+      "http_ms": 6118.233900051564,
+      "status": "PASS",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "reasoning_content": "The user asks for a detailed technical explanation of how hash tables resolve collisions. Need answer accurate, concise but thorough. Explain hashing, collision definition, methods: chaining/separate chaining, open addressing (linear probing, quadratic, double hashing), cuckoo hashing maybe, rehashing/resizing not resolution per se but related. Include details on load factor, probe sequences, deletion handling (tombstones), performance implications, examples. Need no external data beyond knowledge. Ensure technical depth. Avoid overclaiming. Provide structured explanation.\n\nNeed final only after tool. Compose with sections: core mechanics",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796367465,
+        "id": "chatcmpl-4663220eae3f0bc597ac734ebca27995",
+        "model": "local/inkling-benchmark",
+        "object": "chat.completion",
+        "usage": {
+          "completion_tokens": 128,
+          "prompt_tokens": 29,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 157
+        }
+      },
+      "termination": "length",
+      "visible_content": false,
+      "quality_status": "NOT_EVALUATED",
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "decode_ms": 1786.0998,
+        "decode_tokens_per_second": 71.66452848827373,
+        "duration_ms": 6112.8414,
+        "engine_ttft_ms": 631.8628,
+        "finish_reason": "token_limit",
+        "model_load_ms": 3681.6196,
+        "prefill_ms": 630.7409,
+        "preparation_ms": 3688.1642,
+        "processed_prompt_tokens": 29,
+        "prompt_tokens": 29,
+        "queue_ms": 0.4685,
+        "tokenize_ms": 0.4353,
+        "total_tokens": 157,
+        "usage_status": "complete"
+      },
+      "runtime": {
+        "backend": "cuda",
+        "loaded_model": "local/inkling-benchmark",
+        "offline": true,
+        "process_id": 11768,
+        "state": "loaded",
+        "uptime_seconds": 6.668607,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/inkling-benchmark",
+      "context": 4096,
+      "warmup": false,
+      "repetition": 0,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/inkling-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128
+      },
+      "http_ms": 1840.1902999030426,
+      "status": "PASS",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "reasoning_content": "The user asks for a detailed technical explanation of how hash tables resolve collisions. Need answer accurate, concise but thorough. Explain hashing, collision definition, methods: chaining/separate chaining, open addressing (linear probing, quadratic, double hashing), cuckoo hashing maybe, rehashing/resizing not resolution per se but related. Include details on load factor, probe sequences, deletion handling (tombstones), performance implications, examples. Need no external data beyond knowledge. Ensure technical depth. Avoid overclaiming. Provide structured explanation.\n\nNeed final only after tool. Compose with sections: core mechanics",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796367471,
+        "id": "chatcmpl-a9f43fd0659e7172db7f55826fa8e045",
+        "model": "local/inkling-benchmark",
+        "object": "chat.completion",
+        "usage": {
+          "completion_tokens": 128,
+          "prompt_tokens": 29,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 157
+        }
+      },
+      "termination": "length",
+      "visible_content": false,
+      "quality_status": "NOT_EVALUATED",
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "decode_ms": 1739.0844,
+        "decode_tokens_per_second": 73.60194824357,
+        "duration_ms": 1836.3493,
+        "engine_ttft_ms": 98.6027,
+        "finish_reason": "token_limit",
+        "model_load_ms": 0.0,
+        "prefill_ms": 93.5198,
+        "preparation_ms": 0.5558,
+        "processed_prompt_tokens": 29,
+        "prompt_tokens": 29,
+        "queue_ms": 0.5728,
+        "tokenize_ms": 0.4213,
+        "total_tokens": 157,
+        "usage_status": "complete"
+      },
+      "runtime": {
+        "backend": "cuda",
+        "loaded_model": "local/inkling-benchmark",
+        "offline": true,
+        "process_id": 11768,
+        "state": "loaded",
+        "uptime_seconds": 8.5384186,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/inkling-benchmark",
+      "context": 4096,
+      "warmup": false,
+      "repetition": 1,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/inkling-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128
+      },
+      "http_ms": 1858.4225999657065,
+      "status": "PASS",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "reasoning_content": "The user asks for a detailed technical explanation of how hash tables resolve collisions. Need answer accurate, concise but thorough. Explain hashing, collision definition, methods: chaining/separate chaining, open addressing (linear probing, quadratic, double hashing), cuckoo hashing maybe, rehashing/resizing not resolution per se but related. Include details on load factor, probe sequences, deletion handling (tombstones), performance implications, examples. Need no external data beyond knowledge. Ensure technical depth. Avoid overclaiming. Provide structured explanation.\n\nNeed final only after tool. Compose with sections: core mechanics",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796367473,
+        "id": "chatcmpl-90b91e5a0d372edc926854788533bc0e",
+        "model": "local/inkling-benchmark",
+        "object": "chat.completion",
+        "usage": {
+          "completion_tokens": 128,
+          "prompt_tokens": 29,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 157
+        }
+      },
+      "termination": "length",
+      "visible_content": false,
+      "quality_status": "NOT_EVALUATED",
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "decode_ms": 1730.4407,
+        "decode_tokens_per_second": 73.96959629994832,
+        "duration_ms": 1836.0373,
+        "engine_ttft_ms": 105.0143,
+        "finish_reason": "token_limit",
+        "model_load_ms": 0.0,
+        "prefill_ms": 100.0107,
+        "preparation_ms": 0.6276,
+        "processed_prompt_tokens": 29,
+        "prompt_tokens": 29,
+        "queue_ms": 1.289,
+        "tokenize_ms": 0.4522,
+        "total_tokens": 157,
+        "usage_status": "complete"
+      },
+      "runtime": {
+        "backend": "cuda",
+        "loaded_model": "local/inkling-benchmark",
+        "offline": true,
+        "process_id": 11768,
+        "state": "loaded",
+        "uptime_seconds": 10.4309387,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/inkling-benchmark",
+      "context": 4096,
+      "warmup": false,
+      "repetition": 2,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/inkling-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128
+      },
+      "http_ms": 1853.8433000212535,
+      "status": "PASS",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "reasoning_content": "The user asks for a detailed technical explanation of how hash tables resolve collisions. Need answer accurate, concise but thorough. Explain hashing, collision definition, methods: chaining/separate chaining, open addressing (linear probing, quadratic, double hashing), cuckoo hashing maybe, rehashing/resizing not resolution per se but related. Include details on load factor, probe sequences, deletion handling (tombstones), performance implications, examples. Need no external data beyond knowledge. Ensure technical depth. Avoid overclaiming. Provide structured explanation.\n\nNeed final only after tool. Compose with sections: core mechanics",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796367475,
+        "id": "chatcmpl-289f6505dbcf756bfd230279222fb6a8",
+        "model": "local/inkling-benchmark",
+        "object": "chat.completion",
+        "usage": {
+          "completion_tokens": 128,
+          "prompt_tokens": 29,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 157
+        }
+      },
+      "termination": "length",
+      "visible_content": false,
+      "quality_status": "NOT_EVALUATED",
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "decode_ms": 1736.6318,
+        "decode_tokens_per_second": 73.7058943640212,
+        "duration_ms": 1833.1003,
+        "engine_ttft_ms": 97.7115,
+        "finish_reason": "token_limit",
+        "model_load_ms": 0.0,
+        "prefill_ms": 92.669,
+        "preparation_ms": 0.5957,
+        "processed_prompt_tokens": 29,
+        "prompt_tokens": 29,
+        "queue_ms": 0.5116,
+        "tokenize_ms": 0.5365,
+        "total_tokens": 157,
+        "usage_status": "complete"
+      },
+      "runtime": {
+        "backend": "cuda",
+        "loaded_model": "local/inkling-benchmark",
+        "offline": true,
+        "process_id": 11768,
+        "state": "loaded",
+        "uptime_seconds": 12.2976211,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/qwen-benchmark",
+      "context": 4096,
+      "warmup": true,
+      "repetition": -1,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/qwen-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128
+      },
+      "http_ms": 5328.137600095943,
+      "status": "PASS",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "A **hash table** is a data structure that maps keys to values using a hash function. The core mechanism involves calculating an index (an integer) from a key, which corresponds to a specific slot in an underlying array where the value should be stored.\n\nThe problem arises because different keys can produce the same index after hashing. This phenomenon is known as a **collision**. Since multiple items cannot occupy the same memory location simultaneously, hash tables must employ specific strategies to resolve these conflicts and maintain efficient access times ($O(1)$ on average).\n\nThere are two primary categories of collision resolution techniques: **Open Addressing** and **Ch",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796367477,
+        "id": "chatcmpl-50c3a1cad5840438273e559e10d569d8",
+        "model": "local/qwen-benchmark",
+        "object": "chat.completion",
+        "usage": {
+          "completion_tokens": 128,
+          "prompt_tokens": 27,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 155
+        }
+      },
+      "termination": "length",
+      "visible_content": true,
+      "quality_status": "NOT_EVALUATED",
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "decode_ms": 1516.3824,
+        "decode_tokens_per_second": 84.4114255084997,
+        "duration_ms": 5306.4071,
+        "engine_ttft_ms": 30.9016,
+        "finish_reason": "token_limit",
+        "model_load_ms": 3759.4175,
+        "prefill_ms": 18.2954,
+        "preparation_ms": 3763.1873,
+        "processed_prompt_tokens": 27,
+        "prompt_tokens": 27,
+        "queue_ms": 0.4102,
+        "tokenize_ms": 0.3727,
+        "total_tokens": 155,
+        "usage_status": "complete"
+      },
+      "runtime": {
+        "backend": "cuda",
+        "loaded_model": "local/qwen-benchmark",
+        "offline": true,
+        "process_id": 11768,
+        "state": "loaded",
+        "uptime_seconds": 17.6563,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/qwen-benchmark",
+      "context": 4096,
+      "warmup": false,
+      "repetition": 0,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/qwen-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128
+      },
+      "http_ms": 1536.5797999547794,
+      "status": "PASS",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "A **hash table** is a data structure that maps keys to values using a hash function. The core mechanism involves calculating an index (an integer) from a key, which corresponds to a specific slot in an underlying array where the value should be stored.\n\nThe problem arises because different keys can produce the same index after hashing. This phenomenon is known as a **collision**. Since multiple items cannot occupy the same memory location simultaneously, hash tables must employ specific strategies to resolve these conflicts and maintain efficient access times ($O(1)$ on average).\n\nThere are two primary categories of collision resolution techniques: **Open Addressing** and **Ch",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796367482,
+        "id": "chatcmpl-92f1d2ff0dac4f0453cf2a210f024a77",
+        "model": "local/qwen-benchmark",
+        "object": "chat.completion",
+        "usage": {
+          "completion_tokens": 128,
+          "prompt_tokens": 27,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 155
+        }
+      },
+      "termination": "length",
+      "visible_content": true,
+      "quality_status": "NOT_EVALUATED",
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "decode_ms": 1513.7131,
+        "decode_tokens_per_second": 84.56027763781657,
+        "duration_ms": 1528.2017,
+        "engine_ttft_ms": 22.6061,
+        "finish_reason": "token_limit",
+        "model_load_ms": 0.0,
+        "prefill_ms": 10.7327,
+        "preparation_ms": 0.5068,
+        "processed_prompt_tokens": 27,
+        "prompt_tokens": 27,
+        "queue_ms": 0.52,
+        "tokenize_ms": 0.4498,
+        "total_tokens": 155,
+        "usage_status": "complete"
+      },
+      "runtime": {
+        "backend": "cuda",
+        "loaded_model": "local/qwen-benchmark",
+        "offline": true,
+        "process_id": 11768,
+        "state": "loaded",
+        "uptime_seconds": 19.2296857,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/qwen-benchmark",
+      "context": 4096,
+      "warmup": false,
+      "repetition": 1,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/qwen-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128
+      },
+      "http_ms": 1546.1742000188679,
+      "status": "PASS",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "A **hash table** is a data structure that maps keys to values using a hash function. The core mechanism involves calculating an index (an integer) from a key, which corresponds to a specific slot in an underlying array where the value should be stored.\n\nThe problem arises because different keys can produce the same index after hashing. This phenomenon is known as a **collision**. Since multiple items cannot occupy the same memory location simultaneously, hash tables must employ specific strategies to resolve these conflicts and maintain efficient access times ($O(1)$ on average).\n\nThere are two primary categories of collision resolution techniques: **Open Addressing** and **Ch",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796367484,
+        "id": "chatcmpl-54ab8c2b6448ba86a099993adf5c9810",
+        "model": "local/qwen-benchmark",
+        "object": "chat.completion",
+        "usage": {
+          "completion_tokens": 128,
+          "prompt_tokens": 27,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 155
+        }
+      },
+      "termination": "length",
+      "visible_content": true,
+      "quality_status": "NOT_EVALUATED",
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "decode_ms": 1514.9037,
+        "decode_tokens_per_second": 84.4938196401527,
+        "duration_ms": 1526.3603,
+        "engine_ttft_ms": 22.7221,
+        "finish_reason": "token_limit",
+        "model_load_ms": 0.0,
+        "prefill_ms": 8.2981,
+        "preparation_ms": 0.4155,
+        "processed_prompt_tokens": 27,
+        "prompt_tokens": 27,
+        "queue_ms": 0.4287,
+        "tokenize_ms": 0.3789,
+        "total_tokens": 155,
+        "usage_status": "complete"
+      },
+      "runtime": {
+        "backend": "cuda",
+        "loaded_model": "local/qwen-benchmark",
+        "offline": true,
+        "process_id": 11768,
+        "state": "loaded",
+        "uptime_seconds": 20.803742,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/qwen-benchmark",
+      "context": 4096,
+      "warmup": false,
+      "repetition": 2,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/qwen-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128
+      },
+      "http_ms": 1544.9208000209183,
+      "status": "PASS",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "A **hash table** is a data structure that maps keys to values using a hash function. The core mechanism involves calculating an index (an integer) from a key, which corresponds to a specific slot in an underlying array where the value should be stored.\n\nThe problem arises because different keys can produce the same index after hashing. This phenomenon is known as a **collision**. Since multiple items cannot occupy the same memory location simultaneously, hash tables must employ specific strategies to resolve these conflicts and maintain efficient access times ($O(1)$ on average).\n\nThere are two primary categories of collision resolution techniques: **Open Addressing** and **Ch",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796367485,
+        "id": "chatcmpl-a76981916bdbf0f6031d549e219f4568",
+        "model": "local/qwen-benchmark",
+        "object": "chat.completion",
+        "usage": {
+          "completion_tokens": 128,
+          "prompt_tokens": 27,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 155
+        }
+      },
+      "termination": "length",
+      "visible_content": true,
+      "quality_status": "NOT_EVALUATED",
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "decode_ms": 1511.5881,
+        "decode_tokens_per_second": 84.67915300471074,
+        "duration_ms": 1525.7286,
+        "engine_ttft_ms": 22.8781,
+        "finish_reason": "token_limit",
+        "model_load_ms": 0.0,
+        "prefill_ms": 10.9546,
+        "preparation_ms": 0.4295,
+        "processed_prompt_tokens": 27,
+        "prompt_tokens": 27,
+        "queue_ms": 0.4252,
+        "tokenize_ms": 0.3806,
+        "total_tokens": 155,
+        "usage_status": "complete"
+      },
+      "runtime": {
+        "backend": "cuda",
+        "loaded_model": "local/qwen-benchmark",
+        "offline": true,
+        "process_id": 11768,
+        "state": "loaded",
+        "uptime_seconds": 22.365324,
+        "version": "1.0.0"
+      }
+    }
+  ],
+  "fixture": "Explain how a hash table resolves collisions. Give a detailed technical explanation.",
+  "measurement": "HTTP monotonic duration; engine counters from administrative usage. Warmup excluded. OS file cache not flushed.",
+  "checkout_commit": "e9d5b8433a678f05d1ab60eafba4d1de44f5a8db16bf81f9811c2f13a49a7f8c",
+  "checkout_dirty": [
+    " M CMakeLists.txt",
+    " M docs/architecture/openapi.json",
+    " M include/alfred/gpu_manager.h",
+    " M include/alfred/inference_request.h",
+    " M include/alfred/inference_service.h",
+    " M include/alfred/llm_engine.h",
+    " M include/alfred/model_manager.h",
+    " M src/app/chat_inference.cpp",
+    " M src/app/gpu_manager.cpp",
+    " M src/app/inference_request.cpp",
+    " M src/app/llm_engine.cpp",
+    " M src/app/model_fit.cpp",
+    " M src/server/inference_service.cpp",
+    " M src/server/main.cpp",
+    " M src/server/model_api.cpp",
+    " M src/server/model_manager.cpp",
+    " M src/server/server_config.cpp",
+    " M src/server/server_console.cpp",
+    " M src/server/usage_accounting.cpp",
+    " M tests/agent_regression.py",
+    " M tests/cross_client_contract.py",
+    " M tests/final_inference_benchmark.py",
+    " M tests/model_contract.py",
+    " M tests/sdk_contract.py",
+    " M tests/security_contract.py",
+    " M tests/server_console_contract.py",
+    " M tests/test_engine_contract.cpp",
+    " M tests/test_model_fit.cpp",
+    " M tests/test_model_manager.cpp",
+    " M tests/test_server_config.cpp",
+    " M tests/usage_contract.py",
+    "?? docs/SERVER_IMPROVEMENT_PLAN.md",
+    "?? docs/SERVER_IMPROVEMENT_STATUS.md",
+    "?? docs/architecture/MODEL_CONFIGURATIONS.md",
+    "?? docs/architecture/RESOURCE_PLANNER.md",
+    "?? docs/architecture/evidence/improvement-cpu-tests.txt",
+    "?? docs/architecture/evidence/improvement-engine-inkling-cpu.txt",
+    "?? docs/architecture/evidence/improvement-engine-qwen-cpu.txt",
+    "?? docs/architecture/evidence/improvement-hardware-cpu.json",
+    "?? docs/architecture/evidence/improvement-hf-weights-attempt1.json",
+    "?? docs/architecture/evidence/improvement-hf-weights-resumed.json",
+    "?? docs/architecture/evidence/improvement-hf-weights.json",
+    "?? docs/architecture/evidence/improvement-model-hashes.json",
+    "?? docs/architecture/evidence/improvement-model-metadata.json",
+    "?? docs/architecture/evidence/improvement-planner-inkling-cpu.txt",
+    "?? docs/architecture/evidence/improvement-planner-qwen-cpu.txt",
+    "?? docs/architecture/evidence/improvement-security.json",
+    "?? include/alfred/inference_metrics.h",
+    "?? include/alfred/model_profiles.h",
+    "?? scripts/benchmark-inference.py",
+    "?? src/app/model_profiles.cpp",
+    "?? tests/capability_contract.py",
+    "?? tests/hf_weights_contract.py",
+    "?? tests/model_paths.py",
+    "?? tests/test_model_profiles.cpp",
+    "?? tests/test_resource_planner.cpp"
+  ],
+  "gpu_before": "name, driver_version, memory.total [MiB], memory.free [MiB]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 10246 MiB",
+  "hardware": {
+    "4096": {
+      "gpu": {
+        "available": true,
+        "device_count": 1,
+        "device_name": "NVIDIA GeForce RTX 5070",
+        "driver_version": "621.01",
+        "free_vram_mb": 10246,
+        "has_cuda": true,
+        "total_vram_mb": 12227,
+        "used_vram_mb": 1698,
+        "vram_free_mb": 10246,
+        "vram_total_mb": 12227,
+        "vram_used_mb": 1698
+      },
+      "logical_processors": 16,
+      "ram_available_bytes": 21083668480,
+      "ram_total_bytes": 34112798720
+    }
+  },
+  "model_metadata": {
+    "4096": {
+      "data": [
+        {
+          "admin_id": "mdl_a76113e15e94e3ce",
+          "capabilities": null,
+          "default_warnings": [],
+          "defaults": {
+            "min_p": 0.0,
+            "temperature": 1.0,
+            "top_k": 0,
+            "top_p": 1.0
+          },
+          "disk_state": "validated",
+          "filename": "Inkling-2-Mini-UD-IQ1_S.gguf",
+          "files": [
+            {
+              "filename": "Inkling-2-Mini-UD-IQ1_S.gguf",
+              "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+              "size_bytes": 7764293056
+            }
+          ],
+          "hash_kind": "file_sha256",
+          "id": "local/inkling-benchmark",
+          "installed": true,
+          "loaded": false,
+          "managed": false,
+          "metadata": {
+            "architecture": "inkling2_loop",
+            "context_train": 1048576,
+            "file_type": 24,
+            "gguf_version": 3,
+            "has_chat_template": true,
+            "quantization": "IQ1_S - 1.5625 bpw",
+            "sampling_recommendations": {
+              "min_p": 0.0,
+              "temperature": 1.0,
+              "top_k": 0,
+              "top_p": 1.0
+            },
+            "split_count": 0,
+            "split_no": 0,
+            "template_sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+            "tensor_count": 744
+          },
+          "resources": {},
+          "revision": 1,
+          "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+          "size_bytes": 7764293056,
+          "source": {
+            "kind": "LocalFile"
+          },
+          "total_size_bytes": 7764293056
+        },
+        {
+          "admin_id": "mdl_fb2260db8cd08cba",
+          "capabilities": null,
+          "default_warnings": [],
+          "defaults": {},
+          "disk_state": "validated",
+          "filename": "Qwen3.5-9B-Q5_K_M.gguf",
+          "files": [
+            {
+              "filename": "Qwen3.5-9B-Q5_K_M.gguf",
+              "sha256": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c",
+              "size_bytes": 6577841376
+            }
+          ],
+          "hash_kind": "file_sha256",
+          "id": "local/qwen-benchmark",
+          "installed": true,
+          "loaded": false,
+          "managed": false,
+          "metadata": {
+            "architecture": "qwen35",
+            "context_train": 262144,
+            "file_type": 17,
+            "gguf_version": 3,
+            "has_chat_template": true,
+            "quantization": "Q5_K - Medium",
+            "sampling_recommendations": {},
+            "split_count": 0,
+            "split_no": 0,
+            "template_sha256": "7f0e529032c25183bcd66c7f238da2d377f43be754a94e2725a58c4e16d2ed67",
+            "tensor_count": 427
+          },
+          "resources": {},
+          "revision": 1,
+          "sha256": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c",
+          "size_bytes": 6577841376,
+          "source": {
+            "kind": "LocalFile"
+          },
+          "total_size_bytes": 6577841376
+        }
+      ],
+      "runtime": {
+        "loaded_model": null,
+        "state": "idle"
+      }
+    }
+  },
+  "summary": [
+    {
+      "model": "local/inkling-benchmark",
+      "context": 4096,
+      "attempts": 3,
+      "successful": 3,
+      "decode_tps_median": 73.7058943640212,
+      "decode_tps_range": [
+        73.60194824357,
+        73.96959629994832
+      ]
+    },
+    {
+      "model": "local/qwen-benchmark",
+      "context": 4096,
+      "attempts": 3,
+      "successful": 3,
+      "decode_tps_median": 84.56027763781657,
+      "decode_tps_range": [
+        84.4938196401527,
+        84.67915300471074
+      ]
+    }
+  ]
+}

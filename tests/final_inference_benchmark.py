@@ -1,15 +1,17 @@
 """Repeated real GGUF QA through the neutral API. No remote provider, no model download."""
+from model_paths import existing_models_dir
 import argparse, ast, hashlib, json, os, socket, subprocess, tempfile, time, urllib.request
 from pathlib import Path
 from openai import OpenAI
 parser=argparse.ArgumentParser();parser.add_argument('--server',required=True,type=Path);parser.add_argument('--output',required=True,type=Path)
+parser.add_argument('--max-tokens',type=int,default=128)
 args=parser.parse_args();exe=args.server.resolve();output=args.output.resolve();root=Path(tempfile.mkdtemp(prefix='alfred-final-inference-'))
 env=dict(os.environ);env['PATH']='C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.5/bin/x64;'+env['PATH']
 admin=json.loads(subprocess.check_output([str(exe),'keys','bootstrap','--data-dir',str(root)],env=env,text=True))
 with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
 base=f'http://127.0.0.1:{port}';models={'local/inkling-final':'Inkling-2-Mini-UD-IQ1_S.gguf','local/qwen-final':'Qwen3.5-9B-Q5_K_M.gguf'}
 report={'schema_version':1,'interface':'neutral /v1','backend_sha256':hashlib.sha256(exe.read_bytes()).hexdigest(),
-    'config':{'n_ctx':4096,'n_gpu_layers':99,'n_batch':512,'n_ubatch':256,'seed':1234,'temperature':.2,'max_tokens':128},'runs':[]}
+    'config':{'n_ctx':4096,'n_gpu_layers':99,'n_batch':512,'n_ubatch':256,'seed':1234,'temperature':.2,'max_tokens':args.max_tokens},'runs':[]}
 def api(path,key,body=None):
     request=urllib.request.Request(base+path,data=None if body is None else json.dumps(body).encode(),headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'})
     with urllib.request.urlopen(request,timeout=240) as response:return json.load(response)
@@ -19,7 +21,7 @@ def gpu():
         return {'utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'raw':result.stdout.strip(),'exit_code':result.returncode}
     except Exception:return None
 log=open(str(output)+'.server.log','w',encoding='utf8');command=[str(exe),'serve','--data-dir',str(root),'--port',str(port),'--backend','cuda','--offline']
-for model,name in models.items():command+=['--model',model+'='+str(Path(os.environ['APPDATA'])/'Alfred/models'/name)]
+for model,name in models.items():command+=['--model',model+'='+str(existing_models_dir()/name)]
 child=subprocess.Popen(command,env=env,stdout=log,stderr=log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
 def validate(name,text):
     if name=='json':return json.loads(text)=={'ready':True,'items':[1,2,3]}
@@ -48,7 +50,7 @@ try:
             for name,prompt in fixtures:
                 started=time.perf_counter();row={'model':model,'case':name,'repetition':repetition,'seed':1234}
                 try:
-                    result=client.chat.completions.create(model=model,messages=[{'role':'user','content':prompt}],seed=1234,temperature=.2,max_tokens=128)
+                    result=client.chat.completions.create(model=model,messages=[{'role':'user','content':prompt}],seed=1234,temperature=.2,max_tokens=args.max_tokens)
                     row.update({'protocol_pass':True,'finish_reason':result.choices[0].finish_reason,'text':result.choices[0].message.content,'usage':result.usage.model_dump(),'request_id':result.id})
                     try:row['quality_pass']=validate(name,result.choices[0].message.content or '')
                     except Exception:row['quality_pass']=False

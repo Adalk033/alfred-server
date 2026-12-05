@@ -1,0 +1,4643 @@
+{
+  "schema_version": 1,
+  "label": "final-persistence",
+  "started_utc": "2026-12-04T08:37:16Z",
+  "binary": "H:\\Projects\\Alfreds\\alfred-server\\cmake-build-improvement-cuda\\Release\\alfred-server.exe",
+  "binary_sha256": "d7edac379472dfd95e64354711b4aa70d795d4b81657e19859b0f2b8a39c5c7d",
+  "models": {
+    "local/inkling-benchmark": {
+      "path": "C:\\Users\\adal_\\AppData\\Local\\AlfredServer\\models\\Inkling-2-Mini-UD-IQ1_S.gguf",
+      "size_bytes": 7764293056,
+      "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db"
+    },
+    "local/qwen-benchmark": {
+      "path": "C:\\Users\\adal_\\AppData\\Local\\AlfredServer\\models\\Qwen3.5-9B-Q5_K_M.gguf",
+      "size_bytes": 6577841376,
+      "sha256": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c"
+    }
+  },
+  "runs": [
+    {
+      "model": "local/inkling-benchmark",
+      "context": 4096,
+      "warmup": true,
+      "repetition": -1,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/inkling-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128,
+        "presence_penalty": 0,
+        "frequency_penalty": 0
+      },
+      "http_ms": 6153.886000043713,
+      "status": "PASS",
+      "response": {
+        "alfred": {
+          "configuration": {
+            "enable_thinking": {
+              "effective": null,
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "unavailable",
+              "supported": false
+            },
+            "frequency_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "max_completion_tokens": {
+              "effective": 128,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 128,
+              "source": "request",
+              "supported": true
+            },
+            "min_p": {
+              "effective": 0.05000000074505806,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.05000000074505806,
+              "source": "request",
+              "supported": true
+            },
+            "presence_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "reasoning_effort": {
+              "effective": "none",
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "legacy_default"
+            },
+            "reasoning_mode": "default",
+            "repeat_last_n": {
+              "effective": 64,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "server_defaults",
+              "supported": true
+            },
+            "repeat_penalty": {
+              "effective": 1.100000023841858,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 1.100000023841858,
+              "source": "request",
+              "supported": true
+            },
+            "seed": {
+              "effective": 1234,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 1234,
+              "source": "request",
+              "supported": true
+            },
+            "temperature": {
+              "effective": 0.20000000298023224,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.20000000298023224,
+              "source": "request",
+              "supported": true
+            },
+            "top_k": {
+              "effective": 40,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 40,
+              "source": "request",
+              "supported": true
+            },
+            "top_p": {
+              "effective": 0.8999999761581421,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.8999999761581421,
+              "source": "request",
+              "supported": true
+            }
+          }
+        },
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "reasoning_content": "The user asks for a detailed technical explanation of how hash tables resolve collisions. Need answer accurate, concise but thorough. Explain hashing, collision definition, methods: chaining/separate chaining, open addressing (linear probing, quadratic, double hashing), cuckoo hashing maybe, rehashing/resizing not resolution per se but related. Include details on load factor, probe sequences, deletion handling (tombstones), performance implications, examples. Need no external data beyond knowledge. Ensure technical depth. Avoid overclaiming. Provide structured explanation.\n\nNeed final only after tool. Compose with sections: core mechanics",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796373466,
+        "id": "chatcmpl-0ebbc0c9642720f5a64dc872a2641c50",
+        "model": "local/inkling-benchmark",
+        "object": "chat.completion",
+        "timings": {
+          "first_token_ms": 384.1125,
+          "first_visible_ms": null,
+          "predicted_ms": 1751.0587,
+          "predicted_n": 128,
+          "predicted_per_second": 73.09863455748228,
+          "prompt_ms": 383.2541,
+          "prompt_n": 29,
+          "prompt_per_second": 75.66781412123184,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.494,
+          "visible_tokens": null
+        },
+        "usage": {
+          "completion_tokens": 128,
+          "prompt_tokens": 29,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 157
+        }
+      },
+      "termination": "length",
+      "visible_content": false,
+      "quality_status": "NOT_EVALUATED",
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "configuration": {
+          "enable_thinking": {
+            "effective": null,
+            "lifecycle": "request",
+            "reload_required": false,
+            "requested": null,
+            "source": "unavailable",
+            "supported": false
+          },
+          "frequency_penalty": {
+            "effective": 0.0,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.0,
+            "source": "request",
+            "supported": true
+          },
+          "max_completion_tokens": {
+            "effective": 128,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 128,
+            "source": "request",
+            "supported": true
+          },
+          "min_p": {
+            "effective": 0.05000000074505806,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.05000000074505806,
+            "source": "request",
+            "supported": true
+          },
+          "presence_penalty": {
+            "effective": 0.0,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.0,
+            "source": "request",
+            "supported": true
+          },
+          "reasoning_effort": {
+            "effective": "none",
+            "lifecycle": "request",
+            "reload_required": false,
+            "requested": null,
+            "source": "legacy_default"
+          },
+          "reasoning_mode": "default",
+          "repeat_last_n": {
+            "effective": 64,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": null,
+            "source": "server_defaults",
+            "supported": true
+          },
+          "repeat_penalty": {
+            "effective": 1.100000023841858,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 1.100000023841858,
+            "source": "request",
+            "supported": true
+          },
+          "seed": {
+            "effective": 1234,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 1234,
+            "source": "request",
+            "supported": true
+          },
+          "temperature": {
+            "effective": 0.20000000298023224,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.20000000298023224,
+            "source": "request",
+            "supported": true
+          },
+          "top_k": {
+            "effective": 40,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 40,
+            "source": "request",
+            "supported": true
+          },
+          "top_p": {
+            "effective": 0.8999999761581421,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.8999999761581421,
+            "source": "request",
+            "supported": true
+          }
+        },
+        "decode_ms": 1751.0587,
+        "decode_tokens_per_second": 73.09863455748228,
+        "duration_ms": 6138.0584,
+        "engine_ttft_ms": 384.1125,
+        "finish_reason": "token_limit",
+        "first_visible_ms": null,
+        "model_load_ms": 3985.2028,
+        "prefill_ms": 383.2541,
+        "prefill_tokens_per_second": 75.66781412123184,
+        "preparation_ms": 3993.9104,
+        "processed_prompt_tokens": 29,
+        "prompt_tokens": 29,
+        "queue_ms": 0.436,
+        "resource_plan": {
+          "allocated_context_length": 4096,
+          "allocated_memory": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 809140224,
+              "free_bytes": 2419269632,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 17312800,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "allocation_verified": true,
+          "available_context_tokens": 3940,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": 4096,
+          "estimated_fit_context_length": 4096,
+          "estimated_host_memory_bytes": 263366176,
+          "estimated_memory": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 809140224,
+              "free_bytes": 11571036160,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 17312800,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "model_load_time_ms": 3515.2654,
+          "native_context_length": 1048576,
+          "parallel_slots": 1,
+          "planning_time_ms": 466.1562,
+          "profile": "manual",
+          "ram_available_bytes": 22726098944,
+          "requested_context_length": 4096,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "allocated",
+          "used_context_tokens": 156
+        },
+        "timings": {
+          "first_token_ms": 384.1125,
+          "first_visible_ms": null,
+          "predicted_ms": 1751.0587,
+          "predicted_n": 128,
+          "predicted_per_second": 73.09863455748228,
+          "prompt_ms": 383.2541,
+          "prompt_n": 29,
+          "prompt_per_second": 75.66781412123184,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.494,
+          "visible_tokens": null
+        },
+        "tokenize_ms": 0.494,
+        "total_tokens": 157,
+        "usage_status": "complete"
+      },
+      "runtime": {
+        "backend": "cuda",
+        "loaded_model": "local/inkling-benchmark",
+        "offline": true,
+        "process_id": 22932,
+        "resource_plan": {
+          "allocated_context_length": 4096,
+          "allocated_memory": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 809140224,
+              "free_bytes": 2419269632,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 17312800,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "allocation_verified": true,
+          "available_context_tokens": 3940,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": 4096,
+          "estimated_fit_context_length": 4096,
+          "estimated_host_memory_bytes": 263366176,
+          "estimated_memory": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 809140224,
+              "free_bytes": 11571036160,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 17312800,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "model_load_time_ms": 3515.2654,
+          "native_context_length": 1048576,
+          "parallel_slots": 1,
+          "planning_time_ms": 466.1562,
+          "profile": "manual",
+          "ram_available_bytes": 22726098944,
+          "requested_context_length": 4096,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "allocated",
+          "used_context_tokens": 156
+        },
+        "state": "loaded",
+        "uptime_seconds": 6.8906639,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/inkling-benchmark",
+      "context": 4096,
+      "warmup": false,
+      "repetition": 0,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/inkling-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128,
+        "presence_penalty": 0,
+        "frequency_penalty": 0
+      },
+      "http_ms": 1875.7655000081286,
+      "status": "PASS",
+      "response": {
+        "alfred": {
+          "configuration": {
+            "enable_thinking": {
+              "effective": null,
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "unavailable",
+              "supported": false
+            },
+            "frequency_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "max_completion_tokens": {
+              "effective": 128,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 128,
+              "source": "request",
+              "supported": true
+            },
+            "min_p": {
+              "effective": 0.05000000074505806,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.05000000074505806,
+              "source": "request",
+              "supported": true
+            },
+            "presence_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "reasoning_effort": {
+              "effective": "none",
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "legacy_default"
+            },
+            "reasoning_mode": "default",
+            "repeat_last_n": {
+              "effective": 64,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "server_defaults",
+              "supported": true
+            },
+            "repeat_penalty": {
+              "effective": 1.100000023841858,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 1.100000023841858,
+              "source": "request",
+              "supported": true
+            },
+            "seed": {
+              "effective": 1234,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 1234,
+              "source": "request",
+              "supported": true
+            },
+            "temperature": {
+              "effective": 0.20000000298023224,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.20000000298023224,
+              "source": "request",
+              "supported": true
+            },
+            "top_k": {
+              "effective": 40,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 40,
+              "source": "request",
+              "supported": true
+            },
+            "top_p": {
+              "effective": 0.8999999761581421,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.8999999761581421,
+              "source": "request",
+              "supported": true
+            }
+          }
+        },
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "reasoning_content": "The user asks for a detailed technical explanation of how hash tables resolve collisions. Need answer accurate, concise but thorough. Explain hashing, collision definition, methods: chaining/separate chaining, open addressing (linear probing, quadratic, double hashing), cuckoo hashing maybe, rehashing/resizing not resolution per se but related. Include details on load factor, probe sequences, deletion handling (tombstones), performance implications, examples. Need no external data beyond knowledge. Ensure technical depth. Avoid overclaiming. Provide structured explanation.\n\nNeed final only after tool. Compose with sections: core mechanics",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796373473,
+        "id": "chatcmpl-110a3053b9a313201da8ddb937465f59",
+        "model": "local/inkling-benchmark",
+        "object": "chat.completion",
+        "timings": {
+          "first_token_ms": 107.8872,
+          "first_visible_ms": null,
+          "predicted_ms": 1739.6571,
+          "predicted_n": 128,
+          "predicted_per_second": 73.5777182756303,
+          "prompt_ms": 102.9233,
+          "prompt_n": 29,
+          "prompt_per_second": 281.76321590932275,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.9305,
+          "visible_tokens": null
+        },
+        "usage": {
+          "completion_tokens": 128,
+          "prompt_tokens": 29,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 157
+        }
+      },
+      "termination": "length",
+      "visible_content": false,
+      "quality_status": "NOT_EVALUATED",
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "configuration": {
+          "enable_thinking": {
+            "effective": null,
+            "lifecycle": "request",
+            "reload_required": false,
+            "requested": null,
+            "source": "unavailable",
+            "supported": false
+          },
+          "frequency_penalty": {
+            "effective": 0.0,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.0,
+            "source": "request",
+            "supported": true
+          },
+          "max_completion_tokens": {
+            "effective": 128,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 128,
+            "source": "request",
+            "supported": true
+          },
+          "min_p": {
+            "effective": 0.05000000074505806,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.05000000074505806,
+            "source": "request",
+            "supported": true
+          },
+          "presence_penalty": {
+            "effective": 0.0,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.0,
+            "source": "request",
+            "supported": true
+          },
+          "reasoning_effort": {
+            "effective": "none",
+            "lifecycle": "request",
+            "reload_required": false,
+            "requested": null,
+            "source": "legacy_default"
+          },
+          "reasoning_mode": "default",
+          "repeat_last_n": {
+            "effective": 64,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": null,
+            "source": "server_defaults",
+            "supported": true
+          },
+          "repeat_penalty": {
+            "effective": 1.100000023841858,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 1.100000023841858,
+            "source": "request",
+            "supported": true
+          },
+          "seed": {
+            "effective": 1234,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 1234,
+            "source": "request",
+            "supported": true
+          },
+          "temperature": {
+            "effective": 0.20000000298023224,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.20000000298023224,
+            "source": "request",
+            "supported": true
+          },
+          "top_k": {
+            "effective": 40,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 40,
+            "source": "request",
+            "supported": true
+          },
+          "top_p": {
+            "effective": 0.8999999761581421,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.8999999761581421,
+            "source": "request",
+            "supported": true
+          }
+        },
+        "decode_ms": 1739.6571,
+        "decode_tokens_per_second": 73.5777182756303,
+        "duration_ms": 1848.8426,
+        "engine_ttft_ms": 107.8872,
+        "finish_reason": "token_limit",
+        "first_visible_ms": null,
+        "model_load_ms": 0.0,
+        "prefill_ms": 102.9233,
+        "prefill_tokens_per_second": 281.76321590932275,
+        "preparation_ms": 0.8953,
+        "processed_prompt_tokens": 29,
+        "prompt_tokens": 29,
+        "queue_ms": 0.9176,
+        "resource_plan": {
+          "allocated_context_length": 4096,
+          "allocated_memory": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 809140224,
+              "free_bytes": 2419269632,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 17312800,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "allocation_verified": true,
+          "available_context_tokens": 3940,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": 4096,
+          "estimated_fit_context_length": 4096,
+          "estimated_host_memory_bytes": 263366176,
+          "estimated_memory": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 809140224,
+              "free_bytes": 11571036160,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 17312800,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "model_load_time_ms": 3515.2654,
+          "native_context_length": 1048576,
+          "parallel_slots": 1,
+          "planning_time_ms": 466.1562,
+          "profile": "manual",
+          "ram_available_bytes": 22726098944,
+          "requested_context_length": 4096,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "allocated",
+          "used_context_tokens": 156
+        },
+        "timings": {
+          "first_token_ms": 107.8872,
+          "first_visible_ms": null,
+          "predicted_ms": 1739.6571,
+          "predicted_n": 128,
+          "predicted_per_second": 73.5777182756303,
+          "prompt_ms": 102.9233,
+          "prompt_n": 29,
+          "prompt_per_second": 281.76321590932275,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.9305,
+          "visible_tokens": null
+        },
+        "tokenize_ms": 0.9305,
+        "total_tokens": 157,
+        "usage_status": "complete"
+      },
+      "runtime": {
+        "backend": "cuda",
+        "loaded_model": "local/inkling-benchmark",
+        "offline": true,
+        "process_id": 22932,
+        "resource_plan": {
+          "allocated_context_length": 4096,
+          "allocated_memory": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 809140224,
+              "free_bytes": 2419269632,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 17312800,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "allocation_verified": true,
+          "available_context_tokens": 3940,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": 4096,
+          "estimated_fit_context_length": 4096,
+          "estimated_host_memory_bytes": 263366176,
+          "estimated_memory": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 809140224,
+              "free_bytes": 11571036160,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 17312800,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "model_load_time_ms": 3515.2654,
+          "native_context_length": 1048576,
+          "parallel_slots": 1,
+          "planning_time_ms": 466.1562,
+          "profile": "manual",
+          "ram_available_bytes": 22726098944,
+          "requested_context_length": 4096,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "allocated",
+          "used_context_tokens": 156
+        },
+        "state": "loaded",
+        "uptime_seconds": 8.8096294,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/inkling-benchmark",
+      "context": 4096,
+      "warmup": false,
+      "repetition": 1,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/inkling-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128,
+        "presence_penalty": 0,
+        "frequency_penalty": 0
+      },
+      "http_ms": 1868.993999902159,
+      "status": "PASS",
+      "response": {
+        "alfred": {
+          "configuration": {
+            "enable_thinking": {
+              "effective": null,
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "unavailable",
+              "supported": false
+            },
+            "frequency_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "max_completion_tokens": {
+              "effective": 128,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 128,
+              "source": "request",
+              "supported": true
+            },
+            "min_p": {
+              "effective": 0.05000000074505806,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.05000000074505806,
+              "source": "request",
+              "supported": true
+            },
+            "presence_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "reasoning_effort": {
+              "effective": "none",
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "legacy_default"
+            },
+            "reasoning_mode": "default",
+            "repeat_last_n": {
+              "effective": 64,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "server_defaults",
+              "supported": true
+            },
+            "repeat_penalty": {
+              "effective": 1.100000023841858,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 1.100000023841858,
+              "source": "request",
+              "supported": true
+            },
+            "seed": {
+              "effective": 1234,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 1234,
+              "source": "request",
+              "supported": true
+            },
+            "temperature": {
+              "effective": 0.20000000298023224,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.20000000298023224,
+              "source": "request",
+              "supported": true
+            },
+            "top_k": {
+              "effective": 40,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 40,
+              "source": "request",
+              "supported": true
+            },
+            "top_p": {
+              "effective": 0.8999999761581421,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.8999999761581421,
+              "source": "request",
+              "supported": true
+            }
+          }
+        },
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "reasoning_content": "The user asks for a detailed technical explanation of how hash tables resolve collisions. Need answer accurate, concise but thorough. Explain hashing, collision definition, methods: chaining/separate chaining, open addressing (linear probing, quadratic, double hashing), cuckoo hashing maybe, rehashing/resizing not resolution per se but related. Include details on load factor, probe sequences, deletion handling (tombstones), performance implications, examples. Need no external data beyond knowledge. Ensure technical depth. Avoid overclaiming. Provide structured explanation.\n\nNeed final only after tool. Compose with sections: core mechanics",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796373475,
+        "id": "chatcmpl-c468f01c4f42c63cfc203fca9e72b8f4",
+        "model": "local/inkling-benchmark",
+        "object": "chat.completion",
+        "timings": {
+          "first_token_ms": 96.8012,
+          "first_visible_ms": null,
+          "predicted_ms": 1737.9469,
+          "predicted_n": 128,
+          "predicted_per_second": 73.6501213011744,
+          "prompt_ms": 94.4142,
+          "prompt_n": 29,
+          "prompt_per_second": 307.15718610124327,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.3903,
+          "visible_tokens": null
+        },
+        "usage": {
+          "completion_tokens": 128,
+          "prompt_tokens": 29,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 157
+        }
+      },
+      "termination": "length",
+      "visible_content": false,
+      "quality_status": "NOT_EVALUATED",
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "configuration": {
+          "enable_thinking": {
+            "effective": null,
+            "lifecycle": "request",
+            "reload_required": false,
+            "requested": null,
+            "source": "unavailable",
+            "supported": false
+          },
+          "frequency_penalty": {
+            "effective": 0.0,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.0,
+            "source": "request",
+            "supported": true
+          },
+          "max_completion_tokens": {
+            "effective": 128,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 128,
+            "source": "request",
+            "supported": true
+          },
+          "min_p": {
+            "effective": 0.05000000074505806,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.05000000074505806,
+            "source": "request",
+            "supported": true
+          },
+          "presence_penalty": {
+            "effective": 0.0,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.0,
+            "source": "request",
+            "supported": true
+          },
+          "reasoning_effort": {
+            "effective": "none",
+            "lifecycle": "request",
+            "reload_required": false,
+            "requested": null,
+            "source": "legacy_default"
+          },
+          "reasoning_mode": "default",
+          "repeat_last_n": {
+            "effective": 64,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": null,
+            "source": "server_defaults",
+            "supported": true
+          },
+          "repeat_penalty": {
+            "effective": 1.100000023841858,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 1.100000023841858,
+            "source": "request",
+            "supported": true
+          },
+          "seed": {
+            "effective": 1234,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 1234,
+            "source": "request",
+            "supported": true
+          },
+          "temperature": {
+            "effective": 0.20000000298023224,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.20000000298023224,
+            "source": "request",
+            "supported": true
+          },
+          "top_k": {
+            "effective": 40,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 40,
+            "source": "request",
+            "supported": true
+          },
+          "top_p": {
+            "effective": 0.8999999761581421,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.8999999761581421,
+            "source": "request",
+            "supported": true
+          }
+        },
+        "decode_ms": 1737.9469,
+        "decode_tokens_per_second": 73.6501213011744,
+        "duration_ms": 1836.0254,
+        "engine_ttft_ms": 96.8012,
+        "finish_reason": "token_limit",
+        "first_visible_ms": null,
+        "model_load_ms": 0.0,
+        "prefill_ms": 94.4142,
+        "prefill_tokens_per_second": 307.15718610124327,
+        "preparation_ms": 0.5663,
+        "processed_prompt_tokens": 29,
+        "prompt_tokens": 29,
+        "queue_ms": 0.4701,
+        "resource_plan": {
+          "allocated_context_length": 4096,
+          "allocated_memory": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 809140224,
+              "free_bytes": 2419269632,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 17312800,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "allocation_verified": true,
+          "available_context_tokens": 3940,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": 4096,
+          "estimated_fit_context_length": 4096,
+          "estimated_host_memory_bytes": 263366176,
+          "estimated_memory": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 809140224,
+              "free_bytes": 11571036160,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 17312800,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "model_load_time_ms": 3515.2654,
+          "native_context_length": 1048576,
+          "parallel_slots": 1,
+          "planning_time_ms": 466.1562,
+          "profile": "manual",
+          "ram_available_bytes": 22726098944,
+          "requested_context_length": 4096,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "allocated",
+          "used_context_tokens": 156
+        },
+        "timings": {
+          "first_token_ms": 96.8012,
+          "first_visible_ms": null,
+          "predicted_ms": 1737.9469,
+          "predicted_n": 128,
+          "predicted_per_second": 73.6501213011744,
+          "prompt_ms": 94.4142,
+          "prompt_n": 29,
+          "prompt_per_second": 307.15718610124327,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.3903,
+          "visible_tokens": null
+        },
+        "tokenize_ms": 0.3903,
+        "total_tokens": 157,
+        "usage_status": "complete"
+      },
+      "runtime": {
+        "backend": "cuda",
+        "loaded_model": "local/inkling-benchmark",
+        "offline": true,
+        "process_id": 22932,
+        "resource_plan": {
+          "allocated_context_length": 4096,
+          "allocated_memory": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 809140224,
+              "free_bytes": 2419269632,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 17312800,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "allocation_verified": true,
+          "available_context_tokens": 3940,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": 4096,
+          "estimated_fit_context_length": 4096,
+          "estimated_host_memory_bytes": 263366176,
+          "estimated_memory": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 809140224,
+              "free_bytes": 11571036160,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 17312800,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "model_load_time_ms": 3515.2654,
+          "native_context_length": 1048576,
+          "parallel_slots": 1,
+          "planning_time_ms": 466.1562,
+          "profile": "manual",
+          "ram_available_bytes": 22726098944,
+          "requested_context_length": 4096,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "allocated",
+          "used_context_tokens": 156
+        },
+        "state": "loaded",
+        "uptime_seconds": 10.7180886,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/inkling-benchmark",
+      "context": 4096,
+      "warmup": false,
+      "repetition": 2,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/inkling-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128,
+        "presence_penalty": 0,
+        "frequency_penalty": 0
+      },
+      "http_ms": 1873.9011000143364,
+      "status": "PASS",
+      "response": {
+        "alfred": {
+          "configuration": {
+            "enable_thinking": {
+              "effective": null,
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "unavailable",
+              "supported": false
+            },
+            "frequency_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "max_completion_tokens": {
+              "effective": 128,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 128,
+              "source": "request",
+              "supported": true
+            },
+            "min_p": {
+              "effective": 0.05000000074505806,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.05000000074505806,
+              "source": "request",
+              "supported": true
+            },
+            "presence_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "reasoning_effort": {
+              "effective": "none",
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "legacy_default"
+            },
+            "reasoning_mode": "default",
+            "repeat_last_n": {
+              "effective": 64,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "server_defaults",
+              "supported": true
+            },
+            "repeat_penalty": {
+              "effective": 1.100000023841858,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 1.100000023841858,
+              "source": "request",
+              "supported": true
+            },
+            "seed": {
+              "effective": 1234,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 1234,
+              "source": "request",
+              "supported": true
+            },
+            "temperature": {
+              "effective": 0.20000000298023224,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.20000000298023224,
+              "source": "request",
+              "supported": true
+            },
+            "top_k": {
+              "effective": 40,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 40,
+              "source": "request",
+              "supported": true
+            },
+            "top_p": {
+              "effective": 0.8999999761581421,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.8999999761581421,
+              "source": "request",
+              "supported": true
+            }
+          }
+        },
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "",
+              "reasoning_content": "The user asks for a detailed technical explanation of how hash tables resolve collisions. Need answer accurate, concise but thorough. Explain hashing, collision definition, methods: chaining/separate chaining, open addressing (linear probing, quadratic, double hashing), cuckoo hashing maybe, rehashing/resizing not resolution per se but related. Include details on load factor, probe sequences, deletion handling (tombstones), performance implications, examples. Need no external data beyond knowledge. Ensure technical depth. Avoid overclaiming. Provide structured explanation.\n\nNeed final only after tool. Compose with sections: core mechanics",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796373477,
+        "id": "chatcmpl-6e77f9b1a0defdcec7d02fadbe05a3ed",
+        "model": "local/inkling-benchmark",
+        "object": "chat.completion",
+        "timings": {
+          "first_token_ms": 94.6613,
+          "first_visible_ms": null,
+          "predicted_ms": 1743.7977,
+          "predicted_n": 128,
+          "predicted_per_second": 73.40300999364777,
+          "prompt_ms": 87.0235,
+          "prompt_n": 29,
+          "prompt_per_second": 333.2433193332835,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.663,
+          "visible_tokens": null
+        },
+        "usage": {
+          "completion_tokens": 128,
+          "prompt_tokens": 29,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 157
+        }
+      },
+      "termination": "length",
+      "visible_content": false,
+      "quality_status": "NOT_EVALUATED",
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "configuration": {
+          "enable_thinking": {
+            "effective": null,
+            "lifecycle": "request",
+            "reload_required": false,
+            "requested": null,
+            "source": "unavailable",
+            "supported": false
+          },
+          "frequency_penalty": {
+            "effective": 0.0,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.0,
+            "source": "request",
+            "supported": true
+          },
+          "max_completion_tokens": {
+            "effective": 128,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 128,
+            "source": "request",
+            "supported": true
+          },
+          "min_p": {
+            "effective": 0.05000000074505806,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.05000000074505806,
+            "source": "request",
+            "supported": true
+          },
+          "presence_penalty": {
+            "effective": 0.0,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.0,
+            "source": "request",
+            "supported": true
+          },
+          "reasoning_effort": {
+            "effective": "none",
+            "lifecycle": "request",
+            "reload_required": false,
+            "requested": null,
+            "source": "legacy_default"
+          },
+          "reasoning_mode": "default",
+          "repeat_last_n": {
+            "effective": 64,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": null,
+            "source": "server_defaults",
+            "supported": true
+          },
+          "repeat_penalty": {
+            "effective": 1.100000023841858,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 1.100000023841858,
+            "source": "request",
+            "supported": true
+          },
+          "seed": {
+            "effective": 1234,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 1234,
+            "source": "request",
+            "supported": true
+          },
+          "temperature": {
+            "effective": 0.20000000298023224,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.20000000298023224,
+            "source": "request",
+            "supported": true
+          },
+          "top_k": {
+            "effective": 40,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 40,
+            "source": "request",
+            "supported": true
+          },
+          "top_p": {
+            "effective": 0.8999999761581421,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.8999999761581421,
+            "source": "request",
+            "supported": true
+          }
+        },
+        "decode_ms": 1743.7977,
+        "decode_tokens_per_second": 73.40300999364777,
+        "duration_ms": 1837.0855,
+        "engine_ttft_ms": 94.6613,
+        "finish_reason": "token_limit",
+        "first_visible_ms": null,
+        "model_load_ms": 0.0,
+        "prefill_ms": 87.0235,
+        "prefill_tokens_per_second": 333.2433193332835,
+        "preparation_ms": 0.8377,
+        "processed_prompt_tokens": 29,
+        "prompt_tokens": 29,
+        "queue_ms": 0.7863,
+        "resource_plan": {
+          "allocated_context_length": 4096,
+          "allocated_memory": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 809140224,
+              "free_bytes": 2419269632,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 17312800,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "allocation_verified": true,
+          "available_context_tokens": 3940,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": 4096,
+          "estimated_fit_context_length": 4096,
+          "estimated_host_memory_bytes": 263366176,
+          "estimated_memory": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 809140224,
+              "free_bytes": 11571036160,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 17312800,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "model_load_time_ms": 3515.2654,
+          "native_context_length": 1048576,
+          "parallel_slots": 1,
+          "planning_time_ms": 466.1562,
+          "profile": "manual",
+          "ram_available_bytes": 22726098944,
+          "requested_context_length": 4096,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "allocated",
+          "used_context_tokens": 156
+        },
+        "timings": {
+          "first_token_ms": 94.6613,
+          "first_visible_ms": null,
+          "predicted_ms": 1743.7977,
+          "predicted_n": 128,
+          "predicted_per_second": 73.40300999364777,
+          "prompt_ms": 87.0235,
+          "prompt_n": 29,
+          "prompt_per_second": 333.2433193332835,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.663,
+          "visible_tokens": null
+        },
+        "tokenize_ms": 0.663,
+        "total_tokens": 157,
+        "usage_status": "complete"
+      },
+      "runtime": {
+        "backend": "cuda",
+        "loaded_model": "local/inkling-benchmark",
+        "offline": true,
+        "process_id": 22932,
+        "resource_plan": {
+          "allocated_context_length": 4096,
+          "allocated_memory": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 809140224,
+              "free_bytes": 2419269632,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 17312800,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "allocation_verified": true,
+          "available_context_tokens": 3940,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": 4096,
+          "estimated_fit_context_length": 4096,
+          "estimated_host_memory_bytes": 263366176,
+          "estimated_memory": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 809140224,
+              "free_bytes": 11571036160,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 17312800,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "model_load_time_ms": 3515.2654,
+          "native_context_length": 1048576,
+          "parallel_slots": 1,
+          "planning_time_ms": 466.1562,
+          "profile": "manual",
+          "ram_available_bytes": 22726098944,
+          "requested_context_length": 4096,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "allocated",
+          "used_context_tokens": 156
+        },
+        "state": "loaded",
+        "uptime_seconds": 12.6008452,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/qwen-benchmark",
+      "context": 4096,
+      "warmup": true,
+      "repetition": -1,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/qwen-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128,
+        "presence_penalty": 0,
+        "frequency_penalty": 0
+      },
+      "http_ms": 5839.065300067887,
+      "status": "PASS",
+      "response": {
+        "alfred": {
+          "configuration": {
+            "enable_thinking": {
+              "effective": false,
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "legacy_default",
+              "supported": true
+            },
+            "frequency_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "max_completion_tokens": {
+              "effective": 128,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 128,
+              "source": "request",
+              "supported": true
+            },
+            "min_p": {
+              "effective": 0.05000000074505806,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.05000000074505806,
+              "source": "request",
+              "supported": true
+            },
+            "presence_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "reasoning_effort": {
+              "effective": null,
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "legacy_default"
+            },
+            "reasoning_mode": "non_thinking",
+            "repeat_last_n": {
+              "effective": 64,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "server_defaults",
+              "supported": true
+            },
+            "repeat_penalty": {
+              "effective": 1.100000023841858,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 1.100000023841858,
+              "source": "request",
+              "supported": true
+            },
+            "seed": {
+              "effective": 1234,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 1234,
+              "source": "request",
+              "supported": true
+            },
+            "temperature": {
+              "effective": 0.20000000298023224,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.20000000298023224,
+              "source": "request",
+              "supported": true
+            },
+            "top_k": {
+              "effective": 40,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 40,
+              "source": "request",
+              "supported": true
+            },
+            "top_p": {
+              "effective": 0.8999999761581421,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.8999999761581421,
+              "source": "request",
+              "supported": true
+            }
+          }
+        },
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "A **hash table** is a data structure that maps keys to values using a hash function. The core mechanism involves calculating an index (an integer) from a key, which corresponds to a specific slot in an underlying array where the value should be stored.\n\nThe problem arises because different keys can produce the same index after hashing. This phenomenon is known as a **collision**. Since multiple items cannot occupy the same memory location simultaneously, hash tables must employ specific strategies to resolve these conflicts and maintain efficient access times ($O(1)$ on average).\n\nThere are two primary categories of collision resolution techniques: **Open Addressing** and **Ch",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796373478,
+        "id": "chatcmpl-586c00c5c3a1854e13510a7e316656c0",
+        "model": "local/qwen-benchmark",
+        "object": "chat.completion",
+        "timings": {
+          "first_token_ms": 31.5377,
+          "first_visible_ms": 32.3689,
+          "predicted_ms": 1517.0663,
+          "predicted_n": 128,
+          "predicted_per_second": 84.37337247554704,
+          "prompt_ms": 19.2793,
+          "prompt_n": 27,
+          "prompt_per_second": 1400.4657845461195,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.3635,
+          "visible_tokens": null
+        },
+        "usage": {
+          "completion_tokens": 128,
+          "prompt_tokens": 27,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 155
+        }
+      },
+      "termination": "length",
+      "visible_content": true,
+      "quality_status": "NOT_EVALUATED",
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "configuration": {
+          "enable_thinking": {
+            "effective": false,
+            "lifecycle": "request",
+            "reload_required": false,
+            "requested": null,
+            "source": "legacy_default",
+            "supported": true
+          },
+          "frequency_penalty": {
+            "effective": 0.0,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.0,
+            "source": "request",
+            "supported": true
+          },
+          "max_completion_tokens": {
+            "effective": 128,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 128,
+            "source": "request",
+            "supported": true
+          },
+          "min_p": {
+            "effective": 0.05000000074505806,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.05000000074505806,
+            "source": "request",
+            "supported": true
+          },
+          "presence_penalty": {
+            "effective": 0.0,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.0,
+            "source": "request",
+            "supported": true
+          },
+          "reasoning_effort": {
+            "effective": null,
+            "lifecycle": "request",
+            "reload_required": false,
+            "requested": null,
+            "source": "legacy_default"
+          },
+          "reasoning_mode": "non_thinking",
+          "repeat_last_n": {
+            "effective": 64,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": null,
+            "source": "server_defaults",
+            "supported": true
+          },
+          "repeat_penalty": {
+            "effective": 1.100000023841858,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 1.100000023841858,
+            "source": "request",
+            "supported": true
+          },
+          "seed": {
+            "effective": 1234,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 1234,
+            "source": "request",
+            "supported": true
+          },
+          "temperature": {
+            "effective": 0.20000000298023224,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.20000000298023224,
+            "source": "request",
+            "supported": true
+          },
+          "top_k": {
+            "effective": 40,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 40,
+            "source": "request",
+            "supported": true
+          },
+          "top_p": {
+            "effective": 0.8999999761581421,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.8999999761581421,
+            "source": "request",
+            "supported": true
+          }
+        },
+        "decode_ms": 1517.0663,
+        "decode_tokens_per_second": 84.37337247554704,
+        "duration_ms": 5812.9311,
+        "engine_ttft_ms": 31.5377,
+        "finish_reason": "token_limit",
+        "first_visible_ms": 32.3689,
+        "model_load_ms": 4262.6313,
+        "prefill_ms": 19.2793,
+        "prefill_tokens_per_second": 1400.4657845461195,
+        "preparation_ms": 4266.5806,
+        "processed_prompt_tokens": 27,
+        "prompt_tokens": 27,
+        "queue_ms": 1.2252,
+        "resource_plan": {
+          "allocated_context_length": 4096,
+          "allocated_memory": [
+            {
+              "compute_bytes": 273165440,
+              "context_bytes": 186908672,
+              "free_bytes": 5199888384,
+              "kind": "device",
+              "model_bytes": 5867603968,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 18887712,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 699269120,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "allocation_verified": true,
+          "available_context_tokens": 3942,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": 4096,
+          "estimated_fit_context_length": 4096,
+          "estimated_host_memory_bytes": 718156832,
+          "estimated_memory": [
+            {
+              "compute_bytes": 273165440,
+              "context_bytes": 186908672,
+              "free_bytes": 11531190272,
+              "kind": "device",
+              "model_bytes": 5867603968,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 18887712,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 699269120,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "model_load_time_ms": 2962.6426,
+          "native_context_length": 262144,
+          "parallel_slots": 1,
+          "planning_time_ms": 317.6478,
+          "profile": "manual",
+          "ram_available_bytes": 22214860800,
+          "requested_context_length": 4096,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "allocated",
+          "used_context_tokens": 154
+        },
+        "timings": {
+          "first_token_ms": 31.5377,
+          "first_visible_ms": 32.3689,
+          "predicted_ms": 1517.0663,
+          "predicted_n": 128,
+          "predicted_per_second": 84.37337247554704,
+          "prompt_ms": 19.2793,
+          "prompt_n": 27,
+          "prompt_per_second": 1400.4657845461195,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.3635,
+          "visible_tokens": null
+        },
+        "tokenize_ms": 0.3635,
+        "total_tokens": 155,
+        "usage_status": "complete"
+      },
+      "runtime": {
+        "backend": "cuda",
+        "loaded_model": "local/qwen-benchmark",
+        "offline": true,
+        "process_id": 22932,
+        "resource_plan": {
+          "allocated_context_length": 4096,
+          "allocated_memory": [
+            {
+              "compute_bytes": 273165440,
+              "context_bytes": 186908672,
+              "free_bytes": 5199888384,
+              "kind": "device",
+              "model_bytes": 5867603968,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 18887712,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 699269120,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "allocation_verified": true,
+          "available_context_tokens": 3942,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": 4096,
+          "estimated_fit_context_length": 4096,
+          "estimated_host_memory_bytes": 718156832,
+          "estimated_memory": [
+            {
+              "compute_bytes": 273165440,
+              "context_bytes": 186908672,
+              "free_bytes": 11531190272,
+              "kind": "device",
+              "model_bytes": 5867603968,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 18887712,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 699269120,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "model_load_time_ms": 2962.6426,
+          "native_context_length": 262144,
+          "parallel_slots": 1,
+          "planning_time_ms": 317.6478,
+          "profile": "manual",
+          "ram_available_bytes": 22214860800,
+          "requested_context_length": 4096,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "allocated",
+          "used_context_tokens": 154
+        },
+        "state": "loaded",
+        "uptime_seconds": 18.4680161,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/qwen-benchmark",
+      "context": 4096,
+      "warmup": false,
+      "repetition": 0,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/qwen-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128,
+        "presence_penalty": 0,
+        "frequency_penalty": 0
+      },
+      "http_ms": 1546.6929000103846,
+      "status": "PASS",
+      "response": {
+        "alfred": {
+          "configuration": {
+            "enable_thinking": {
+              "effective": false,
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "legacy_default",
+              "supported": true
+            },
+            "frequency_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "max_completion_tokens": {
+              "effective": 128,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 128,
+              "source": "request",
+              "supported": true
+            },
+            "min_p": {
+              "effective": 0.05000000074505806,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.05000000074505806,
+              "source": "request",
+              "supported": true
+            },
+            "presence_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "reasoning_effort": {
+              "effective": null,
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "legacy_default"
+            },
+            "reasoning_mode": "non_thinking",
+            "repeat_last_n": {
+              "effective": 64,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "server_defaults",
+              "supported": true
+            },
+            "repeat_penalty": {
+              "effective": 1.100000023841858,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 1.100000023841858,
+              "source": "request",
+              "supported": true
+            },
+            "seed": {
+              "effective": 1234,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 1234,
+              "source": "request",
+              "supported": true
+            },
+            "temperature": {
+              "effective": 0.20000000298023224,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.20000000298023224,
+              "source": "request",
+              "supported": true
+            },
+            "top_k": {
+              "effective": 40,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 40,
+              "source": "request",
+              "supported": true
+            },
+            "top_p": {
+              "effective": 0.8999999761581421,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.8999999761581421,
+              "source": "request",
+              "supported": true
+            }
+          }
+        },
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "A **hash table** is a data structure that maps keys to values using a hash function. The core mechanism involves calculating an index (an integer) from a key, which corresponds to a specific slot in an underlying array where the value should be stored.\n\nThe problem arises because different keys can produce the same index after hashing. This phenomenon is known as a **collision**. Since multiple items cannot occupy the same memory location simultaneously, hash tables must employ specific strategies to resolve these conflicts and maintain efficient access times ($O(1)$ on average).\n\nThere are two primary categories of collision resolution techniques: **Open Addressing** and **Ch",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796373484,
+        "id": "chatcmpl-1a233eeef970a43e37e4ab7fc64bfd57",
+        "model": "local/qwen-benchmark",
+        "object": "chat.completion",
+        "timings": {
+          "first_token_ms": 23.4746,
+          "first_visible_ms": 40.3713,
+          "predicted_ms": 1515.1479,
+          "predicted_n": 128,
+          "predicted_per_second": 84.48020156976095,
+          "prompt_ms": 11.3466,
+          "prompt_n": 27,
+          "prompt_per_second": 2379.5674475173178,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.4187,
+          "visible_tokens": null
+        },
+        "usage": {
+          "completion_tokens": 128,
+          "prompt_tokens": 27,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 155
+        }
+      },
+      "termination": "length",
+      "visible_content": true,
+      "quality_status": "NOT_EVALUATED",
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "configuration": {
+          "enable_thinking": {
+            "effective": false,
+            "lifecycle": "request",
+            "reload_required": false,
+            "requested": null,
+            "source": "legacy_default",
+            "supported": true
+          },
+          "frequency_penalty": {
+            "effective": 0.0,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.0,
+            "source": "request",
+            "supported": true
+          },
+          "max_completion_tokens": {
+            "effective": 128,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 128,
+            "source": "request",
+            "supported": true
+          },
+          "min_p": {
+            "effective": 0.05000000074505806,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.05000000074505806,
+            "source": "request",
+            "supported": true
+          },
+          "presence_penalty": {
+            "effective": 0.0,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.0,
+            "source": "request",
+            "supported": true
+          },
+          "reasoning_effort": {
+            "effective": null,
+            "lifecycle": "request",
+            "reload_required": false,
+            "requested": null,
+            "source": "legacy_default"
+          },
+          "reasoning_mode": "non_thinking",
+          "repeat_last_n": {
+            "effective": 64,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": null,
+            "source": "server_defaults",
+            "supported": true
+          },
+          "repeat_penalty": {
+            "effective": 1.100000023841858,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 1.100000023841858,
+            "source": "request",
+            "supported": true
+          },
+          "seed": {
+            "effective": 1234,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 1234,
+            "source": "request",
+            "supported": true
+          },
+          "temperature": {
+            "effective": 0.20000000298023224,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.20000000298023224,
+            "source": "request",
+            "supported": true
+          },
+          "top_k": {
+            "effective": 40,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 40,
+            "source": "request",
+            "supported": true
+          },
+          "top_p": {
+            "effective": 0.8999999761581421,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.8999999761581421,
+            "source": "request",
+            "supported": true
+          }
+        },
+        "decode_ms": 1515.1479,
+        "decode_tokens_per_second": 84.48020156976095,
+        "duration_ms": 1530.5578,
+        "engine_ttft_ms": 23.4746,
+        "finish_reason": "token_limit",
+        "first_visible_ms": 40.3713,
+        "model_load_ms": 0.0,
+        "prefill_ms": 11.3466,
+        "prefill_tokens_per_second": 2379.5674475173178,
+        "preparation_ms": 0.7036,
+        "processed_prompt_tokens": 27,
+        "prompt_tokens": 27,
+        "queue_ms": 0.6625,
+        "resource_plan": {
+          "allocated_context_length": 4096,
+          "allocated_memory": [
+            {
+              "compute_bytes": 273165440,
+              "context_bytes": 186908672,
+              "free_bytes": 5199888384,
+              "kind": "device",
+              "model_bytes": 5867603968,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 18887712,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 699269120,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "allocation_verified": true,
+          "available_context_tokens": 3942,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": 4096,
+          "estimated_fit_context_length": 4096,
+          "estimated_host_memory_bytes": 718156832,
+          "estimated_memory": [
+            {
+              "compute_bytes": 273165440,
+              "context_bytes": 186908672,
+              "free_bytes": 11531190272,
+              "kind": "device",
+              "model_bytes": 5867603968,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 18887712,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 699269120,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "model_load_time_ms": 2962.6426,
+          "native_context_length": 262144,
+          "parallel_slots": 1,
+          "planning_time_ms": 317.6478,
+          "profile": "manual",
+          "ram_available_bytes": 22214860800,
+          "requested_context_length": 4096,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "allocated",
+          "used_context_tokens": 154
+        },
+        "timings": {
+          "first_token_ms": 23.4746,
+          "first_visible_ms": 40.3713,
+          "predicted_ms": 1515.1479,
+          "predicted_n": 128,
+          "predicted_per_second": 84.48020156976095,
+          "prompt_ms": 11.3466,
+          "prompt_n": 27,
+          "prompt_per_second": 2379.5674475173178,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.4187,
+          "visible_tokens": null
+        },
+        "tokenize_ms": 0.4187,
+        "total_tokens": 155,
+        "usage_status": "complete"
+      },
+      "runtime": {
+        "backend": "cuda",
+        "loaded_model": "local/qwen-benchmark",
+        "offline": true,
+        "process_id": 22932,
+        "resource_plan": {
+          "allocated_context_length": 4096,
+          "allocated_memory": [
+            {
+              "compute_bytes": 273165440,
+              "context_bytes": 186908672,
+              "free_bytes": 5199888384,
+              "kind": "device",
+              "model_bytes": 5867603968,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 18887712,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 699269120,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "allocation_verified": true,
+          "available_context_tokens": 3942,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": 4096,
+          "estimated_fit_context_length": 4096,
+          "estimated_host_memory_bytes": 718156832,
+          "estimated_memory": [
+            {
+              "compute_bytes": 273165440,
+              "context_bytes": 186908672,
+              "free_bytes": 11531190272,
+              "kind": "device",
+              "model_bytes": 5867603968,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 18887712,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 699269120,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "model_load_time_ms": 2962.6426,
+          "native_context_length": 262144,
+          "parallel_slots": 1,
+          "planning_time_ms": 317.6478,
+          "profile": "manual",
+          "ram_available_bytes": 22214860800,
+          "requested_context_length": 4096,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "allocated",
+          "used_context_tokens": 154
+        },
+        "state": "loaded",
+        "uptime_seconds": 20.0505707,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/qwen-benchmark",
+      "context": 4096,
+      "warmup": false,
+      "repetition": 1,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/qwen-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128,
+        "presence_penalty": 0,
+        "frequency_penalty": 0
+      },
+      "http_ms": 1545.9049999481067,
+      "status": "PASS",
+      "response": {
+        "alfred": {
+          "configuration": {
+            "enable_thinking": {
+              "effective": false,
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "legacy_default",
+              "supported": true
+            },
+            "frequency_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "max_completion_tokens": {
+              "effective": 128,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 128,
+              "source": "request",
+              "supported": true
+            },
+            "min_p": {
+              "effective": 0.05000000074505806,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.05000000074505806,
+              "source": "request",
+              "supported": true
+            },
+            "presence_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "reasoning_effort": {
+              "effective": null,
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "legacy_default"
+            },
+            "reasoning_mode": "non_thinking",
+            "repeat_last_n": {
+              "effective": 64,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "server_defaults",
+              "supported": true
+            },
+            "repeat_penalty": {
+              "effective": 1.100000023841858,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 1.100000023841858,
+              "source": "request",
+              "supported": true
+            },
+            "seed": {
+              "effective": 1234,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 1234,
+              "source": "request",
+              "supported": true
+            },
+            "temperature": {
+              "effective": 0.20000000298023224,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.20000000298023224,
+              "source": "request",
+              "supported": true
+            },
+            "top_k": {
+              "effective": 40,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 40,
+              "source": "request",
+              "supported": true
+            },
+            "top_p": {
+              "effective": 0.8999999761581421,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.8999999761581421,
+              "source": "request",
+              "supported": true
+            }
+          }
+        },
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "A **hash table** is a data structure that maps keys to values using a hash function. The core mechanism involves calculating an index (an integer) from a key, which corresponds to a specific slot in an underlying array where the value should be stored.\n\nThe problem arises because different keys can produce the same index after hashing. This phenomenon is known as a **collision**. Since multiple items cannot occupy the same memory location simultaneously, hash tables must employ specific strategies to resolve these conflicts and maintain efficient access times ($O(1)$ on average).\n\nThere are two primary categories of collision resolution techniques: **Open Addressing** and **Ch",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796373486,
+        "id": "chatcmpl-42b09cb81673b5b76e4fd313af3eec5d",
+        "model": "local/qwen-benchmark",
+        "object": "chat.completion",
+        "timings": {
+          "first_token_ms": 22.3527,
+          "first_visible_ms": 37.8744,
+          "predicted_ms": 1511.9794,
+          "predicted_n": 128,
+          "predicted_per_second": 84.65723805496292,
+          "prompt_ms": 10.4092,
+          "prompt_n": 27,
+          "prompt_per_second": 2593.859278330707,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.3638,
+          "visible_tokens": null
+        },
+        "usage": {
+          "completion_tokens": 128,
+          "prompt_tokens": 27,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 155
+        }
+      },
+      "termination": "length",
+      "visible_content": true,
+      "quality_status": "NOT_EVALUATED",
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "configuration": {
+          "enable_thinking": {
+            "effective": false,
+            "lifecycle": "request",
+            "reload_required": false,
+            "requested": null,
+            "source": "legacy_default",
+            "supported": true
+          },
+          "frequency_penalty": {
+            "effective": 0.0,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.0,
+            "source": "request",
+            "supported": true
+          },
+          "max_completion_tokens": {
+            "effective": 128,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 128,
+            "source": "request",
+            "supported": true
+          },
+          "min_p": {
+            "effective": 0.05000000074505806,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.05000000074505806,
+            "source": "request",
+            "supported": true
+          },
+          "presence_penalty": {
+            "effective": 0.0,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.0,
+            "source": "request",
+            "supported": true
+          },
+          "reasoning_effort": {
+            "effective": null,
+            "lifecycle": "request",
+            "reload_required": false,
+            "requested": null,
+            "source": "legacy_default"
+          },
+          "reasoning_mode": "non_thinking",
+          "repeat_last_n": {
+            "effective": 64,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": null,
+            "source": "server_defaults",
+            "supported": true
+          },
+          "repeat_penalty": {
+            "effective": 1.100000023841858,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 1.100000023841858,
+            "source": "request",
+            "supported": true
+          },
+          "seed": {
+            "effective": 1234,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 1234,
+            "source": "request",
+            "supported": true
+          },
+          "temperature": {
+            "effective": 0.20000000298023224,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.20000000298023224,
+            "source": "request",
+            "supported": true
+          },
+          "top_k": {
+            "effective": 40,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 40,
+            "source": "request",
+            "supported": true
+          },
+          "top_p": {
+            "effective": 0.8999999761581421,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.8999999761581421,
+            "source": "request",
+            "supported": true
+          }
+        },
+        "decode_ms": 1511.9794,
+        "decode_tokens_per_second": 84.65723805496292,
+        "duration_ms": 1525.8019,
+        "engine_ttft_ms": 22.3527,
+        "finish_reason": "token_limit",
+        "first_visible_ms": 37.8744,
+        "model_load_ms": 0.0,
+        "prefill_ms": 10.4092,
+        "prefill_tokens_per_second": 2593.859278330707,
+        "preparation_ms": 0.5352,
+        "processed_prompt_tokens": 27,
+        "prompt_tokens": 27,
+        "queue_ms": 0.4974,
+        "resource_plan": {
+          "allocated_context_length": 4096,
+          "allocated_memory": [
+            {
+              "compute_bytes": 273165440,
+              "context_bytes": 186908672,
+              "free_bytes": 5199888384,
+              "kind": "device",
+              "model_bytes": 5867603968,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 18887712,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 699269120,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "allocation_verified": true,
+          "available_context_tokens": 3942,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": 4096,
+          "estimated_fit_context_length": 4096,
+          "estimated_host_memory_bytes": 718156832,
+          "estimated_memory": [
+            {
+              "compute_bytes": 273165440,
+              "context_bytes": 186908672,
+              "free_bytes": 11531190272,
+              "kind": "device",
+              "model_bytes": 5867603968,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 18887712,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 699269120,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "model_load_time_ms": 2962.6426,
+          "native_context_length": 262144,
+          "parallel_slots": 1,
+          "planning_time_ms": 317.6478,
+          "profile": "manual",
+          "ram_available_bytes": 22214860800,
+          "requested_context_length": 4096,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "allocated",
+          "used_context_tokens": 154
+        },
+        "timings": {
+          "first_token_ms": 22.3527,
+          "first_visible_ms": 37.8744,
+          "predicted_ms": 1511.9794,
+          "predicted_n": 128,
+          "predicted_per_second": 84.65723805496292,
+          "prompt_ms": 10.4092,
+          "prompt_n": 27,
+          "prompt_per_second": 2593.859278330707,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.3638,
+          "visible_tokens": null
+        },
+        "tokenize_ms": 0.3638,
+        "total_tokens": 155,
+        "usage_status": "complete"
+      },
+      "runtime": {
+        "backend": "cuda",
+        "loaded_model": "local/qwen-benchmark",
+        "offline": true,
+        "process_id": 22932,
+        "resource_plan": {
+          "allocated_context_length": 4096,
+          "allocated_memory": [
+            {
+              "compute_bytes": 273165440,
+              "context_bytes": 186908672,
+              "free_bytes": 5199888384,
+              "kind": "device",
+              "model_bytes": 5867603968,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 18887712,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 699269120,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "allocation_verified": true,
+          "available_context_tokens": 3942,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": 4096,
+          "estimated_fit_context_length": 4096,
+          "estimated_host_memory_bytes": 718156832,
+          "estimated_memory": [
+            {
+              "compute_bytes": 273165440,
+              "context_bytes": 186908672,
+              "free_bytes": 11531190272,
+              "kind": "device",
+              "model_bytes": 5867603968,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 18887712,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 699269120,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "model_load_time_ms": 2962.6426,
+          "native_context_length": 262144,
+          "parallel_slots": 1,
+          "planning_time_ms": 317.6478,
+          "profile": "manual",
+          "ram_available_bytes": 22214860800,
+          "requested_context_length": 4096,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "allocated",
+          "used_context_tokens": 154
+        },
+        "state": "loaded",
+        "uptime_seconds": 21.6385014,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/qwen-benchmark",
+      "context": 4096,
+      "warmup": false,
+      "repetition": 2,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/qwen-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128,
+        "presence_penalty": 0,
+        "frequency_penalty": 0
+      },
+      "http_ms": 1553.5735000157729,
+      "status": "PASS",
+      "response": {
+        "alfred": {
+          "configuration": {
+            "enable_thinking": {
+              "effective": false,
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "legacy_default",
+              "supported": true
+            },
+            "frequency_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "max_completion_tokens": {
+              "effective": 128,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 128,
+              "source": "request",
+              "supported": true
+            },
+            "min_p": {
+              "effective": 0.05000000074505806,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.05000000074505806,
+              "source": "request",
+              "supported": true
+            },
+            "presence_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "reasoning_effort": {
+              "effective": null,
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "legacy_default"
+            },
+            "reasoning_mode": "non_thinking",
+            "repeat_last_n": {
+              "effective": 64,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "server_defaults",
+              "supported": true
+            },
+            "repeat_penalty": {
+              "effective": 1.100000023841858,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 1.100000023841858,
+              "source": "request",
+              "supported": true
+            },
+            "seed": {
+              "effective": 1234,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 1234,
+              "source": "request",
+              "supported": true
+            },
+            "temperature": {
+              "effective": 0.20000000298023224,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.20000000298023224,
+              "source": "request",
+              "supported": true
+            },
+            "top_k": {
+              "effective": 40,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 40,
+              "source": "request",
+              "supported": true
+            },
+            "top_p": {
+              "effective": 0.8999999761581421,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.8999999761581421,
+              "source": "request",
+              "supported": true
+            }
+          }
+        },
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "A **hash table** is a data structure that maps keys to values using a hash function. The core mechanism involves calculating an index (an integer) from a key, which corresponds to a specific slot in an underlying array where the value should be stored.\n\nThe problem arises because different keys can produce the same index after hashing. This phenomenon is known as a **collision**. Since multiple items cannot occupy the same memory location simultaneously, hash tables must employ specific strategies to resolve these conflicts and maintain efficient access times ($O(1)$ on average).\n\nThere are two primary categories of collision resolution techniques: **Open Addressing** and **Ch",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796373487,
+        "id": "chatcmpl-fdd8f9acdc867cefdb18c2b633da3d95",
+        "model": "local/qwen-benchmark",
+        "object": "chat.completion",
+        "timings": {
+          "first_token_ms": 22.3236,
+          "first_visible_ms": 38.8163,
+          "predicted_ms": 1520.1358,
+          "predicted_n": 128,
+          "predicted_per_second": 84.20300344219247,
+          "prompt_ms": 9.7045,
+          "prompt_n": 27,
+          "prompt_per_second": 2782.214436601577,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.4222,
+          "visible_tokens": null
+        },
+        "usage": {
+          "completion_tokens": 128,
+          "prompt_tokens": 27,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 155
+        }
+      },
+      "termination": "length",
+      "visible_content": true,
+      "quality_status": "NOT_EVALUATED",
+      "engine_metrics": {
+        "cached_prompt_tokens": 0,
+        "completion_tokens": 128,
+        "configuration": {
+          "enable_thinking": {
+            "effective": false,
+            "lifecycle": "request",
+            "reload_required": false,
+            "requested": null,
+            "source": "legacy_default",
+            "supported": true
+          },
+          "frequency_penalty": {
+            "effective": 0.0,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.0,
+            "source": "request",
+            "supported": true
+          },
+          "max_completion_tokens": {
+            "effective": 128,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 128,
+            "source": "request",
+            "supported": true
+          },
+          "min_p": {
+            "effective": 0.05000000074505806,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.05000000074505806,
+            "source": "request",
+            "supported": true
+          },
+          "presence_penalty": {
+            "effective": 0.0,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.0,
+            "source": "request",
+            "supported": true
+          },
+          "reasoning_effort": {
+            "effective": null,
+            "lifecycle": "request",
+            "reload_required": false,
+            "requested": null,
+            "source": "legacy_default"
+          },
+          "reasoning_mode": "non_thinking",
+          "repeat_last_n": {
+            "effective": 64,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": null,
+            "source": "server_defaults",
+            "supported": true
+          },
+          "repeat_penalty": {
+            "effective": 1.100000023841858,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 1.100000023841858,
+            "source": "request",
+            "supported": true
+          },
+          "seed": {
+            "effective": 1234,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 1234,
+            "source": "request",
+            "supported": true
+          },
+          "temperature": {
+            "effective": 0.20000000298023224,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.20000000298023224,
+            "source": "request",
+            "supported": true
+          },
+          "top_k": {
+            "effective": 40,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 40,
+            "source": "request",
+            "supported": true
+          },
+          "top_p": {
+            "effective": 0.8999999761581421,
+            "lifecycle": "request",
+            "reason": null,
+            "reload_required": false,
+            "requested": 0.8999999761581421,
+            "source": "request",
+            "supported": true
+          }
+        },
+        "decode_ms": 1520.1358,
+        "decode_tokens_per_second": 84.20300344219247,
+        "duration_ms": 1533.6601,
+        "engine_ttft_ms": 22.3236,
+        "finish_reason": "token_limit",
+        "first_visible_ms": 38.8163,
+        "model_load_ms": 0.0,
+        "prefill_ms": 9.7045,
+        "prefill_tokens_per_second": 2782.214436601577,
+        "preparation_ms": 0.5573,
+        "processed_prompt_tokens": 27,
+        "prompt_tokens": 27,
+        "queue_ms": 0.4642,
+        "resource_plan": {
+          "allocated_context_length": 4096,
+          "allocated_memory": [
+            {
+              "compute_bytes": 273165440,
+              "context_bytes": 186908672,
+              "free_bytes": 5199888384,
+              "kind": "device",
+              "model_bytes": 5867603968,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 18887712,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 699269120,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "allocation_verified": true,
+          "available_context_tokens": 3942,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": 4096,
+          "estimated_fit_context_length": 4096,
+          "estimated_host_memory_bytes": 718156832,
+          "estimated_memory": [
+            {
+              "compute_bytes": 273165440,
+              "context_bytes": 186908672,
+              "free_bytes": 11531190272,
+              "kind": "device",
+              "model_bytes": 5867603968,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 18887712,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 699269120,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "model_load_time_ms": 2962.6426,
+          "native_context_length": 262144,
+          "parallel_slots": 1,
+          "planning_time_ms": 317.6478,
+          "profile": "manual",
+          "ram_available_bytes": 22214860800,
+          "requested_context_length": 4096,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "allocated",
+          "used_context_tokens": 154
+        },
+        "timings": {
+          "first_token_ms": 22.3236,
+          "first_visible_ms": 38.8163,
+          "predicted_ms": 1520.1358,
+          "predicted_n": 128,
+          "predicted_per_second": 84.20300344219247,
+          "prompt_ms": 9.7045,
+          "prompt_n": 27,
+          "prompt_per_second": 2782.214436601577,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.4222,
+          "visible_tokens": null
+        },
+        "tokenize_ms": 0.4222,
+        "total_tokens": 155,
+        "usage_status": "complete"
+      },
+      "runtime": {
+        "backend": "cuda",
+        "loaded_model": "local/qwen-benchmark",
+        "offline": true,
+        "process_id": 22932,
+        "resource_plan": {
+          "allocated_context_length": 4096,
+          "allocated_memory": [
+            {
+              "compute_bytes": 273165440,
+              "context_bytes": 186908672,
+              "free_bytes": 5199888384,
+              "kind": "device",
+              "model_bytes": 5867603968,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 18887712,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 699269120,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "allocation_verified": true,
+          "available_context_tokens": 3942,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": 4096,
+          "estimated_fit_context_length": 4096,
+          "estimated_host_memory_bytes": 718156832,
+          "estimated_memory": [
+            {
+              "compute_bytes": 273165440,
+              "context_bytes": 186908672,
+              "free_bytes": 11531190272,
+              "kind": "device",
+              "model_bytes": 5867603968,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 18887712,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 699269120,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "model_load_time_ms": 2962.6426,
+          "native_context_length": 262144,
+          "parallel_slots": 1,
+          "planning_time_ms": 317.6478,
+          "profile": "manual",
+          "ram_available_bytes": 22214860800,
+          "requested_context_length": 4096,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "allocated",
+          "used_context_tokens": 154
+        },
+        "state": "loaded",
+        "uptime_seconds": 23.2221331,
+        "version": "1.0.0"
+      }
+    }
+  ],
+  "fixture": "Explain how a hash table resolves collisions. Give a detailed technical explanation.",
+  "measurement": "HTTP monotonic duration; engine counters from administrative usage. Warmup excluded. OS file cache not flushed.",
+  "checkout_commit": "d1b6da53dadadeba3f40b765addcf056af0f30a3c384f90380e71dfe2b09a924",
+  "checkout_dirty": [
+    " M tests/final_inference_benchmark.py",
+    "?? docs/FINAL_REPORT.md",
+    "?? docs/SERVER_IMPROVEMENT_PLAN.md",
+    "?? docs/SERVER_IMPROVEMENT_STATUS.md",
+    "?? docs/architecture/evidence/improvement-after-final-state-1796369684138238300/",
+    "?? docs/architecture/evidence/improvement-after-final.json",
+    "?? docs/architecture/evidence/improvement-after-state-1796368357411489100/",
+    "?? docs/architecture/evidence/improvement-after.json",
+    "?? docs/architecture/evidence/improvement-baseline-state-1796367434194796000/",
+    "?? docs/architecture/evidence/improvement-baseline.json",
+    "?? docs/architecture/evidence/improvement-cache-q4-state-1796371811617611800/",
+    "?? docs/architecture/evidence/improvement-cache-q4.json",
+    "?? docs/architecture/evidence/improvement-capabilities-budget512-state-1796368500599122700/",
+    "?? docs/architecture/evidence/improvement-capabilities-budget512.json",
+    "?? docs/architecture/evidence/improvement-capabilities-final-state-1796369503007710200/",
+    "?? docs/architecture/evidence/improvement-capabilities-final.json",
+    "?? docs/architecture/evidence/improvement-capabilities-persistence-state-1796373246100812300/",
+    "?? docs/architecture/evidence/improvement-capabilities-persistence.json",
+    "?? docs/architecture/evidence/improvement-capabilities-state-1796368206631159500/",
+    "?? docs/architecture/evidence/improvement-capabilities.json",
+    "?? docs/architecture/evidence/improvement-comparison-final.json",
+    "?? docs/architecture/evidence/improvement-comparison.json",
+    "?? docs/architecture/evidence/improvement-console.json",
+    "?? docs/architecture/evidence/improvement-contexts-f16-state-1796369736433203500/",
+    "?? docs/architecture/evidence/improvement-contexts-f16.json",
+    "?? docs/architecture/evidence/improvement-contexts-q8-state-1796369844449728400/",
+    "?? docs/architecture/evidence/improvement-contexts-q8.json",
+    "?? docs/architecture/evidence/improvement-cpu-tests.txt",
+    "?? docs/architecture/evidence/improvement-cuda-tests-attempt1.txt",
+    "?? docs/architecture/evidence/improvement-cuda-tests.txt",
+    "?? docs/architecture/evidence/improvement-engine-inkling-cpu.txt",
+    "?? docs/architecture/evidence/improvement-engine-inkling-cuda.txt",
+    "?? docs/architecture/evidence/improvement-engine-qwen-cpu.txt",
+    "?? docs/architecture/evidence/improvement-engine-qwen-cuda.txt",
+    "?? docs/architecture/evidence/improvement-external-cli.json",
+    "?? docs/architecture/evidence/improvement-flash-off-state-1796370464197823100/",
+    "?? docs/architecture/evidence/improvement-flash-off.json",
+    "?? docs/architecture/evidence/improvement-hardware-cpu.json",
+    "?? docs/architecture/evidence/improvement-hf-weights-attempt1.json",
+    "?? docs/architecture/evidence/improvement-hf-weights-resumed.json",
+    "?? docs/architecture/evidence/improvement-hf-weights.json",
+    "?? docs/architecture/evidence/improvement-long-prefill-budget512-state-1796371856224139000/",
+    "?? docs/architecture/evidence/improvement-long-prefill-budget512.json",
+    "?? docs/architecture/evidence/improvement-long-prefill-state-1796370390007389100/",
+    "?? docs/architecture/evidence/improvement-long-prefill.json",
+    "?? docs/architecture/evidence/improvement-manual-rejection-state-1796370138058383100/",
+    "?? docs/architecture/evidence/improvement-manual-rejection.json",
+    "?? docs/architecture/evidence/improvement-model-hashes.json",
+    "?? docs/architecture/evidence/improvement-model-manager-persistence.json",
+    "?? docs/architecture/evidence/improvement-model-manager.json",
+    "?? docs/architecture/evidence/improvement-model-metadata.json",
+    "?? docs/architecture/evidence/improvement-partial-offload-state-1796370509710231900/",
+    "?? docs/architecture/evidence/improvement-partial-offload.json",
+    "?? docs/architecture/evidence/improvement-planner-inkling-cpu.txt",
+    "?? docs/architecture/evidence/improvement-planner-qwen-cpu.txt",
+    "?? docs/architecture/evidence/improvement-profile-auto-state-1796370167004802800/",
+    "?? docs/architecture/evidence/improvement-profile-auto.json",
+    "?? docs/architecture/evidence/improvement-profile-long-state-1796370265226713500/",
+    "?? docs/architecture/evidence/improvement-profile-long.json",
+    "?? docs/architecture/evidence/improvement-profile-performance-state-1796370216397219400/",
+    "?? docs/architecture/evidence/improvement-profile-performance.json",
+    "?? docs/architecture/evidence/improvement-quality512.json",
+    "?? docs/architecture/evidence/improvement-sdk-persistence.json",
+    "?? docs/architecture/evidence/improvement-sdk.json",
+    "?? docs/architecture/evidence/improvement-security.json",
+    "?? docs/architecture/evidence/improvement-usage.json",
+    "?? scripts/benchmark-inference.py",
+    "?? scripts/compare-inference-benchmarks.py"
+  ],
+  "gpu_before": "name, driver_version, memory.total [MiB], memory.free [MiB]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 10855 MiB",
+  "hardware": {
+    "4096": {
+      "engine": {
+        "automatic_memory_fit": true,
+        "cache_type_compatibility": "validated against model graph; quantized V requires Flash Attention",
+        "cache_types": [
+          "f16",
+          "q8_0",
+          "q4_0",
+          "q5_0",
+          "q5_1",
+          "q4_1"
+        ],
+        "compiler": "MSVC 19.52.37029.0",
+        "devices": [
+          {
+            "async": true,
+            "backend": "CUDA",
+            "description": "NVIDIA GeForce RTX 5070",
+            "device_id": "0000:01:00.0",
+            "free_bytes": 11571036160,
+            "host_buffer": true,
+            "memory_kind": "dedicated",
+            "mmap": true,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "async": false,
+            "backend": "CPU",
+            "description": "Intel(R) Core(TM) i5-14400F",
+            "device_id": null,
+            "free_bytes": 22751932416,
+            "host_buffer": false,
+            "memory_kind": "system",
+            "mmap": true,
+            "name": "CPU",
+            "total_bytes": 34112798720
+          }
+        ],
+        "flash_attention": {
+          "available": null,
+          "reason": "requires model and backend graph validation"
+        },
+        "gpu_offload": true,
+        "memory_fit_requires_model": true,
+        "mlock": true,
+        "mmap": true,
+        "parallel_slots": 1,
+        "runtime": "llama.cpp",
+        "runtime_build": "b12774-171527522",
+        "runtime_revision": "171527522",
+        "system_info": "CUDA : ARCHS = 1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | REPACK = 1 | ",
+        "tensor_split": {
+          "engine_available": true,
+          "server_configurable": false
+        }
+      },
+      "gpu": {
+        "architecture": "x86_64",
+        "available": true,
+        "cpu_logical_threads": 16,
+        "cpu_name": "Intel(R) Core(TM) i5-14400F",
+        "cpu_physical_cores": 10,
+        "cuda_compute_capability": "12.0",
+        "dedicated_memory_available_bytes": 11382292480,
+        "dedicated_memory_total_bytes": 12820938752,
+        "device_count": 1,
+        "device_name": "NVIDIA GeForce RTX 5070",
+        "driver_version": "621.01",
+        "engine_capabilities": {
+          "automatic_memory_fit": true,
+          "cache_type_compatibility": "validated against model graph; quantized V requires Flash Attention",
+          "cache_types": [
+            "f16",
+            "q8_0",
+            "q4_0",
+            "q5_0",
+            "q5_1",
+            "q4_1"
+          ],
+          "compiler": "MSVC 19.52.37029.0",
+          "devices": [
+            {
+              "async": true,
+              "backend": "CUDA",
+              "description": "NVIDIA GeForce RTX 5070",
+              "device_id": "0000:01:00.0",
+              "free_bytes": 11571036160,
+              "host_buffer": true,
+              "memory_kind": "dedicated",
+              "mmap": true,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "async": false,
+              "backend": "CPU",
+              "description": "Intel(R) Core(TM) i5-14400F",
+              "device_id": null,
+              "free_bytes": 22751903744,
+              "host_buffer": false,
+              "memory_kind": "system",
+              "mmap": true,
+              "name": "CPU",
+              "total_bytes": 34112798720
+            }
+          ],
+          "flash_attention": {
+            "available": null,
+            "reason": "requires model and backend graph validation"
+          },
+          "gpu_offload": true,
+          "memory_fit_requires_model": true,
+          "mlock": true,
+          "mmap": true,
+          "parallel_slots": 1,
+          "runtime": "llama.cpp",
+          "runtime_build": "b12774-171527522",
+          "runtime_revision": "171527522",
+          "system_info": "CUDA : ARCHS = 1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | REPACK = 1 | ",
+          "tensor_split": {
+            "engine_available": true,
+            "server_configurable": false
+          }
+        },
+        "free_vram_mb": 10855,
+        "has_cuda": true,
+        "os": "windows",
+        "process_peak_working_set_bytes": 341258240,
+        "process_private_bytes": 569409536,
+        "process_working_set_bytes": 341258240,
+        "ram_available_bytes": 22751903744,
+        "ram_total_bytes": 34112798720,
+        "shared_memory_bytes": null,
+        "shared_memory_reason": "Not queried; shared host memory is never counted as dedicated VRAM",
+        "total_vram_mb": 12227,
+        "used_vram_mb": 1089,
+        "vram_free_mb": 10855,
+        "vram_known": true,
+        "vram_total_mb": 12227,
+        "vram_used_mb": 1089
+      },
+      "logical_processors": 16,
+      "ram_available_bytes": 22889545728,
+      "ram_total_bytes": 34112798720
+    }
+  },
+  "model_metadata": {
+    "4096": {
+      "data": [
+        {
+          "admin_id": "mdl_02f7aae95b5fb6d6",
+          "capabilities": null,
+          "default_warnings": [],
+          "defaults": {},
+          "disk_state": "validated",
+          "explicit_default_keys": [],
+          "filename": "Inkling-2-Mini-UD-IQ1_S.gguf",
+          "files": [
+            {
+              "filename": "Inkling-2-Mini-UD-IQ1_S.gguf",
+              "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+              "size_bytes": 7764293056
+            }
+          ],
+          "hash_kind": "file_sha256",
+          "id": "local/inkling-benchmark",
+          "installed": true,
+          "loaded": false,
+          "managed": false,
+          "metadata": {
+            "architecture": "inkling2_loop",
+            "architecture_metadata": {
+              "inkling2_loop.activation.situ_beta": 4.0,
+              "inkling2_loop.activation.situ_linear_beta": 25.0,
+              "inkling2_loop.attention.key_length": 128,
+              "inkling2_loop.attention.key_length_swa": 128,
+              "inkling2_loop.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+              "inkling2_loop.attention.log_scale_alpha": 0.10000000149011612,
+              "inkling2_loop.attention.log_scale_floor": 8192,
+              "inkling2_loop.attention.qk_clip": 22.627416610717773,
+              "inkling2_loop.attention.relative_clip": 8.0,
+              "inkling2_loop.attention.relative_extent": 1024,
+              "inkling2_loop.attention.relative_length": 16,
+              "inkling2_loop.attention.sliding_window": 1024,
+              "inkling2_loop.attention.value_length": 128,
+              "inkling2_loop.attention.value_length_swa": 128,
+              "inkling2_loop.attn_res.block_size": 6,
+              "inkling2_loop.block_count": 24,
+              "inkling2_loop.context_length": 1048576,
+              "inkling2_loop.embedding_length": 2304,
+              "inkling2_loop.expert_count": 128,
+              "inkling2_loop.expert_feed_forward_length": 1152,
+              "inkling2_loop.expert_used_count": 8,
+              "inkling2_loop.expert_weights_scale": 8.0,
+              "inkling2_loop.feed_forward_length": 1152,
+              "inkling2_loop.final_logit_softcapping": 30.0,
+              "inkling2_loop.loop.count": 3,
+              "inkling2_loop.loop.end": 18,
+              "inkling2_loop.loop.gate_rank": 64,
+              "inkling2_loop.loop.start": 6,
+              "inkling2_loop.loop.varying": false,
+              "inkling2_loop.rope.dimension_count": 0,
+              "inkling2_loop.shortconv.l_cache": 4,
+              "inkling2_loop.vocab_size": 201024,
+              "inkling2_loop.vocab_size_unpadded": 200058
+            },
+            "basename": "Inkling-2-Mini",
+            "context_train": 1048576,
+            "discovered_controls": {
+              "enable_thinking": {
+                "default": null,
+                "dependencies": [
+                  "gguf_jinja"
+                ],
+                "detected": false,
+                "inference_validation": "pending",
+                "lifecycle": "request",
+                "native": false,
+                "reason": "Template does not implement an independent thinking toggle",
+                "reload_required": false,
+                "restrictions": [],
+                "runtime_supported": false,
+                "runtime_validation": "model_not_loaded",
+                "source": "gguf_chat_template_and_llama_common_probe",
+                "supported": false,
+                "type": "boolean",
+                "validation": "unavailable",
+                "values": [
+                  false,
+                  true
+                ]
+              },
+              "reasoning_budget": {
+                "dependencies": [
+                  "gguf_jinja"
+                ],
+                "detected": false,
+                "inference_validation": "pending",
+                "lifecycle": "request",
+                "native": false,
+                "reason": "No reasoning-token budget mechanism implemented in this runtime",
+                "reload_required": false,
+                "restrictions": [],
+                "runtime_supported": false,
+                "runtime_validation": "model_not_loaded",
+                "source": "gguf_chat_template_and_llama_common_probe",
+                "supported": false,
+                "type": "integer",
+                "validation": "unavailable"
+              },
+              "reasoning_effort": {
+                "default": "none",
+                "dependencies": [
+                  "gguf_jinja"
+                ],
+                "detected": true,
+                "inference_validation": "pending",
+                "lifecycle": "request",
+                "maximum": 0.99,
+                "minimum": 0.0,
+                "native": true,
+                "native_default": "high",
+                "numeric_supported": true,
+                "reload_required": false,
+                "restrictions": [
+                  "Effort does not guarantee a fixed number of reasoning tokens",
+                  "The none level does not prove a hard reasoning-off switch"
+                ],
+                "runtime_supported": false,
+                "runtime_validation": "model_not_loaded",
+                "source": "gguf_chat_template_and_llama_common_probe",
+                "supported": false,
+                "type": "enum_or_number",
+                "validation": "template_render_verified",
+                "values": [
+                  "none",
+                  "minimal",
+                  "low",
+                  "medium",
+                  "high",
+                  "max",
+                  "xhigh"
+                ]
+              }
+            },
+            "file_type": 24,
+            "gguf_version": 3,
+            "has_chat_template": true,
+            "has_shared_layer_loops": true,
+            "has_ssm_state": false,
+            "layers": 24,
+            "model_type": "model",
+            "name": "Inkling-2-Mini",
+            "native_context_length": 1048576,
+            "profile": {
+              "family": "inkling2",
+              "limitations": [
+                "Effort none does not guarantee absence of reasoning tokens",
+                "Quantized GGUF quality must be measured independently"
+              ],
+              "registry_version": 1,
+              "required_capabilities": [
+                "gguf_jinja"
+              ],
+              "sampling_by_mode": {
+                "default": {
+                  "min_p": 0.0,
+                  "repeat_penalty": 1.0,
+                  "temperature": 1.0,
+                  "top_k": 0,
+                  "top_p": 1.0
+                }
+              },
+              "source": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+              "source_revision": "retrieved-2026-12-03",
+              "validation": "manufacturer_recommendation",
+              "variant": "mini"
+            },
+            "quantization": "IQ1_S - 1.5625 bpw",
+            "runtime_modalities": [
+              "text"
+            ],
+            "sampling_recommendation_warnings": [],
+            "sampling_recommendations": {
+              "min_p": 0.0,
+              "temperature": 1.0,
+              "top_k": 0,
+              "top_p": 1.0
+            },
+            "size_label": "128x1.8B",
+            "special_tokens": {
+              "bos": null,
+              "eos": 200006,
+              "eot": 200006,
+              "padding": 199999,
+              "separator": null,
+              "unknown": null
+            },
+            "split_count": 0,
+            "split_no": 0,
+            "template_sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+            "tensor_count": 744,
+            "tokenizer": "gpt2"
+          },
+          "resources": {},
+          "revision": 1,
+          "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+          "size_bytes": 7764293056,
+          "source": {
+            "kind": "LocalFile"
+          },
+          "total_size_bytes": 7764293056
+        },
+        {
+          "admin_id": "mdl_da6d8c8da275a69c",
+          "capabilities": null,
+          "default_warnings": [],
+          "defaults": {},
+          "disk_state": "validated",
+          "explicit_default_keys": [],
+          "filename": "Qwen3.5-9B-Q5_K_M.gguf",
+          "files": [
+            {
+              "filename": "Qwen3.5-9B-Q5_K_M.gguf",
+              "sha256": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c",
+              "size_bytes": 6577841376
+            }
+          ],
+          "hash_kind": "file_sha256",
+          "id": "local/qwen-benchmark",
+          "installed": true,
+          "loaded": false,
+          "managed": false,
+          "metadata": {
+            "architecture": "qwen35",
+            "architecture_metadata": {
+              "qwen35.attention.head_count": 16,
+              "qwen35.attention.head_count_kv": 4,
+              "qwen35.attention.key_length": 256,
+              "qwen35.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+              "qwen35.attention.value_length": 256,
+              "qwen35.block_count": 32,
+              "qwen35.context_length": 262144,
+              "qwen35.embedding_length": 4096,
+              "qwen35.feed_forward_length": 12288,
+              "qwen35.full_attention_interval": 4,
+              "qwen35.rope.dimension_count": 64,
+              "qwen35.rope.freq_base": 10000000.0,
+              "qwen35.ssm.conv_kernel": 4,
+              "qwen35.ssm.group_count": 16,
+              "qwen35.ssm.inner_size": 4096,
+              "qwen35.ssm.state_size": 128,
+              "qwen35.ssm.time_step_rank": 32
+            },
+            "basename": "Qwen3.5-9B",
+            "context_train": 262144,
+            "discovered_controls": {
+              "enable_thinking": {
+                "default": false,
+                "dependencies": [
+                  "gguf_jinja"
+                ],
+                "detected": true,
+                "inference_validation": "pending",
+                "lifecycle": "request",
+                "native": true,
+                "reload_required": false,
+                "restrictions": [],
+                "runtime_supported": false,
+                "runtime_validation": "model_not_loaded",
+                "source": "gguf_chat_template_and_llama_common_probe",
+                "supported": false,
+                "type": "boolean",
+                "validation": "template_render_verified",
+                "values": [
+                  false,
+                  true
+                ]
+              },
+              "reasoning_budget": {
+                "dependencies": [
+                  "gguf_jinja"
+                ],
+                "detected": false,
+                "inference_validation": "pending",
+                "lifecycle": "request",
+                "native": false,
+                "reason": "No reasoning-token budget mechanism implemented in this runtime",
+                "reload_required": false,
+                "restrictions": [],
+                "runtime_supported": false,
+                "runtime_validation": "model_not_loaded",
+                "source": "gguf_chat_template_and_llama_common_probe",
+                "supported": false,
+                "type": "integer",
+                "validation": "unavailable"
+              },
+              "reasoning_effort": {
+                "default": null,
+                "dependencies": [
+                  "gguf_jinja"
+                ],
+                "detected": false,
+                "inference_validation": "pending",
+                "lifecycle": "request",
+                "native": false,
+                "native_default": null,
+                "numeric_supported": false,
+                "reload_required": false,
+                "restrictions": [
+                  "Effort does not guarantee a fixed number of reasoning tokens",
+                  "The none level does not prove a hard reasoning-off switch"
+                ],
+                "runtime_supported": false,
+                "runtime_validation": "model_not_loaded",
+                "source": "gguf_chat_template_and_llama_common_probe",
+                "supported": false,
+                "type": "enum",
+                "validation": "unavailable",
+                "values": []
+              }
+            },
+            "file_type": 17,
+            "gguf_version": 3,
+            "has_chat_template": true,
+            "has_shared_layer_loops": false,
+            "has_ssm_state": true,
+            "layers": 32,
+            "model_type": "model",
+            "name": "Qwen3.5-9B",
+            "native_context_length": 262144,
+            "profile": {
+              "family": "qwen3.5",
+              "limitations": [
+                "General-task sampling; task-specific quality is not certified",
+                "Native vision is unavailable through this text-only runtime"
+              ],
+              "registry_version": 1,
+              "required_capabilities": [
+                "gguf_jinja"
+              ],
+              "sampling_by_mode": {
+                "non_thinking": {
+                  "min_p": 0.0,
+                  "presence_penalty": 1.5,
+                  "repeat_penalty": 1.0,
+                  "temperature": 0.7,
+                  "top_k": 20,
+                  "top_p": 0.8
+                },
+                "thinking": {
+                  "min_p": 0.0,
+                  "presence_penalty": 1.5,
+                  "repeat_penalty": 1.0,
+                  "temperature": 1.0,
+                  "top_k": 20,
+                  "top_p": 0.95
+                }
+              },
+              "source": "https://huggingface.co/Qwen/Qwen3.5-9B",
+              "source_revision": "retrieved-2026-12-03",
+              "validation": "manufacturer_recommendation",
+              "variant": "9b"
+            },
+            "quantization": "Q5_K - Medium",
+            "runtime_modalities": [
+              "text"
+            ],
+            "sampling_recommendation_warnings": [],
+            "sampling_recommendations": {},
+            "size_label": "9B",
+            "special_tokens": {
+              "bos": null,
+              "eos": 248046,
+              "eot": null,
+              "padding": 248055,
+              "separator": null,
+              "unknown": null
+            },
+            "split_count": 0,
+            "split_no": 0,
+            "template_sha256": "7f0e529032c25183bcd66c7f238da2d377f43be754a94e2725a58c4e16d2ed67",
+            "tensor_count": 427,
+            "tokenizer": "gpt2"
+          },
+          "resources": {},
+          "revision": 1,
+          "sha256": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c",
+          "size_bytes": 6577841376,
+          "source": {
+            "kind": "LocalFile"
+          },
+          "total_size_bytes": 6577841376
+        }
+      ],
+      "runtime": {
+        "loaded_model": null,
+        "resource_plan": null,
+        "state": "idle"
+      }
+    }
+  },
+  "summary": [
+    {
+      "model": "local/inkling-benchmark",
+      "context": 4096,
+      "attempts": 3,
+      "successful": 3,
+      "decode_tps_median": 73.5777182756303,
+      "decode_tps_range": [
+        73.40300999364777,
+        73.6501213011744
+      ]
+    },
+    {
+      "model": "local/qwen-benchmark",
+      "context": 4096,
+      "attempts": 3,
+      "successful": 3,
+      "decode_tps_median": 84.48020156976095,
+      "decode_tps_range": [
+        84.20300344219247,
+        84.65723805496292
+      ]
+    }
+  ]
+}

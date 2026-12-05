@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "started_utc": "2026-12-04T05:33:08Z",
+  "binary": "H:\\Projects\\Alfreds\\alfred-server\\cmake-build-improvement-cpu\\Release\\alfred-server.exe",
+  "binary_sha256": "7aeb4c4dc5e61dbc7a5ba0de5fa171d01a610f2a73d012b4dc44dfc43b3c57cc",
+  "backend": "cpu",
+  "workspace": "H:\\Projects\\Alfreds\\alfred-server\\docs\\architecture\\evidence\\improvement-hf-weights-state-1796362388729875800",
+  "source": {
+    "repo": "ggml-org/tiny-llamas",
+    "revision": "def3e2dd70df35ecbf6403ea347de4c5977220c1",
+    "filename": "stories260K.gguf",
+    "max_bytes": 5242880,
+    "primary_url": "https://huggingface.co/ggml-org/tiny-llamas/blob/def3e2dd70df35ecbf6403ea347de4c5977220c1/stories260K.gguf"
+  },
+  "cases": [],
+  "job_transitions": [],
+  "quality_evaluation": "NOT_APPLICABLE_TINY_TRANSPORT_FIXTURE",
+  "fatal_error": "Server exited: 2",
+  "finished_utc": "2026-12-04T05:33:12Z",
+  "summary": {
+    "passed": 0,
+    "failed": 0,
+    "weights_downloaded": false,
+    "cpu_generation_verified": false
+  }
+}

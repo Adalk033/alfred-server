@@ -1,0 +1,56 @@
+{
+  "cases": [
+    {
+      "case": "health-public-ready-protected",
+      "status": "PASS"
+    },
+    {
+      "case": "invalid-token",
+      "status": "PASS"
+    },
+    {
+      "case": "model-visibility-and-access",
+      "status": "PASS"
+    },
+    {
+      "case": "readonly-cannot-infer",
+      "status": "PASS"
+    },
+    {
+      "case": "client-cannot-administer",
+      "status": "PASS"
+    },
+    {
+      "case": "key-list-never-reveals-secrets",
+      "status": "PASS"
+    },
+    {
+      "case": "rotation-revocation-isolated",
+      "status": "PASS"
+    },
+    {
+      "case": "per-key-rpm",
+      "status": "PASS"
+    },
+    {
+      "case": "expiry",
+      "status": "PASS"
+    },
+    {
+      "case": "bootstrap-only-on-empty-store",
+      "status": "PASS"
+    },
+    {
+      "case": "restart-preserves-key-and-scopes",
+      "status": "PASS"
+    },
+    {
+      "case": "database-and-logs-contain-no-secrets",
+      "status": "PASS"
+    },
+    {
+      "case": "remote-cleartext-bind-rejected",
+      "status": "PASS"
+    }
+  ]
+}

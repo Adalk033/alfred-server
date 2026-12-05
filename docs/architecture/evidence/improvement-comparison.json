@@ -1,0 +1,129 @@
+{
+  "before": "H:\\Projects\\Alfreds\\alfred-server\\docs\\architecture\\evidence\\improvement-baseline.json",
+  "after": "H:\\Projects\\Alfreds\\alfred-server\\docs\\architecture\\evidence\\improvement-after.json",
+  "before_binary_sha256": "e1b21877945e595d193411ca130516d8a85d65cb8fc2cb255d24a3261533b133",
+  "after_binary_sha256": "93ff91e3d1231c806c9cdc01988a6e2b4e4cbb513e97b98e61cdf4dc94486d05",
+  "groups": [
+    {
+      "model": "local/inkling-benchmark",
+      "context": 4096,
+      "comparable": true,
+      "reasons": [],
+      "decode_tokens_per_second": {
+        "before_median": 73.7058943640212,
+        "after_median": 73.2206048731287,
+        "before_range": [
+          73.60194824357,
+          73.96959629994832
+        ],
+        "after_range": [
+          73.1103501922945,
+          73.92829671399117
+        ],
+        "change_percent": -0.6584134078825965
+      },
+      "prefill_ms": {
+        "before_median": 93.5198,
+        "after_median": 100.628,
+        "before_range": [
+          92.669,
+          100.0107
+        ],
+        "after_range": [
+          93.4123,
+          101.1557
+        ],
+        "change_percent": 7.600743371991814
+      },
+      "decode_ms": {
+        "before_median": 1736.6318,
+        "after_median": 1748.1418,
+        "before_range": [
+          1730.4407,
+          1739.0844
+        ],
+        "after_range": [
+          1731.4074,
+          1750.7781
+        ],
+        "change_percent": 0.6627772219764738
+      },
+      "tokenize_ms": {
+        "before_median": 0.4522,
+        "after_median": 0.4964,
+        "before_range": [
+          0.4213,
+          0.5365
+        ],
+        "after_range": [
+          0.4445,
+          0.9998
+        ],
+        "change_percent": 9.774436090225569
+      }
+    },
+    {
+      "model": "local/qwen-benchmark",
+      "context": 4096,
+      "comparable": true,
+      "reasons": [],
+      "decode_tokens_per_second": {
+        "before_median": 84.56027763781657,
+        "after_median": 84.2230932878669,
+        "before_range": [
+          84.4938196401527,
+          84.67915300471074
+        ],
+        "after_range": [
+          84.16485027303274,
+          84.39559141166725
+        ],
+        "change_percent": -0.3987502872139004
+      },
+      "prefill_ms": {
+        "before_median": 10.7327,
+        "after_median": 10.8453,
+        "before_range": [
+          8.2981,
+          10.9546
+        ],
+        "after_range": [
+          9.3746,
+          11.3099
+        ],
+        "change_percent": 1.049130228181161
+      },
+      "decode_ms": {
+        "before_median": 1513.7131,
+        "after_median": 1519.7732,
+        "before_range": [
+          1511.5881,
+          1514.9037
+        ],
+        "after_range": [
+          1516.6669,
+          1520.8249
+        ],
+        "change_percent": 0.4003466707132475
+      },
+      "tokenize_ms": {
+        "before_median": 0.3806,
+        "after_median": 0.4519,
+        "before_range": [
+          0.3789,
+          0.4498
+        ],
+        "after_range": [
+          0.4016,
+          0.4751
+        ],
+        "change_percent": 18.733578560168173
+      }
+    }
+  ],
+  "limitations": [
+    "Small sample: median/range only, no tail percentiles or significance claim.",
+    "HTTP success does not establish response quality.",
+    "Thermal state, clocks and background system load are not controlled."
+  ]
+}

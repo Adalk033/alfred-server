@@ -1,0 +1,465 @@
+{
+  "sdk_version": "3.63.0",
+  "cases": [
+    {
+      "case": "unauthorized",
+      "status": "PASS",
+      "detail": {
+        "status": 401,
+        "code": "invalid_api_key"
+      },
+      "elapsed_ms": 46.438399935141206
+    },
+    {
+      "case": "models-with-slashes",
+      "status": "PASS",
+      "detail": [
+        "local/inkling-2-mini-ud-iq1-s",
+        "local/qwen3.5-9b-q5-k-m"
+      ],
+      "elapsed_ms": 34.96590000577271
+    },
+    {
+      "case": "local/inkling-2-mini-ud-iq1-s-json",
+      "status": "PASS",
+      "detail": {
+        "id": "chatcmpl-b3f0bf21b037c60f130af8406a1dde3f",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "ready",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": null,
+              "reasoning_content": "The user asks: \"Reply with one word: ready.\" Need answer exactly one word? They say reply with one word: ready. So final should be \"ready\" likely lowercase. Need ensure no extra words. Final only one word."
+            }
+          }
+        ],
+        "created": 1796368671,
+        "model": "local/inkling-2-mini-ud-iq1-s",
+        "object": "chat.completion",
+        "metadata": null,
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 57,
+          "prompt_tokens": 20,
+          "total_tokens": 77,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "alfred": {
+          "configuration": {
+            "enable_thinking": {
+              "effective": null,
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "unavailable",
+              "supported": false
+            },
+            "frequency_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "server_defaults",
+              "supported": true
+            },
+            "max_completion_tokens": {
+              "effective": 256,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 256,
+              "source": "request",
+              "supported": true
+            },
+            "min_p": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "gguf_metadata",
+              "supported": true
+            },
+            "presence_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "server_defaults",
+              "supported": true
+            },
+            "reasoning_effort": {
+              "effective": "none",
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "legacy_default"
+            },
+            "reasoning_mode": "default",
+            "repeat_last_n": {
+              "effective": 64,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "server_defaults",
+              "supported": true
+            },
+            "repeat_penalty": {
+              "effective": 1.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "family_profile",
+              "supported": true
+            },
+            "seed": {
+              "effective": 0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0,
+              "source": "request",
+              "supported": true
+            },
+            "temperature": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "top_k": {
+              "effective": 0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "gguf_metadata",
+              "supported": true
+            },
+            "top_p": {
+              "effective": 1.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "gguf_metadata",
+              "supported": true
+            }
+          }
+        },
+        "timings": {
+          "first_token_ms": 342.6522,
+          "first_visible_ms": 1172.7423,
+          "predicted_ms": 843.6904,
+          "predicted_n": 57,
+          "predicted_per_second": 67.56032781693379,
+          "prompt_ms": 341.2118,
+          "prompt_n": 20,
+          "prompt_per_second": 58.61462001021067,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.3621,
+          "visible_tokens": null
+        }
+      },
+      "elapsed_ms": 5316.377100069076
+    },
+    {
+      "case": "local/inkling-2-mini-ud-iq1-s-sse-utf8",
+      "status": "PASS",
+      "detail": {
+        "content": "¡Hola! ¿Cómo estás?",
+        "usage": {
+          "completion_tokens": 75,
+          "prompt_tokens": 29,
+          "total_tokens": 104,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "chunks": 7
+      },
+      "elapsed_ms": 1205.0979000050575
+    },
+    {
+      "case": "local/inkling-2-mini-ud-iq1-s-tools-stream-continuation",
+      "status": "PASS",
+      "detail": {
+        "call_name": "local_clock",
+        "continuation": "The current local time is 14:00."
+      },
+      "elapsed_ms": 2165.823300019838
+    },
+    {
+      "case": "local/qwen3.5-9b-q5-k-m-json",
+      "status": "PASS",
+      "detail": {
+        "id": "chatcmpl-8ad9ef5afc55b474ec16282bc7682e8a",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "ready",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": null
+            }
+          }
+        ],
+        "created": 1796368680,
+        "model": "local/qwen3.5-9b-q5-k-m",
+        "object": "chat.completion",
+        "metadata": null,
+        "moderation": null,
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 1,
+          "prompt_tokens": 19,
+          "total_tokens": 20,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "alfred": {
+          "configuration": {
+            "enable_thinking": {
+              "effective": false,
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "legacy_default",
+              "supported": true
+            },
+            "frequency_penalty": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "server_defaults",
+              "supported": true
+            },
+            "max_completion_tokens": {
+              "effective": 256,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 256,
+              "source": "request",
+              "supported": true
+            },
+            "min_p": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "family_profile",
+              "supported": true
+            },
+            "presence_penalty": {
+              "effective": 1.5,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "family_profile",
+              "supported": true
+            },
+            "reasoning_effort": {
+              "effective": null,
+              "lifecycle": "request",
+              "reload_required": false,
+              "requested": null,
+              "source": "legacy_default"
+            },
+            "reasoning_mode": "non_thinking",
+            "repeat_last_n": {
+              "effective": 64,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "server_defaults",
+              "supported": true
+            },
+            "repeat_penalty": {
+              "effective": 1.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "family_profile",
+              "supported": true
+            },
+            "seed": {
+              "effective": 0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0,
+              "source": "request",
+              "supported": true
+            },
+            "temperature": {
+              "effective": 0.0,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": 0.0,
+              "source": "request",
+              "supported": true
+            },
+            "top_k": {
+              "effective": 20,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "family_profile",
+              "supported": true
+            },
+            "top_p": {
+              "effective": 0.800000011920929,
+              "lifecycle": "request",
+              "reason": null,
+              "reload_required": false,
+              "requested": null,
+              "source": "family_profile",
+              "supported": true
+            }
+          }
+        },
+        "timings": {
+          "first_token_ms": 28.6319,
+          "first_visible_ms": 29.4787,
+          "predicted_ms": 27.3656,
+          "predicted_n": 1,
+          "predicted_per_second": 36.542228198906656,
+          "prompt_ms": 16.6362,
+          "prompt_n": 19,
+          "prompt_per_second": 1142.0877363821066,
+          "reasoning_tokens": null,
+          "tokenize_ms": 0.3292,
+          "visible_tokens": null
+        }
+      },
+      "elapsed_ms": 3509.1984000755474
+    },
+    {
+      "case": "local/qwen3.5-9b-q5-k-m-sse-utf8",
+      "status": "PASS",
+      "detail": {
+        "content": "¡Hola! ¿Cómo estás?",
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 29,
+          "total_tokens": 36,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "chunks": 6
+      },
+      "elapsed_ms": 130.95879997126758
+    },
+    {
+      "case": "local/qwen3.5-9b-q5-k-m-tools-stream-continuation",
+      "status": "PASS",
+      "detail": {
+        "call_name": "local_clock",
+        "continuation": "The current local time is **14:00** (2:00 PM)."
+      },
+      "elapsed_ms": 563.4187998948619
+    },
+    {
+      "case": "unknown-model",
+      "status": "PASS",
+      "detail": {
+        "status": 404,
+        "code": "model_not_found"
+      },
+      "elapsed_ms": 2.5186999700963497
+    },
+    {
+      "case": "unsupported-parameter",
+      "status": "PASS",
+      "detail": {
+        "status": 400,
+        "code": "invalid_request"
+      },
+      "elapsed_ms": 24.719600100070238
+    },
+    {
+      "case": "context-overflow",
+      "status": "PASS",
+      "detail": {
+        "status": 400,
+        "code": "context_length_exceeded"
+      },
+      "elapsed_ms": 18.262699944898486
+    },
+    {
+      "case": "max-tokens-alias-conflict",
+      "status": "PASS",
+      "detail": {
+        "status": 400,
+        "code": "invalid_request"
+      },
+      "elapsed_ms": 31.49620001204312
+    },
+    {
+      "case": "disconnect-releases-engine",
+      "status": "PASS",
+      "detail": {
+        "next_request_seconds": 0.08709569997154176
+      },
+      "elapsed_ms": 100.93830002006143
+    }
+  ],
+  "started_utc": "2026-12-04T07:17:33Z"
+}

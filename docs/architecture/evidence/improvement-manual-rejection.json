@@ -1,0 +1,1234 @@
+{
+  "schema_version": 1,
+  "label": "manual-rejection-diagnostics",
+  "started_utc": "2026-12-04T07:42:18Z",
+  "binary": "H:\\Projects\\Alfreds\\alfred-server\\cmake-build-improvement-cuda\\Release\\alfred-server.exe",
+  "binary_sha256": "6181882503800c67bb061d6dc8e538805e15a44b6cd6287fca00736552bc7e81",
+  "models": {
+    "local/inkling-benchmark": {
+      "path": "C:\\Users\\adal_\\AppData\\Local\\AlfredServer\\models\\Inkling-2-Mini-UD-IQ1_S.gguf",
+      "size_bytes": 7764293056,
+      "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db"
+    }
+  },
+  "runs": [
+    {
+      "model": "local/inkling-benchmark",
+      "context": 12288,
+      "warmup": true,
+      "repetition": -1,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 12288,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/inkling-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128
+      },
+      "status": "FAIL",
+      "error": "HTTP Error 503: Service Unavailable",
+      "error_body": "{\"error\":{\"code\":\"model_load_failed\",\"message\":\"Model could not be loaded\",\"param\":\"model\",\"type\":\"server_error\"}}",
+      "http_ms": 439.99510002322495,
+      "runtime_after_failure": {
+        "backend": "cuda",
+        "loaded_model": null,
+        "offline": true,
+        "process_id": 22724,
+        "resource_plan": {
+          "allocated_context_length": null,
+          "allocation_verified": false,
+          "available_context_tokens": null,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 12288,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": null,
+          "estimated_fit_context_length": 12288,
+          "estimated_host_memory_bytes": 288532000,
+          "estimated_memory": [
+            {
+              "compute_bytes": 751237376,
+              "context_bytes": 2419752960,
+              "free_bytes": 11571036160,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 42478624,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "native_context_length": 1048576,
+          "parallel_slots": 1,
+          "planning_time_ms": 413.3818,
+          "profile": "manual",
+          "ram_available_bytes": 22749073408,
+          "reason": "Estimated allocation exceeds current available memory or reserved headroom",
+          "requested_context_length": 12288,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "does_not_fit",
+          "used_context_tokens": null
+        },
+        "state": "idle",
+        "uptime_seconds": 1.1188205,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/inkling-benchmark",
+      "context": 12288,
+      "warmup": false,
+      "repetition": 0,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 12288,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/inkling-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128
+      },
+      "status": "FAIL",
+      "error": "HTTP Error 503: Service Unavailable",
+      "error_body": "{\"error\":{\"code\":\"model_load_failed\",\"message\":\"Model could not be loaded\",\"param\":\"model\",\"type\":\"server_error\"}}",
+      "http_ms": 453.19680008105934,
+      "runtime_after_failure": {
+        "backend": "cuda",
+        "loaded_model": null,
+        "offline": true,
+        "process_id": 22724,
+        "resource_plan": {
+          "allocated_context_length": null,
+          "allocation_verified": false,
+          "available_context_tokens": null,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 12288,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": null,
+          "estimated_fit_context_length": 12288,
+          "estimated_host_memory_bytes": 288532000,
+          "estimated_memory": [
+            {
+              "compute_bytes": 751237376,
+              "context_bytes": 2419752960,
+              "free_bytes": 11571036160,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 42478624,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "native_context_length": 1048576,
+          "parallel_slots": 1,
+          "planning_time_ms": 421.6724,
+          "profile": "manual",
+          "ram_available_bytes": 22759378944,
+          "reason": "Estimated allocation exceeds current available memory or reserved headroom",
+          "requested_context_length": 12288,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "does_not_fit",
+          "used_context_tokens": null
+        },
+        "state": "idle",
+        "uptime_seconds": 1.5840839,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/inkling-benchmark",
+      "context": 16384,
+      "warmup": true,
+      "repetition": -1,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 16384,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/inkling-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128
+      },
+      "status": "FAIL",
+      "error": "HTTP Error 503: Service Unavailable",
+      "error_body": "{\"error\":{\"code\":\"model_load_failed\",\"message\":\"Model could not be loaded\",\"param\":\"model\",\"type\":\"server_error\"}}",
+      "http_ms": 404.25799996592104,
+      "runtime_after_failure": {
+        "backend": "cuda",
+        "loaded_model": null,
+        "offline": true,
+        "process_id": 11820,
+        "resource_plan": {
+          "allocated_context_length": null,
+          "allocation_verified": false,
+          "available_context_tokens": null,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 16384,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": null,
+          "estimated_fit_context_length": 16384,
+          "estimated_host_memory_bytes": 301114912,
+          "estimated_memory": [
+            {
+              "compute_bytes": 965146880,
+              "context_bytes": 3225059328,
+              "free_bytes": 11571036160,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 55061536,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "native_context_length": 1048576,
+          "parallel_slots": 1,
+          "planning_time_ms": 385.2348,
+          "profile": "manual",
+          "ram_available_bytes": 22753857536,
+          "reason": "Estimated allocation exceeds current available memory or reserved headroom",
+          "requested_context_length": 16384,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "does_not_fit",
+          "used_context_tokens": null
+        },
+        "state": "idle",
+        "uptime_seconds": 0.7261741,
+        "version": "1.0.0"
+      }
+    },
+    {
+      "model": "local/inkling-benchmark",
+      "context": 16384,
+      "warmup": false,
+      "repetition": 0,
+      "requested_resources": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 16384,
+        "n_gpu_layers": 99,
+        "n_threads": 0,
+        "n_threads_batch": 0,
+        "n_ubatch": 256,
+        "offload_kqv": true
+      },
+      "request": {
+        "model": "local/inkling-benchmark",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain how a hash table resolves collisions. Give a detailed technical explanation."
+          }
+        ],
+        "seed": 1234,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.1,
+        "max_tokens": 128
+      },
+      "status": "FAIL",
+      "error": "HTTP Error 503: Service Unavailable",
+      "error_body": "{\"error\":{\"code\":\"model_load_failed\",\"message\":\"Model could not be loaded\",\"param\":\"model\",\"type\":\"server_error\"}}",
+      "http_ms": 448.6361000454053,
+      "runtime_after_failure": {
+        "backend": "cuda",
+        "loaded_model": null,
+        "offline": true,
+        "process_id": 11820,
+        "resource_plan": {
+          "allocated_context_length": null,
+          "allocation_verified": false,
+          "available_context_tokens": null,
+          "changes": [],
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 16384,
+            "n_gpu_layers": 99,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "effective_context_per_slot": null,
+          "estimated_fit_context_length": 16384,
+          "estimated_host_memory_bytes": 301114912,
+          "estimated_memory": [
+            {
+              "compute_bytes": 965146880,
+              "context_bytes": 3225059328,
+              "free_bytes": 11571036160,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 55061536,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "flash_attention_active": null,
+          "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+          "gpu_layers_requested": 99,
+          "host_memory_verified": true,
+          "method": "llama.cpp common_fit no_alloc graph",
+          "native_context_length": 1048576,
+          "parallel_slots": 1,
+          "planning_time_ms": 413.6138,
+          "profile": "manual",
+          "ram_available_bytes": 22757666816,
+          "reason": "Estimated allocation exceeds current available memory or reserved headroom",
+          "requested_context_length": 16384,
+          "reserve_bytes_per_device": 1073741824,
+          "schema_version": 1,
+          "status": "does_not_fit",
+          "used_context_tokens": null
+        },
+        "state": "idle",
+        "uptime_seconds": 1.1915162,
+        "version": "1.0.0"
+      }
+    }
+  ],
+  "fixture": "Explain how a hash table resolves collisions. Give a detailed technical explanation.",
+  "measurement": "HTTP monotonic duration; engine counters from administrative usage. Warmup excluded. OS file cache not flushed.",
+  "checkout_commit": "6e791145e12aa9dc03dbdc241e67011d952840c97d1e43a4967aab5b1f54b84c",
+  "checkout_dirty": [
+    " M tests/agent_regression.py",
+    " M tests/cross_client_contract.py",
+    " M tests/final_inference_benchmark.py",
+    " M tests/model_contract.py",
+    " M tests/sdk_contract.py",
+    " M tests/security_contract.py",
+    " M tests/server_console_contract.py",
+    " M tests/usage_contract.py",
+    "?? docs/SERVER_IMPROVEMENT_PLAN.md",
+    "?? docs/SERVER_IMPROVEMENT_STATUS.md",
+    "?? docs/architecture/evidence/improvement-after-final-state-1796369684138238300/",
+    "?? docs/architecture/evidence/improvement-after-final.json",
+    "?? docs/architecture/evidence/improvement-after-state-1796368357411489100/",
+    "?? docs/architecture/evidence/improvement-after.json",
+    "?? docs/architecture/evidence/improvement-baseline-state-1796367434194796000/",
+    "?? docs/architecture/evidence/improvement-baseline.json",
+    "?? docs/architecture/evidence/improvement-capabilities-budget512-state-1796368500599122700/",
+    "?? docs/architecture/evidence/improvement-capabilities-budget512.json",
+    "?? docs/architecture/evidence/improvement-capabilities-final-state-1796369503007710200/",
+    "?? docs/architecture/evidence/improvement-capabilities-final.json",
+    "?? docs/architecture/evidence/improvement-capabilities-state-1796368206631159500/",
+    "?? docs/architecture/evidence/improvement-capabilities.json",
+    "?? docs/architecture/evidence/improvement-comparison-final.json",
+    "?? docs/architecture/evidence/improvement-comparison.json",
+    "?? docs/architecture/evidence/improvement-contexts-f16-state-1796369736433203500/",
+    "?? docs/architecture/evidence/improvement-contexts-f16.json",
+    "?? docs/architecture/evidence/improvement-contexts-q8-state-1796369844449728400/",
+    "?? docs/architecture/evidence/improvement-contexts-q8.json",
+    "?? docs/architecture/evidence/improvement-cpu-tests.txt",
+    "?? docs/architecture/evidence/improvement-cuda-tests-attempt1.txt",
+    "?? docs/architecture/evidence/improvement-cuda-tests.txt",
+    "?? docs/architecture/evidence/improvement-engine-inkling-cpu.txt",
+    "?? docs/architecture/evidence/improvement-engine-qwen-cpu.txt",
+    "?? docs/architecture/evidence/improvement-hardware-cpu.json",
+    "?? docs/architecture/evidence/improvement-hf-weights-attempt1.json",
+    "?? docs/architecture/evidence/improvement-hf-weights-resumed.json",
+    "?? docs/architecture/evidence/improvement-hf-weights.json",
+    "?? docs/architecture/evidence/improvement-model-hashes.json",
+    "?? docs/architecture/evidence/improvement-model-manager.json",
+    "?? docs/architecture/evidence/improvement-model-metadata.json",
+    "?? docs/architecture/evidence/improvement-planner-inkling-cpu.txt",
+    "?? docs/architecture/evidence/improvement-planner-qwen-cpu.txt",
+    "?? docs/architecture/evidence/improvement-sdk.json",
+    "?? docs/architecture/evidence/improvement-security.json",
+    "?? docs/architecture/evidence/improvement-usage.json",
+    "?? scripts/benchmark-inference.py",
+    "?? scripts/compare-inference-benchmarks.py",
+    "?? tests/README.md",
+    "?? tests/hf_weights_contract.py",
+    "?? tests/model_paths.py"
+  ],
+  "gpu_before": "name, driver_version, memory.total [MiB], memory.free [MiB]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 10766 MiB",
+  "hardware": {
+    "12288": {
+      "engine": {
+        "automatic_memory_fit": true,
+        "cache_type_compatibility": "validated against model graph; quantized V requires Flash Attention",
+        "cache_types": [
+          "f16",
+          "q8_0",
+          "q4_0",
+          "q5_0",
+          "q5_1",
+          "q4_1"
+        ],
+        "compiler": "MSVC 19.52.37029.0",
+        "devices": [
+          {
+            "async": true,
+            "backend": "CUDA",
+            "description": "NVIDIA GeForce RTX 5070",
+            "device_id": "0000:01:00.0",
+            "free_bytes": 11571036160,
+            "host_buffer": true,
+            "memory_kind": "dedicated",
+            "mmap": true,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "async": false,
+            "backend": "CPU",
+            "description": "Intel(R) Core(TM) i5-14400F",
+            "device_id": null,
+            "free_bytes": 22767415296,
+            "host_buffer": false,
+            "memory_kind": "system",
+            "mmap": true,
+            "name": "CPU",
+            "total_bytes": 34112798720
+          }
+        ],
+        "flash_attention": {
+          "available": null,
+          "reason": "requires model and backend graph validation"
+        },
+        "gpu_offload": true,
+        "memory_fit_requires_model": true,
+        "mlock": true,
+        "mmap": true,
+        "parallel_slots": 1,
+        "runtime": "llama.cpp",
+        "runtime_build": "b12774-171527522",
+        "runtime_revision": "171527522",
+        "system_info": "CUDA : ARCHS = 1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | REPACK = 1 | ",
+        "tensor_split": {
+          "engine_available": true,
+          "server_configurable": false
+        }
+      },
+      "gpu": {
+        "architecture": "x86_64",
+        "available": true,
+        "cpu_logical_threads": 16,
+        "cpu_name": "Intel(R) Core(TM) i5-14400F",
+        "cpu_physical_cores": 10,
+        "cuda_compute_capability": "12.0",
+        "dedicated_memory_available_bytes": 11288969216,
+        "dedicated_memory_total_bytes": 12820938752,
+        "device_count": 1,
+        "device_name": "NVIDIA GeForce RTX 5070",
+        "driver_version": "621.01",
+        "engine_capabilities": {
+          "automatic_memory_fit": true,
+          "cache_type_compatibility": "validated against model graph; quantized V requires Flash Attention",
+          "cache_types": [
+            "f16",
+            "q8_0",
+            "q4_0",
+            "q5_0",
+            "q5_1",
+            "q4_1"
+          ],
+          "compiler": "MSVC 19.52.37029.0",
+          "devices": [
+            {
+              "async": true,
+              "backend": "CUDA",
+              "description": "NVIDIA GeForce RTX 5070",
+              "device_id": "0000:01:00.0",
+              "free_bytes": 11571036160,
+              "host_buffer": true,
+              "memory_kind": "dedicated",
+              "mmap": true,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "async": false,
+              "backend": "CPU",
+              "description": "Intel(R) Core(TM) i5-14400F",
+              "device_id": null,
+              "free_bytes": 22767382528,
+              "host_buffer": false,
+              "memory_kind": "system",
+              "mmap": true,
+              "name": "CPU",
+              "total_bytes": 34112798720
+            }
+          ],
+          "flash_attention": {
+            "available": null,
+            "reason": "requires model and backend graph validation"
+          },
+          "gpu_offload": true,
+          "memory_fit_requires_model": true,
+          "mlock": true,
+          "mmap": true,
+          "parallel_slots": 1,
+          "runtime": "llama.cpp",
+          "runtime_build": "b12774-171527522",
+          "runtime_revision": "171527522",
+          "system_info": "CUDA : ARCHS = 1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | REPACK = 1 | ",
+          "tensor_split": {
+            "engine_available": true,
+            "server_configurable": false
+          }
+        },
+        "free_vram_mb": 10766,
+        "has_cuda": true,
+        "os": "windows",
+        "process_peak_working_set_bytes": 341200896,
+        "process_private_bytes": 569319424,
+        "process_working_set_bytes": 341200896,
+        "ram_available_bytes": 22767382528,
+        "ram_total_bytes": 34112798720,
+        "shared_memory_bytes": null,
+        "shared_memory_reason": "Not queried; shared host memory is never counted as dedicated VRAM",
+        "total_vram_mb": 12227,
+        "used_vram_mb": 1178,
+        "vram_free_mb": 10766,
+        "vram_known": true,
+        "vram_total_mb": 12227,
+        "vram_used_mb": 1178
+      },
+      "logical_processors": 16,
+      "ram_available_bytes": 22890303488,
+      "ram_total_bytes": 34112798720
+    },
+    "16384": {
+      "engine": {
+        "automatic_memory_fit": true,
+        "cache_type_compatibility": "validated against model graph; quantized V requires Flash Attention",
+        "cache_types": [
+          "f16",
+          "q8_0",
+          "q4_0",
+          "q5_0",
+          "q5_1",
+          "q4_1"
+        ],
+        "compiler": "MSVC 19.52.37029.0",
+        "devices": [
+          {
+            "async": true,
+            "backend": "CUDA",
+            "description": "NVIDIA GeForce RTX 5070",
+            "device_id": "0000:01:00.0",
+            "free_bytes": 11571036160,
+            "host_buffer": true,
+            "memory_kind": "dedicated",
+            "mmap": true,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "async": false,
+            "backend": "CPU",
+            "description": "Intel(R) Core(TM) i5-14400F",
+            "device_id": null,
+            "free_bytes": 22763442176,
+            "host_buffer": false,
+            "memory_kind": "system",
+            "mmap": true,
+            "name": "CPU",
+            "total_bytes": 34112798720
+          }
+        ],
+        "flash_attention": {
+          "available": null,
+          "reason": "requires model and backend graph validation"
+        },
+        "gpu_offload": true,
+        "memory_fit_requires_model": true,
+        "mlock": true,
+        "mmap": true,
+        "parallel_slots": 1,
+        "runtime": "llama.cpp",
+        "runtime_build": "b12774-171527522",
+        "runtime_revision": "171527522",
+        "system_info": "CUDA : ARCHS = 1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | REPACK = 1 | ",
+        "tensor_split": {
+          "engine_available": true,
+          "server_configurable": false
+        }
+      },
+      "gpu": {
+        "architecture": "x86_64",
+        "available": true,
+        "cpu_logical_threads": 16,
+        "cpu_name": "Intel(R) Core(TM) i5-14400F",
+        "cpu_physical_cores": 10,
+        "cuda_compute_capability": "12.0",
+        "dedicated_memory_available_bytes": 11288969216,
+        "dedicated_memory_total_bytes": 12820938752,
+        "device_count": 1,
+        "device_name": "NVIDIA GeForce RTX 5070",
+        "driver_version": "621.01",
+        "engine_capabilities": {
+          "automatic_memory_fit": true,
+          "cache_type_compatibility": "validated against model graph; quantized V requires Flash Attention",
+          "cache_types": [
+            "f16",
+            "q8_0",
+            "q4_0",
+            "q5_0",
+            "q5_1",
+            "q4_1"
+          ],
+          "compiler": "MSVC 19.52.37029.0",
+          "devices": [
+            {
+              "async": true,
+              "backend": "CUDA",
+              "description": "NVIDIA GeForce RTX 5070",
+              "device_id": "0000:01:00.0",
+              "free_bytes": 11571036160,
+              "host_buffer": true,
+              "memory_kind": "dedicated",
+              "mmap": true,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "async": false,
+              "backend": "CPU",
+              "description": "Intel(R) Core(TM) i5-14400F",
+              "device_id": null,
+              "free_bytes": 22763409408,
+              "host_buffer": false,
+              "memory_kind": "system",
+              "mmap": true,
+              "name": "CPU",
+              "total_bytes": 34112798720
+            }
+          ],
+          "flash_attention": {
+            "available": null,
+            "reason": "requires model and backend graph validation"
+          },
+          "gpu_offload": true,
+          "memory_fit_requires_model": true,
+          "mlock": true,
+          "mmap": true,
+          "parallel_slots": 1,
+          "runtime": "llama.cpp",
+          "runtime_build": "b12774-171527522",
+          "runtime_revision": "171527522",
+          "system_info": "CUDA : ARCHS = 1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | REPACK = 1 | ",
+          "tensor_split": {
+            "engine_available": true,
+            "server_configurable": false
+          }
+        },
+        "free_vram_mb": 10766,
+        "has_cuda": true,
+        "os": "windows",
+        "process_peak_working_set_bytes": 341135360,
+        "process_private_bytes": 569839616,
+        "process_working_set_bytes": 341135360,
+        "ram_available_bytes": 22763409408,
+        "ram_total_bytes": 34112798720,
+        "shared_memory_bytes": null,
+        "shared_memory_reason": "Not queried; shared host memory is never counted as dedicated VRAM",
+        "total_vram_mb": 12227,
+        "used_vram_mb": 1178,
+        "vram_free_mb": 10766,
+        "vram_known": true,
+        "vram_total_mb": 12227,
+        "vram_used_mb": 1178
+      },
+      "logical_processors": 16,
+      "ram_available_bytes": 22891630592,
+      "ram_total_bytes": 34112798720
+    }
+  },
+  "model_metadata": {
+    "12288": {
+      "data": [
+        {
+          "admin_id": "mdl_a61cef48e60f220b",
+          "capabilities": null,
+          "default_warnings": [],
+          "defaults": {},
+          "disk_state": "validated",
+          "explicit_default_keys": [],
+          "filename": "Inkling-2-Mini-UD-IQ1_S.gguf",
+          "files": [
+            {
+              "filename": "Inkling-2-Mini-UD-IQ1_S.gguf",
+              "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+              "size_bytes": 7764293056
+            }
+          ],
+          "hash_kind": "file_sha256",
+          "id": "local/inkling-benchmark",
+          "installed": true,
+          "loaded": false,
+          "managed": false,
+          "metadata": {
+            "architecture": "inkling2_loop",
+            "architecture_metadata": {
+              "inkling2_loop.activation.situ_beta": 4.0,
+              "inkling2_loop.activation.situ_linear_beta": 25.0,
+              "inkling2_loop.attention.key_length": 128,
+              "inkling2_loop.attention.key_length_swa": 128,
+              "inkling2_loop.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+              "inkling2_loop.attention.log_scale_alpha": 0.10000000149011612,
+              "inkling2_loop.attention.log_scale_floor": 8192,
+              "inkling2_loop.attention.qk_clip": 22.627416610717773,
+              "inkling2_loop.attention.relative_clip": 8.0,
+              "inkling2_loop.attention.relative_extent": 1024,
+              "inkling2_loop.attention.relative_length": 16,
+              "inkling2_loop.attention.sliding_window": 1024,
+              "inkling2_loop.attention.value_length": 128,
+              "inkling2_loop.attention.value_length_swa": 128,
+              "inkling2_loop.attn_res.block_size": 6,
+              "inkling2_loop.block_count": 24,
+              "inkling2_loop.context_length": 1048576,
+              "inkling2_loop.embedding_length": 2304,
+              "inkling2_loop.expert_count": 128,
+              "inkling2_loop.expert_feed_forward_length": 1152,
+              "inkling2_loop.expert_used_count": 8,
+              "inkling2_loop.expert_weights_scale": 8.0,
+              "inkling2_loop.feed_forward_length": 1152,
+              "inkling2_loop.final_logit_softcapping": 30.0,
+              "inkling2_loop.loop.count": 3,
+              "inkling2_loop.loop.end": 18,
+              "inkling2_loop.loop.gate_rank": 64,
+              "inkling2_loop.loop.start": 6,
+              "inkling2_loop.loop.varying": false,
+              "inkling2_loop.rope.dimension_count": 0,
+              "inkling2_loop.shortconv.l_cache": 4,
+              "inkling2_loop.vocab_size": 201024,
+              "inkling2_loop.vocab_size_unpadded": 200058
+            },
+            "basename": "Inkling-2-Mini",
+            "context_train": 1048576,
+            "discovered_controls": {
+              "enable_thinking": {
+                "default": false,
+                "dependencies": [
+                  "gguf_jinja"
+                ],
+                "detected": false,
+                "inference_validation": "pending",
+                "lifecycle": "request",
+                "native": false,
+                "reload_required": false,
+                "restrictions": [],
+                "runtime_supported": false,
+                "runtime_validation": "model_not_loaded",
+                "source": "gguf_chat_template_and_llama_common_probe",
+                "supported": false,
+                "type": "boolean",
+                "validation": "unavailable",
+                "values": [
+                  false,
+                  true
+                ]
+              },
+              "reasoning_budget": {
+                "dependencies": [
+                  "gguf_jinja"
+                ],
+                "detected": false,
+                "inference_validation": "pending",
+                "lifecycle": "request",
+                "native": false,
+                "reason": "No reasoning-token budget mechanism implemented in this runtime",
+                "reload_required": false,
+                "restrictions": [],
+                "runtime_supported": false,
+                "runtime_validation": "model_not_loaded",
+                "source": "gguf_chat_template_and_llama_common_probe",
+                "supported": false,
+                "type": "integer",
+                "validation": "unavailable"
+              },
+              "reasoning_effort": {
+                "default": "none",
+                "dependencies": [
+                  "gguf_jinja"
+                ],
+                "detected": true,
+                "inference_validation": "pending",
+                "lifecycle": "request",
+                "maximum": 0.99,
+                "minimum": 0.0,
+                "native": true,
+                "native_default": "high",
+                "numeric_supported": true,
+                "reload_required": false,
+                "restrictions": [
+                  "Effort does not guarantee a fixed number of reasoning tokens",
+                  "The none level does not prove a hard reasoning-off switch"
+                ],
+                "runtime_supported": false,
+                "runtime_validation": "model_not_loaded",
+                "source": "gguf_chat_template_and_llama_common_probe",
+                "supported": false,
+                "type": "enum_or_number",
+                "validation": "template_render_verified",
+                "values": [
+                  "none",
+                  "minimal",
+                  "low",
+                  "medium",
+                  "high",
+                  "max",
+                  "xhigh"
+                ]
+              }
+            },
+            "file_type": 24,
+            "gguf_version": 3,
+            "has_chat_template": true,
+            "has_shared_layer_loops": true,
+            "has_ssm_state": false,
+            "layers": 24,
+            "model_type": "model",
+            "name": "Inkling-2-Mini",
+            "native_context_length": 1048576,
+            "profile": {
+              "family": "inkling2",
+              "limitations": [
+                "Effort none does not guarantee absence of reasoning tokens",
+                "Quantized GGUF quality must be measured independently"
+              ],
+              "registry_version": 1,
+              "required_capabilities": [
+                "gguf_jinja"
+              ],
+              "sampling_by_mode": {
+                "default": {
+                  "min_p": 0.0,
+                  "repeat_penalty": 1.0,
+                  "temperature": 1.0,
+                  "top_k": 0,
+                  "top_p": 1.0
+                }
+              },
+              "source": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+              "source_revision": "retrieved-2026-12-03",
+              "validation": "manufacturer_recommendation",
+              "variant": "mini"
+            },
+            "quantization": "IQ1_S - 1.5625 bpw",
+            "runtime_modalities": [
+              "text"
+            ],
+            "sampling_recommendation_warnings": [],
+            "sampling_recommendations": {
+              "min_p": 0.0,
+              "temperature": 1.0,
+              "top_k": 0,
+              "top_p": 1.0
+            },
+            "size_label": "128x1.8B",
+            "special_tokens": {
+              "bos": null,
+              "eos": 200006,
+              "eot": 200006,
+              "padding": 199999,
+              "separator": null,
+              "unknown": null
+            },
+            "split_count": 0,
+            "split_no": 0,
+            "template_sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+            "tensor_count": 744,
+            "tokenizer": "gpt2"
+          },
+          "resources": {},
+          "revision": 1,
+          "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+          "size_bytes": 7764293056,
+          "source": {
+            "kind": "LocalFile"
+          },
+          "total_size_bytes": 7764293056
+        }
+      ],
+      "runtime": {
+        "loaded_model": null,
+        "resource_plan": null,
+        "state": "idle"
+      }
+    },
+    "16384": {
+      "data": [
+        {
+          "admin_id": "mdl_4526c1797dcf4d96",
+          "capabilities": null,
+          "default_warnings": [],
+          "defaults": {},
+          "disk_state": "validated",
+          "explicit_default_keys": [],
+          "filename": "Inkling-2-Mini-UD-IQ1_S.gguf",
+          "files": [
+            {
+              "filename": "Inkling-2-Mini-UD-IQ1_S.gguf",
+              "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+              "size_bytes": 7764293056
+            }
+          ],
+          "hash_kind": "file_sha256",
+          "id": "local/inkling-benchmark",
+          "installed": true,
+          "loaded": false,
+          "managed": false,
+          "metadata": {
+            "architecture": "inkling2_loop",
+            "architecture_metadata": {
+              "inkling2_loop.activation.situ_beta": 4.0,
+              "inkling2_loop.activation.situ_linear_beta": 25.0,
+              "inkling2_loop.attention.key_length": 128,
+              "inkling2_loop.attention.key_length_swa": 128,
+              "inkling2_loop.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+              "inkling2_loop.attention.log_scale_alpha": 0.10000000149011612,
+              "inkling2_loop.attention.log_scale_floor": 8192,
+              "inkling2_loop.attention.qk_clip": 22.627416610717773,
+              "inkling2_loop.attention.relative_clip": 8.0,
+              "inkling2_loop.attention.relative_extent": 1024,
+              "inkling2_loop.attention.relative_length": 16,
+              "inkling2_loop.attention.sliding_window": 1024,
+              "inkling2_loop.attention.value_length": 128,
+              "inkling2_loop.attention.value_length_swa": 128,
+              "inkling2_loop.attn_res.block_size": 6,
+              "inkling2_loop.block_count": 24,
+              "inkling2_loop.context_length": 1048576,
+              "inkling2_loop.embedding_length": 2304,
+              "inkling2_loop.expert_count": 128,
+              "inkling2_loop.expert_feed_forward_length": 1152,
+              "inkling2_loop.expert_used_count": 8,
+              "inkling2_loop.expert_weights_scale": 8.0,
+              "inkling2_loop.feed_forward_length": 1152,
+              "inkling2_loop.final_logit_softcapping": 30.0,
+              "inkling2_loop.loop.count": 3,
+              "inkling2_loop.loop.end": 18,
+              "inkling2_loop.loop.gate_rank": 64,
+              "inkling2_loop.loop.start": 6,
+              "inkling2_loop.loop.varying": false,
+              "inkling2_loop.rope.dimension_count": 0,
+              "inkling2_loop.shortconv.l_cache": 4,
+              "inkling2_loop.vocab_size": 201024,
+              "inkling2_loop.vocab_size_unpadded": 200058
+            },
+            "basename": "Inkling-2-Mini",
+            "context_train": 1048576,
+            "discovered_controls": {
+              "enable_thinking": {
+                "default": false,
+                "dependencies": [
+                  "gguf_jinja"
+                ],
+                "detected": false,
+                "inference_validation": "pending",
+                "lifecycle": "request",
+                "native": false,
+                "reload_required": false,
+                "restrictions": [],
+                "runtime_supported": false,
+                "runtime_validation": "model_not_loaded",
+                "source": "gguf_chat_template_and_llama_common_probe",
+                "supported": false,
+                "type": "boolean",
+                "validation": "unavailable",
+                "values": [
+                  false,
+                  true
+                ]
+              },
+              "reasoning_budget": {
+                "dependencies": [
+                  "gguf_jinja"
+                ],
+                "detected": false,
+                "inference_validation": "pending",
+                "lifecycle": "request",
+                "native": false,
+                "reason": "No reasoning-token budget mechanism implemented in this runtime",
+                "reload_required": false,
+                "restrictions": [],
+                "runtime_supported": false,
+                "runtime_validation": "model_not_loaded",
+                "source": "gguf_chat_template_and_llama_common_probe",
+                "supported": false,
+                "type": "integer",
+                "validation": "unavailable"
+              },
+              "reasoning_effort": {
+                "default": "none",
+                "dependencies": [
+                  "gguf_jinja"
+                ],
+                "detected": true,
+                "inference_validation": "pending",
+                "lifecycle": "request",
+                "maximum": 0.99,
+                "minimum": 0.0,
+                "native": true,
+                "native_default": "high",
+                "numeric_supported": true,
+                "reload_required": false,
+                "restrictions": [
+                  "Effort does not guarantee a fixed number of reasoning tokens",
+                  "The none level does not prove a hard reasoning-off switch"
+                ],
+                "runtime_supported": false,
+                "runtime_validation": "model_not_loaded",
+                "source": "gguf_chat_template_and_llama_common_probe",
+                "supported": false,
+                "type": "enum_or_number",
+                "validation": "template_render_verified",
+                "values": [
+                  "none",
+                  "minimal",
+                  "low",
+                  "medium",
+                  "high",
+                  "max",
+                  "xhigh"
+                ]
+              }
+            },
+            "file_type": 24,
+            "gguf_version": 3,
+            "has_chat_template": true,
+            "has_shared_layer_loops": true,
+            "has_ssm_state": false,
+            "layers": 24,
+            "model_type": "model",
+            "name": "Inkling-2-Mini",
+            "native_context_length": 1048576,
+            "profile": {
+              "family": "inkling2",
+              "limitations": [
+                "Effort none does not guarantee absence of reasoning tokens",
+                "Quantized GGUF quality must be measured independently"
+              ],
+              "registry_version": 1,
+              "required_capabilities": [
+                "gguf_jinja"
+              ],
+              "sampling_by_mode": {
+                "default": {
+                  "min_p": 0.0,
+                  "repeat_penalty": 1.0,
+                  "temperature": 1.0,
+                  "top_k": 0,
+                  "top_p": 1.0
+                }
+              },
+              "source": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+              "source_revision": "retrieved-2026-12-03",
+              "validation": "manufacturer_recommendation",
+              "variant": "mini"
+            },
+            "quantization": "IQ1_S - 1.5625 bpw",
+            "runtime_modalities": [
+              "text"
+            ],
+            "sampling_recommendation_warnings": [],
+            "sampling_recommendations": {
+              "min_p": 0.0,
+              "temperature": 1.0,
+              "top_k": 0,
+              "top_p": 1.0
+            },
+            "size_label": "128x1.8B",
+            "special_tokens": {
+              "bos": null,
+              "eos": 200006,
+              "eot": 200006,
+              "padding": 199999,
+              "separator": null,
+              "unknown": null
+            },
+            "split_count": 0,
+            "split_no": 0,
+            "template_sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+            "tensor_count": 744,
+            "tokenizer": "gpt2"
+          },
+          "resources": {},
+          "revision": 1,
+          "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+          "size_bytes": 7764293056,
+          "source": {
+            "kind": "LocalFile"
+          },
+          "total_size_bytes": 7764293056
+        }
+      ],
+      "runtime": {
+        "loaded_model": null,
+        "resource_plan": null,
+        "state": "idle"
+      }
+    }
+  },
+  "summary": [
+    {
+      "model": "local/inkling-benchmark",
+      "context": 12288,
+      "attempts": 1,
+      "successful": 0,
+      "decode_tps_median": null,
+      "decode_tps_range": null
+    },
+    {
+      "model": "local/inkling-benchmark",
+      "context": 16384,
+      "attempts": 1,
+      "successful": 0,
+      "decode_tps_median": null,
+      "decode_tps_range": null
+    }
+  ]
+}

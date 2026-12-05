@@ -1,0 +1,55 @@
+{
+  "cases": [
+    {
+      "case": "actual-tokenizer-json-and-metrics",
+      "status": "PASS",
+      "detail": {
+        "completion_tokens": 30,
+        "prompt_tokens": 22,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 52
+      }
+    },
+    {
+      "case": "sse-settles-once-with-real-token-counts",
+      "status": "PASS",
+      "detail": {
+        "completion_tokens": 30,
+        "prompt_tokens": 22,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 52
+      }
+    },
+    {
+      "case": "daily-reserve-rejects-before-generation",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "case": "same-key-concurrency-and-disconnect-release",
+      "status": "PASS",
+      "detail": {
+        "released_after_disconnect": true
+      }
+    },
+    {
+      "case": "usage-ownership-admin-and-filter-validation",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "case": "usage-contains-neither-content-nor-key-secrets",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "case": "restart-preserves-accounting",
+      "status": "PASS",
+      "detail": true
+    }
+  ]
+}
