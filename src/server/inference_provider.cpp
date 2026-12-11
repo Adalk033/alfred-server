@@ -13,6 +13,10 @@ InferenceProvider &InferenceRouter::resolve(const std::string &id) const {
         throw RequestError("Model not found", "model", "model_not_found", 404);
     return *found->second;
 }
+std::string InferenceRouter::canonical_id(const std::string &id) const {
+    const auto provider = providers_.find(id.substr(0, id.find('/')));
+    return provider == providers_.end() ? id : provider->second->canonical_id(id);
+}
 json InferenceRouter::models() const {
     auto rows = json::array();
     for (const auto &[name, provider] : providers_) {

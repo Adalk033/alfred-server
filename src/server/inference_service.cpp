@@ -35,12 +35,16 @@ json public_model(const RegisteredModel &model) {
         if (capabilities["controls"].contains("reasoning_effort"))
             capabilities["default_reasoning_effort"] = capabilities["controls"]["reasoning_effort"]["default"];
     }
-    return {{"id", model.id},
+    const auto &id = model.public_id.empty() ? model.id : model.public_id;
+    json result = {{"id", id},
+            {"display_name", model.display_name.empty() ? id : model.display_name},
             {"object", "model"},
             {"created", 0},
             {"owned_by", "local"},
             {"alfred",
              {{"provider", "local"},
+              {"internal_id", model.id},
+              {"aliases", id == model.id ? json::array() : json::array({model.id})},
               {"capabilities", capabilities},
               {"profile", describe_model_profile(model.metadata)},
               {"metadata", {{"architecture", model.metadata.value("architecture", json(nullptr))},
@@ -60,8 +64,12 @@ json public_model(const RegisteredModel &model) {
                 {"n_batch", model.config.n_batch},
                 {"n_ubatch", model.config.n_ubatch},
                 {"n_gpu_layers", model.config.n_gpu_layers}}}}}};
+    if (model.effective_context.is_number_integer() && model.effective_context > 0) {
+        result["context_length"] = model.effective_context;
+        result["meta"] = {{"n_ctx", model.effective_context}};
+    }
+    return result;
 }
-std::string request_id() { return "chatcmpl-" + secure_random_hex(16); }
 std::string finish_reason(const ChatResult &result) {
     return !result.tool_calls.empty()                               ? "tool_calls"
            : generation_truncated(result.inference.termination.end) ? "length"
@@ -107,6 +115,14 @@ json tool_calls(const ChatResult &result, const InferenceRequest &request, const
 void LocalInferenceService::register_model(RegisteredModel model) {
     std::lock_guard lock(registry_mutex_);
     registry_.insert_or_assign(model.id, std::move(model));
+}
+std::string LocalInferenceService::canonical_id(const std::string &id) const {
+    std::lock_guard lock(registry_mutex_);
+    for (const auto &[key, model] : registry_) {
+        if (model.public_id == id)
+            return key;
+    }
+    return id;
 }
 json LocalInferenceService::models() const {
     std::lock_guard lock(registry_mutex_);
@@ -233,8 +249,7 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
     DEFAULT_FIELD(frequency_penalty, "frequency_penalty");
     DEFAULT_FIELD(repeat_last_n, "repeat_last_n");
     DEFAULT_FIELD(seed, "seed");
-    if (!request.explicit_sampling.contains("max_tokens") &&
-        !request.explicit_sampling.contains("max_completion_tokens"))
+    if (!request.explicit_output_parameter())
         request.sampling.max_tokens = std::min(model.config.max_tokens, output_limit);
 #undef DEFAULT_FIELD
     request.chat.sampling = request.sampling;
@@ -254,6 +269,7 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
                 std::this_thread::sleep_for(std::chrono::milliseconds(10));
             }
         });
+        clear_loaded_context();
         const bool loaded = engine_.load_model(model.config, &cancelled);
         watchdog.request_stop();
         watchdog.join();
@@ -278,16 +294,17 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
         // only for the revision actually loaded; never overwrite newer settings.
         std::lock_guard registry(registry_mutex_);
         auto current = registry_.find(model.id);
-        if (current != registry_.end() && current->second.revision == model.revision)
+        if (current != registry_.end() && current->second.revision == model.revision) {
             current->second.capabilities = model.capabilities;
+            current->second.effective_context = engine_.resource_plan().value("effective_context_per_slot", json(nullptr));
+        }
     }
     const auto caps = engine_.chat_capabilities();
     resolve_model_request(request, caps, model.metadata, model.persistent_defaults);
     const auto plan = engine_.resource_plan();
     request.configuration_trace.update(describe_load_configuration(
         model.config, plan, model.resource_preferences, cpu_only));
-    if (!request.explicit_sampling.contains("max_tokens") &&
-        !request.explicit_sampling.contains("max_completion_tokens") && model.config.max_tokens > output_limit) {
+    if (!request.explicit_output_parameter() && model.config.max_tokens > output_limit) {
         auto &trace = request.configuration_trace["max_completion_tokens"];
         trace["source"] = "administrator_limit";
         trace["reason"] = "Model output default exceeds the server output limit";
@@ -309,9 +326,24 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
     const auto budget_ended = std::chrono::steady_clock::now();
     if (count < 0)
         throw RequestError("Model template could not render messages", "messages", "chat_template_error");
-    if (static_cast<int64_t>(count) + request.sampling.max_tokens > engine_.context_length())
-        throw RequestError("Messages plus output reserve exceed context capacity", "messages",
+    const int available = engine_.context_length() - count;
+    if (available <= 0)
+        throw RequestError("Rendered messages leave no output tokens in the effective context", "messages",
                            "context_length_exceeded");
+    const int reserve = request.output_reserve(available);
+    if (reserve > available)
+        throw RequestError("Requested output exceeds the " + std::to_string(available) +
+                               " tokens available after rendering the prompt", request.explicit_output_parameter(),
+                           "context_length_exceeded");
+    if (reserve < request.sampling.max_tokens) {
+        auto &trace = request.configuration_trace["max_completion_tokens"];
+        trace["before_context_limit"] = request.sampling.max_tokens;
+        trace["effective"] = reserve;
+        trace["source"] = "effective_context";
+        trace["modification_reason"] = "Default output reserve was capped by the remaining sequence context";
+        request.sampling.max_tokens = reserve;
+        request.chat.sampling = request.sampling;
+    }
     auto prepared =
         std::make_shared<Prepared>(*this, std::move(slot), std::move(lease), std::move(request), began);
     prepared->prompt_tokens = count;
@@ -326,8 +358,14 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
          std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - admitted).count()}};
     return prepared;
 }
+void LocalInferenceService::clear_loaded_context() {
+    std::lock_guard lock(registry_mutex_);
+    const auto found = registry_.find(loaded_);
+    if (found != registry_.end()) found->second.effective_context = nullptr;
+}
 void LocalInferenceService::unload() {
     std::lock_guard lock(execution_);
+    clear_loaded_context();
     engine_.unload_model();
     loaded_.clear();
 }
@@ -337,6 +375,7 @@ void LocalInferenceService::unload_if_idle(int seconds) {
     std::unique_lock lock(execution_, std::try_to_lock);
     if (lock && !loaded_.empty() &&
         std::chrono::steady_clock::now() - last_activity_ >= std::chrono::seconds(seconds)) {
+        clear_loaded_context();
         engine_.unload_model();
         loaded_.clear();
     }
@@ -344,6 +383,7 @@ void LocalInferenceService::unload_if_idle(int seconds) {
 void LocalInferenceService::unload_model(const std::string &id) {
     std::lock_guard lock(execution_);
     if (loaded_ == id) {
+        clear_loaded_context();
         engine_.unload_model();
         loaded_.clear();
     }
@@ -434,14 +474,13 @@ json LocalInferenceService::token_budget(const json &body) {
         return {{"available", false}};
     if (model.validate)
         model.validate();
+    if (!request.explicit_output_parameter())
+        request.sampling.max_tokens = std::min(model.config.max_tokens, output_limit);
     resolve_model_request(request, engine_.chat_capabilities(), model.metadata, model.persistent_defaults);
     const int count = engine_.count_chat_tokens(request.chat);
     if (count < 0)
         throw RequestError("Could not render template", "messages", "chat_template_error");
-    const int reserve = request.explicit_sampling.contains("max_tokens") ||
-                                request.explicit_sampling.contains("max_completion_tokens")
-                            ? request.sampling.max_tokens
-                            : std::min(model.config.max_tokens, output_limit);
+    const int reserve = request.output_reserve(engine_.context_length() - count);
     return {{"available", true},
             {"prompt_tokens", count},
             {"context_tokens", engine_.context_length()},
@@ -503,16 +542,18 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
                  auto principal = authorize(req, "models:read");
                  auto result = service.models();
                  auto rows = json::array();
-                 for (const auto &model : result["data"])
-                     if (principal.allows(model["id"].get<std::string>()))
-                         rows.push_back(model);
+                 for (const auto &model : result["data"]) {
+                     const auto id = model.at("id").get<std::string>();
+                     const auto canonical = model.value("alfred", json::object()).value("internal_id", id);
+                     if (principal.allows(canonical)) rows.push_back(model);
+                 }
                  result["data"] = rows;
                  res.set_content(result.dump(), "application/json");
              }));
     http.Get(R"(/v1/models/(.+))",
              safe([&service, authorize](const httplib::Request &req, httplib::Response &res) {
                  auto principal = authorize(req, "models:read");
-                 const auto id = req.matches[1].str();
+                 const auto id = service.canonical_id(req.matches[1].str());
                  if (!principal.allows(id))
                      throw RequestError("Model not found", "model", "model_not_found", 404);
                  res.set_content(service.model(id).dump(), "application/json");
@@ -523,22 +564,23 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
             auto principal = authorize(req, "inference:execute");
             if (req.body.size() > 4 * 1024 * 1024)
                 throw RequestError("Request body too large", {}, "payload_too_large", 413);
-            const auto body = parse_server_json(req.body);
-            const auto id = request_id();
+            auto body = parse_server_json(req.body);
+            const auto id = res.get_header_value("X-Request-ID");
             const int64_t created = static_cast<int64_t>(std::time(nullptr));
-            res.set_header("X-Request-ID", id);
-            if (body.is_object() && body.contains("model") && body["model"].is_string() &&
-                !principal.allows(body["model"].get<std::string>()))
-                throw RequestError("Model is not permitted for this key", "model", "model_not_allowed", 403);
             if (!body.is_object() || !body.contains("model") || !body["model"].is_string())
                 throw RequestError("Model is required", "model");
-            const auto model_id = body["model"].get<std::string>();
+            const auto requested_id = body["model"].get<std::string>();
+            const auto model_id = service.canonical_id(requested_id);
+            if (!principal.allows(model_id))
+                throw RequestError("Model is not permitted for this key", "model", "model_not_allowed", 403);
+            body["model"] = model_id;
             service.model(model_id);
             auto accounting = std::make_shared<UsageAccounting>(store, principal, id, model_id);
             std::shared_ptr<ProviderExecution> prepared;
             try {
                 prepared =
                     service.prepare(body, principal.id, [&req] { return !req.is_connection_closed(); });
+                prepared->request.model = requested_id;
                 accounting->reserve(*prepared);
             } catch (const RequestError &error) {
                 accounting->fail(error.code);

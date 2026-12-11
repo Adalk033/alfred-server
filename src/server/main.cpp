@@ -144,7 +144,8 @@ int main(int argc, char **argv) {
             return user;
         };
         http.set_pre_routing_handler([&](const httplib::Request &req, httplib::Response &res) {
-            res.set_header("X-Request-ID", "req-" + alfred::secure_random_hex(12));
+            const bool chat = req.method == "POST" && req.path == "/v1/chat/completions";
+            res.set_header("X-Request-ID", (chat ? "chatcmpl-" : "req-") + alfred::secure_random_hex(16));
             res.set_header("X-Content-Type-Options", "nosniff");
             if (req.path == "/health")
                 return httplib::Server::HandlerResponse::Unhandled;
@@ -248,9 +249,10 @@ int main(int argc, char **argv) {
         alfred::register_inference_endpoints(http, router, authorize, store);
         http.Post("/api/v1/tokenize", safe([&](const httplib::Request &req, httplib::Response &res) {
                       const auto user = authorize(req, "inference:execute");
-                      const auto body = alfred::parse_server_json(req.body);
+                      auto body = alfred::parse_server_json(req.body);
                       if (!body.is_object() || !body.contains("model") || !body["model"].is_string())
                           throw alfred::RequestError("Model is required", "model");
+                      body["model"] = service.canonical_id(body["model"].get<std::string>());
                       if (!user.allows(body["model"].get<std::string>()))
                           throw alfred::RequestError("Model is not permitted", "model", "model_not_allowed",
                                                      403);
@@ -268,6 +270,8 @@ int main(int argc, char **argv) {
                 uint64_t size = 0;
                 int context = 4096;
                 if (body.contains("model_id") && !body["model_id"].is_null()) {
+                    if (body["model_id"].is_string())
+                        body["model_id"] = service.canonical_id(body["model_id"].get<std::string>());
                     if (!body["model_id"].is_string() || !user.allows(body["model_id"].get<std::string>()))
                         throw alfred::RequestError("Model not permitted", "model_id", "model_not_allowed",
                                                    403);

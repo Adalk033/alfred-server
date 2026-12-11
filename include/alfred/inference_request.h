@@ -22,6 +22,8 @@ struct InferenceRequest {
     json configuration_trace = json::object();
     bool stream = false;
     bool include_usage = false;
+    const char *explicit_output_parameter() const;
+    int output_reserve(int available_tokens) const;
 };
 InferenceRequest parse_inference_request(const json &body, const LLMConfig &defaults, int output_limit);
 json parse_server_json(const std::string &body);

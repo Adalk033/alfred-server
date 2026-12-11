@@ -40,6 +40,31 @@ int run() {
     check(r.chat.system.empty() && r.chat.history.empty() && r.chat.tools.empty(), "hidden client state");
     check(!r.chat.truncate_history && r.chat.enforce_output_reserve, "overflow must be explicit");
     auto body = minimal;
+    body["messages"][0]["content"] = "Hola";
+    body["stream"] = true;
+    body["max_tokens"] = 32768;
+    bool diagnosed = false;
+    try {
+        (void)parse_inference_request(body, defaults, 8192);
+    } catch (const RequestError &error) {
+        diagnosed = error.status == 400 && error.param == "max_tokens" &&
+                    error.code == "output_limit_exceeded" &&
+                    std::string(error.what()).find("8192") != std::string::npos;
+        if (!diagnosed) std::cerr << error.param << ": " << error.what() << " (" << error.code << ")\n";
+    }
+    check(diagnosed, "missing actionable error for a provider requesting 32768 tokens");
+    body["max_tokens"] = 2048;
+    r = parse_inference_request(body, defaults, 8192);
+    check(r.output_reserve(128) == 2048, "explicit budget changed");
+    for (const auto *key : {"max_tokens", "max_completion_tokens"}) {
+        auto automatic = minimal;
+        automatic[key] = nullptr;
+        r = parse_inference_request(automatic, defaults, 512);
+        check(!r.explicit_output_parameter() && r.output_reserve(128) == 128 &&
+                  r.output_reserve(0) == 0 && r.output_reserve(-64) == 0 && r.output_reserve(4096) == 512,
+              "automatic reserve must fit the prompt and the administrative cap");
+    }
+    body = minimal;
     body["seed"] = 0;
     body["temperature"] = 0;
     body["top_k"] = 0;

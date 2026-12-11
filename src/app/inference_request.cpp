@@ -1,4 +1,5 @@
 #include "alfred/inference_request.h"
+#include <algorithm>
 #include <cmath>
 #include <regex>
 #include <set>
@@ -38,6 +39,19 @@ void fields(const json &object, const std::set<std::string> &allowed, const std:
     }
 }
 } // namespace
+const char *InferenceRequest::explicit_output_parameter() const {
+    for (const auto *key : {"max_tokens", "max_completion_tokens"})
+        if (explicit_sampling.contains(key))
+            return key;
+    return nullptr;
+}
+
+int InferenceRequest::output_reserve(int available_tokens) const {
+    if (explicit_output_parameter())
+        return sampling.max_tokens;
+    return std::clamp(available_tokens, 0, sampling.max_tokens);
+}
+
 InferenceRequest parse_inference_request(const json &body, const LLMConfig &defaults, int output_limit) {
     require(body.is_object(), "body", "Expected a JSON object");
     fields(body, {"model", "messages", "temperature", "top_p", "top_k", "min_p", "repeat_penalty",
@@ -57,9 +71,12 @@ InferenceRequest parse_inference_request(const json &body, const LLMConfig &defa
             return initial;
         const auto &value = body[key];
         result.explicit_sampling.insert(key);
-        require(value.is_number() && (!integer || value.is_number_integer()), key);
+        if (!value.is_number() || (integer && !value.is_number_integer()))
+            throw RequestError(std::string(key) + (integer ? " must be an integer" : " must be a number"), key);
         const double n = value.get<double>();
-        require(std::isfinite(n) && n >= low && n <= high, key);
+        if (!std::isfinite(n) || n < low || n > high)
+            throw RequestError(std::string(key) + " must be between " + json(low).dump() + " and " +
+                                   json(high).dump(), key);
         return n;
     };
     auto boolean = [&](const char *key, bool initial) {
@@ -71,7 +88,10 @@ InferenceRequest parse_inference_request(const json &body, const LLMConfig &defa
     require(!(body.contains("max_tokens") && body.contains("max_completion_tokens")), "max_completion_tokens",
             "Use only one token limit field");
     const char *limit = body.contains("max_tokens") ? "max_tokens" : "max_completion_tokens";
-    result.sampling.max_tokens = static_cast<int>(number(limit, std::min(defaults.max_tokens,output_limit), 1, output_limit, true));
+    if (body.contains(limit) && body[limit].is_number_integer() && body[limit].get<double>() > output_limit)
+        throw RequestError(std::string(limit) + " exceeds the configured output limit of " +
+                               std::to_string(output_limit) + " tokens", limit, "output_limit_exceeded");
+    result.sampling.max_tokens = static_cast<int>(number(limit, std::min(defaults.max_tokens, output_limit), 1, output_limit, true));
     require(result.sampling.max_tokens <= output_limit && result.sampling.max_tokens > 0, limit,
             "Default output limit exceeds server limit");
     result.sampling.temperature =

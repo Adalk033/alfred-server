@@ -128,6 +128,20 @@ void ServerStore::audit(const std::string &event, const std::string &actor, cons
 }
 json ServerStore::insert_key(const json &options, const std::string &actor) {
     auto metadata = validate_options(options);
+    // Bind a public catalog selection to the same durable identity used by
+    // existing ACLs and usage records. Unknown future registrations retain
+    // their exact grant, including when the manifest catalog is empty.
+    if (metadata["allowed_models"] != json::array({"*"})) {
+        const auto models = documents("models");
+        for (auto &allowed : metadata["allowed_models"]) {
+            for (const auto &model : models) {
+                if (model.contains("public_id") && allowed == model["public_id"]) {
+                    allowed = model.at("id");
+                    break;
+                }
+            }
+        }
+    }
     const auto id = secure_random_hex(8);
     const auto secret = "afk_" + id + "_" + secure_random_hex(32);
     const auto created = now();

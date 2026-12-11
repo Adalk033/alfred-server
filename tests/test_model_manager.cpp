@@ -235,6 +235,8 @@ int main(int argc, char **argv) {
               "https://huggingface.co:443/file", "file:///etc/passwd"})
             check(!trusted_hf_url(url), "unsafe origin allowed");
         ServerStore store(root / "server");
+        const std::string legacy_id = "local/desktop-0123456789abcdef01234567";
+        std::string catalog_id, catalog_admin_id;
         std::string interrupted_id;
         LocalInferenceService inference;
         inference.defaults.n_gpu_layers = 0;
@@ -444,6 +446,33 @@ int main(int argc, char **argv) {
             rejected([&] { manager.download(request("space"), "key-A"); }, 507);
             manager.remove(imported["admin_id"].get<std::string>(), false);
             check(std::filesystem::exists(imports / "fixture.gguf"), "unregister deleted original");
+            fixture(imports / "Example-Q4.gguf");
+            const auto legacy = manager.import_model(imports / "Example-Q4.gguf", legacy_id);
+            catalog_id = legacy.at("public_id").get<std::string>();
+            catalog_admin_id = legacy.at("admin_id").get<std::string>();
+            check(catalog_id == "local/example-q4" && inference.canonical_id(catalog_id) == legacy_id,
+                  "Legacy ID did not gain a readable public identity");
+            const auto row = inference.model(legacy_id);
+            check(row["id"] == catalog_id && row["display_name"] == "Example-Q4" &&
+                  row["alfred"]["aliases"] == json::array({legacy_id}) && !row.contains("meta") &&
+                  !row.contains("context_length"), "Unloaded catalog identity or context is incorrect");
+            auto key = store.create_key({{"name", "Scoped"}, {"scopes", json::array({"models:read"})},
+                {"allowed_models", json::array({catalog_id})}}, "fixture");
+            const auto principal = store.authenticate("Bearer " + key.at("key").get<std::string>());
+            check(principal.allows(legacy_id) && !principal.allows("local/split"), "Alias ACL was not bound to identity");
+            manager.settings(catalog_admin_id, {{"display_name", "Custom label"}});
+            check(inference.model(legacy_id)["display_name"] == "Custom label" &&
+                  inference.model(legacy_id)["id"] == catalog_id, "Renaming changed identity");
+            fixture(imports / "Example_Q4.gguf");
+            rejected([&] { manager.import_model(imports / "Example_Q4.gguf", catalog_id); }, 409);
+            const auto collision = manager.import_model(imports / "Example_Q4.gguf", "local/desktop-9876543210abcdef01234567");
+            check(collision["public_id"] != catalog_id &&
+                  collision["public_id"].get<std::string>().starts_with(catalog_id + "-"),
+                  "Colliding model variants were not distinguished");
+            auto pre_migration = store.document("models", collision["admin_id"].get<std::string>());
+            pre_migration.erase("public_id");
+            pre_migration.erase("display_name");
+            store.put_document("models", collision["admin_id"].get<std::string>(), pre_migration);
             remote->mode("restart.gguf");
             job = manager.download(request("restart"), "key-A");
             interrupted_id = job["id"].get<std::string>();
@@ -457,6 +486,13 @@ int main(int argc, char **argv) {
             auto *restarted = transport.get();
             restarted->mode("restart.gguf");
             ModelManager manager(store, independent, {}, std::move(transport));
+            check(independent.canonical_id(catalog_id) == legacy_id &&
+                  independent.model(legacy_id)["display_name"] == "Custom label" &&
+                  manager.model(catalog_admin_id)["public_id"] == catalog_id,
+                  "Restart lost public alias or custom display name");
+            const auto migrated = independent.model("local/desktop-9876543210abcdef01234567");
+            check(migrated["id"].get<std::string>().starts_with(catalog_id + "-") &&
+                  migrated["display_name"] == "Example_Q4", "Older record did not migrate on restart");
             check(manager.models()["data"].size() >= 4, "registry lost on restart");
             check(manager.download_job(interrupted_id)["state"] == "paused" && restarted->requests == 0,
                   "restart made an implicit network call");

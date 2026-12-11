@@ -18,6 +18,7 @@ class InferenceProvider {
   public:
     virtual ~InferenceProvider() = default;
     virtual std::string name() const = 0;
+    virtual std::string canonical_id(const std::string &id) const { return id; }
     virtual json models() const = 0;
     virtual json model(const std::string &id) const = 0;
     virtual std::shared_ptr<ProviderExecution> prepare(InferenceRequest request, const std::string &scope,
@@ -28,6 +29,7 @@ class InferenceRouter {
     LLMConfig defaults;
     int output_limit = 8192;
     void add(InferenceProvider &provider);
+    std::string canonical_id(const std::string &id) const;
     json models() const;
     json model(const std::string &id) const;
     std::shared_ptr<ProviderExecution> prepare(const json &body, const std::string &scope,

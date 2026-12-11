@@ -17,6 +17,9 @@ struct RegisteredModel {
     json metadata = json::object();
     json persistent_defaults = json::object();
     json resource_preferences = json::object();
+    std::string public_id;
+    std::string display_name;
+    json effective_context = nullptr;
 };
 class LocalInferenceService {
   public:
@@ -31,6 +34,7 @@ class LocalInferenceService {
         ChatResult run(const TokenCallback &callback = {}, const std::function<bool()> &alive = {}) override;
     };
     void register_model(RegisteredModel model);
+    std::string canonical_id(const std::string &id) const;
     json models() const;
     json model(const std::string &id) const;
     std::shared_ptr<Prepared> prepare(const json &body, const std::string &scope,
@@ -52,6 +56,7 @@ class LocalInferenceService {
     int timeout_seconds = 120;
 
   private:
+    void clear_loaded_context();
     mutable std::mutex registry_mutex_;
     std::map<std::string, RegisteredModel> registry_;
     std::timed_mutex execution_;
@@ -68,6 +73,7 @@ class LocalProvider final : public InferenceProvider {
   public:
     explicit LocalProvider(LocalInferenceService &service) : service_(service) {}
     std::string name() const override { return "local"; }
+    std::string canonical_id(const std::string &id) const override { return service_.canonical_id(id); }
     json models() const override { return service_.models(); }
     json model(const std::string &id) const override { return service_.model(id); }
     std::shared_ptr<ProviderExecution> prepare(InferenceRequest request, const std::string &scope,

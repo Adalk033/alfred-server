@@ -38,20 +38,47 @@ bool repo_ok(const std::string &repo) {
     return std::regex_match(repo,
                             std::regex(R"([a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}/[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95})"));
 }
-std::string local_id(const std::filesystem::path &path) {
-    auto value = path.stem().string();
+std::string local_id(const std::string &value) {
     std::string slug;
     for (unsigned char c : value) {
         if (c >= 'A' && c <= 'Z')
             slug += static_cast<char>(c - 'A' + 'a');
-        else if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.')
+        else if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || (c == '.' && !slug.empty()))
             slug += static_cast<char>(c);
-        else if (slug.empty() || slug.back() != '-')
+        else if (!slug.empty() && slug.back() != '-')
             slug += '-';
     }
     while (!slug.empty() && (slug.back() == '-' || slug.back() == '.'))
         slug.pop_back();
-    return "local/" + (slug.empty() ? "model-" + secure_random_hex(6) : slug);
+    return "local/" + (slug.empty() ? "model" : slug.substr(0, 192));
+}
+std::string available_id(const std::string &base, const std::string &identity,
+                         const std::set<std::string> &reserved) {
+    if (!reserved.contains(base)) return base;
+    for (unsigned salt = 0;; ++salt) {
+        auto candidate = base.substr(0, 180) + "-" + sha256_text(identity + "/" + std::to_string(salt)).substr(0, 16);
+        if (!reserved.contains(candidate)) return candidate;
+    }
+}
+void assign_public_identity(json &manifest, std::set<std::string> &reserved) {
+    const auto internal = manifest.at("id").get<std::string>();
+    const auto stem = std::filesystem::path(manifest.at("filename").get<std::string>()).stem().string();
+    const auto metadata = manifest.value("metadata", json::object());
+    const auto name = metadata.value("name", std::string{});
+    // The filename identifies the distributed quantized variant. Use GGUF
+    // metadata for opaque filenames (e.g. digest-named cache entries).
+    auto display = stem;
+    if (stem.empty() || std::regex_match(stem, std::regex("[0-9a-fA-F]{16,}"))) {
+        display = name.empty() ? "Model" : name;
+        if (metadata.contains("quantization") && metadata["quantization"].is_string())
+            display += " " + metadata["quantization"].get<std::string>();
+    }
+    auto public_id = internal;
+    if (std::regex_match(internal, std::regex("local/desktop-[0-9a-f]{24}")))
+        public_id = available_id(local_id(display), internal, reserved);
+    reserved.insert(public_id);
+    manifest["public_id"] = public_id;
+    manifest["display_name"] = display;
 }
 json sanitized(json manifest) {
     manifest.erase("path");
@@ -352,8 +379,21 @@ ModelManager::ModelManager(ServerStore &store, LocalInferenceService &inference,
         roots_.push_back(old["path"].get<std::string>());
     for (const auto &root : roots_)
         store_.put_document("import-roots", sha256_text(root.string()), {{"path", root.string()}});
-    for (const auto &manifest : store_.documents("models"))
+    auto manifests = store_.documents("models");
+    std::set<std::string> reserved;
+    for (const auto &manifest : manifests) {
+        reserved.insert(manifest.at("id").get<std::string>());
+        if (manifest.contains("public_id")) reserved.insert(manifest.at("public_id").get<std::string>());
+    }
+    // Existing IDs are reserved before allocating names so an alias cannot
+    // shadow a registration. Persist each result before exposing the catalog.
+    for (auto &manifest : manifests) {
+        if (!manifest.contains("public_id")) {
+            assign_public_identity(manifest, reserved);
+            store_.put_document("models", manifest.at("admin_id").get<std::string>(), manifest);
+        }
         activate(manifest);
+    }
     for (auto job : store_.documents("downloads"))
         if (job["state"] == "downloading" || job["state"] == "queued") {
             job["state"] = "paused";
@@ -427,7 +467,9 @@ void ModelManager::activate(const json &manifest) {
                                manifest.value("revision", uint64_t{1}), std::move(check),
                                metadata,
                                manifest.value("defaults", json::object()),
-                               manifest.value("resources", json::object())});
+                               manifest.value("resources", json::object()),
+                               manifest.at("public_id").get<std::string>(),
+                               manifest.at("display_name").get<std::string>()});
 }
 json ModelManager::import_model(const std::filesystem::path &requested, const std::string &id,
                                 const json &source, bool managed, const std::function<void()> &tick) {
@@ -497,13 +539,18 @@ json ModelManager::import_model(const std::filesystem::path &requested, const st
         total += size;
         identity += hash;
     }
+    std::set<std::string> reserved;
+    for (const auto &old : store_.documents("models")) {
+        if (old["path"] == path.string()) continue;
+        reserved.insert(old.at("id").get<std::string>());
+        reserved.insert(old.at("public_id").get<std::string>());
+    }
     const auto model_id = previous.is_object() ? previous["id"].get<std::string>()
-                          : id.empty()         ? local_id(path)
+                          : id.empty()         ? available_id(local_id(path.stem().string()), identity, reserved)
                                                : id;
     valid(std::regex_match(model_id, std::regex(R"(local/[a-z0-9][a-z0-9._-]{0,191})")), "id");
-    for (const auto &old : store_.documents("models"))
-        if (old["id"] == model_id && old["path"] != path.string())
-            throw RequestError("Model ID already exists", "id", "model_conflict", 409);
+    if (reserved.contains(model_id))
+        throw RequestError("Model ID already exists", "id", "model_conflict", 409);
     auto defaults = metadata["sampling_recommendations"];
     auto warnings = json::array();
     for (auto it = defaults.begin(); it != defaults.end();) {
@@ -539,8 +586,11 @@ json ModelManager::import_model(const std::filesystem::path &requested, const st
         {"capabilities", nullptr},
         {"revision", 1},
         {"installed", true}};
+    assign_public_identity(manifest, reserved);
     for (const auto &old : store_.documents("models"))
         if (old["path"] == path.string()) {
+            manifest["public_id"] = old.at("public_id");
+            manifest["display_name"] = old.at("display_name");
             manifest["admin_id"] = old["admin_id"];
             manifest["revision"] = old.value("revision", uint64_t{1}) + 1;
             manifest["defaults"] = old["defaults"];
@@ -628,7 +678,14 @@ json ModelManager::settings(const std::string &id, const json &patch) {
     valid(patch.is_object(), "body");
     auto manifest = store_.document("models", id);
     for (const auto &[name, value] : patch.items()) {
-        if (name == "enable_thinking" || name == "reasoning_effort") {
+        if (name == "display_name") {
+            valid(value.is_string(), "display_name");
+            const auto label = value.get<std::string>();
+            valid(label.find_first_not_of(' ') != std::string::npos && label.size() <= 256 &&
+                  std::none_of(label.begin(), label.end(), [](unsigned char c) { return c < 32 || c == 127; }),
+                  "display_name");
+            manifest["display_name"] = label;
+        } else if (name == "enable_thinking" || name == "reasoning_effort") {
             if (value.is_null()) {
                 manifest["defaults"].erase(name);
                 auto keys = manifest.value("explicit_default_keys", std::vector<std::string>{});
