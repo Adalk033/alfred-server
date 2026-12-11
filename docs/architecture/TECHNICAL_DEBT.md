@@ -33,3 +33,7 @@ Los resultados detallados y cualquier gate de calidad que permanezca abierto se 
 | Alta: cierre de proceso | PARTIAL | Consola sobre binario7ee1:12/13 por una salida no limpia, seguida de tres repeticiones13/13. El primer harness no registraba el código; ahora lo añade sin relajar la aserción. Causa no reproducida ni corregida; conservar `server_console-current-final.json` y `server_console-diagnostic-repeat*.json`. |
 
 Consulta auxiliar de solo lectura: repositorio local `H:/Projects/Alfreds/unsloth`, commit `a8dc930f6e4f4c8494d8a25dc62dec229b0f676d`. Se localizaron `studio/backend/core/inference/{llama_cpp.py,llama_server_args.py,chat_template_helpers.py,inference.py}`, `studio/backend/utils/inference/inference_config.py`, `studio/backend/assets/configs/inference_defaults.json` y `studio/INFERENCE_ENGINES.md`. Raíz Apache-2.0; módulos Studio consultados AGPL-3.0-only. No se incorporó su implementación ni se modificó el repositorio. Las decisiones del motor se fundamentan en las APIs de la revisión local de llama.cpp, no en extrapolar defaults ajenos a esta GPU.
+
+## Límite observado en clientes externos
+
+Studio Custom puede convertir un campo de presupuesto vacío en un límite explícito que excede tanto una ventana desconocida como el techo administrativo. La API de Alfred admite reserva automática cuando el campo se omite del JSON. El comportamiento y las variantes reproducibles están registrados en [la auditoría de interoperabilidad](../INTEROPERABILITY.md). La validación de UI y el transporte de Studio son comprobaciones distintas.

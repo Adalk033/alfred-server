@@ -1,0 +1,59 @@
+{
+  "server_sha256": "7ee1b902fbe8c76bc588f9d13f23eda7fe4b0c718e1d3a6dd3f371fc419ec64f",
+  "models": {
+    "inkling": {
+      "status": "PASS",
+      "public_id": "local/desktop-111111111111111111111111",
+      "context": 4096,
+      "error": {
+        "code": "invalid_request",
+        "message": "Invalid or unsupported value",
+        "param": "max_tokens",
+        "type": "invalid_request_error"
+      },
+      "explicit_usage": {
+        "completion_tokens": 76,
+        "prompt_tokens": 14,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 90
+      },
+      "automatic_usage": {
+        "completion_tokens": 77,
+        "prompt_tokens": 14,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 91
+      }
+    },
+    "qwen": {
+      "status": "PASS",
+      "public_id": "local/desktop-222222222222222222222222",
+      "context": 4096,
+      "error": {
+        "code": "invalid_request",
+        "message": "Invalid or unsupported value",
+        "param": "max_tokens",
+        "type": "invalid_request_error"
+      },
+      "explicit_usage": {
+        "completion_tokens": 10,
+        "prompt_tokens": 13,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 23
+      },
+      "automatic_usage": {
+        "completion_tokens": 10,
+        "prompt_tokens": 13,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 23
+      }
+    }
+  }
+}

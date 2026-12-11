@@ -34,3 +34,8 @@ Trabajo evaluado y estado retenido son medidas distintas. Una cancelación puede
 `resource_plan.estimated_memory` representa buffers proyectados por el grafo. `allocated_memory` procede del contexto real y solo existe después de una carga verificada. Ninguno equivale a RAM residente del proceso ni a memoria global de la GPU. `/api/v1/system/resources` distingue RAM/VRAM total y libre, working set/privados del proceso y pico OS de toda su vida. Las métricas no observables son desconocidas; el pico OS no se presenta como pico por solicitud.
 
 Para comparar configuraciones deben mantenerse el fixture, modelo/hash, sampler efectivo, contexto y presupuesto, registrar calentamientos y fallos y separar éxito de protocolo de evaluación de calidad. Los resultados son artefactos locales, ajenos al contrato del servidor.
+# Consumo por clientes externos
+
+`usage` cuenta el prompt renderizado y los tokens generados que informa el motor. Se incluye en JSON y en un chunk SSE de agregado cuando el cliente solicita `stream_options.include_usage`. `timings` viaja con JSON y con el chunk de cierre normal. Los clientes pueden calcular sus propias tasas o medir el tiempo de red, por lo que sus cifras pueden diferir de las del motor.
+
+El identificador de chat coincide con `X-Request-ID` y con la fila de contabilidad cuando se registra una ejecución. Los aliases conservan el mismo identificador de modelo en las filas de uso.
