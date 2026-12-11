@@ -280,6 +280,8 @@ void ModelManager::transfer(json job) {
             if (std::filesystem::space(folder).available < expected - offset + 1024 * 1024)
                 throw RequestError("Insufficient storage", {}, "insufficient_storage", 507);
             if (offset < expected) {
+                job["phase"] = "downloading";
+                persist();
                 std::ofstream file;
                 uint64_t written = offset;
                 bool headers_seen = false;
@@ -358,6 +360,9 @@ void ModelManager::transfer(json job) {
                 require(headers_seen && written == expected, "size_bytes",
                         "Download ended before expected size");
             }
+            job["phase"] = "verifying";
+            job["bytes_per_second"] = nullptr;
+            persist();
             if (entry.contains("sha256") && !entry["sha256"].is_null()) {
                 const auto digest = sha256_file(path, check_action);
                 auto expected_hash = entry["sha256"].get<std::string>();
@@ -371,7 +376,7 @@ void ModelManager::transfer(json job) {
                     throw RequestError("Downloaded model hash mismatch", {}, "hash_mismatch", 422);
                 }
             }
-            const auto info = inspect_gguf(path);
+            const auto info = inspect_gguf(path, architecture);
             if (job["files"].size() > 1) {
                 require(info["split_count"] == job["files"].size() && info["split_no"] == i, "filename",
                         "GGUF shard identity mismatch");
@@ -388,6 +393,8 @@ void ModelManager::transfer(json job) {
             persist();
         }
         check_action();
+        job["phase"] = "finalizing";
+        persist();
         for (size_t i = 0; i < job["files"].size(); ++i) {
             const auto path = part_file(folder, job["files"][i], i);
             const auto target =
@@ -405,13 +412,16 @@ void ModelManager::transfer(json job) {
                                            [](const json &file) { return !file["sha256"].is_null(); });
     const auto first =
         destination / std::filesystem::path(job["files"][0]["filename"].get<std::string>()).filename();
+    job["phase"] = "registering";
+    persist();
     auto installed = import_model(first, job["model_id"].get<std::string>(),
                                   {{"kind", "HuggingFace"},
                                    {"repo", job["repo"]},
                                    {"revision", job["revision"]},
                                    {"license", job["license"]},
                                    {"upstream_hash_available", upstream_hash}},
-                                  true, check_action);
+                                  true, check_action, job["files"]);
+    job.erase("phase");
     job["state"] = "completed";
     job["bytes_downloaded"] = job["total_bytes"];
     job["bytes_per_second"] = nullptr;

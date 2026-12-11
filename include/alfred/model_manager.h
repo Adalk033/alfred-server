@@ -6,7 +6,7 @@
 
 namespace alfred {
 bool safe_model_path(const std::filesystem::path &path, const std::vector<std::filesystem::path> &roots);
-json inspect_gguf(const std::filesystem::path &path);
+json inspect_gguf(const std::filesystem::path &path, const std::string &first_architecture = {});
 class ModelManager {
   public:
     ModelManager(ServerStore &store, LocalInferenceService &inference,
@@ -15,7 +15,7 @@ class ModelManager {
     ~ModelManager();
     json import_model(const std::filesystem::path &path, const std::string &id = {},
                       const json &source = json{{"kind", "LocalFile"}}, bool managed = false,
-                      const std::function<void()> &tick = {});
+                      const std::function<void()> &tick = {}, const json &expected_files = json::array());
     void request_stop() {
         stopping_.store(true);
         changed_.notify_all();
@@ -26,6 +26,10 @@ class ModelManager {
     void load(const std::string &admin_id);
     void unload(const std::string &admin_id);
     json plan(const std::string &admin_id);
+    json calibration(const std::string &admin_id);
+    json calibrate(const std::string &admin_id, const Principal &user,
+                   const std::function<bool()> &connected, const std::function<void()> &reauthorize);
+    json cancel_calibration(const std::string &admin_id);
     json settings(const std::string &admin_id, const json &patch);
     json search(const std::string &query);
     json files(const std::string &repo, const std::string &revision = "main");
@@ -45,6 +49,9 @@ class ModelManager {
     std::jthread worker_;
     std::atomic<bool> stopping_{false};
     std::map<std::string, int> actions_;
+    std::string calibrating_model_;
+    std::atomic<bool> cancel_calibration_{false};
+    json calibration_identity(const json &manifest) const;
     void activate(const json &manifest);
     void worker();
     void transfer(json job);

@@ -229,12 +229,13 @@ ServerOptions resolve_server_options(const std::vector<std::string> &argv,
         "serve",       "config init",  "config show",   "config validate", "keys bootstrap", "keys create",
         "keys list",   "keys inspect", "keys rotate",   "keys revoke",     "models list",    "models import",
         "models pull", "models load",  "models unload", "models remove",   "hardware",       "doctor",
-        "status",      "stop",         "version"};
+        "status",      "stop",         "version", "models calibrate", "models calibration", "models cancel-calibration"};
     valid(commands.contains(options.command), "command", "Unknown server command");
     const bool resource = options.command == "keys inspect" || options.command == "keys rotate" ||
                           options.command == "keys revoke" || options.command == "models import" ||
                           options.command == "models load" || options.command == "models unload" ||
-                          options.command == "models remove";
+                          options.command == "models remove" || options.command == "models calibrate" ||
+                          options.command == "models calibration" || options.command == "models cancel-calibration";
     valid(options.positional.size() == (resource ? 1u : 0u), "command",
           "Unexpected or missing resource argument");
     const auto root_env = env("ALFRED_SERVER_DATA_DIR");

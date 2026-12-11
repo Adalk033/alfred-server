@@ -202,7 +202,7 @@ json run_server_command(const ServerOptions &options) {
         const auto id = positional();
         const auto listed = request("/api/v1/models");
         for (const auto &model : listed["data"])
-            if (model["id"] == id || model["admin_id"] == id)
+            if (model["id"] == id || model.value("public_id", std::string{}) == id || model["admin_id"] == id)
                 return model["admin_id"].get<std::string>();
         throw RequestError("Model not found", {}, "not_found", 404);
     };
@@ -232,6 +232,11 @@ json run_server_command(const ServerOptions &options) {
         return request("/api/v1/models/" + admin_model() + "/" +
                            (command == "models load" ? "load" : "unload"),
                        json::object(), "POST");
+    if (command == "models calibration" || command == "models calibrate" || command == "models cancel-calibration") {
+        const auto route = "/api/v1/models/" + admin_model() + "/calibration";
+        if (command == "models calibration") return request(route);
+        return request(route + (command == "models calibrate" ? "/run" : "/cancel"), json::object(), "POST");
+    }
     if (command == "models remove")
         return request("/api/v1/models/" + admin_model() +
                            (args.contains("--delete-file") ? "?delete_file=true" : ""),

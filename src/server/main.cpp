@@ -5,6 +5,7 @@
 #include "alfred/server_console.h"
 #include "alfred/logger.h"
 #include "alfred/gpu_manager.h"
+#include "build-info.h"
 #include <csignal>
 #include <cstdlib>
 #include <filesystem>
@@ -34,6 +35,7 @@ void help() {
            "alfred-server models list|import|load|unload|remove [resource] [--id local/id] [--delete-file]\n"
            "alfred-server models pull --repo owner/repo --file model.gguf [--revision commit] [--id "
            "local/id]\n"
+           "alfred-server models calibrate|calibration|cancel-calibration local/id\n"
            "alfred-server keys create --name client [--scopes inference:execute,models:read] [--models "
            "local/id]\n"
            "alfred-server keys list|inspect|rotate|revoke [key-id]\n"
@@ -89,7 +91,7 @@ int main(int argc, char **argv) {
         if (options.command == "keys bootstrap") {
             const auto scopes = alfred::json::array({"inference:execute", "models:read", "models:download",
                                                      "models:delete", "models:manage", "system:read",
-                                                     "system:manage", "keys:manage", "usage:read"});
+                                                     "system:manage", "keys:manage", "usage:read", "calibration:manage"});
             std::cout << store
                              .create_key(
                                  {{"name", "bootstrap administrator"}, {"scopes", scopes}, {"rpm", 600}},
@@ -110,6 +112,20 @@ int main(int argc, char **argv) {
         service.output_limit = config["limits"]["max_output_tokens"];
         service.queue_limit = config["limits"]["queue_size"];
         service.timeout_seconds = config["limits"]["request_timeout_seconds"];
+        service.calibration_environment = [&config] {
+            static const auto hw = alfred::server_hardware();
+            const auto &gpu = hw.at("gpu");
+            auto resources = config.at("resources");
+            resources.erase("n_ctx");
+            return alfred::json{{"server_version", ALFRED_VERSION}, {"llama_commit", llama_commit()},
+                {"backend", config.at("backend")}, {"logical_processors", hw.at("logical_processors")},
+                {"cpu", gpu.value("cpu_name", alfred::json(nullptr))}, {"ram_total_bytes", hw.at("ram_total_bytes")},
+                {"gpu", gpu.value("device_name", alfred::json(nullptr))},
+                {"driver", gpu.value("driver_version", alfred::json(nullptr))},
+                {"compute_capability", gpu.value("cuda_compute_capability", alfred::json(nullptr))},
+                {"vram_total_mb", gpu.value("vram_total_mb", alfred::json(nullptr))},
+                {"resources", resources}, {"sampling", config.at("sampling")}};
+        };
         std::vector<std::filesystem::path> import_roots;
         for (const auto &root : config["import_roots"])
             import_roots.emplace_back(root.get<std::string>());
@@ -196,6 +212,9 @@ int main(int argc, char **argv) {
                      authorize(req, "system:read");
                      auto value = service.status();
                      value["version"] = ALFRED_VERSION;
+                     value["llama_commit"] = llama_commit();
+                     value["scheduler"] = service.scheduler_status();
+                     value["calibration_api"] = 1;
                      value["backend"] = config["backend"];
                      value["offline"] = config["network"]["offline"];
                      value["uptime_seconds"] =
@@ -382,14 +401,20 @@ int main(int argc, char **argv) {
                 service.unload_if_idle(idle_timeout.load());
                 std::this_thread::sleep_for(std::chrono::milliseconds(50));
             }
+            const auto before = std::chrono::steady_clock::now();
+            alfred::log_info("Shutdown requested, scheduler=" + service.scheduler_status().dump());
             service.request_stop();
             manager.request_stop();
             http.stop();
+            const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::steady_clock::now() - before);
+            alfred::log_info("Listener stop requested in " + std::to_string(elapsed.count()) + " ms");
         });
         http.listen_after_bind();
         stopped = 1;
         monitor.join();
         service.unload();
+        alfred::log_info("Inference engine released");
         return 0;
     } catch (const alfred::RequestError &error) {
         std::cerr << error.code << ": " << error.what();

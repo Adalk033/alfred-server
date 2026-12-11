@@ -7,7 +7,7 @@
 namespace alfred {
 namespace {
 const std::set<std::string> scopes = {"inference:execute", "models:read",   "models:download",
-                                      "models:delete",     "models:manage", "system:read",
+                                      "calibration:manage", "models:delete",     "models:manage", "system:read",
                                       "system:manage",     "keys:manage",   "usage:read"};
 void valid(bool condition, const char *parameter) {
     if (!condition)
@@ -290,6 +290,13 @@ void ServerStore::put_document(const std::string &kind, const std::string &id, c
     q.bind(2, id);
     q.bind(3, value.dump());
     q.exec();
+}
+void ServerStore::finish_calibration(const std::string &id, const json &registry, const json &run) {
+    std::lock_guard lock(mutex_);
+    SQLite::Transaction tx(*db_);
+    put_document("calibrations", id, registry);
+    put_document("calibration-runs", id, run);
+    tx.commit();
 }
 void ServerStore::erase_document(const std::string &kind, const std::string &id) {
     std::lock_guard lock(mutex_);

@@ -68,6 +68,8 @@ void assign_public_identity(json &manifest, std::set<std::string> &reserved) {
     // The filename identifies the distributed quantized variant. Use GGUF
     // metadata for opaque filenames (e.g. digest-named cache entries).
     auto display = stem;
+    if (metadata.value("split_count", uint64_t{0}) > 1)
+        display = std::regex_replace(display, std::regex("-00001-of-[0-9]{5}$"), "");
     if (stem.empty() || std::regex_match(stem, std::regex("[0-9a-fA-F]{16,}"))) {
         display = name.empty() ? "Model" : name;
         if (metadata.contains("quantization") && metadata["quantization"].is_string())
@@ -225,7 +227,7 @@ bool safe_model_path(const std::filesystem::path &path, const std::vector<std::f
     }
     return false;
 }
-json inspect_gguf(const std::filesystem::path &path) {
+json inspect_gguf(const std::filesystem::path &path, const std::string &first_architecture) {
     std::ifstream file(path, std::ios::binary);
     uint32_t magic = 0, version = 0;
     uint64_t tensors = 0, keys = 0;
@@ -269,7 +271,10 @@ json inspect_gguf(const std::filesystem::path &path) {
             return 0;
         }
     };
-    const auto arch = str("general.architecture");
+    auto arch = str("general.architecture");
+    if (gguf_find_key(raw, "general.architecture") < 0 && integer("split.no") > 0 &&
+        integer("split.no") < integer("split.count"))
+        arch = first_architecture;
     valid(!arch.empty(), "path", "GGUF architecture is missing");
     json defaults = json::object();
     for (const auto &[gguf_key, api_key] :
@@ -327,11 +332,21 @@ json inspect_gguf(const std::filesystem::path &path) {
         const std::string key = std::string("tokenizer.ggml.") + token + "_token_id";
         special[token] = gguf_find_key(raw, key.c_str()) >= 0 ? json(integer(key)) : json(nullptr);
     }
+    json split_tensors = nullptr;
+    const auto split_index = gguf_find_key(raw, "split.tensors.count");
+    if (split_index >= 0) {
+        const auto type = gguf_get_kv_type(raw, split_index);
+        if (type == GGUF_TYPE_INT32)
+            split_tensors = gguf_get_val_i32(raw, split_index);
+        else
+            split_tensors = integer("split.tensors.count");
+        valid(split_tensors > 0, "path", "Invalid GGUF group tensor count");
+    }
     json info = {{"architecture", arch},
             {"name", str("general.name")}, {"basename", str("general.basename")},
             {"size_label", str("general.size_label")}, {"model_type", str("general.type")},
             {"gguf_version", version},
-            {"tensor_count", tensors},
+            {"tensor_count", tensors}, {"split_tensor_count", split_tensors},
             {"context_train", integer(arch + ".context_length")},
             {"file_type", gguf_find_key(raw, "general.file_type") >= 0 ? json(file_type) : json(nullptr)},
             {"quantization", gguf_find_key(raw, "general.file_type") >= 0 ? json(llama_ftype_name(static_cast<llama_ftype>(file_type))) : json(nullptr)},
@@ -349,6 +364,22 @@ json inspect_gguf(const std::filesystem::path &path) {
             {"split_count", integer("split.count")},
             {"split_no", integer("split.no")}};
     info["profile"] = describe_model_profile(info);
+    if (arch == "qwen4exp") {
+        json marker = {{"status", "unknown"}, {"sha256", nullptr}};
+        const auto id = gguf_find_tensor(raw, "blk.40.indexer.k_norm.weight");
+        if (id >= 0 && gguf_get_tensor_type(raw, id) == GGML_TYPE_F32 &&
+            gguf_get_tensor_ne(raw, id)[0] == 128 && gguf_get_tensor_size(raw, id) == 512) {
+            std::string bytes(512, '\0');
+            file.seekg(static_cast<std::streamoff>(data + gguf_get_tensor_offset(raw, id)));
+            valid(static_cast<bool>(file.read(bytes.data(), bytes.size())), "path", "Cannot read MTP marker");
+            const auto digest = sha256_text(bytes);
+            marker["sha256"] = digest;
+            if (digest == "871dd0254ed1662b16a25c1c3db349da073d8f11723a8dd15480397c016ade0b")
+                marker["status"] = "matches_2026_12_07";
+        }
+        info["mtp_head_marker"] = std::move(marker);
+        info["speculative_decoding"] = {{"mode", "disabled"}, {"runtime_supported", false}};
+    }
     info["discovered_controls"] = json::object();
     const auto template_source = str("tokenizer.chat_template");
     if (!template_source.empty()) {
@@ -415,6 +446,13 @@ ModelManager::ModelManager(ServerStore &store, LocalInferenceService &inference,
                 job["bytes_downloaded"] = bytes;
             store_.put_document("downloads", job["id"].get<std::string>(), job);
         }
+    for (auto run : store_.documents("calibration-runs")) {
+        if (run.value("state", "") == "calibrating") {
+            run["state"] = "failed";
+            run["reason"] = "interrupted_restart";
+            store_.put_document("calibration-runs", run.at("admin_id").get<std::string>(), run);
+        }
+    }
     worker_ = std::jthread([this] { worker(); });
 }
 ModelManager::~ModelManager() {
@@ -436,13 +474,18 @@ void ModelManager::activate(const json &manifest) {
         }
     };
     auto metadata = manifest.value("metadata", json::object());
-    if (!metadata.contains("profile")) {
+    if (!metadata.contains("profile") || (metadata.value("architecture", "") == "qwen4exp" &&
+                                          !metadata.contains("mtp_head_marker"))) {
         // Upgrade only descriptive metadata from an unchanged approved file.
         // Persistent sampling/resource choices are preserved byte-for-byte.
         try {
             check();
             const std::filesystem::path path = manifest.at("path").get<std::string>();
-            metadata = inspect_gguf(path);
+            const auto inspected = inspect_gguf(path);
+            // Preserve the validated tensor count across all registered shards.
+            const auto total = metadata.value("tensor_count", inspected.at("tensor_count"));
+            metadata.update(inspected);
+            metadata["tensor_count"] = total;
             auto upgraded = manifest;
             upgraded["metadata"] = metadata;
             store_.put_document("models", manifest.at("admin_id").get<std::string>(), upgraded);
@@ -462,6 +505,11 @@ void ModelManager::activate(const json &manifest) {
     auto effective_manifest = manifest;
     effective_manifest["metadata"] = metadata;
     auto config = configured(effective_manifest, inference_.defaults, inference_.cpu_only);
+    if (!config.n_ctx && (config.load_profile == "auto" || config.load_profile == "performance")) {
+        auto record = calibration(manifest.at("admin_id").get<std::string>());
+        if (record["state"] == "valid")
+            config.calibrated_context = record.at("record").at("allocated_context").get<int>();
+    }
     inference_.register_model({manifest["id"].get<std::string>(), config,
                                manifest.value("capabilities", json(nullptr)),
                                manifest.value("revision", uint64_t{1}), std::move(check),
@@ -472,7 +520,8 @@ void ModelManager::activate(const json &manifest) {
                                manifest.at("display_name").get<std::string>()});
 }
 json ModelManager::import_model(const std::filesystem::path &requested, const std::string &id,
-                                const json &source, bool managed, const std::function<void()> &tick) {
+                                const json &source, bool managed, const std::function<void()> &tick,
+                                const json &expected_files) {
     std::lock_guard lock(mutex_);
     valid(safe_model_path(requested, roots_), "path",
           "Import path is outside approved roots or traverses a link");
@@ -494,7 +543,7 @@ json ModelManager::import_model(const std::filesystem::path &requested, const st
                     break;
                 }
             }
-            if (unchanged)
+            if (unchanged && expected_files.empty())
                 return sanitized(old);
         }
     auto metadata = inspect_gguf(path);
@@ -510,19 +559,35 @@ json ModelManager::import_model(const std::filesystem::path &requested, const st
               "Invalid shard name");
         valid(std::stoull(match[2]) == count, "path");
         parts.clear();
+        uint64_t group_tensors = 0;
+        json declared_tensors = metadata.at("split_tensor_count");
         for (uint64_t i = 1; i <= count; ++i) {
             auto number = std::to_string(i);
             number.insert(0, 5 - number.size(), '0');
             auto part =
                 path.parent_path() / (match[1].str() + "-" + number + "-of-" + match[2].str() + ".gguf");
             valid(safe_model_path(part, roots_), "path", "Missing or unsafe GGUF shard");
-            auto info = inspect_gguf(part);
+            auto info = i == 1 ? metadata : inspect_gguf(part, metadata.at("architecture").get<std::string>());
             valid(info["split_count"] == count && info["split_no"] == i - 1 &&
                       info["architecture"] == metadata["architecture"],
                   "path", "GGUF shard identity mismatch");
+            const auto &declared = info.at("split_tensor_count");
+            if (!declared.is_null()) {
+                valid(declared_tensors.is_null() || declared_tensors == declared, "path",
+                      "Conflicting GGUF group tensor counts");
+                declared_tensors = declared;
+            }
+            group_tensors += info.at("tensor_count").get<uint64_t>();
+            if (i > 1 && info.contains("mtp_head_marker") && !info["mtp_head_marker"]["sha256"].is_null())
+                metadata["mtp_head_marker"] = info["mtp_head_marker"];
             parts.push_back(part);
         }
+        valid(declared_tensors.is_null() || declared_tensors == group_tensors, "path",
+              "Incomplete GGUF group tensor count");
+        metadata["tensor_count"] = group_tensors;
     }
+    valid(expected_files.empty() || expected_files.size() == parts.size(),
+          "files", "Published GGUF group differs from its download manifest");
     uint64_t total = 0;
     std::string identity;
     for (const auto &part : parts) {
@@ -531,6 +596,18 @@ json ModelManager::import_model(const std::filesystem::path &requested, const st
         const auto hash = sha256_file(part, tick);
         valid(size == std::filesystem::file_size(part) && before == mtime(part), "path",
               "Model changed during import");
+        if (!expected_files.empty()) {
+            const auto &expected = expected_files.at(files.size());
+            valid(part.filename() == std::filesystem::path(expected.at("filename").get<std::string>()).filename() &&
+                  expected.at("size_bytes") == size, "files", "Published GGUF differs from its download manifest");
+            if (expected.at("sha256").is_string()) {
+                auto digest = expected.at("sha256").get<std::string>();
+                std::transform(digest.begin(), digest.end(), digest.begin(),
+                               [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+                if (hash != digest)
+                    throw RequestError("Published GGUF hash mismatch", "files", "hash_mismatch", 422);
+            }
+        }
         files.push_back({{"path", part.string()},
                          {"filename", part.filename().string()},
                          {"size_bytes", size},
@@ -643,12 +720,23 @@ void ModelManager::remove(const std::string &id, bool physical) {
     if (physical && !manifest.value("managed", false))
         throw RequestError("Imported originals cannot be deleted through this API", {}, "unmanaged_model",
                            403);
-    if (physical)
+    if (physical) {
+        const auto registrations = store_.documents("models");
         for (const auto &file : manifest["files"]) {
             const std::filesystem::path path = file["path"].get<std::string>();
             if (std::filesystem::exists(path))
                 valid(safe_model_path(path, {store_.directory / "models"}), "path", "Unsafe deletion path");
+            for (const auto &other : registrations) {
+                if (other.at("admin_id") == id) continue;
+                for (const auto &entry : other.at("files")) {
+                    const std::filesystem::path referenced = entry.at("path").get<std::string>();
+                    if (std::filesystem::exists(path) && std::filesystem::exists(referenced) &&
+                        std::filesystem::equivalent(path, referenced))
+                        throw RequestError("Another model references this file", "delete_file", "model_file_shared", 409);
+                }
+            }
         }
+    }
     inference_.unregister_model(manifest["id"].get<std::string>());
     if (physical)
         for (const auto &file : manifest["files"]) {
@@ -656,6 +744,8 @@ void ModelManager::remove(const std::string &id, bool physical) {
             if (std::filesystem::exists(path))
                 std::filesystem::remove(path);
         }
+    store_.erase_document("calibrations", id);
+    store_.erase_document("calibration-runs", id);
     store_.erase_document("models", id);
 }
 void ModelManager::load(const std::string &id) {

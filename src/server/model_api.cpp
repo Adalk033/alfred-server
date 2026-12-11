@@ -90,6 +90,31 @@ void register_model_endpoints(httplib::Server &http, ModelManager &manager, cons
                  permitted(user, req.matches[1]);
                  res.set_content(manager.plan(req.matches[1]).dump(), "application/json");
              }));
+    http.Get(R"(/api/v1/models/(mdl_[a-f0-9]{16})/calibration)",
+             safe([&manager, authorize, permitted](const httplib::Request &req, httplib::Response &res) {
+                 auto user = authorize(req, "system:read");
+                 authorize(req, "models:read");
+                 permitted(user, req.matches[1]);
+                 res.set_content(manager.calibration(req.matches[1]).dump(), "application/json");
+             }));
+    http.Post(R"(/api/v1/models/(mdl_[a-f0-9]{16})/calibration/(run|cancel))",
+              safe([&manager, authorize, permitted](const httplib::Request &req, httplib::Response &res) {
+                  const std::string id = req.matches[1];
+                  const auto access = [&] {
+                      auto user = authorize(req, "calibration:manage");
+                      authorize(req, "system:read");
+                      authorize(req, "models:manage");
+                      authorize(req, "inference:execute");
+                      permitted(user, id);
+                      return user;
+                  };
+                  auto user = access();
+                  if (!req.body.empty() && parse_server_json(req.body) != json::object())
+                      throw RequestError("Calibration takes no parameters", "body");
+                  const auto result = req.matches[2] == "cancel" ? manager.cancel_calibration(id) :
+                      manager.calibrate(id, user, [&] { return !req.is_connection_closed(); }, [&] { access(); });
+                  res.set_content(result.dump(), "application/json");
+              }));
     http.Post(R"(/api/v1/models/(mdl_[a-f0-9]{16})/load)",
               safe([&manager, authorize, permitted](const httplib::Request &req, httplib::Response &res) {
                   auto user = authorize(req, "models:manage");

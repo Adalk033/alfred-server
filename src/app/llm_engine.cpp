@@ -222,6 +222,22 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
     // Explicit contexts are a single immutable constraint, including when an
     // automatic profile was selected. Only context=0 enables the search.
     if (config.n_ctx != 0 || config.load_profile == "manual") return prepare_load_candidate(config);
+    if (config.calibrated_context >= config.fit_min_context && config.load_profile != "long_context") {
+        auto probe = config;
+        probe.n_ctx = config.calibrated_context;
+        try {
+            auto candidate = prepare_load_candidate(probe);
+            if (candidate.report["status"] == "estimated_fit" && candidate.report.value("host_memory_verified", false)) {
+                candidate.report["requested_context_length"] = 0;
+                candidate.report["changes"].push_back({{"parameter", "n_ctx"}, {"requested", 0},
+                    {"effective", probe.n_ctx}, {"source", "calibration_registry"},
+                    {"reason", "Previously measured allocation fits current memory"}});
+                return candidate;
+            }
+        } catch (const std::runtime_error&) {
+            // Current availability may differ from the recorded experiment.
+        }
+    }
     std::optional<PlannedLoad> initial;
     std::string initial_error;
     json attempts = json::array();

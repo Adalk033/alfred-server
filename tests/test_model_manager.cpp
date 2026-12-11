@@ -37,7 +37,7 @@ static void fixture(const std::filesystem::path &path, int shard = -1,
     ggml_set_name(tensor, "fixture.weight");
     std::memset(tensor->data, 0, ggml_nbytes(tensor));
     auto *gguf = gguf_init_empty();
-    gguf_set_val_str(gguf, "general.architecture", architecture.c_str());
+    if (!architecture.empty()) gguf_set_val_str(gguf, "general.architecture", architecture.c_str());
     gguf_set_val_u32(gguf, (architecture + ".context_length").c_str(), 4096);
     if (!name.empty()) gguf_set_val_str(gguf, "general.name", name.c_str());
     if (!chat_template.empty()) gguf_set_val_str(gguf, "tokenizer.chat_template", chat_template.c_str());
@@ -47,6 +47,7 @@ static void fixture(const std::filesystem::path &path, int shard = -1,
         gguf_set_val_f32(gguf, "general.sampling.top_p", 1.5f); // invalid metadata recommendation
     }
     if (shard >= 0) {
+        gguf_set_val_i32(gguf, "split.tensors.count", 2);
         gguf_set_val_u16(gguf, "split.count", 2);
         gguf_set_val_u16(gguf, "split.no", static_cast<uint16_t>(shard));
     }
@@ -375,7 +376,9 @@ int main(int argc, char **argv) {
             rejected([&] { manager.import_model(imports / "truncated.gguf", "local/truncated"); });
             fixture(imports / "split-00001-of-00002.gguf", 0);
             rejected([&] { manager.import_model(imports / "split-00001-of-00002.gguf", "local/split"); });
-            fixture(imports / "split-00002-of-00002.gguf", 1);
+            fixture(imports / "split-00002-of-00002.gguf", 1, "mistral");
+            rejected([&] { manager.import_model(imports / "split-00001-of-00002.gguf", "local/split"); });
+            fixture(imports / "split-00002-of-00002.gguf", 1, "");
             auto split = manager.import_model(imports / "split-00001-of-00002.gguf", "local/split");
             check(split["files"].size() == 2, "complete split import");
             auto request = [](const std::string &name) {
@@ -394,6 +397,25 @@ int main(int argc, char **argv) {
             auto reused = manager.download(request("resume"), "key-A");
             check(reused["id"] == id && reused["reused_download"] == true,
                   "unregistered download was copied");
+            installed = wait(manager, id, "completed");
+            // The publication directory survives an interrupted registration.
+            // A same-size edit must not acquire the original verified identity.
+            manager.remove(installed["admin_model_id"].get<std::string>(), false);
+            const auto published = store.directory / "models" / id / "resume.gguf";
+            const auto end = std::filesystem::file_size(published) - 1;
+            std::fstream changed(published, std::ios::binary | std::ios::in | std::ios::out);
+            changed.seekg(end);
+            const char original = static_cast<char>(changed.get());
+            changed.seekp(end);
+            changed.put(original ^ 1);
+            changed.close();
+            manager.download(request("resume"), "key-A");
+            check(wait(manager, id, "failed")["error_code"] == "hash_mismatch", "changed publication registered");
+            changed.open(published, std::ios::binary | std::ios::in | std::ios::out);
+            changed.seekp(end);
+            changed.put(original);
+            changed.close();
+            manager.control(id, "resume");
             installed = wait(manager, id, "completed");
             manager.remove(installed["admin_model_id"].get<std::string>(), true);
             auto fresh = manager.download(request("resume"), "key-A");

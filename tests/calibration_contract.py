@@ -1,0 +1,127 @@
+"""Exercise the calibration registry with an existing model and a temporary offline server."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+from private_tls_contract import port
+
+
+def exercise(binary, gguf, output):
+    checks = {}
+    def passed(name, detail=True):
+        checks[name] = detail
+        output.write_text(json.dumps(checks, indent=2), encoding="utf-8")
+
+    with tempfile.TemporaryDirectory(prefix="alfred-calibration-") as directory:
+        root = Path(directory)
+        listen = port()
+        def cli(*args):
+            return json.loads(subprocess.check_output([binary, *args, "--data-dir", root], timeout=30))
+
+        cli("config", "init", "--backend", "cpu", "--offline", "--port", str(listen))
+        secret = cli("keys", "bootstrap")["key"]
+        cfg_path = root / "server.json"
+        cfg = json.loads(cfg_path.read_text())
+        cfg["resources"].update(n_ctx=1024, n_threads=4, n_gpu_layers=0, fit_min_context=512, load_profile="auto")
+        cfg["models"] = [{"id": "local/caltest", "path": str(gguf.resolve(strict=True))}]
+        cfg_path.write_text(json.dumps(cfg))
+        def api(route, body=None, key=secret, expected=200):
+            req = urllib.request.Request(f"http://127.0.0.1:{listen}" + route,
+                data=None if body is None else json.dumps(body).encode(),
+                headers={"Authorization":"Bearer " + key, "Content-Type":"application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=200) as resp:
+                    code, result = resp.status, json.load(resp)
+            except urllib.error.HTTPError as exc:
+                code, result = exc.code, json.load(exc)
+            if code != expected:
+                raise RuntimeError((route, code, result.get("error", {}).get("code")))
+            return result
+
+        for stage in ("measure", "persist", "auto", "explicit", "invalidate"):
+            if stage in ("auto", "explicit"):
+                cfg["resources"]["n_ctx"] = 0 if stage == "auto" else 2048
+                cfg_path.write_text(json.dumps(cfg))
+            if stage == "invalidate":
+                cfg["resources"]["n_ctx"] = 1024
+                cfg["resources"]["n_threads"] = 3
+                cfg_path.write_text(json.dumps(cfg))
+            with output.with_suffix(".server.log").open("a", encoding="utf8") as log:
+                process = subprocess.Popen([binary, "serve", "--data-dir", root], stdout=log, stderr=log)
+                try:
+                    for _ in range(600):
+                        if process.poll() is not None:
+                            raise RuntimeError(("server exited", process.returncode))
+                        try:
+                            api("/health")
+                            break
+                        except OSError:
+                            time.sleep(.1)
+                    else:
+                        raise TimeoutError("startup")
+                    item = api("/api/v1/models")["data"][0]
+                    route = "/api/v1/models/" + item["admin_id"] + "/calibration"
+                    state = api(route)
+                    if stage == "measure":
+                        assert state["state"] == "uncalibrated"
+                        reader = api("/api/v1/keys", {"name":"reader","scopes":["system:read","models:read"]}, expected=201)["key"]
+                        api(route + "/run", {}, reader, 403)
+                        passed("reader-cannot-calibrate")
+                        record = api(route + "/run", {})["record"]
+                        assert len(record["samples"]) == 5 and record["allocated_context"] == 1024
+                        passed("measured", {"context":1024, "decode_tps_median":record["decode_tps_median"]})
+                    elif stage == "persist":
+                        assert state["state"] == "valid" and state["last_run"]["completed"] == 6
+                        passed("persisted-across-restart")
+                        with ThreadPoolExecutor(max_workers=1) as pool:
+                            rerun = pool.submit(api, route + "/run", {}, secret, 409)
+                            deadline = time.monotonic() + 30
+                            while api(route)["last_run"]["state"] != "calibrating":
+                                if rerun.done() or time.monotonic() >= deadline:
+                                    raise RuntimeError("Could not observe active calibration")
+                                time.sleep(.05)
+                            busy = api(route + "/run", {}, expected=409)
+                            assert busy["error"]["code"] == "calibration_busy"
+                            assert api(route + "/cancel", {})["cancel_requested"]
+                            rerun.result(timeout=60)
+                        cancelled = api(route)
+                        assert cancelled["last_run"]["state"] == "cancelled"
+                        assert cancelled["record"] == state["record"]
+                        passed("cancelled-rerun-keeps-last-verified-record")
+                    elif stage == "auto":
+                        assert state["state"] == "valid"
+                        plan = api(route.removesuffix("/calibration") + "/plan")
+                        assert any(change.get("source") == "calibration_registry" for change in plan["changes"]), plan
+                        passed("automatic-planner-rechecks-measured-context")
+                    elif stage == "explicit":
+                        assert state["state"] == "stale"
+                        plan = api(route.removesuffix("/calibration") + "/plan")
+                        assert plan["effective"]["n_ctx"] == 2048
+                        passed("explicit-context-wins")
+                    else:
+                        assert state["state"] == "stale" and state["record"] is None
+                        passed("changed-cpu-thread-count-invalidates")
+                finally:
+                    if process.poll() is None:
+                        try:
+                            api("/api/v1/system/stop", {})
+                            process.wait(timeout=20)
+                        finally:
+                            if process.poll() is None:
+                                process.kill()
+                                process.wait()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("binary", "gguf", "output"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    exercise(args.binary.resolve(), args.gguf, args.output)
+

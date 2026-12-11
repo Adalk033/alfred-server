@@ -26,6 +26,7 @@ class ServerStore {
     json documents(const std::string &kind);
     json document(const std::string &kind, const std::string &id);
     void put_document(const std::string &kind, const std::string &id, const json &value);
+    void finish_calibration(const std::string &id, const json &registry, const json &run);
     void erase_document(const std::string &kind, const std::string &id);
     void begin_usage(const Principal &principal, const std::string &id, const std::string &model);
     void reserve_usage(const std::string &id, int64_t tokens);

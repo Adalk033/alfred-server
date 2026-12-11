@@ -53,6 +53,10 @@ class InferenceScheduler {
             throw;
         }
     }
+    json snapshot() {
+        std::lock_guard lock(mutex_);
+        return {{"active", active_ ? 1 : 0}, {"queued", waiting_.size()}};
+    }
     size_t queued() {
         std::lock_guard lock(mutex_);
         return waiting_.size();
