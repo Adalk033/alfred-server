@@ -25,15 +25,19 @@ async def validate(url, key, backend, model, style):
     if model not in {row.get("id") for row in listed}:
         raise AssertionError("Model missing from the authorized catalog")
     messages = [{"role": "user", "content": "Responde con una sola palabra: Hola."}]
-    controls = {"reasoning_effort": "low"} if style == "reasoning_effort" else {"enable_thinking": False}
+    effort = style == "reasoning_effort"
+    controls = {"reasoning_effort": "low"} if effort else {"enable_thinking": False}
     report = {}
-    for label, limit in (("studio_unknown_window", 32768), ("studio_connection_limit", 2048),
-                         ("transport_omitted", None)):
+    cases = [("studio_unknown_window", 32768, controls), ("studio_connection_limit", 2048, controls),
+             ("transport_omitted", None, controls)]
+    if not effort:
+        cases.append(("native_thinking_enabled", 512, {"enable_thinking": True}))
+    for label, limit, overrides in cases:
         sent = {}
         result = {"done": False, "finish": None, "visible": False, "reasoning": False}
         async for line in client.stream_chat_completion(
             messages, model, temperature=0.7, top_p=None, max_tokens=limit,
-            on_prompt=sent.update, **controls,
+            on_prompt=sent.update, **overrides,
         ):
             if not line.startswith("data:"):
                 continue
@@ -57,9 +61,9 @@ async def validate(url, key, backend, model, style):
                     result["finish"] = choice["finish_reason"]
         if limit is None and "max_tokens" in sent or sent.get("max_tokens") != limit:
             raise AssertionError(f"Unexpected transport budget in {label}")
-        if style == "reasoning_effort" and sent.get("reasoning_effort") != "low":
+        if effort and sent.get("reasoning_effort") != overrides["reasoning_effort"]:
             raise AssertionError("Missing effort override")
-        if style != "reasoning_effort" and sent.get("chat_template_kwargs") != {"enable_thinking": False}:
+        if not effort and sent.get("chat_template_kwargs") != overrides:
             raise AssertionError("Missing native thinking override")
         if limit == 32768:
             error = result.get("error", {})
@@ -71,6 +75,8 @@ async def validate(url, key, backend, model, style):
                     or not usage.get("completion_tokens")
                     or result.get("timings", {}).get("predicted_n") != usage["completion_tokens"]):
                 raise AssertionError(f"Incomplete stream in {label}: {result}")
+            if not effort and result["reasoning"] != overrides["enable_thinking"]:
+                raise AssertionError(f"Native thinking override disagreed with response in {label}: {result}")
         report[label] = {"sent": {k: v for k, v in sent.items() if k != "messages"}, **result}
     await client.close()
     return report

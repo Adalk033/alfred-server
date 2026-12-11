@@ -1,5 +1,26 @@
 # Alfred Server — Informe de estabilización avanzada, 2026-12-04
 
+## Seguimiento de interoperabilidad, 2026-12-10
+
+El seguimiento parte de `a278f9021d49` en `main`. El commit local `bb93dc9` incorpora el diagnóstico de presupuesto, la reserva automática acotada, el catálogo público y la correlación de solicitudes. La [auditoría comparativa](INTEROPERABILITY.md) documenta el incidente, la revisión de Studio, el contrato HTTP y las limitaciones del cliente.
+
+| Área | Estado | Evidencia |
+|---|---|---|
+| Reproducción original | PASS | El binario anterior devolvió HTTP 400 con `error.param=max_tokens` para 32768 en los dos GGUF. Generó con 2048 y con el campo omitido. Los registros históricos coinciden en el parámetro. |
+| Catálogo e identidad | PASS | El registro instalado asocia `local/desktop-1207c77b694cd753a3e8f39a` con Inkling y `local/desktop-e6a57659fa1ea296a12ce543` con Qwen. Con los GGUF y registros aislados se comprobaron los IDs `local/inkling-2-mini-ud-iq1-s` y `local/qwen3.5-9b-q5-k-m`, sus aliases de prueba, el contexto efectivo de 4096, la ACL y la identidad única de uso. |
+| SDK oficial OpenAI | PASS | 13/13 con el SDK 3.2.0. Ambos modelos pasaron JSON, SSE, uso agregado y llamada de herramienta con resultado en un turno posterior. También pasaron el conflicto de aliases, el exceso de contexto y la recuperación tras desconexión. |
+| curl | PASS | 12/12 por HTTP local con ambos GGUF. El harness verificó los hashes de los pesos antes y después. |
+| Seguridad y cuotas | PASS | 13/13 en el contrato HTTP de seguridad y 7/7 en uso y cuotas. |
+| PowerShell y Alfred CLI | PASS | Descubrimiento con PowerShell y generación con el CLI existente para los dos IDs públicos. |
+| Transporte Studio y telemetría | PASS | El transporte de Studio reprodujo el rechazo de 32768 y completó SSE con 2048 y con el campo omitido en ambos modelos. Inkling transmitió esfuerzo `low`. Qwen transmitió Thinking activado y desactivado, con razonamiento separado en el caso activado. Los streams exitosos incluyeron uso y tiempos coherentes con la cuenta generada. Cada modelo usó un proceso independiente de prueba para su pool HTTP. |
+| Compilación y regresiones automáticas | PASS | CPU y CUDA Release, 12/12 CTest en cada configuración. Las 11 pruebas Python del banco de validación avanzada también pasaron. Para el fixture de junction de seguridad se ejecutó CTest con los permisos de Windows requeridos. |
+| Motor con GGUF en CPU y CUDA | PASS | `test_engine_contract` pasó con ambos modelos en cada backend, incluidas las comprobaciones de prefill, decode, caché y cancelación. |
+| Capacidades, preferencias y recursos | PASS | 46/46 con los GGUF reales. Inkling pasó los siete niveles nominales y el esfuerzo numérico 0.35. Qwen pasó ambos estados de Thinking. Se verificaron overrides, persistencia, recarga y recuperación de rechazos. Hubo 20 generaciones con contenido visible y seis terminaciones `length` sin contenido visible bajo el presupuesto de la prueba. El PASS corresponde al protocolo. |
+| Interfaz gráfica de Studio | DEFERRED | Se probó el transporte real del checkout local. La presentación y configuración visual siguen pendientes. |
+| Pendientes del informe de estabilización | DEFERRED | Se conserva el inventario y su evidencia original. |
+
+Para repetir la comparación con los pesos existentes, ejecutar `tests/external_provider_contract.py` con un directorio de modelos, binario y destino JSON. El parámetro `--baseline` espera la respuesta anterior. `--unsloth-backend` ejecuta el transporte de una copia local de Studio con su entorno Python. Las credenciales de QA se generan en un directorio aislado. La [reproducción anterior](architecture/evidence/interop-before.json) y la [prueba posterior](architecture/evidence/interop-after.json) incluyen los hashes de binario. Los datos detallados están en `out/interop-sdk-final.json`, `out/interop-curl-final.json`, `out/interop-security.json`, `out/interop-usage.json` y `out/interop-capabilities.json`. El commit `4a6903f` contiene la auditoría y el banco de pruebas.
+
 **Estado global: PARTIAL.** Cambios locales y regresiones completados en Windows CPU/CUDA. Hay evidencia reproducible de contextos, cachés y candidatos de rendimiento; continúan pendientes la selección automática de perfiles calibrados, comprobaciones externas y observaciones que la API pública del motor no ofrece. No se declara el plan completo PASS.
 
 ## Resumen ejecutivo y estado inicial — puntos 1–2

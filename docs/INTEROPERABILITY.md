@@ -26,6 +26,14 @@ Los registros históricos de Studio identifican seis HTTP 400 con `error.param=m
 
 El parser anterior rechazaba 32768 por rango contra el límite de 8192, configurado también en la instalación local, antes de preparar la generación. El rechazo se reprodujo como `invalid_request` con el mensaje `Invalid or unsupported value`. La corrección devuelve `output_limit_exceeded` y el techo aplicado. La prueba anterior también generó con 2048 y con el presupuesto omitido para ambos modelos.
 
+```json
+{"error":{"type":"invalid_request_error","code":"output_limit_exceeded","param":"max_tokens","message":"max_tokens exceeds the configured output limit of 8192 tokens"}}
+```
+
+```json
+{"model":"local/inkling-2-mini-ud-iq1-s","messages":[{"role":"user","content":"Hola"}],"stream":true}
+```
+
 | Variante de reproducción | Presupuesto transmitido |
 |---|---|
 | Custom sin ventana ni límite | 32768 |
@@ -37,3 +45,7 @@ El parser anterior rechazaba 32768 por rango contra el límite de 8192, configur
 | Cliente que omite el campo en la solicitud HTTP | Reserva automática de Alfred |
 
 En Studio, configurar un límite que quepa tanto en el contexto útil como bajo el techo del servidor evita el rechazo explícito cuando la ventana es desconocida o cuando la heurística supera el techo. El límite adecuado depende de la conversación y es independiente de un valor fijo como 2048.
+
+La estrategia de identidad depende del registro y de la variante distribuida. Los controles dependen de las capacidades de la plantilla y del perfil que reconoce sus metadatos. Una familia nueva conserva el contrato común de autorización, presupuesto y streaming. Las capacidades específicas quedan sujetas a detección y validación con su GGUF.
+
+El servidor de llama.cpp de la revisión fijada por Alfred (`171527522610`) admite el sentinel `n_predict: -1` para utilizar la política configurada del servidor. En `server-context.cpp`, el contexto puede detener la generación cuando se desactiva el desplazamiento. Alfred conserva el contrato de enteros positivos en su API Chat Completions y verifica el presupuesto explícito antes de empezar a generar. El comportamiento documentado de llama.cpp pertenece a su servidor HTTP, no a los campos estándar de Chat Completions. [Referencia de llama.cpp para la revisión utilizada](https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/tools/server/README.md)

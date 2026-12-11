@@ -205,6 +205,7 @@
     },
     "/v1/chat/completions": {
       "post": {
+        "description": "Accepts a public model ID or a registered legacy alias. Both use the same ACL and accounting identity.",
         "requestBody": {
           "required": true,
           "content": {
@@ -218,6 +219,11 @@
         "responses": {
           "200": {
             "description": "Completion JSON, or SSE chat.completion.chunk events followed by [DONE] on success; timings, alfred.configuration and alfred.telemetry extensions are included in normal JSON and final finish-reason SSE chunk, independently of stream_options.include_usage. Server telemetry excludes HTTP delivery time; clients can ignore these additive extensions.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -748,6 +754,14 @@
     }
   },
   "components": {
+    "headers": {
+      "RequestId": {
+        "description": "Server-generated request identifier used in chat responses and recorded usage",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
     "securitySchemes": {
       "bearerAuth": {
         "type": "http",
@@ -830,6 +844,12 @@
       },
       "ChatRequest": {
         "type": "object",
+        "not": {
+          "required": [
+            "max_tokens",
+            "max_completion_tokens"
+          ]
+        },
         "required": [
           "model",
           "messages"

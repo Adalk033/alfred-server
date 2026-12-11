@@ -51,7 +51,7 @@ Sampling and reasoning controls apply per request without inherently requiring a
 ## Verification
 
 `test_model_profiles` exercises family identity checks, upstream Inkling/Qwen Jinja fixtures, dynamic control detection, numeric effort application, unsupported controls, conflicting aliases, request-zero preservation, stored native preferences and sampling by mode. `test_model_manager` uses GGUF fixtures with those actual templates to validate persistence, type/range/capability errors, null removal and preservation of other preferences without loading weights. These are schema/template/resolver tests, not substitutes for real GGUF inference. Real GGUF execution remains a separate opt-in integration check.
-# Compatibilidad con clientes externos
+## Compatibilidad con clientes externos
 
 El nombre visible puede personalizarse mediante `display_name` en settings del modelo. El identificador público se fija en el manifiesto. Cambiar el nombre visible conserva el ID público y las referencias guardadas. Los registros migrados de Desktop mantienen su identificador anterior para permisos e historial.
 
