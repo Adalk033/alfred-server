@@ -25,6 +25,15 @@ json describe_template_controls(const common_chat_templates *templates) {
     for (const auto &level : levels) {
         try { (void)render(true, level); accepted.push_back(level); } catch (...) {}
     }
+    bool coupled_off = false;
+    if (toggle && !accepted.empty()) {
+        try {
+            if (render(false, "off") == off) {
+                try { (void)render(true, "off"); } catch (...) { coupled_off = true; }
+            }
+        } catch (...) {}
+    }
+    if (coupled_off) accepted.push_back("off");
     // Native capability probing deduplicates aliases (Inkling max/xhigh).
     // Add an alias only when it demonstrably selects a detected non-default
     // rendering; merely accepting an ignored kwarg is insufficient evidence.
@@ -68,7 +77,8 @@ json describe_template_controls(const common_chat_templates *templates) {
     auto effort = control(!accepted.empty(), numeric ? "enum_or_number" : "enum");
     effort["values"] = accepted;
     effort["numeric_supported"] = numeric;
-    effort["default"] = accepted.empty() ? json(nullptr) : accepted.front();
+    effort["default"] = coupled_off ? json("off") : accepted.empty() ? json(nullptr) : accepted.front();
+    effort["off_requires_disabled_thinking"] = coupled_off;
     effort["native_default"] = native_default;
     if (numeric) { effort["minimum"] = 0.0; effort["maximum"] = 0.99; }
     effort["restrictions"].push_back("Effort does not guarantee a fixed number of reasoning tokens");
@@ -161,6 +171,14 @@ void resolve_model_request(InferenceRequest &request, const json &caps, const js
         }
     }
     const auto profile = describe_model_profile(metadata);
+    const bool coupled_effort = controls.value("reasoning_effort", json::object()).value("off_requires_disabled_thinking", false)
+                                && !request.chat.reasoning_effort.is_null();
+    if (coupled_effort) {
+        const bool enabled = request.chat.reasoning_effort != "off";
+        if (request.chat.enable_thinking && *request.chat.enable_thinking != enabled)
+            throw RequestError("Thinking and effort controls conflict", "reasoning_effort");
+        request.chat.thinking_enabled = enabled;
+    }
     const bool thinking = request.chat.enable_thinking.value_or(request.chat.thinking_enabled);
     const auto mode = profile["family"] == "qwen3.5" ? (thinking ? "thinking" : "non_thinking") : "default";
     const auto modes = profile["sampling_by_mode"];
@@ -209,7 +227,7 @@ void resolve_model_request(InferenceRequest &request, const json &caps, const js
     request.configuration_trace["enable_thinking"] = {{"requested", requested_thinking ? json(*requested_thinking) : json(nullptr)},
         {"recommended", nullptr},
         {"effective", toggle_supported ? json(thinking) : json(nullptr)},
-        {"source", toggle_supported ? (requested_thinking ? "request" : preferred_thinking ? "model_preferences" : "legacy_default") : "unavailable"},
+        {"source", toggle_supported ? (requested_thinking ? "request" : preferred_thinking ? "model_preferences" : coupled_effort ? "reasoning_effort" : "legacy_default") : "unavailable"},
         {"supported", toggle_supported}, {"runtime_supported", toggle_supported},
         {"administrative_constraint", nullptr}, {"reload_required", false},
         {"context_recreation_required", false}, {"lifecycle", "request"},

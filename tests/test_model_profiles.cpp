@@ -191,6 +191,23 @@ int main(int argc, char **argv) {
             }
             check(controls["reasoning_budget"]["supported"] == false, "Invented budget control");
         }
+        {
+            std::ifstream input(std::filesystem::path(argv[1]) / "Qwen4-35B-A3B.jinja");
+            check(input.good(), "Missing Qwen4 template");
+            auto templates = common_chat_templates_init(nullptr, std::string(std::istreambuf_iterator<char>(input), {}));
+            auto controls = describe_template_controls(templates.get());
+            check(controls["reasoning_effort"]["default"] == "off", "Qwen4 default effort conflicts with disabled thinking");
+            json options = body;
+            options["reasoning_effort"] = "low";
+            auto request = parse_inference_request(options, LLMConfig{}, 4096);
+            resolve_model_request(request, {{"controls", controls}}, {{"architecture", "qwen4exp"}}, json::object());
+            check(request.chat.thinking_enabled, "Qwen4 low effort requires enabled thinking");
+            options["enable_thinking"] = false;
+            rejected([&] {
+                auto conflict = parse_inference_request(options, LLMConfig{}, 4096);
+                resolve_model_request(conflict, {{"controls", controls}}, {{"architecture", "qwen4exp"}}, json::object());
+            });
+        }
         std::cout << "model profile and template controls passed\n";
     } catch (const std::exception &error) { std::cerr << error.what() << '\n'; return 1; }
 }

@@ -98,6 +98,8 @@ LLMEngine::ChatTemplateState& LLMEngine::chat_template() {
                 info["prompt_format"] = "gguf_jinja";
                 info["controls"] = describe_template_controls(templates.get());
                 info["default_reasoning_effort"] = info["controls"]["reasoning_effort"]["default"];
+                if (info["default_reasoning_effort"].is_string())
+                    result->minimum_effort = info["default_reasoning_effort"].get<std::string>();
                 info["reasoning_effort_levels"] = info["controls"]["reasoning_effort"]["values"];
                 // Effort and thinking toggles are independent mechanisms.
                 if (!result->minimum_effort.empty()) info["reasoning"] = "effort";
