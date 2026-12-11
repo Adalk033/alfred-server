@@ -103,7 +103,7 @@ endif()
 # FetchContent necesita un clon sin GIT_SHALLOW para resolver estos commits.
 FetchContent_Declare(llama_cpp
     GIT_REPOSITORY https://github.com/ggml-org/llama.cpp
-    GIT_TAG        171527522610996f5f0acf12334e185156ca8f44 # v1.1.0
+    GIT_TAG        74e7f44650e264c311e777cd894e24f9847dc050 # Qwen4 pre-tokenizer
 )
 FetchContent_MakeAvailable(llama_cpp)
 
