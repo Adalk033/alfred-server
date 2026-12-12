@@ -19,9 +19,9 @@
           "files": [],
           "checks": [],
           "requirementEvidence": [],
-          "journal": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\02efa886-6c21-4d45-9a03-390a7a8c2ad5.jsonl"
+          "journal": "C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\02efa886-6c21-4d45-9a03-390a7a8c2ad5.jsonl"
         },
-        "stderr": "La respuesta alcanzó el límite de generación.\nSesión: ea5642e1-4f25-4e84-819d-be09e0b8dcb6\nRegistro: C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\02efa886-6c21-4d45-9a03-390a7a8c2ad5.jsonl\n"
+        "stderr": "La respuesta alcanzó el límite de generación.\nSesión: ea5642e1-4f25-4e84-819d-be09e0b8dcb6\nRegistro: C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\02efa886-6c21-4d45-9a03-390a7a8c2ad5.jsonl\n"
       },
       "resumed": {
         "exit_code": 4,
@@ -49,9 +49,9 @@
           ],
           "checks": [],
           "requirementEvidence": [],
-          "journal": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\fe60d2b4-817b-4b4a-af42-898354f2b744.jsonl"
+          "journal": "C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\fe60d2b4-817b-4b4a-af42-898354f2b744.jsonl"
         },
-        "stderr": "Herramienta: list_dir\nHerramienta: create_file\nFase: implementing\nAplicado: resume.txt\nHerramienta: read_file\nHerramienta: file_info\nFase: reviewing\nQuedan pasos o verificaciones pendientes.\nRutas modificadas: resume.txt\nSesión: ea5642e1-4f25-4e84-819d-be09e0b8dcb6\nRegistro: C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\fe60d2b4-817b-4b4a-af42-898354f2b744.jsonl\n"
+        "stderr": "Herramienta: list_dir\nHerramienta: create_file\nFase: implementing\nAplicado: resume.txt\nHerramienta: read_file\nHerramienta: file_info\nFase: reviewing\nQuedan pasos o verificaciones pendientes.\nRutas modificadas: resume.txt\nSesión: ea5642e1-4f25-4e84-819d-be09e0b8dcb6\nRegistro: C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\fe60d2b4-817b-4b4a-af42-898354f2b744.jsonl\n"
       },
       "confirmed_file_writes": 1,
       "artifact_pass": true
@@ -70,9 +70,9 @@
           "files": [],
           "checks": [],
           "requirementEvidence": [],
-          "journal": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\f4a5ea38-20d2-4405-b72b-dd4bcf1762c4.jsonl"
+          "journal": "C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\f4a5ea38-20d2-4405-b72b-dd4bcf1762c4.jsonl"
         },
-        "stderr": "La respuesta alcanzó el límite de generación.\nSesión: 7098faa9-0935-4d7d-99d5-b8d7fc9b28e5\nRegistro: C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\f4a5ea38-20d2-4405-b72b-dd4bcf1762c4.jsonl\n"
+        "stderr": "La respuesta alcanzó el límite de generación.\nSesión: 7098faa9-0935-4d7d-99d5-b8d7fc9b28e5\nRegistro: C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\f4a5ea38-20d2-4405-b72b-dd4bcf1762c4.jsonl\n"
       },
       "resumed": {
         "exit_code": 4,
@@ -100,19 +100,19 @@
           ],
           "checks": [],
           "requirementEvidence": [],
-          "journal": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\0cd56818-7a80-43c2-b5af-ea2c7c531890.jsonl"
+          "journal": "C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\0cd56818-7a80-43c2-b5af-ea2c7c531890.jsonl"
         },
-        "stderr": "Herramienta: create_file\nFase: implementing\nAplicado: resume.txt\nFase: reviewing\nQuedan pasos o verificaciones pendientes.\nRutas modificadas: resume.txt\nSesión: 7098faa9-0935-4d7d-99d5-b8d7fc9b28e5\nRegistro: C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\0cd56818-7a80-43c2-b5af-ea2c7c531890.jsonl\n"
+        "stderr": "Herramienta: create_file\nFase: implementing\nAplicado: resume.txt\nFase: reviewing\nQuedan pasos o verificaciones pendientes.\nRutas modificadas: resume.txt\nSesión: 7098faa9-0935-4d7d-99d5-b8d7fc9b28e5\nRegistro: C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\cli-state\\0cd56818-7a80-43c2-b5af-ea2c7c531890.jsonl\n"
       },
       "confirmed_file_writes": 1,
       "artifact_pass": true
     }
   ],
-  "workspace_root": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg",
+  "workspace_root": "C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg",
   "server_sha256": "1dedf6f8e3dfd4f1324cb425597ee13280dcb182943d6218fb9b4d7021280623",
   "server_config": {
     "backend": "cuda",
-    "data_dir": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\server",
+    "data_dir": "C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-agent-v1-hp36qomg\\server",
     "host": "127.0.0.1",
     "import_roots": [],
     "limits": {

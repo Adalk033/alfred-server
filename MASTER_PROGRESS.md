@@ -2,7 +2,7 @@
 
 ## Ampliación de inferencia y TLS del 12 de diciembre de 2026
 
-El [informe de mediciones y límites](docs/CONTINUATION_1212_TLS.md) actualiza las filas históricas. Estado global PARTIAL. La conexión física desde la Mac permanece DEFERRED.
+El [informe de mediciones y límites](docs/CONTINUATION_1212_TLS.md) actualiza las filas históricas. Estado global PARTIAL. PHYSICALLY_VALIDATED por reporte del usuario para TLS 1.3 desde macOS, salud, catálogo autenticado y conexión de Unsloth Studio. Quedan por confirmar la generación y el streaming desde ese cliente. Ver la [guía reproducible](docs/private-network/README.md).
 
 | Fases | Cambio y aceptación restante |
 |---|---|

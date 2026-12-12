@@ -28,7 +28,7 @@
       "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
       "nCtx": 4096,
       "cache": "f16",
-      "data": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-perf-1796312570928-Inkling-2-Mini-UD-IQ1_S-4096-f16",
+      "data": "C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-perf-1796312570928-Inkling-2-Mini-UD-IQ1_S-4096-f16",
       "pid": 23728,
       "loadMs": 3940.1156999999994,
       "runs": [
@@ -1228,7 +1228,7 @@
         "llm_loaded": true,
         "llm_model": "Inkling-2-Mini-UD-IQ1_S.gguf",
         "model_configured": true,
-        "models_dir": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-perf-1796312570928-Inkling-2-Mini-UD-IQ1_S-4096-f16\\models",
+        "models_dir": "C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-perf-1796312570928-Inkling-2-Mini-UD-IQ1_S-4096-f16\\models",
         "runtime": {
           "fallback_reason": "",
           "gpu_layers_estimated": 48,
@@ -1271,7 +1271,7 @@
       "model": "Qwen3.5-9B-Q5_K_M.gguf",
       "nCtx": 4096,
       "cache": "f16",
-      "data": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-perf-1796312598144-Qwen3.5-9B-Q5_K_M-4096-f16",
+      "data": "C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-perf-1796312598144-Qwen3.5-9B-Q5_K_M-4096-f16",
       "pid": 11820,
       "loadMs": 2922.8938000000016,
       "runs": [
@@ -2336,7 +2336,7 @@
         "llm_loaded": true,
         "llm_model": "Qwen3.5-9B-Q5_K_M.gguf",
         "model_configured": true,
-        "models_dir": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-perf-1796312598144-Qwen3.5-9B-Q5_K_M-4096-f16\\models",
+        "models_dir": "C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-perf-1796312598144-Qwen3.5-9B-Q5_K_M-4096-f16\\models",
         "runtime": {
           "fallback_reason": "",
           "gpu_layers_estimated": 32,

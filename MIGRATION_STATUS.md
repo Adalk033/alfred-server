@@ -1,6 +1,6 @@
 # Migración arquitectónica de Alfred
 
-Autorizada el 2026-12-03. Fuente: `C:/Users/adal_/Downloads/ALFRED_ARCHITECTURE_ROADMAP.md`.
+Autorizada el 2026-12-03. Fuente: `C:/Users/example-user/Downloads/ALFRED_ARCHITECTURE_ROADMAP.md`.
 La instrucción posterior del usuario aplaza **todo OpenRouter** hasta terminar el trabajo local de fases 1–11. Fase 8, catálogo remoto, credenciales upstream, mocks y pruebas reales: DEFERRED. No se habilita fallback remoto.
 
 | Fase | Estado | Evidencia / siguiente paso |

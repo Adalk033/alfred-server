@@ -25,7 +25,7 @@ int main(int argc, char **argv) {
         check(validate_server_config(config) == config, "default schema");
         auto network = config;
         auto &tls = network["network"]["https"];
-        tls = {{"enabled", true}, {"host", "192.168.100.4"}, {"port", 8443},
+        tls = {{"enabled", true}, {"host", "192.168.50.10"}, {"port", 8443},
                {"allowed_clients", json::array({"10.0.0.2"})}};
         validate_server_config(network);
         for (auto host : {"0.0.0.0", "::", "8.8.8.8", "172.32.0.1", "10.0.0.01",

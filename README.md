@@ -2,6 +2,8 @@
 
 Servidor independiente de inferencia GGUF C++20 con API Chat Completions `/v1`, autenticación Bearer persistente y administración `/api/v1`. No necesita Desktop, CLI, PDFium ni datos de conversaciones.
 
+[Conectar una Mac y Unsloth Studio por HTTPS](docs/private-network/README.md) · [Resolver errores de conexión](docs/private-network/README.md#diagnóstico-rápido)
+
 ## Novedades de 1.0.5
 
 - El [acceso privado](docs/private-network/README.md) admite HTTPS nativo con TLS 1.3, certificados PEM y una lista de clientes IPv4 autorizados. Está desactivado por defecto. HTTP sigue limitado a loopback.

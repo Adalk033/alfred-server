@@ -3,7 +3,7 @@
   "data_dir": "H:\\Projects\\Alfreds\\alfred-server\\docs\\architecture\\evidence\\improvement-capabilities-final-state-1796369503007710200",
   "host": "127.0.0.1",
   "import_roots": [
-    "C:\\Users\\adal_\\AppData\\Local\\AlfredServer\\models"
+    "C:\\Users\\example-user\\AppData\\Local\\AlfredServer\\models"
   ],
   "limits": {
     "max_output_tokens": 8192,

@@ -1,10 +1,10 @@
-[2026-12-03 23:31:11.039] [alfred_default] [info] Cargando modelo LLM: C:\Users\adal_\AppData\Local\AlfredServer\models\Qwen3.5-9B-Q5_K_M.gguf
+[2026-12-03 23:31:11.039] [alfred_default] [info] Cargando modelo LLM: C:\Users\example-user\AppData\Local\AlfredServer\models\Qwen3.5-9B-Q5_K_M.gguf
 [2026-12-03 23:31:11.040] [alfred_default] [info]   Requested GPU layers: 0
 [2026-12-03 23:31:11.040] [alfred_default] [info]   llama_supports_gpu_offload: NO
 [2026-12-03 23:31:11.040] [alfred_default] [info]   Context: 2048
 [2026-12-03 23:31:11.040] [alfred_default] [info]   Batch: 512
 [2026-12-03 23:31:11.040] [alfred_default] [info]   Archivo: 6273 MB
-llama_model_loader: loaded meta data with 46 key-value pairs and 427 tensors from C:\Users\adal_\AppData\Local\AlfredServer\models\Qwen3.5-9B-Q5_K_M.gguf (version GGUF V3 (latest))
+llama_model_loader: loaded meta data with 46 key-value pairs and 427 tensors from C:\Users\example-user\AppData\Local\AlfredServer\models\Qwen3.5-9B-Q5_K_M.gguf (version GGUF V3 (latest))
 llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
 llama_model_loader: - kv   0:                       general.architecture str              = qwen35
 llama_model_loader: - kv   1:                               general.type str              = model
@@ -2034,7 +2034,7 @@ llama_graph_n_input_tensors: input tensor '                         out_ids' [i3
 sched_reserve:        CPU compute buffer size =   263.51 MiB
 sched_reserve: graph: nodes = 1905, splits = 1, input objects = 4, input tensors = 10
 sched_reserve: reserve took 6.46 ms, sched copies = 1
-llama_model_loader: loaded meta data with 46 key-value pairs and 427 tensors from C:\Users\adal_\AppData\Local\AlfredServer\models\Qwen3.5-9B-Q5_K_M.gguf (version GGUF V3 (latest))
+llama_model_loader: loaded meta data with 46 key-value pairs and 427 tensors from C:\Users\example-user\AppData\Local\AlfredServer\models\Qwen3.5-9B-Q5_K_M.gguf (version GGUF V3 (latest))
 llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
 llama_model_loader: - kv   0:                       general.architecture str              = qwen35
 llama_model_loader: - kv   1:                               general.type str              = model

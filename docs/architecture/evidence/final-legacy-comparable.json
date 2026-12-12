@@ -2809,7 +2809,7 @@
         "llm_loaded": true,
         "llm_model": "Inkling-2-Mini-UD-IQ1_S.gguf",
         "model_configured": true,
-        "models_dir": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-architecture-shjkl2\\models",
+        "models_dir": "C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-architecture-shjkl2\\models",
         "runtime": {
           "fallback_reason": "",
           "gpu_layers_estimated": 48,
@@ -2879,7 +2879,7 @@
         "llm_loaded": true,
         "llm_model": "Qwen3.5-9B-Q5_K_M.gguf",
         "model_configured": true,
-        "models_dir": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-architecture-LPfNtz\\models",
+        "models_dir": "C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-architecture-LPfNtz\\models",
         "runtime": {
           "fallback_reason": "",
           "gpu_layers_estimated": 32,

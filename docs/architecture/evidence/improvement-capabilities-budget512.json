@@ -9,7 +9,7 @@
     "data_dir": "H:\\Projects\\Alfreds\\alfred-server\\docs\\architecture\\evidence\\improvement-capabilities-budget512-state-1796368500599122700",
     "host": "127.0.0.1",
     "import_roots": [
-      "C:\\Users\\adal_\\AppData\\Local\\AlfredServer\\models"
+      "C:\\Users\\example-user\\AppData\\Local\\AlfredServer\\models"
     ],
     "limits": {
       "max_output_tokens": 8192,
@@ -52,7 +52,7 @@
   },
   "models": {
     "local/inkling-capabilities": {
-      "path": "C:\\Users\\adal_\\AppData\\Local\\AlfredServer\\models\\Inkling-2-Mini-UD-IQ1_S.gguf",
+      "path": "C:\\Users\\example-user\\AppData\\Local\\AlfredServer\\models\\Inkling-2-Mini-UD-IQ1_S.gguf",
       "size_bytes": 7764293056,
       "mtime_ns": 1796166007522681000,
       "server_sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
@@ -232,7 +232,7 @@
       }
     },
     "local/qwen-capabilities": {
-      "path": "C:\\Users\\adal_\\AppData\\Local\\AlfredServer\\models\\Qwen3.5-9B-Q5_K_M.gguf",
+      "path": "C:\\Users\\example-user\\AppData\\Local\\AlfredServer\\models\\Qwen3.5-9B-Q5_K_M.gguf",
       "size_bytes": 6577841376,
       "mtime_ns": 1796098327685130800,
       "server_sha256": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c",

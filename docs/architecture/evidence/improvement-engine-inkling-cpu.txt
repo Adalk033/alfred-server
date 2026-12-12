@@ -1,10 +1,10 @@
-[2026-12-03 23:30:34.743] [alfred_default] [info] Cargando modelo LLM: C:\Users\adal_\AppData\Local\AlfredServer\models\Inkling-2-Mini-UD-IQ1_S.gguf
+[2026-12-03 23:30:34.743] [alfred_default] [info] Cargando modelo LLM: C:\Users\example-user\AppData\Local\AlfredServer\models\Inkling-2-Mini-UD-IQ1_S.gguf
 [2026-12-03 23:30:34.744] [alfred_default] [info]   Requested GPU layers: 0
 [2026-12-03 23:30:34.744] [alfred_default] [info]   llama_supports_gpu_offload: NO
 [2026-12-03 23:30:34.744] [alfred_default] [info]   Context: 2048
 [2026-12-03 23:30:34.744] [alfred_default] [info]   Batch: 512
 [2026-12-03 23:30:34.744] [alfred_default] [info]   Archivo: 7404 MB
-llama_model_loader: loaded meta data with 63 key-value pairs and 744 tensors from C:\Users\adal_\AppData\Local\AlfredServer\models\Inkling-2-Mini-UD-IQ1_S.gguf (version GGUF V3 (latest))
+llama_model_loader: loaded meta data with 63 key-value pairs and 744 tensors from C:\Users\example-user\AppData\Local\AlfredServer\models\Inkling-2-Mini-UD-IQ1_S.gguf (version GGUF V3 (latest))
 llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
 llama_model_loader: - kv   0:                       general.architecture str              = inkling2_loop
 llama_model_loader: - kv   1:                               general.type str              = model
@@ -2893,7 +2893,7 @@ llama_graph_n_input_tensors: input tensor '                         out_ids' [i3
 sched_reserve:        CPU compute buffer size =   396.18 MiB
 sched_reserve: graph (pp bs=256, tg bs=1): nodes = 10795 / 10675, splits = 1 / 1, input objects = 4 / 4, input tensors = 10 / 10
 sched_reserve: reserve took 25.67 ms, sched copies = 1
-llama_model_loader: loaded meta data with 63 key-value pairs and 744 tensors from C:\Users\adal_\AppData\Local\AlfredServer\models\Inkling-2-Mini-UD-IQ1_S.gguf (version GGUF V3 (latest))
+llama_model_loader: loaded meta data with 63 key-value pairs and 744 tensors from C:\Users\example-user\AppData\Local\AlfredServer\models\Inkling-2-Mini-UD-IQ1_S.gguf (version GGUF V3 (latest))
 llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
 llama_model_loader: - kv   0:                       general.architecture str              = inkling2_loop
 llama_model_loader: - kv   1:                               general.type str              = model

@@ -60,11 +60,11 @@
       "elapsed_ms": 1.9247999880462885
     }
   ],
-  "workspace_root": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-6j_o15ev",
+  "workspace_root": "C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-agent-v1-6j_o15ev",
   "server_sha256": "1dedf6f8e3dfd4f1324cb425597ee13280dcb182943d6218fb9b4d7021280623",
   "server_config": {
     "backend": "cuda",
-    "data_dir": "C:\\Users\\adal_\\AppData\\Local\\Temp\\alfred-agent-v1-6j_o15ev\\server",
+    "data_dir": "C:\\Users\\example-user\\AppData\\Local\\Temp\\alfred-agent-v1-6j_o15ev\\server",
     "host": "127.0.0.1",
     "import_roots": [],
     "limits": {

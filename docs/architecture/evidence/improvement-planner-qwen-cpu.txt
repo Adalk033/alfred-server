@@ -1,7 +1,7 @@
 gguf_init_from_file: failed to open GGUF file 'missing-resource-planner-fixture.gguf' (No such file or directory)
 llama_model_load: error loading model: llama_model_loader: failed to load model from missing-resource-planner-fixture.gguf
 llama_model_load_from_file_impl: failed to load model
-llama_model_loader: loaded meta data with 46 key-value pairs and 427 tensors from C:\Users\adal_\AppData\Local\AlfredServer\models\Qwen3.5-9B-Q5_K_M.gguf (version GGUF V3 (latest))
+llama_model_loader: loaded meta data with 46 key-value pairs and 427 tensors from C:\Users\example-user\AppData\Local\AlfredServer\models\Qwen3.5-9B-Q5_K_M.gguf (version GGUF V3 (latest))
 llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
 llama_model_loader: - kv   0:                       general.architecture str              = qwen35
 llama_model_loader: - kv   1:                               general.type str              = model
@@ -2031,13 +2031,13 @@ llama_graph_n_input_tensors: input tensor '                         out_ids' [i3
 sched_reserve:        CPU compute buffer size =   264.51 MiB
 sched_reserve: graph: nodes = 1905, splits = 1, input objects = 4, input tensors = 10
 sched_reserve: reserve took 7.18 ms, sched copies = 1
-[2026-12-03 23:30:02.956] [alfred_default] [info] Cargando modelo LLM: C:\Users\adal_\AppData\Local\AlfredServer\models\Qwen3.5-9B-Q5_K_M.gguf
+[2026-12-03 23:30:02.956] [alfred_default] [info] Cargando modelo LLM: C:\Users\example-user\AppData\Local\AlfredServer\models\Qwen3.5-9B-Q5_K_M.gguf
 [2026-12-03 23:30:02.957] [alfred_default] [info]   Requested GPU layers: 0
 [2026-12-03 23:30:02.957] [alfred_default] [info]   llama_supports_gpu_offload: NO
 [2026-12-03 23:30:02.957] [alfred_default] [info]   Context: 4096
 [2026-12-03 23:30:02.957] [alfred_default] [info]   Batch: 512
 [2026-12-03 23:30:02.957] [alfred_default] [info]   Archivo: 6273 MB
-llama_model_loader: loaded meta data with 46 key-value pairs and 427 tensors from C:\Users\adal_\AppData\Local\AlfredServer\models\Qwen3.5-9B-Q5_K_M.gguf (version GGUF V3 (latest))
+llama_model_loader: loaded meta data with 46 key-value pairs and 427 tensors from C:\Users\example-user\AppData\Local\AlfredServer\models\Qwen3.5-9B-Q5_K_M.gguf (version GGUF V3 (latest))
 llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
 llama_model_loader: - kv   0:                       general.architecture str              = qwen35
 llama_model_loader: - kv   1:                               general.type str              = model
@@ -4067,7 +4067,7 @@ llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f1
 sched_reserve:        CPU compute buffer size =   264.51 MiB
 sched_reserve: graph: nodes = 1905, splits = 1, input objects = 4, input tensors = 10
 sched_reserve: reserve took 6.63 ms, sched copies = 1
-llama_model_loader: loaded meta data with 46 key-value pairs and 427 tensors from C:\Users\adal_\AppData\Local\AlfredServer\models\Qwen3.5-9B-Q5_K_M.gguf (version GGUF V3 (latest))
+llama_model_loader: loaded meta data with 46 key-value pairs and 427 tensors from C:\Users\example-user\AppData\Local\AlfredServer\models\Qwen3.5-9B-Q5_K_M.gguf (version GGUF V3 (latest))
 llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
 llama_model_loader: - kv   0:                       general.architecture str              = qwen35
 llama_model_loader: - kv   1:                               general.type str              = model

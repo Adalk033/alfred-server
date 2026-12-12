@@ -1,12 +1,12 @@
 ggml_cuda_init: found 1 CUDA devices (Total VRAM: 12199 MiB):
   Device 0: NVIDIA GeForce RTX 5070, compute capability 12.0, VMM: yes, VRAM: 12199 MiB
-[2026-12-04 01:52:30.925] [alfred_default] [info] Cargando modelo LLM: C:\Users\adal_\AppData\Local\AlfredServer\models\Inkling-2-Mini-UD-IQ1_S.gguf
+[2026-12-04 01:52:30.925] [alfred_default] [info] Cargando modelo LLM: C:\Users\example-user\AppData\Local\AlfredServer\models\Inkling-2-Mini-UD-IQ1_S.gguf
 [2026-12-04 01:52:30.925] [alfred_default] [info]   Requested GPU layers: 99
 [2026-12-04 01:52:30.925] [alfred_default] [info]   llama_supports_gpu_offload: YES
 [2026-12-04 01:52:30.925] [alfred_default] [info]   Context: 2048
 [2026-12-04 01:52:30.925] [alfred_default] [info]   Batch: 512
 [2026-12-04 01:52:30.926] [alfred_default] [info]   Archivo: 7404 MB
-llama_model_loader: loaded meta data with 63 key-value pairs and 744 tensors from C:\Users\adal_\AppData\Local\AlfredServer\models\Inkling-2-Mini-UD-IQ1_S.gguf (version GGUF V3 (latest))
+llama_model_loader: loaded meta data with 63 key-value pairs and 744 tensors from C:\Users\example-user\AppData\Local\AlfredServer\models\Inkling-2-Mini-UD-IQ1_S.gguf (version GGUF V3 (latest))
 llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
 llama_model_loader: - kv   0:                       general.architecture str              = inkling2_loop
 llama_model_loader: - kv   1:                               general.type str              = model
@@ -3235,7 +3235,7 @@ sched_reserve:      CUDA0 compute buffer size =   393.93 MiB
 sched_reserve:  CUDA_Host compute buffer size =    10.51 MiB
 sched_reserve: graph (pp bs=256, tg bs=1): nodes = 11227 / 11107, splits = 2 / 2, input objects = 4 / 4, input tensors = 12 / 12
 sched_reserve: reserve took 53.41 ms, sched copies = 1
-llama_model_loader: loaded meta data with 63 key-value pairs and 744 tensors from C:\Users\adal_\AppData\Local\AlfredServer\models\Inkling-2-Mini-UD-IQ1_S.gguf (version GGUF V3 (latest))
+llama_model_loader: loaded meta data with 63 key-value pairs and 744 tensors from C:\Users\example-user\AppData\Local\AlfredServer\models\Inkling-2-Mini-UD-IQ1_S.gguf (version GGUF V3 (latest))
 llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
 llama_model_loader: - kv   0:                       general.architecture str              = inkling2_loop
 llama_model_loader: - kv   1:                               general.type str              = model

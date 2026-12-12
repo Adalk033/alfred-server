@@ -6,12 +6,12 @@
   "binary_sha256": "d7edac379472dfd95e64354711b4aa70d795d4b81657e19859b0f2b8a39c5c7d",
   "models": {
     "local/inkling-benchmark": {
-      "path": "C:\\Users\\adal_\\AppData\\Local\\AlfredServer\\models\\Inkling-2-Mini-UD-IQ1_S.gguf",
+      "path": "C:\\Users\\example-user\\AppData\\Local\\AlfredServer\\models\\Inkling-2-Mini-UD-IQ1_S.gguf",
       "size_bytes": 7764293056,
       "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db"
     },
     "local/qwen-benchmark": {
-      "path": "C:\\Users\\adal_\\AppData\\Local\\AlfredServer\\models\\Qwen3.5-9B-Q5_K_M.gguf",
+      "path": "C:\\Users\\example-user\\AppData\\Local\\AlfredServer\\models\\Qwen3.5-9B-Q5_K_M.gguf",
       "size_bytes": 6577841376,
       "sha256": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c"
     }

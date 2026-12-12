@@ -19,9 +19,9 @@
           "files": [],
           "checks": [],
           "requirementEvidence": [],
-          "journal": "C:\\Users\\adal_\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\cli-state\\daad9bd7-955a-4092-8358-a2fe32f714d1.jsonl"
+          "journal": "C:\\Users\\example-user\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\cli-state\\daad9bd7-955a-4092-8358-a2fe32f714d1.jsonl"
         },
-        "stderr": "La respuesta alcanzó el límite de generación.\nSesión: 81050630-cc57-4b75-96cc-e453ff9059ab\nRegistro: C:\\Users\\adal_\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\cli-state\\daad9bd7-955a-4092-8358-a2fe32f714d1.jsonl\n"
+        "stderr": "La respuesta alcanzó el límite de generación.\nSesión: 81050630-cc57-4b75-96cc-e453ff9059ab\nRegistro: C:\\Users\\example-user\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\cli-state\\daad9bd7-955a-4092-8358-a2fe32f714d1.jsonl\n"
       },
       "resumed": {
         "exit_code": 4,
@@ -49,9 +49,9 @@
           ],
           "checks": [],
           "requirementEvidence": [],
-          "journal": "C:\\Users\\adal_\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\cli-state\\f68b2da1-8cb2-4a00-bdd9-3f1dbc888261.jsonl"
+          "journal": "C:\\Users\\example-user\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\cli-state\\f68b2da1-8cb2-4a00-bdd9-3f1dbc888261.jsonl"
         },
-        "stderr": "Herramienta: list_dir\nHerramienta: create_file\nFase: implementing\nAplicado: resume.txt\nHerramienta: read_file\nHerramienta: file_info\nFase: reviewing\nQuedan pasos o verificaciones pendientes.\nRutas modificadas: resume.txt\nSesión: 81050630-cc57-4b75-96cc-e453ff9059ab\nRegistro: C:\\Users\\adal_\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\cli-state\\f68b2da1-8cb2-4a00-bdd9-3f1dbc888261.jsonl\n"
+        "stderr": "Herramienta: list_dir\nHerramienta: create_file\nFase: implementing\nAplicado: resume.txt\nHerramienta: read_file\nHerramienta: file_info\nFase: reviewing\nQuedan pasos o verificaciones pendientes.\nRutas modificadas: resume.txt\nSesión: 81050630-cc57-4b75-96cc-e453ff9059ab\nRegistro: C:\\Users\\example-user\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\cli-state\\f68b2da1-8cb2-4a00-bdd9-3f1dbc888261.jsonl\n"
       },
       "confirmed_file_writes": 1,
       "artifact_pass": true
@@ -70,9 +70,9 @@
           "files": [],
           "checks": [],
           "requirementEvidence": [],
-          "journal": "C:\\Users\\adal_\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\cli-state\\d4f49b68-7d63-4231-86a5-a33b0c79ff05.jsonl"
+          "journal": "C:\\Users\\example-user\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\cli-state\\d4f49b68-7d63-4231-86a5-a33b0c79ff05.jsonl"
         },
-        "stderr": "La respuesta alcanzó el límite de generación.\nSesión: fd3491d4-0a48-4080-a8cf-2c5a82539291\nRegistro: C:\\Users\\adal_\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\cli-state\\d4f49b68-7d63-4231-86a5-a33b0c79ff05.jsonl\n"
+        "stderr": "La respuesta alcanzó el límite de generación.\nSesión: fd3491d4-0a48-4080-a8cf-2c5a82539291\nRegistro: C:\\Users\\example-user\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\cli-state\\d4f49b68-7d63-4231-86a5-a33b0c79ff05.jsonl\n"
       },
       "resumed": {
         "exit_code": 4,
@@ -100,19 +100,19 @@
           ],
           "checks": [],
           "requirementEvidence": [],
-          "journal": "C:\\Users\\adal_\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\cli-state\\1c880254-062e-4e33-9877-e4c23317873b.jsonl"
+          "journal": "C:\\Users\\example-user\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\cli-state\\1c880254-062e-4e33-9877-e4c23317873b.jsonl"
         },
-        "stderr": "Herramienta: create_file\nFase: implementing\nAplicado: resume.txt\nFase: reviewing\nQuedan pasos o verificaciones pendientes.\nRutas modificadas: resume.txt\nSesión: fd3491d4-0a48-4080-a8cf-2c5a82539291\nRegistro: C:\\Users\\adal_\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\cli-state\\1c880254-062e-4e33-9877-e4c23317873b.jsonl\n"
+        "stderr": "Herramienta: create_file\nFase: implementing\nAplicado: resume.txt\nFase: reviewing\nQuedan pasos o verificaciones pendientes.\nRutas modificadas: resume.txt\nSesión: fd3491d4-0a48-4080-a8cf-2c5a82539291\nRegistro: C:\\Users\\example-user\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\cli-state\\1c880254-062e-4e33-9877-e4c23317873b.jsonl\n"
       },
       "artifact_pass": false,
       "error": ""
     }
   ],
-  "workspace_root": "C:\\Users\\adal_\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee",
+  "workspace_root": "C:\\Users\\example-user\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee",
   "server_sha256": "1dedf6f8e3dfd4f1324cb425597ee13280dcb182943d6218fb9b4d7021280623",
   "server_config": {
     "backend": "cuda",
-    "data_dir": "C:\\Users\\adal_\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\server",
+    "data_dir": "C:\\Users\\example-user\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{f0762ebe-15c9-4dbf-95b5-881b68417d71}\\Temp\\alfred-agent-v1-y1s46jee\\server",
     "host": "127.0.0.1",
     "import_roots": [],
     "limits": {
