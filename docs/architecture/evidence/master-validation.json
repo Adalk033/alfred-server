@@ -1,0 +1,7209 @@
+{
+  "context_matrix": {
+    "master-quality-gemma": {
+      "binary_sha256": "b97b092ec2776337a91f2bc9e0817c8bd15174bd3104110cc17fd33319e69d4a",
+      "harness_sha256": "fc530ba8e0920388492bf8d18ae398ac7bc7e364093f51820c424341dc6ab957",
+      "max_tokens": 192,
+      "first_file_sha256": "676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee",
+      "rows": [
+        {
+          "model": "artifact",
+          "context_requested": 2048,
+          "context_native": 131072,
+          "context_estimated": 2048,
+          "context_allocated": 2048,
+          "largest_prompt_processed": 1022,
+          "largest_prompt_passing_fixture": 1022,
+          "measured_attempts": 6,
+          "protocol_passes": 6,
+          "fixture_passes": 6,
+          "decode_tps_median": 91.37484883620928,
+          "decode_tps_range": [
+            90.149964465889,
+            92.86996038580246
+          ],
+          "finish_reasons": [
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "server_latency_ms_median": 408.692,
+          "engine_ttft_ms_median": 19.020699999999998,
+          "prefill_tokens_per_second_median": 102.3592639990004,
+          "processed_prompt_tokens_median": 1.0,
+          "cached_prompt_tokens_median": 1013.5
+        },
+        {
+          "model": "artifact",
+          "context_requested": 4096,
+          "context_native": 131072,
+          "context_estimated": 4096,
+          "context_allocated": 4096,
+          "largest_prompt_processed": 2046,
+          "largest_prompt_passing_fixture": 2046,
+          "measured_attempts": 6,
+          "protocol_passes": 6,
+          "fixture_passes": 6,
+          "decode_tps_median": 89.58219898701026,
+          "decode_tps_range": [
+            88.55391457499042,
+            90.81309504649882
+          ],
+          "finish_reasons": [
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "server_latency_ms_median": 419.1531,
+          "engine_ttft_ms_median": 18.683,
+          "prefill_tokens_per_second_median": 102.37103278846439,
+          "processed_prompt_tokens_median": 1.0,
+          "cached_prompt_tokens_median": 2037.5
+        }
+      ]
+    },
+    "master-quality-gpt-oss": {
+      "binary_sha256": "b97b092ec2776337a91f2bc9e0817c8bd15174bd3104110cc17fd33319e69d4a",
+      "harness_sha256": "fc530ba8e0920388492bf8d18ae398ac7bc7e364093f51820c424341dc6ab957",
+      "max_tokens": 192,
+      "first_file_sha256": "c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f",
+      "rows": [
+        {
+          "model": "artifact",
+          "context_requested": 2048,
+          "context_native": 131072,
+          "context_estimated": 2048,
+          "context_allocated": 2048,
+          "largest_prompt_processed": 1011,
+          "largest_prompt_passing_fixture": 1011,
+          "measured_attempts": 6,
+          "protocol_passes": 6,
+          "fixture_passes": 6,
+          "decode_tps_median": 63.2984152105556,
+          "decode_tps_range": [
+            62.79218202832549,
+            63.52057406963125
+          ],
+          "finish_reasons": [
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "server_latency_ms_median": 1641.21645,
+          "engine_ttft_ms_median": 21.92555,
+          "prefill_tokens_per_second_median": 52.08720029707381,
+          "processed_prompt_tokens_median": 1.0,
+          "cached_prompt_tokens_median": 1005.5
+        },
+        {
+          "model": "artifact",
+          "context_requested": 4096,
+          "context_native": 131072,
+          "context_estimated": 4096,
+          "context_allocated": 4096,
+          "largest_prompt_processed": 2040,
+          "largest_prompt_passing_fixture": 2040,
+          "measured_attempts": 6,
+          "protocol_passes": 6,
+          "fixture_passes": 6,
+          "decode_tps_median": 63.614633630871694,
+          "decode_tps_range": [
+            63.08096592701164,
+            63.71142266310026
+          ],
+          "finish_reasons": [
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "server_latency_ms_median": 1896.63635,
+          "engine_ttft_ms_median": 20.24875,
+          "prefill_tokens_per_second_median": 55.932363676391674,
+          "processed_prompt_tokens_median": 1.0,
+          "cached_prompt_tokens_median": 2034.0
+        }
+      ]
+    },
+    "master-quality-Inkling": {
+      "binary_sha256": "b97b092ec2776337a91f2bc9e0817c8bd15174bd3104110cc17fd33319e69d4a",
+      "harness_sha256": "fc530ba8e0920388492bf8d18ae398ac7bc7e364093f51820c424341dc6ab957",
+      "max_tokens": 192,
+      "first_file_sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+      "rows": [
+        {
+          "model": "artifact",
+          "context_requested": 2048,
+          "context_native": 1048576,
+          "context_estimated": 2048,
+          "context_allocated": 2048,
+          "largest_prompt_processed": 1002,
+          "largest_prompt_passing_fixture": 999,
+          "measured_attempts": 6,
+          "protocol_passes": 6,
+          "fixture_passes": 3,
+          "decode_tps_median": 63.7402288154897,
+          "decode_tps_range": [
+            63.20719326323502,
+            63.97190353996525
+          ],
+          "finish_reasons": [
+            "length",
+            "length",
+            "length",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "server_latency_ms_median": 3638.7,
+          "engine_ttft_ms_median": 974.2138500000001,
+          "prefill_tokens_per_second_median": 1073.5722955122214,
+          "processed_prompt_tokens_median": 1000.5,
+          "cached_prompt_tokens_median": 0.0
+        },
+        {
+          "model": "artifact",
+          "context_requested": 4096,
+          "context_native": null,
+          "context_estimated": null,
+          "context_allocated": null,
+          "largest_prompt_processed": null,
+          "largest_prompt_passing_fixture": null,
+          "measured_attempts": 0,
+          "protocol_passes": 0,
+          "fixture_passes": 0,
+          "decode_tps_median": null,
+          "decode_tps_range": null,
+          "finish_reasons": [],
+          "server_latency_ms_median": null,
+          "engine_ttft_ms_median": null,
+          "prefill_tokens_per_second_median": null,
+          "processed_prompt_tokens_median": null,
+          "cached_prompt_tokens_median": null
+        }
+      ]
+    },
+    "master-quality-Llama": {
+      "binary_sha256": "b97b092ec2776337a91f2bc9e0817c8bd15174bd3104110cc17fd33319e69d4a",
+      "harness_sha256": "fc530ba8e0920388492bf8d18ae398ac7bc7e364093f51820c424341dc6ab957",
+      "max_tokens": 192,
+      "first_file_sha256": "6c99cc00ae910f6a532a80022cb4bc1939094527a089c29294b841c0bd87f74d",
+      "rows": [
+        {
+          "model": "artifact",
+          "context_requested": 2048,
+          "context_native": 131072,
+          "context_estimated": 2048,
+          "context_allocated": 2048,
+          "largest_prompt_processed": 1014,
+          "largest_prompt_passing_fixture": 1014,
+          "measured_attempts": 6,
+          "protocol_passes": 6,
+          "fixture_passes": 6,
+          "decode_tps_median": 140.47140828231562,
+          "decode_tps_range": [
+            137.56666578886032,
+            144.55922446867257
+          ],
+          "finish_reasons": [
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "server_latency_ms_median": 240.2511,
+          "engine_ttft_ms_median": 10.530999999999999,
+          "prefill_tokens_per_second_median": 201.02350493252345,
+          "processed_prompt_tokens_median": 1.0,
+          "cached_prompt_tokens_median": 1010.5
+        },
+        {
+          "model": "artifact",
+          "context_requested": 4096,
+          "context_native": 131072,
+          "context_estimated": 4096,
+          "context_allocated": 4096,
+          "largest_prompt_processed": 2047,
+          "largest_prompt_passing_fixture": 2047,
+          "measured_attempts": 6,
+          "protocol_passes": 6,
+          "fixture_passes": 6,
+          "decode_tps_median": 134.89934072331346,
+          "decode_tps_range": [
+            132.7435647371698,
+            135.5589859510056
+          ],
+          "finish_reasons": [
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "server_latency_ms_median": 258.8309,
+          "engine_ttft_ms_median": 10.0735,
+          "prefill_tokens_per_second_median": 229.00680628355553,
+          "processed_prompt_tokens_median": 1.0,
+          "cached_prompt_tokens_median": 2043.5
+        }
+      ]
+    },
+    "master-quality-Mistral": {
+      "binary_sha256": "b97b092ec2776337a91f2bc9e0817c8bd15174bd3104110cc17fd33319e69d4a",
+      "harness_sha256": "fc530ba8e0920388492bf8d18ae398ac7bc7e364093f51820c424341dc6ab957",
+      "max_tokens": 192,
+      "first_file_sha256": "1270d22c0fbb3d092fb725d4d96c457b7b687a5f5a715abe1e818da303e562b6",
+      "rows": [
+        {
+          "model": "artifact",
+          "context_requested": 2048,
+          "context_native": 32768,
+          "context_estimated": 2048,
+          "context_allocated": 2048,
+          "largest_prompt_processed": 1016,
+          "largest_prompt_passing_fixture": 1016,
+          "measured_attempts": 6,
+          "protocol_passes": 6,
+          "fixture_passes": 6,
+          "decode_tps_median": 78.6575086568686,
+          "decode_tps_range": [
+            78.09116049711791,
+            79.00045118035453
+          ],
+          "finish_reasons": [
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "server_latency_ms_median": 581.833,
+          "engine_ttft_ms_median": 14.9555,
+          "prefill_tokens_per_second_median": 215.1779851393449,
+          "processed_prompt_tokens_median": 1.0,
+          "cached_prompt_tokens_median": 1008.0
+        },
+        {
+          "model": "artifact",
+          "context_requested": 4096,
+          "context_native": 32768,
+          "context_estimated": 4096,
+          "context_allocated": 4096,
+          "largest_prompt_processed": 2045,
+          "largest_prompt_passing_fixture": 2045,
+          "measured_attempts": 6,
+          "protocol_passes": 6,
+          "fixture_passes": 6,
+          "decode_tps_median": 77.89411622205385,
+          "decode_tps_range": [
+            77.42101980687757,
+            78.2253348565834
+          ],
+          "finish_reasons": [
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "server_latency_ms_median": 589.2027499999999,
+          "engine_ttft_ms_median": 15.4281,
+          "prefill_tokens_per_second_median": 206.90012491375222,
+          "processed_prompt_tokens_median": 1.0,
+          "cached_prompt_tokens_median": 2037.0
+        }
+      ]
+    },
+    "master-quality-Qwen3.5": {
+      "binary_sha256": "b97b092ec2776337a91f2bc9e0817c8bd15174bd3104110cc17fd33319e69d4a",
+      "harness_sha256": "fc530ba8e0920388492bf8d18ae398ac7bc7e364093f51820c424341dc6ab957",
+      "max_tokens": 192,
+      "first_file_sha256": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c",
+      "rows": [
+        {
+          "model": "artifact",
+          "context_requested": 2048,
+          "context_native": 262144,
+          "context_estimated": 2048,
+          "context_allocated": 2048,
+          "largest_prompt_processed": 1005,
+          "largest_prompt_passing_fixture": 1005,
+          "measured_attempts": 6,
+          "protocol_passes": 6,
+          "fixture_passes": 6,
+          "decode_tps_median": 54.198175798817246,
+          "decode_tps_range": [
+            53.39077706360692,
+            54.3557825130925
+          ],
+          "finish_reasons": [
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "server_latency_ms_median": 1121.89145,
+          "engine_ttft_ms_median": 362.6162,
+          "prefill_tokens_per_second_median": 3605.27921000581,
+          "processed_prompt_tokens_median": 1004.0,
+          "cached_prompt_tokens_median": 0.0
+        },
+        {
+          "model": "artifact",
+          "context_requested": 4096,
+          "context_native": 262144,
+          "context_estimated": 4096,
+          "context_allocated": 4096,
+          "largest_prompt_processed": 2048,
+          "largest_prompt_passing_fixture": 2048,
+          "measured_attempts": 6,
+          "protocol_passes": 6,
+          "fixture_passes": 6,
+          "decode_tps_median": 53.873841975441934,
+          "decode_tps_range": [
+            53.5358081390846,
+            54.321734596800546
+          ],
+          "finish_reasons": [
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "server_latency_ms_median": 1475.0353,
+          "engine_ttft_ms_median": 718.0317,
+          "prefill_tokens_per_second_median": 3225.943776159379,
+          "processed_prompt_tokens_median": 2047.0,
+          "cached_prompt_tokens_median": 0.0
+        }
+      ]
+    },
+    "master-quality-Qwen4": {
+      "binary_sha256": "b97b092ec2776337a91f2bc9e0817c8bd15174bd3104110cc17fd33319e69d4a",
+      "harness_sha256": "fc530ba8e0920388492bf8d18ae398ac7bc7e364093f51820c424341dc6ab957",
+      "max_tokens": 192,
+      "first_file_sha256": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+      "rows": [
+        {
+          "model": "artifact",
+          "context_requested": 2048,
+          "context_native": 1048576,
+          "context_estimated": 2048,
+          "context_allocated": 2048,
+          "largest_prompt_processed": 1016,
+          "largest_prompt_passing_fixture": 1016,
+          "measured_attempts": 6,
+          "protocol_passes": 6,
+          "fixture_passes": 6,
+          "decode_tps_median": 34.44373119096561,
+          "decode_tps_range": [
+            33.29756003804431,
+            35.19353314917991
+          ],
+          "finish_reasons": [
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "server_latency_ms_median": 2205.33545,
+          "engine_ttft_ms_median": 1147.7875,
+          "prefill_tokens_per_second_median": 885.9249963198222,
+          "processed_prompt_tokens_median": 1015.0,
+          "cached_prompt_tokens_median": 0.0
+        },
+        {
+          "model": "artifact",
+          "context_requested": 4096,
+          "context_native": 1048576,
+          "context_estimated": 4096,
+          "context_allocated": 4096,
+          "largest_prompt_processed": 2027,
+          "largest_prompt_passing_fixture": 2027,
+          "measured_attempts": 6,
+          "protocol_passes": 6,
+          "fixture_passes": 6,
+          "decode_tps_median": 35.87224782561254,
+          "decode_tps_range": [
+            35.32445512027977,
+            37.137587437096926
+          ],
+          "finish_reasons": [
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "server_latency_ms_median": 3284.8223,
+          "engine_ttft_ms_median": 2279.23535,
+          "prefill_tokens_per_second_median": 889.6234737043549,
+          "processed_prompt_tokens_median": 2026.0,
+          "cached_prompt_tokens_median": 0.0
+        }
+      ]
+    },
+    "master-inkling-768": {
+      "binary_sha256": "b97b092ec2776337a91f2bc9e0817c8bd15174bd3104110cc17fd33319e69d4a",
+      "harness_sha256": "fc530ba8e0920388492bf8d18ae398ac7bc7e364093f51820c424341dc6ab957",
+      "max_tokens": 768,
+      "first_file_sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+      "rows": [
+        {
+          "model": "inkling",
+          "context_requested": 2048,
+          "context_native": 1048576,
+          "context_estimated": 2048,
+          "context_allocated": 2048,
+          "largest_prompt_processed": 1002,
+          "largest_prompt_passing_fixture": 1002,
+          "measured_attempts": 6,
+          "protocol_passes": 6,
+          "fixture_passes": 6,
+          "decode_tps_median": 74.55356110048008,
+          "decode_tps_range": [
+            67.7191382742512,
+            83.54884046658763
+          ],
+          "finish_reasons": [
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "server_latency_ms_median": 3596.53645,
+          "engine_ttft_ms_median": 797.7325000000001,
+          "prefill_tokens_per_second_median": 1311.851279851824,
+          "processed_prompt_tokens_median": 1000.5,
+          "cached_prompt_tokens_median": 0.0
+        },
+        {
+          "model": "inkling",
+          "context_requested": 4096,
+          "context_native": 1048576,
+          "context_estimated": 4096,
+          "context_allocated": 4096,
+          "largest_prompt_processed": 2027,
+          "largest_prompt_passing_fixture": 2027,
+          "measured_attempts": 6,
+          "protocol_passes": 6,
+          "fixture_passes": 6,
+          "decode_tps_median": 68.01366127951863,
+          "decode_tps_range": [
+            53.381691526731124,
+            75.21632487197513
+          ],
+          "finish_reasons": [
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop",
+            "stop"
+          ],
+          "server_latency_ms_median": 4075.6578,
+          "engine_ttft_ms_median": 1641.0441,
+          "prefill_tokens_per_second_median": 1267.2214929795814,
+          "processed_prompt_tokens_median": 2026.0,
+          "cached_prompt_tokens_median": 0.0
+        }
+      ]
+    }
+  },
+  "criteria": "Half of requested context, exact synthetic three-field retrieval and extraction of code constants, three measured trials per fixture. Warmup excluded.",
+  "qwen4_es": {
+    "binary_sha256": "b97b092ec2776337a91f2bc9e0817c8bd15174bd3104110cc17fd33319e69d4a",
+    "prompt": "Devuelve solamente un objeto JSON con una clave llamada capital cuyo valor sea la capital de Francia.",
+    "summary": [
+      {
+        "model": "local/artifact-benchmark",
+        "context": 2048,
+        "attempts": 5,
+        "successful": 5,
+        "decode_tps_median": 37.398882770708695,
+        "decode_tps_range": [
+          35.88591866456535,
+          38.03727653100038
+        ]
+      }
+    ],
+    "responses": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "content": "```json\n{\"capital\": \"París\"}\n```",
+          "role": "assistant"
+        }
+      },
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "content": "```json\n{\"capital\": \"París\"}\n```",
+          "role": "assistant"
+        }
+      },
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "content": "```json\n{\"capital\": \"París\"}\n```",
+          "role": "assistant"
+        }
+      },
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "content": "```json\n{\"capital\": \"París\"}\n```",
+          "role": "assistant"
+        }
+      },
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "content": "```json\n{\"capital\": \"París\"}\n```",
+          "role": "assistant"
+        }
+      }
+    ],
+    "strict_json": false,
+    "mode": "conventional",
+    "allocation": [
+      {
+        "compute_bytes": 268597760,
+        "context_bytes": 118587392,
+        "free_bytes": 0,
+        "kind": "device",
+        "model_bytes": 10075423616,
+        "name": "CUDA0",
+        "total_bytes": 12792365056
+      },
+      {
+        "compute_bytes": 10847520,
+        "context_bytes": 0,
+        "free_bytes": null,
+        "kind": "host",
+        "model_bytes": 12823580672,
+        "name": "Host",
+        "total_bytes": null
+      }
+    ],
+    "mtp_marker": {
+      "sha256": "871dd0254ed1662b16a25c1c3db349da073d8f11723a8dd15480397c016ade0b",
+      "status": "matches_2026_12_07"
+    }
+  },
+  "master-serial-gpt": {
+    "binary_sha256": "fd1f2b151b6ea0322958b3c983630f2e84fe1c78188828ce446369bf7308469b",
+    "gguf_sha256": "c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f",
+    "runs": [
+      {
+        "effort": "none",
+        "index": 3,
+        "protocol": "FAIL",
+        "quality": "NOT_EVALUATED",
+        "cached_tokens": null,
+        "error": "{\"http_status\": 500, \"expected\": 200, \"body\": {\"error\": {\"code\": \"chat_output_error\", \"message\": \"Inference did not complete\", \"param\": null, \"type\": \"server_error\"}}}"
+      },
+      {
+        "effort": "none",
+        "index": 3,
+        "protocol": "FAIL",
+        "quality": "NOT_EVALUATED",
+        "cached_tokens": null,
+        "error": "{\"http_status\": 500, \"expected\": 200, \"body\": {\"error\": {\"code\": \"chat_output_error\", \"message\": \"Inference did not complete\", \"param\": null, \"type\": \"server_error\"}}}"
+      },
+      {
+        "effort": "none",
+        "index": 0,
+        "protocol": "PASS",
+        "quality": "PASS",
+        "cached_tokens": 0,
+        "error": null
+      },
+      {
+        "effort": "low",
+        "index": 3,
+        "protocol": "PASS",
+        "quality": "PASS",
+        "cached_tokens": 0,
+        "error": null
+      },
+      {
+        "effort": "low",
+        "index": 3,
+        "protocol": "PASS",
+        "quality": "PASS",
+        "cached_tokens": 85,
+        "error": null
+      },
+      {
+        "effort": "low",
+        "index": 0,
+        "protocol": "PASS",
+        "quality": "PASS",
+        "cached_tokens": 81,
+        "error": null
+      },
+      {
+        "effort": "medium",
+        "index": 3,
+        "protocol": "PASS",
+        "quality": "PASS",
+        "cached_tokens": 0,
+        "error": null
+      },
+      {
+        "effort": "medium",
+        "index": 3,
+        "protocol": "PASS",
+        "quality": "PASS",
+        "cached_tokens": 85,
+        "error": null
+      },
+      {
+        "effort": "medium",
+        "index": 0,
+        "protocol": "PASS",
+        "quality": "PASS",
+        "cached_tokens": 81,
+        "error": null
+      }
+    ]
+  },
+  "master-stream-final": [
+    {
+      "cycle": 1,
+      "scenario": "stream",
+      "exit_code": 0,
+      "shutdown_ms": 625.89
+    },
+    {
+      "cycle": 2,
+      "scenario": "stream",
+      "exit_code": 0,
+      "shutdown_ms": 814.96
+    },
+    {
+      "cycle": 3,
+      "scenario": "stream",
+      "exit_code": 0,
+      "shutdown_ms": 766.59
+    },
+    {
+      "cycle": 4,
+      "scenario": "stream",
+      "exit_code": 0,
+      "shutdown_ms": 652.35
+    },
+    {
+      "cycle": 5,
+      "scenario": "stream",
+      "exit_code": 0,
+      "shutdown_ms": 735.17
+    }
+  ],
+  "master-private-tls": [
+    {
+      "case": "trusted-leaf-and-host",
+      "passed": true
+    },
+    {
+      "case": "untrusted-ca",
+      "passed": true
+    },
+    {
+      "case": "wrong-san",
+      "passed": true
+    },
+    {
+      "case": "unauthenticated",
+      "passed": true
+    },
+    {
+      "case": "bearer-models",
+      "passed": true
+    },
+    {
+      "case": "admin-scope-enforced",
+      "passed": true
+    },
+    {
+      "case": "stream",
+      "passed": true
+    },
+    {
+      "case": "unapproved-peer",
+      "passed": true
+    }
+  ],
+  "master-calibration-cancel": {
+    "reader-cannot-calibrate": true,
+    "measured": {
+      "context": 1024,
+      "decode_tps_median": 14.306622392439238
+    },
+    "persisted-across-restart": true,
+    "cancelled-rerun-keeps-last-verified-record": true,
+    "automatic-planner-rechecks-measured-context": true,
+    "explicit-context-wins": true,
+    "changed-cpu-thread-count-invalidates": true
+  },
+  "idle": {
+    "cycles": 100,
+    "exit_zero": 100,
+    "median_shutdown_ms": 81.345,
+    "max_shutdown_ms": 398.19
+  },
+  "master-sdk-candidate": [
+    {
+      "case": "unauthorized",
+      "status": "PASS"
+    },
+    {
+      "case": "models-with-slashes",
+      "status": "PASS"
+    },
+    {
+      "case": "local/inkling-2-mini-ud-iq1-s-json",
+      "status": "PASS"
+    },
+    {
+      "case": "local/inkling-2-mini-ud-iq1-s-sse-utf8",
+      "status": "PASS"
+    },
+    {
+      "case": "local/inkling-2-mini-ud-iq1-s-tools-stream-continuation",
+      "status": "PASS"
+    },
+    {
+      "case": "local/qwen3.5-9b-q5-k-m-json",
+      "status": "PASS"
+    },
+    {
+      "case": "local/qwen3.5-9b-q5-k-m-sse-utf8",
+      "status": "PASS"
+    },
+    {
+      "case": "local/qwen3.5-9b-q5-k-m-tools-stream-continuation",
+      "status": "PASS"
+    },
+    {
+      "case": "unknown-model",
+      "status": "PASS"
+    },
+    {
+      "case": "unsupported-parameter",
+      "status": "PASS"
+    },
+    {
+      "case": "context-overflow",
+      "status": "PASS"
+    },
+    {
+      "case": "max-tokens-alias-conflict",
+      "status": "PASS"
+    },
+    {
+      "case": "disconnect-releases-engine",
+      "status": "PASS"
+    }
+  ],
+  "master-cross-final": [
+    {
+      "case": "local/inkling-cross-external-official-sdk",
+      "status": "PASS"
+    },
+    {
+      "case": "local/inkling-cross-official-cli-standard-transport",
+      "status": "PASS"
+    },
+    {
+      "case": "local/inkling-cross-desktop-production-services",
+      "status": "PASS"
+    },
+    {
+      "case": "local/qwen-cross-external-official-sdk",
+      "status": "PASS"
+    },
+    {
+      "case": "local/qwen-cross-official-cli-standard-transport",
+      "status": "PASS"
+    },
+    {
+      "case": "local/qwen-cross-desktop-production-services",
+      "status": "PASS"
+    },
+    {
+      "case": "client-parameters-and-identities-remain-isolated",
+      "status": "PASS"
+    },
+    {
+      "case": "all-three-clients-own-usage-and-no-server-stop-permission",
+      "status": "PASS"
+    },
+    {
+      "case": "administration-estimates-idle-policy-and-honest-token-meter",
+      "status": "PASS"
+    },
+    {
+      "case": "restart-preserves-all-clients-and-policy",
+      "status": "PASS"
+    }
+  ],
+  "master-curl": [
+    {
+      "case": "curl-missing-bearer",
+      "status": "PASS"
+    },
+    {
+      "case": "curl-invalid-bearer",
+      "status": "PASS"
+    },
+    {
+      "case": "local/inkling-curl/curl-catalog-acl",
+      "status": "PASS"
+    },
+    {
+      "case": "local/inkling-curl/curl-denied-administration",
+      "status": "PASS"
+    },
+    {
+      "case": "local/inkling-curl/curl-denied-other-model",
+      "status": "PASS"
+    },
+    {
+      "case": "local/inkling-curl/curl-json",
+      "status": "PASS"
+    },
+    {
+      "case": "local/inkling-curl/curl-sse",
+      "status": "PASS"
+    },
+    {
+      "case": "local/qwen-curl/curl-catalog-acl",
+      "status": "PASS"
+    },
+    {
+      "case": "local/qwen-curl/curl-denied-administration",
+      "status": "PASS"
+    },
+    {
+      "case": "local/qwen-curl/curl-denied-other-model",
+      "status": "PASS"
+    },
+    {
+      "case": "local/qwen-curl/curl-json",
+      "status": "PASS"
+    },
+    {
+      "case": "local/qwen-curl/curl-sse",
+      "status": "PASS"
+    }
+  ],
+  "master-checkpoint-inkling": {
+    "matrix": [
+      {
+        "model": "inkling",
+        "context_requested": 4096,
+        "context_native": 1048576,
+        "context_estimated": 4096,
+        "context_allocated": 4096,
+        "largest_prompt_processed": 2027,
+        "largest_prompt_passing_fixture": 2027,
+        "measured_attempts": 10,
+        "protocol_passes": 10,
+        "fixture_passes": 10,
+        "decode_tps_median": 83.60570800233606,
+        "decode_tps_range": [
+          75.54824791932919,
+          85.70309896586515
+        ]
+      }
+    ],
+    "binary_sha256": "dbb4754ebe2c913c77c570958b8c8e869262724199fe6ed45623e70c6b7eb190",
+    "harness_sha256": "08588ab3c11634f8c629645f77bb6a615baede00c25fa5b0a357b9aeb8e55403",
+    "completed_utc": "2026-12-12T06:15:51Z",
+    "cases": [
+      [
+        "other-reader",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "original-reader",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "overflow",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "cancel",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "other-reader",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "original-reader",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "overflow",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "cancel",
+        "PASS",
+        4096,
+        0.5
+      ]
+    ],
+    "parameters": {
+      "model": "inkling",
+      "prefix_checkpoint_mib": 128,
+      "contexts": "4096",
+      "occupancies": ".5",
+      "fixtures": "retrieval,code",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 768,
+      "recovery_max_tokens": 512,
+      "repetitions": 5,
+      "timeout": 600,
+      "suite": "context",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 263366176,
+        "ram_available_bytes": 13134360576,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {},
+    "load_error": null,
+    "samples": [
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "empty_state",
+        "cached_n": 0,
+        "prompt_ms": 1849.2182,
+        "prompt_n": 2027,
+        "prompt_eval_work_n": 2027
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1424.2528,
+        "prompt_n": 2027,
+        "prompt_eval_work_n": 2027
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1397.5859,
+        "prompt_n": 2027,
+        "prompt_eval_work_n": 2027
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1378.9924,
+        "prompt_n": 2027,
+        "prompt_eval_work_n": 2027
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1376.9018,
+        "prompt_n": 2027,
+        "prompt_eval_work_n": 2027
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1499.3173,
+        "prompt_n": 2027,
+        "prompt_eval_work_n": 2027
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 1395.7089,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1390.8844,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1379.3158,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1481.221,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1408.3899,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1639.8553,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      }
+    ],
+    "allocation": [
+      {
+        "compute_bytes": 413067264,
+        "context_bytes": 809140224,
+        "free_bytes": 2068234240,
+        "kind": "device",
+        "model_bytes": 7506305152,
+        "name": "CUDA0",
+        "total_bytes": 12792365056
+      },
+      {
+        "compute_bytes": 17312800,
+        "context_bytes": 0,
+        "free_bytes": null,
+        "kind": "host",
+        "model_bytes": 246053376,
+        "name": "Host",
+        "total_bytes": null
+      }
+    ]
+  },
+  "master-checkpoint-qwen": {
+    "matrix": [
+      {
+        "model": "qwen",
+        "context_requested": 4096,
+        "context_native": 262144,
+        "context_estimated": 4096,
+        "context_allocated": 4096,
+        "largest_prompt_processed": 2048,
+        "largest_prompt_passing_fixture": 2048,
+        "measured_attempts": 10,
+        "protocol_passes": 10,
+        "fixture_passes": 10,
+        "decode_tps_median": 75.10471505622385,
+        "decode_tps_range": [
+          71.93529276545162,
+          75.89235495832583
+        ]
+      }
+    ],
+    "binary_sha256": "dbb4754ebe2c913c77c570958b8c8e869262724199fe6ed45623e70c6b7eb190",
+    "harness_sha256": "12f702bd783dac0b3a6c5275ee27cd0b597ff381914d3eee03b0ef78c39dd9fc",
+    "completed_utc": "2026-12-12T06:14:12Z",
+    "cases": [
+      [
+        "overflow",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "cancel",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "overflow",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "cancel",
+        "PASS",
+        4096,
+        0.5
+      ]
+    ],
+    "parameters": {
+      "model": "qwen",
+      "prefix_checkpoint_mib": 128,
+      "contexts": "4096",
+      "occupancies": ".5",
+      "fixtures": "retrieval,code",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 192,
+      "recovery_max_tokens": 512,
+      "repetitions": 5,
+      "timeout": 600,
+      "suite": "context",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 718156832,
+        "ram_available_bytes": 12450770944,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {},
+    "load_error": null,
+    "samples": [
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "empty_state",
+        "cached_n": 0,
+        "prompt_ms": 591.6623,
+        "prompt_n": 2046,
+        "prompt_eval_work_n": 2046
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 455.7932,
+        "prompt_n": 2046,
+        "prompt_eval_work_n": 2046
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 83.1354,
+        "prompt_n": 510,
+        "prompt_eval_work_n": 510
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 85.1931,
+        "prompt_n": 510,
+        "prompt_eval_work_n": 510
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 86.6335,
+        "prompt_n": 510,
+        "prompt_eval_work_n": 510
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 87.1486,
+        "prompt_n": 510,
+        "prompt_eval_work_n": 510
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 439.7478,
+        "prompt_n": 2048,
+        "prompt_eval_work_n": 2048
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 447.0871,
+        "prompt_n": 2048,
+        "prompt_eval_work_n": 2048
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 87.854,
+        "prompt_n": 512,
+        "prompt_eval_work_n": 512
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 86.207,
+        "prompt_n": 512,
+        "prompt_eval_work_n": 512
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 81.8465,
+        "prompt_n": 512,
+        "prompt_eval_work_n": 512
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 85.9796,
+        "prompt_n": 512,
+        "prompt_eval_work_n": 512
+      }
+    ],
+    "allocation": [
+      {
+        "compute_bytes": 273165440,
+        "context_bytes": 186908672,
+        "free_bytes": 5239734272,
+        "kind": "device",
+        "model_bytes": 5867603968,
+        "name": "CUDA0",
+        "total_bytes": 12792365056
+      },
+      {
+        "compute_bytes": 18887712,
+        "context_bytes": 0,
+        "free_bytes": null,
+        "kind": "host",
+        "model_bytes": 699269120,
+        "name": "Host",
+        "total_bytes": null
+      }
+    ]
+  },
+  "master-checkpoint-qwen4": {
+    "matrix": [
+      {
+        "model": "artifact",
+        "context_requested": 4096,
+        "context_native": null,
+        "context_estimated": 4096,
+        "context_allocated": null,
+        "largest_prompt_processed": null,
+        "largest_prompt_passing_fixture": null,
+        "measured_attempts": 0,
+        "protocol_passes": 0,
+        "fixture_passes": 0,
+        "decode_tps_median": null,
+        "decode_tps_range": null
+      }
+    ],
+    "binary_sha256": "dbb4754ebe2c913c77c570958b8c8e869262724199fe6ed45623e70c6b7eb190",
+    "harness_sha256": "12f702bd783dac0b3a6c5275ee27cd0b597ff381914d3eee03b0ef78c39dd9fc",
+    "completed_utc": "2026-12-12T06:13:31Z",
+    "cases": [],
+    "parameters": {
+      "model": "all",
+      "prefix_checkpoint_mib": 128,
+      "contexts": "4096",
+      "occupancies": ".5",
+      "fixtures": "retrieval,code",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 192,
+      "recovery_max_tokens": 512,
+      "repetitions": 5,
+      "timeout": 600,
+      "suite": "context",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "does_not_fit",
+        "estimated_host_memory_bytes": 12921818400,
+        "ram_available_bytes": 13146038272,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {},
+    "load_error": "{\"http_status\": 503, \"expected\": 200, \"body\": {\"error\": {\"code\": \"model_load_failed\", \"message\": \"Model could not be loaded\", \"param\": \"model\", \"type\": \"server_error\"}}}",
+    "samples": []
+  },
+  "master-endurance-final": {
+    "status": "PASS",
+    "target_seconds": 60,
+    "binary_sha256": "e4f3ec246607a5f583a5a12e0bb63bb023f7ee6f7a64a4f0e5b45e8c9dacf045",
+    "first_file_sha256": "6c99cc00ae910f6a532a80022cb4bc1939094527a089c29294b841c0bd87f74d",
+    "elapsed_seconds": 61.04599999999846,
+    "exit_code": 0,
+    "count": 12,
+    "passes": 12,
+    "max_cached": 0,
+    "first": {
+      "elapsed_seconds": 1.4840000000003783,
+      "protocol": "PASS",
+      "quality": "PASS",
+      "cached_tokens": 0,
+      "decode_tps": 15.577707054987748,
+      "rss_bytes": 3727482880,
+      "private_bytes": 1825304576,
+      "http_ms": 1412.6505999993242
+    },
+    "last": {
+      "elapsed_seconds": 61.04599999999846,
+      "protocol": "PASS",
+      "quality": "PASS",
+      "cached_tokens": 0,
+      "decode_tps": 16.714398655865203,
+      "rss_bytes": 3728683008,
+      "private_bytes": 1826586624,
+      "http_ms": 1343.592199998966
+    },
+    "max_private_bytes": 1826586624
+  },
+  "master-endurance-hour": {
+    "status": "PASS",
+    "target_seconds": 3600,
+    "binary_sha256": "925df42dddbf9865e507848a01a9125db8869c23306345962f247d77b13f6c06",
+    "first_file_sha256": "6c99cc00ae910f6a532a80022cb4bc1939094527a089c29294b841c0bd87f74d",
+    "elapsed_seconds": 3601.4209999999985,
+    "exit_code": 0,
+    "count": 115,
+    "passes": 115,
+    "max_cached": 0,
+    "first": {
+      "elapsed_seconds": 1.5459999999984575,
+      "protocol": "PASS",
+      "quality": "PASS",
+      "cached_tokens": 0,
+      "decode_tps": 15.241568702895085,
+      "rss_bytes": 3727785984,
+      "private_bytes": 1825890304,
+      "http_ms": 1478.4307000008994
+    },
+    "last": {
+      "elapsed_seconds": 3601.4209999999985,
+      "protocol": "PASS",
+      "quality": "PASS",
+      "cached_tokens": 0,
+      "decode_tps": 14.787379661536596,
+      "rss_bytes": 2285400064,
+      "private_bytes": 1842552832,
+      "http_ms": 1344.3885999986378
+    },
+    "max_private_bytes": 1842552832
+  },
+  "master-endurance-short": {
+    "status": "PASS",
+    "target_seconds": 90,
+    "binary_sha256": "925df42dddbf9865e507848a01a9125db8869c23306345962f247d77b13f6c06",
+    "first_file_sha256": "6c99cc00ae910f6a532a80022cb4bc1939094527a089c29294b841c0bd87f74d",
+    "elapsed_seconds": 91.57800000000134,
+    "exit_code": 0,
+    "count": 15,
+    "passes": 15,
+    "max_cached": 0,
+    "first": {
+      "elapsed_seconds": 1.7809999999990396,
+      "protocol": "PASS",
+      "quality": "PASS",
+      "cached_tokens": 0,
+      "decode_tps": 13.206494249525557,
+      "rss_bytes": 3727368192,
+      "private_bytes": 1825128448,
+      "http_ms": 1734.8485000002256
+    },
+    "last": {
+      "elapsed_seconds": 91.57800000000134,
+      "protocol": "PASS",
+      "quality": "PASS",
+      "cached_tokens": 0,
+      "decode_tps": 14.38463031020615,
+      "rss_bytes": 3729731584,
+      "private_bytes": 1827778560,
+      "http_ms": 1527.0573999987391
+    },
+    "max_private_bytes": 1827778560
+  },
+  "master-isolation-inkling": {
+    "matrix": [
+      {
+        "model": "inkling",
+        "context_requested": 4096,
+        "context_native": 1048576,
+        "context_estimated": 4096,
+        "context_allocated": 4096,
+        "largest_prompt_processed": 2027,
+        "largest_prompt_passing_fixture": 2027,
+        "measured_attempts": 10,
+        "protocol_passes": 10,
+        "fixture_passes": 10,
+        "decode_tps_median": 83.360334967206,
+        "decode_tps_range": [
+          75.0828442863314,
+          86.51853789252803
+        ]
+      }
+    ],
+    "binary_sha256": "dbb4754ebe2c913c77c570958b8c8e869262724199fe6ed45623e70c6b7eb190",
+    "harness_sha256": "08588ab3c11634f8c629645f77bb6a615baede00c25fa5b0a357b9aeb8e55403",
+    "completed_utc": "2026-12-12T06:18:12Z",
+    "cases": [
+      [
+        "other-reader",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "original-reader",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "overflow",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "cancel",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "other-reader",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "original-reader",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "overflow",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "cancel",
+        "PASS",
+        4096,
+        0.5
+      ]
+    ],
+    "parameters": {
+      "model": "inkling",
+      "prefix_checkpoint_mib": 256,
+      "contexts": "4096",
+      "occupancies": ".5",
+      "fixtures": "retrieval,code",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 768,
+      "recovery_max_tokens": 512,
+      "repetitions": 5,
+      "timeout": 600,
+      "suite": "context",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 263366176,
+        "ram_available_bytes": 12407054336,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {},
+    "load_error": null,
+    "samples": [
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "empty_state",
+        "cached_n": 0,
+        "prompt_ms": 1928.8026,
+        "prompt_n": 2027,
+        "prompt_eval_work_n": 2027
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 221970764,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1560.8258,
+        "prompt_n": 2027,
+        "prompt_eval_work_n": 2027
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 221970764,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 379.5349,
+        "prompt_n": 491,
+        "prompt_eval_work_n": 491
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 221970764,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 350.1077,
+        "prompt_n": 491,
+        "prompt_eval_work_n": 491
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 221970764,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 400.6573,
+        "prompt_n": 491,
+        "prompt_eval_work_n": 491
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 221970764,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 382.2808,
+        "prompt_n": 491,
+        "prompt_eval_work_n": 491
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 1441.4998,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 221970764,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1439.8145,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 221970764,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 378.203,
+        "prompt_n": 489,
+        "prompt_eval_work_n": 489
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 221970764,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 348.587,
+        "prompt_n": 489,
+        "prompt_eval_work_n": 489
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 221970764,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 348.5496,
+        "prompt_n": 489,
+        "prompt_eval_work_n": 489
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 221970764,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 366.3986,
+        "prompt_n": 489,
+        "prompt_eval_work_n": 489
+      }
+    ],
+    "allocation": [
+      {
+        "compute_bytes": 413067264,
+        "context_bytes": 809140224,
+        "free_bytes": 2073829376,
+        "kind": "device",
+        "model_bytes": 7506305152,
+        "name": "CUDA0",
+        "total_bytes": 12792365056
+      },
+      {
+        "compute_bytes": 17312800,
+        "context_bytes": 0,
+        "free_bytes": null,
+        "kind": "host",
+        "model_bytes": 246053376,
+        "name": "Host",
+        "total_bytes": null
+      }
+    ]
+  },
+  "master-isolation-qwen": {
+    "matrix": [
+      {
+        "model": "qwen",
+        "context_requested": 4096,
+        "context_native": 262144,
+        "context_estimated": 4096,
+        "context_allocated": 4096,
+        "largest_prompt_processed": 2048,
+        "largest_prompt_passing_fixture": 2048,
+        "measured_attempts": 10,
+        "protocol_passes": 10,
+        "fixture_passes": 10,
+        "decode_tps_median": 75.531439206734,
+        "decode_tps_range": [
+          72.54171833920732,
+          76.61578867526704
+        ]
+      }
+    ],
+    "binary_sha256": "dbb4754ebe2c913c77c570958b8c8e869262724199fe6ed45623e70c6b7eb190",
+    "harness_sha256": "08588ab3c11634f8c629645f77bb6a615baede00c25fa5b0a357b9aeb8e55403",
+    "completed_utc": "2026-12-12T06:16:36Z",
+    "cases": [
+      [
+        "other-reader",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "original-reader",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "overflow",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "cancel",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "other-reader",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "original-reader",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "overflow",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "cancel",
+        "PASS",
+        4096,
+        0.5
+      ]
+    ],
+    "parameters": {
+      "model": "qwen",
+      "prefix_checkpoint_mib": 256,
+      "contexts": "4096",
+      "occupancies": ".5",
+      "fixtures": "retrieval,code",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 192,
+      "recovery_max_tokens": 512,
+      "repetitions": 5,
+      "timeout": 600,
+      "suite": "context",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 718156832,
+        "ram_available_bytes": 12932431872,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {},
+    "load_error": null,
+    "samples": [
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "empty_state",
+        "cached_n": 0,
+        "prompt_ms": 574.156,
+        "prompt_n": 2046,
+        "prompt_eval_work_n": 2046
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 447.8331,
+        "prompt_n": 2046,
+        "prompt_eval_work_n": 2046
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 86.4459,
+        "prompt_n": 510,
+        "prompt_eval_work_n": 510
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 88.3176,
+        "prompt_n": 510,
+        "prompt_eval_work_n": 510
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 86.8097,
+        "prompt_n": 510,
+        "prompt_eval_work_n": 510
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 85.4519,
+        "prompt_n": 510,
+        "prompt_eval_work_n": 510
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 471.9526,
+        "prompt_n": 2048,
+        "prompt_eval_work_n": 2048
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 449.7732,
+        "prompt_n": 2048,
+        "prompt_eval_work_n": 2048
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 84.3666,
+        "prompt_n": 512,
+        "prompt_eval_work_n": 512
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 87.6157,
+        "prompt_n": 512,
+        "prompt_eval_work_n": 512
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 89.6521,
+        "prompt_n": 512,
+        "prompt_eval_work_n": 512
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 81.6687,
+        "prompt_n": 512,
+        "prompt_eval_work_n": 512
+      }
+    ],
+    "allocation": [
+      {
+        "compute_bytes": 273165440,
+        "context_bytes": 186908672,
+        "free_bytes": 5239734272,
+        "kind": "device",
+        "model_bytes": 5867603968,
+        "name": "CUDA0",
+        "total_bytes": 12792365056
+      },
+      {
+        "compute_bytes": 18887712,
+        "context_bytes": 0,
+        "free_bytes": null,
+        "kind": "host",
+        "model_bytes": 699269120,
+        "name": "Host",
+        "total_bytes": null
+      }
+    ]
+  },
+  "master-isolation-qwen4": {
+    "matrix": [
+      {
+        "model": "artifact",
+        "context_requested": 4096,
+        "context_native": null,
+        "context_estimated": 4096,
+        "context_allocated": null,
+        "largest_prompt_processed": null,
+        "largest_prompt_passing_fixture": null,
+        "measured_attempts": 0,
+        "protocol_passes": 0,
+        "fixture_passes": 0,
+        "decode_tps_median": null,
+        "decode_tps_range": null
+      }
+    ],
+    "binary_sha256": "dbb4754ebe2c913c77c570958b8c8e869262724199fe6ed45623e70c6b7eb190",
+    "harness_sha256": "08588ab3c11634f8c629645f77bb6a615baede00c25fa5b0a357b9aeb8e55403",
+    "completed_utc": "2026-12-12T06:19:23Z",
+    "cases": [],
+    "parameters": {
+      "model": "all",
+      "prefix_checkpoint_mib": 256,
+      "contexts": "4096",
+      "occupancies": ".5",
+      "fixtures": "retrieval,code",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 192,
+      "recovery_max_tokens": 512,
+      "repetitions": 5,
+      "timeout": 600,
+      "suite": "context",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "does_not_fit",
+        "estimated_host_memory_bytes": 12921818400,
+        "ram_available_bytes": 13811793920,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {},
+    "load_error": "{\"http_status\": 503, \"expected\": 200, \"body\": {\"error\": {\"code\": \"model_load_failed\", \"message\": \"Model could not be loaded\", \"param\": \"model\", \"type\": \"server_error\"}}}",
+    "samples": []
+  },
+  "master-isolation-retry-qwen4": {
+    "matrix": [
+      {
+        "model": "artifact",
+        "context_requested": 4096,
+        "context_native": 1048576,
+        "context_estimated": 4096,
+        "context_allocated": 4096,
+        "largest_prompt_processed": 2027,
+        "largest_prompt_passing_fixture": 2027,
+        "measured_attempts": 10,
+        "protocol_passes": 10,
+        "fixture_passes": 10,
+        "decode_tps_median": 29.260382505667074,
+        "decode_tps_range": [
+          24.69436267485495,
+          56.78695616236274
+        ]
+      }
+    ],
+    "binary_sha256": "fd1f2b151b6ea0322958b3c983630f2e84fe1c78188828ce446369bf7308469b",
+    "harness_sha256": "08588ab3c11634f8c629645f77bb6a615baede00c25fa5b0a357b9aeb8e55403",
+    "completed_utc": "2026-12-12T07:05:38Z",
+    "cases": [
+      [
+        "other-reader",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "original-reader",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "overflow",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "cancel",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "other-reader",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "original-reader",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "overflow",
+        "PASS",
+        4096,
+        0.5
+      ],
+      [
+        "cancel",
+        "PASS",
+        4096,
+        0.5
+      ]
+    ],
+    "parameters": {
+      "model": "all",
+      "prefix_checkpoint_mib": 256,
+      "contexts": "4096",
+      "occupancies": ".5",
+      "fixtures": "retrieval,code",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 192,
+      "recovery_max_tokens": 512,
+      "repetitions": 5,
+      "timeout": 600,
+      "suite": "context",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 12921818400,
+        "ram_available_bytes": 20063899648,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {},
+    "load_error": null,
+    "samples": [
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "empty_state",
+        "cached_n": 0,
+        "prompt_ms": 2614.1501,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 105555084,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1616.7362,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 105555084,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 404.6889,
+        "prompt_n": 489,
+        "prompt_eval_work_n": 489
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 105555084,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 484.8501,
+        "prompt_n": 489,
+        "prompt_eval_work_n": 489
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 105555084,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 750.954,
+        "prompt_n": 489,
+        "prompt_eval_work_n": 489
+      },
+      {
+        "context": 4096,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 105555084,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 943.8152,
+        "prompt_n": 489,
+        "prompt_eval_work_n": 489
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 3493.7218,
+        "prompt_n": 2027,
+        "prompt_eval_work_n": 2027
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 105555084,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 3980.0141,
+        "prompt_n": 2027,
+        "prompt_eval_work_n": 2027
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 105555084,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 949.5188,
+        "prompt_n": 491,
+        "prompt_eval_work_n": 491
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 105555084,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 936.6643,
+        "prompt_n": 491,
+        "prompt_eval_work_n": 491
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 105555084,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 739.3758,
+        "prompt_n": 491,
+        "prompt_eval_work_n": 491
+      },
+      {
+        "context": 4096,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 105555084,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 360.6073,
+        "prompt_n": 491,
+        "prompt_eval_work_n": 491
+      }
+    ],
+    "allocation": [
+      {
+        "compute_bytes": 268931584,
+        "context_bytes": 171016192,
+        "free_bytes": 476852224,
+        "kind": "device",
+        "model_bytes": 9988326272,
+        "name": "CUDA0",
+        "total_bytes": 12792365056
+      },
+      {
+        "compute_bytes": 11140384,
+        "context_bytes": 0,
+        "free_bytes": null,
+        "kind": "host",
+        "model_bytes": 12910678016,
+        "name": "Host",
+        "total_bytes": null
+      }
+    ]
+  },
+  "master-long-gemma": {
+    "matrix": [
+      {
+        "model": "artifact",
+        "context_requested": 8192,
+        "context_native": 131072,
+        "context_estimated": 8192,
+        "context_allocated": 8192,
+        "largest_prompt_processed": 7575,
+        "largest_prompt_passing_fixture": 7575,
+        "measured_attempts": 18,
+        "protocol_passes": 18,
+        "fixture_passes": 18,
+        "decode_tps_median": 113.65811149874321,
+        "decode_tps_range": [
+          98.10387019767929,
+          126.8251817034947
+        ]
+      }
+    ],
+    "binary_sha256": "8b3c269d9f57bd1f2e6155a4e934759b73fbd23fedf6d1cdde1a566eefdc4e6f",
+    "harness_sha256": "08588ab3c11634f8c629645f77bb6a615baede00c25fa5b0a357b9aeb8e55403",
+    "completed_utc": "2026-12-12T06:48:03Z",
+    "cases": [
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.925
+      ]
+    ],
+    "parameters": {
+      "model": "all",
+      "prefix_checkpoint_mib": 0,
+      "contexts": "8192",
+      "occupancies": ".25,.75,.925",
+      "fixtures": "retrieval,code",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 192,
+      "recovery_max_tokens": 512,
+      "repetitions": 3,
+      "timeout": 600,
+      "suite": "all",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 2900902912,
+        "ram_available_bytes": 19078791168,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {
+      "1": [
+        3,
+        3
+      ],
+      "2": [
+        6,
+        6
+      ],
+      "4": [
+        12,
+        12
+      ]
+    },
+    "load_error": null,
+    "samples": [
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "empty_state",
+        "cached_n": 0,
+        "prompt_ms": 341.0076,
+        "prompt_n": 2031,
+        "prompt_eval_work_n": 2031
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2030,
+        "prompt_ms": 12.3962,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2030,
+        "prompt_ms": 8.6844,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2030,
+        "prompt_ms": 9.4841,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 195.8593,
+        "prompt_n": 2046,
+        "prompt_eval_work_n": 2046
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2045,
+        "prompt_ms": 8.5391,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2045,
+        "prompt_ms": 8.0595,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2045,
+        "prompt_ms": 8.369,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 669.0592,
+        "prompt_n": 6113,
+        "prompt_eval_work_n": 6113
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6112,
+        "prompt_ms": 9.8478,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6112,
+        "prompt_ms": 10.0353,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6112,
+        "prompt_ms": 8.0563,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 628.7756,
+        "prompt_n": 6128,
+        "prompt_eval_work_n": 6128
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6127,
+        "prompt_ms": 8.3855,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6127,
+        "prompt_ms": 8.0373,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6127,
+        "prompt_ms": 8.1741,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 867.4214,
+        "prompt_n": 7575,
+        "prompt_eval_work_n": 7575
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7574,
+        "prompt_ms": 0.4665,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7574,
+        "prompt_ms": 0.4086,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7574,
+        "prompt_ms": 0.398,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 825.7632,
+        "prompt_n": 7555,
+        "prompt_eval_work_n": 7555
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7554,
+        "prompt_ms": 0.3271,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7554,
+        "prompt_ms": 0.3708,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7554,
+        "prompt_ms": 0.3053,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      }
+    ],
+    "allocation": [
+      {
+        "compute_bytes": 306723840,
+        "context_bytes": 469762048,
+        "free_bytes": 7963934720,
+        "kind": "device",
+        "model_bytes": 2827023104,
+        "name": "CUDA0",
+        "total_bytes": 12792365056
+      },
+      {
+        "compute_bytes": 38290432,
+        "context_bytes": 0,
+        "free_bytes": null,
+        "kind": "host",
+        "model_bytes": 2862612480,
+        "name": "Host",
+        "total_bytes": null
+      }
+    ]
+  },
+  "master-long-gpt-oss-192": {
+    "matrix": [
+      {
+        "model": "artifact",
+        "context_requested": 8192,
+        "context_native": 131072,
+        "context_estimated": 8192,
+        "context_allocated": 8192,
+        "largest_prompt_processed": null,
+        "largest_prompt_passing_fixture": null,
+        "measured_attempts": 0,
+        "protocol_passes": 0,
+        "fixture_passes": 0,
+        "decode_tps_median": null,
+        "decode_tps_range": null
+      }
+    ],
+    "binary_sha256": "8b3c269d9f57bd1f2e6155a4e934759b73fbd23fedf6d1cdde1a566eefdc4e6f",
+    "harness_sha256": "08588ab3c11634f8c629645f77bb6a615baede00c25fa5b0a357b9aeb8e55403",
+    "completed_utc": "2026-12-12T06:52:06Z",
+    "cases": [],
+    "parameters": {
+      "model": "all",
+      "prefix_checkpoint_mib": 0,
+      "contexts": "8192",
+      "occupancies": ".25,.75,.925",
+      "fixtures": "retrieval,code",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 192,
+      "recovery_max_tokens": 512,
+      "repetitions": 3,
+      "timeout": 600,
+      "suite": "scheduler",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 1832088064,
+        "ram_available_bytes": 18222202880,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {
+      "1": [
+        3,
+        3
+      ],
+      "2": [
+        6,
+        6
+      ],
+      "4": [
+        3,
+        4
+      ]
+    },
+    "load_error": null,
+    "samples": []
+  },
+  "master-long-gpt-oss-768": {
+    "matrix": [
+      {
+        "model": "artifact",
+        "context_requested": 8192,
+        "context_native": 131072,
+        "context_estimated": 8192,
+        "context_allocated": 8192,
+        "largest_prompt_processed": null,
+        "largest_prompt_passing_fixture": null,
+        "measured_attempts": 0,
+        "protocol_passes": 0,
+        "fixture_passes": 0,
+        "decode_tps_median": null,
+        "decode_tps_range": null
+      }
+    ],
+    "binary_sha256": "8b3c269d9f57bd1f2e6155a4e934759b73fbd23fedf6d1cdde1a566eefdc4e6f",
+    "harness_sha256": "08588ab3c11634f8c629645f77bb6a615baede00c25fa5b0a357b9aeb8e55403",
+    "completed_utc": "2026-12-12T06:53:04Z",
+    "cases": [],
+    "parameters": {
+      "model": "all",
+      "prefix_checkpoint_mib": 0,
+      "contexts": "8192",
+      "occupancies": ".25,.75,.925",
+      "fixtures": "retrieval,code",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 768,
+      "recovery_max_tokens": 512,
+      "repetitions": 3,
+      "timeout": 600,
+      "suite": "scheduler",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 1832088064,
+        "ram_available_bytes": 18630746112,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {
+      "1": [
+        3,
+        3
+      ],
+      "2": [
+        6,
+        6
+      ],
+      "4": [
+        3,
+        4
+      ]
+    },
+    "load_error": null,
+    "samples": []
+  },
+  "master-long-gpt-oss-low-768": {
+    "matrix": [
+      {
+        "model": "artifact",
+        "context_requested": 8192,
+        "context_native": 131072,
+        "context_estimated": 8192,
+        "context_allocated": 8192,
+        "largest_prompt_processed": null,
+        "largest_prompt_passing_fixture": null,
+        "measured_attempts": 0,
+        "protocol_passes": 0,
+        "fixture_passes": 0,
+        "decode_tps_median": null,
+        "decode_tps_range": null
+      }
+    ],
+    "binary_sha256": "fd1f2b151b6ea0322958b3c983630f2e84fe1c78188828ce446369bf7308469b",
+    "harness_sha256": "08588ab3c11634f8c629645f77bb6a615baede00c25fa5b0a357b9aeb8e55403",
+    "completed_utc": "2026-12-12T06:56:11Z",
+    "cases": [],
+    "parameters": {
+      "model": "all",
+      "prefix_checkpoint_mib": 0,
+      "contexts": "8192",
+      "occupancies": ".25,.75,.925",
+      "fixtures": "retrieval,code",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "low",
+      "max_tokens": 768,
+      "recovery_max_tokens": 512,
+      "repetitions": 3,
+      "timeout": 600,
+      "suite": "scheduler",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 1832088064,
+        "ram_available_bytes": 18084876288,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {
+      "1": [
+        3,
+        3
+      ],
+      "2": [
+        6,
+        6
+      ],
+      "4": [
+        12,
+        12
+      ]
+    },
+    "load_error": null,
+    "samples": []
+  },
+  "master-long-gpt-oss": {
+    "matrix": [
+      {
+        "model": "artifact",
+        "context_requested": 8192,
+        "context_native": 131072,
+        "context_estimated": 8192,
+        "context_allocated": 8192,
+        "largest_prompt_processed": 7569,
+        "largest_prompt_passing_fixture": 7569,
+        "measured_attempts": 18,
+        "protocol_passes": 18,
+        "fixture_passes": 18,
+        "decode_tps_median": 57.0027748933353,
+        "decode_tps_range": [
+          49.06604231570938,
+          66.72642388628037
+        ]
+      }
+    ],
+    "binary_sha256": "8b3c269d9f57bd1f2e6155a4e934759b73fbd23fedf6d1cdde1a566eefdc4e6f",
+    "harness_sha256": "08588ab3c11634f8c629645f77bb6a615baede00c25fa5b0a357b9aeb8e55403",
+    "completed_utc": "2026-12-12T06:50:45Z",
+    "cases": [
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.925
+      ]
+    ],
+    "parameters": {
+      "model": "all",
+      "prefix_checkpoint_mib": 0,
+      "contexts": "8192",
+      "occupancies": ".25,.75,.925",
+      "fixtures": "retrieval,code",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 192,
+      "recovery_max_tokens": 512,
+      "repetitions": 3,
+      "timeout": 600,
+      "suite": "all",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 1832088064,
+        "ram_available_bytes": 18973155328,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {
+      "1": [
+        3,
+        3
+      ],
+      "2": [
+        6,
+        6
+      ],
+      "4": [
+        3,
+        4
+      ]
+    },
+    "load_error": null,
+    "samples": [
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "empty_state",
+        "cached_n": 0,
+        "prompt_ms": 1492.523,
+        "prompt_n": 2040,
+        "prompt_eval_work_n": 2040
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2039,
+        "prompt_ms": 18.0515,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2039,
+        "prompt_ms": 17.3006,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2039,
+        "prompt_ms": 16.9287,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 885.7072,
+        "prompt_n": 2030,
+        "prompt_eval_work_n": 2030
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2029,
+        "prompt_ms": 21.8659,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2029,
+        "prompt_ms": 21.7438,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2029,
+        "prompt_ms": 19.131,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 2675.8531,
+        "prompt_n": 6134,
+        "prompt_eval_work_n": 6134
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6133,
+        "prompt_ms": 22.8616,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6133,
+        "prompt_ms": 17.2755,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6133,
+        "prompt_ms": 16.4852,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 2605.009,
+        "prompt_n": 6124,
+        "prompt_eval_work_n": 6124
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6123,
+        "prompt_ms": 17.7879,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6123,
+        "prompt_ms": 18.2711,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6123,
+        "prompt_ms": 20.329,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 3859.3933,
+        "prompt_n": 7555,
+        "prompt_eval_work_n": 7555
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7554,
+        "prompt_ms": 14.3799,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7554,
+        "prompt_ms": 17.0557,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7554,
+        "prompt_ms": 14.3966,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 3409.6444,
+        "prompt_n": 7569,
+        "prompt_eval_work_n": 7569
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7568,
+        "prompt_ms": 15.8416,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7568,
+        "prompt_ms": 15.9875,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7568,
+        "prompt_ms": 17.1825,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      }
+    ],
+    "allocation": [
+      {
+        "compute_bytes": 226110464,
+        "context_bytes": 402653184,
+        "free_bytes": 571363328,
+        "kind": "device",
+        "model_bytes": 9799888640,
+        "name": "CUDA0",
+        "total_bytes": 12792365056
+      },
+      {
+        "compute_bytes": 20199424,
+        "context_bytes": 0,
+        "free_bytes": null,
+        "kind": "host",
+        "model_bytes": 1811888640,
+        "name": "Host",
+        "total_bytes": null
+      }
+    ]
+  },
+  "master-long-inkling": {
+    "matrix": [
+      {
+        "model": "inkling",
+        "context_requested": 8192,
+        "context_native": 1048576,
+        "context_estimated": 8192,
+        "context_allocated": 8192,
+        "largest_prompt_processed": 7411,
+        "largest_prompt_passing_fixture": 7411,
+        "measured_attempts": 18,
+        "protocol_passes": 18,
+        "fixture_passes": 18,
+        "decode_tps_median": 73.97908481589815,
+        "decode_tps_range": [
+          40.86413368545035,
+          86.03564214802849
+        ]
+      },
+      {
+        "model": "inkling",
+        "context_requested": 16384,
+        "context_native": 1048576,
+        "context_estimated": 16384,
+        "context_allocated": 16384,
+        "largest_prompt_processed": 15136,
+        "largest_prompt_passing_fixture": 15136,
+        "measured_attempts": 18,
+        "protocol_passes": 18,
+        "fixture_passes": 18,
+        "decode_tps_median": 43.0468794683876,
+        "decode_tps_range": [
+          28.938032098065204,
+          57.694092140990904
+        ]
+      }
+    ],
+    "binary_sha256": "8b3c269d9f57bd1f2e6155a4e934759b73fbd23fedf6d1cdde1a566eefdc4e6f",
+    "harness_sha256": "08588ab3c11634f8c629645f77bb6a615baede00c25fa5b0a357b9aeb8e55403",
+    "completed_utc": "2026-12-12T06:45:49Z",
+    "cases": [
+      [
+        "other-reader",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "original-reader",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "other-reader",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "original-reader",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "other-reader",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "original-reader",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "other-reader",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "original-reader",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "other-reader",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "original-reader",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "other-reader",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "original-reader",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "other-reader",
+        "PASS",
+        16384,
+        0.25
+      ],
+      [
+        "original-reader",
+        "PASS",
+        16384,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        16384,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        16384,
+        0.25
+      ],
+      [
+        "other-reader",
+        "PASS",
+        16384,
+        0.25
+      ],
+      [
+        "original-reader",
+        "PASS",
+        16384,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        16384,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        16384,
+        0.25
+      ],
+      [
+        "other-reader",
+        "PASS",
+        16384,
+        0.75
+      ],
+      [
+        "original-reader",
+        "PASS",
+        16384,
+        0.75
+      ],
+      [
+        "overflow",
+        "PASS",
+        16384,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        16384,
+        0.75
+      ],
+      [
+        "other-reader",
+        "PASS",
+        16384,
+        0.75
+      ],
+      [
+        "original-reader",
+        "PASS",
+        16384,
+        0.75
+      ],
+      [
+        "overflow",
+        "PASS",
+        16384,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        16384,
+        0.75
+      ],
+      [
+        "other-reader",
+        "PASS",
+        16384,
+        0.925
+      ],
+      [
+        "original-reader",
+        "PASS",
+        16384,
+        0.925
+      ],
+      [
+        "overflow",
+        "PASS",
+        16384,
+        0.925
+      ],
+      [
+        "cancel",
+        "PASS",
+        16384,
+        0.925
+      ],
+      [
+        "other-reader",
+        "PASS",
+        16384,
+        0.925
+      ],
+      [
+        "original-reader",
+        "PASS",
+        16384,
+        0.925
+      ],
+      [
+        "overflow",
+        "PASS",
+        16384,
+        0.925
+      ],
+      [
+        "cancel",
+        "PASS",
+        16384,
+        0.925
+      ]
+    ],
+    "parameters": {
+      "model": "inkling",
+      "prefix_checkpoint_mib": 256,
+      "contexts": "8192,16384",
+      "occupancies": ".25,.75,.925",
+      "fixtures": "retrieval,code",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 768,
+      "recovery_max_tokens": 512,
+      "repetitions": 3,
+      "timeout": 600,
+      "suite": "all",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 275949088,
+        "ram_available_bytes": 20841508864,
+        "reserve_bytes_per_device": 1073741824
+      },
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 959358496,
+        "ram_available_bytes": 18556600320,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {
+      "1": [
+        6,
+        6
+      ],
+      "2": [
+        12,
+        12
+      ],
+      "4": [
+        24,
+        24
+      ]
+    },
+    "load_error": null,
+    "samples": [
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "empty_state",
+        "cached_n": 0,
+        "prompt_ms": 1999.8498,
+        "prompt_n": 2027,
+        "prompt_eval_work_n": 2027
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 221970764,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1522.3384,
+        "prompt_n": 2027,
+        "prompt_eval_work_n": 2027
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 221970764,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 372.263,
+        "prompt_n": 491,
+        "prompt_eval_work_n": 491
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 221970764,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 351.1513,
+        "prompt_n": 491,
+        "prompt_eval_work_n": 491
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 1386.1473,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 221970764,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1467.2289,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 221970764,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 356.1625,
+        "prompt_n": 489,
+        "prompt_eval_work_n": 489
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 221970764,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 354.8147,
+        "prompt_n": 489,
+        "prompt_eval_work_n": 489
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 5100.1784,
+        "prompt_n": 6123,
+        "prompt_eval_work_n": 6123
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 5130.2307,
+        "prompt_n": 6123,
+        "prompt_eval_work_n": 6123
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 5168.4883,
+        "prompt_n": 6123,
+        "prompt_eval_work_n": 6123
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 5309.7673,
+        "prompt_n": 6123,
+        "prompt_eval_work_n": 6123
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 5219.3008,
+        "prompt_n": 6122,
+        "prompt_eval_work_n": 6122
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 4977.2376,
+        "prompt_n": 6122,
+        "prompt_eval_work_n": 6122
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 4965.6212,
+        "prompt_n": 6122,
+        "prompt_eval_work_n": 6122
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 5294.3635,
+        "prompt_n": 6122,
+        "prompt_eval_work_n": 6122
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 6775.6238,
+        "prompt_n": 7411,
+        "prompt_eval_work_n": 7411
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 6679.223,
+        "prompt_n": 7411,
+        "prompt_eval_work_n": 7411
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 6579.1926,
+        "prompt_n": 7411,
+        "prompt_eval_work_n": 7411
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 6461.3909,
+        "prompt_n": 7411,
+        "prompt_eval_work_n": 7411
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 7001.5629,
+        "prompt_n": 7408,
+        "prompt_eval_work_n": 7408
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 6769.0067,
+        "prompt_n": 7408,
+        "prompt_eval_work_n": 7408
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 6739.0912,
+        "prompt_n": 7408,
+        "prompt_eval_work_n": 7408
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 6746.7679,
+        "prompt_n": 7408,
+        "prompt_eval_work_n": 7408
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "empty_state",
+        "cached_n": 0,
+        "prompt_ms": 4844.5115,
+        "prompt_n": 4092,
+        "prompt_eval_work_n": 4092
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 4265.6893,
+        "prompt_n": 4092,
+        "prompt_eval_work_n": 4092
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 4238.747,
+        "prompt_n": 4092,
+        "prompt_eval_work_n": 4092
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 4430.2158,
+        "prompt_n": 4092,
+        "prompt_eval_work_n": 4092
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 4533.7435,
+        "prompt_n": 4089,
+        "prompt_eval_work_n": 4089
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 4325.9748,
+        "prompt_n": 4089,
+        "prompt_eval_work_n": 4089
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 4577.8465,
+        "prompt_n": 4089,
+        "prompt_eval_work_n": 4089
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 4210.4615,
+        "prompt_n": 4089,
+        "prompt_eval_work_n": 4089
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 20856.5398,
+        "prompt_n": 12270,
+        "prompt_eval_work_n": 12270
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 17195.3964,
+        "prompt_n": 12270,
+        "prompt_eval_work_n": 12270
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 17668.4212,
+        "prompt_n": 12270,
+        "prompt_eval_work_n": 12270
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 30187.8673,
+        "prompt_n": 12270,
+        "prompt_eval_work_n": 12270
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 21339.26,
+        "prompt_n": 12267,
+        "prompt_eval_work_n": 12267
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 20825.8697,
+        "prompt_n": 12267,
+        "prompt_eval_work_n": 12267
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 17825.2286,
+        "prompt_n": 12267,
+        "prompt_eval_work_n": 12267
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 19030.2213,
+        "prompt_n": 12267,
+        "prompt_eval_work_n": 12267
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 23433.054,
+        "prompt_n": 15136,
+        "prompt_eval_work_n": 15136
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 26420.1289,
+        "prompt_n": 15136,
+        "prompt_eval_work_n": 15136
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 29206.2449,
+        "prompt_n": 15136,
+        "prompt_eval_work_n": 15136
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 26617.0133,
+        "prompt_n": 15136,
+        "prompt_eval_work_n": 15136
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 23028.096,
+        "prompt_n": 15133,
+        "prompt_eval_work_n": 15133
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 26795.3351,
+        "prompt_n": 15133,
+        "prompt_eval_work_n": 15133
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 22851.7347,
+        "prompt_n": 15133,
+        "prompt_eval_work_n": 15133
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 24520.8063,
+        "prompt_n": 15133,
+        "prompt_eval_work_n": 15133
+      }
+    ],
+    "allocation": [
+      {
+        "compute_bytes": 413067264,
+        "context_bytes": 1614446592,
+        "free_bytes": 207048704,
+        "kind": "device",
+        "model_bytes": 7506305152,
+        "name": "CUDA0",
+        "total_bytes": 12792365056
+      },
+      {
+        "compute_bytes": 29895712,
+        "context_bytes": 0,
+        "free_bytes": null,
+        "kind": "host",
+        "model_bytes": 246053376,
+        "name": "Host",
+        "total_bytes": null
+      }
+    ]
+  },
+  "master-long-Llama": {
+    "matrix": [
+      {
+        "model": "artifact",
+        "context_requested": 8192,
+        "context_native": 131072,
+        "context_estimated": 8192,
+        "context_allocated": 8192,
+        "largest_prompt_processed": 7560,
+        "largest_prompt_passing_fixture": 7560,
+        "measured_attempts": 18,
+        "protocol_passes": 18,
+        "fixture_passes": 18,
+        "decode_tps_median": 163.56948741584034,
+        "decode_tps_range": [
+          148.70057998182878,
+          191.38892033135437
+        ]
+      }
+    ],
+    "binary_sha256": "8b3c269d9f57bd1f2e6155a4e934759b73fbd23fedf6d1cdde1a566eefdc4e6f",
+    "harness_sha256": "08588ab3c11634f8c629645f77bb6a615baede00c25fa5b0a357b9aeb8e55403",
+    "completed_utc": "2026-12-12T06:46:25Z",
+    "cases": [
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.925
+      ]
+    ],
+    "parameters": {
+      "model": "all",
+      "prefix_checkpoint_mib": 0,
+      "contexts": "8192",
+      "occupancies": ".25,.75,.925",
+      "fixtures": "retrieval,code",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 192,
+      "recovery_max_tokens": 512,
+      "repetitions": 3,
+      "timeout": 600,
+      "suite": "all",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 339992576,
+        "ram_available_bytes": 18851323904,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {
+      "1": [
+        3,
+        3
+      ],
+      "2": [
+        6,
+        6
+      ],
+      "4": [
+        12,
+        12
+      ]
+    },
+    "load_error": null,
+    "samples": [
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "empty_state",
+        "cached_n": 0,
+        "prompt_ms": 282.8667,
+        "prompt_n": 2042,
+        "prompt_eval_work_n": 2042
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2041,
+        "prompt_ms": 4.0533,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2041,
+        "prompt_ms": 3.8242,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2041,
+        "prompt_ms": 3.9639,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 196.0027,
+        "prompt_n": 2047,
+        "prompt_eval_work_n": 2047
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2046,
+        "prompt_ms": 9.1909,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2046,
+        "prompt_ms": 3.9469,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2046,
+        "prompt_ms": 4.3674,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 728.0043,
+        "prompt_n": 6138,
+        "prompt_eval_work_n": 6138
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6137,
+        "prompt_ms": 5.6591,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6137,
+        "prompt_ms": 4.2024,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6137,
+        "prompt_ms": 4.446,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 722.966,
+        "prompt_n": 6143,
+        "prompt_eval_work_n": 6143
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6142,
+        "prompt_ms": 4.8319,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6142,
+        "prompt_ms": 3.0532,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6142,
+        "prompt_ms": 4.4543,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 918.5657,
+        "prompt_n": 7555,
+        "prompt_eval_work_n": 7555
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7554,
+        "prompt_ms": 0.2068,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7554,
+        "prompt_ms": 0.2862,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7554,
+        "prompt_ms": 0.2947,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 907.5384,
+        "prompt_n": 7560,
+        "prompt_eval_work_n": 7560
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7559,
+        "prompt_ms": 0.2021,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7559,
+        "prompt_ms": 0.2673,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7559,
+        "prompt_ms": 0.2307,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      }
+    ],
+    "allocation": [
+      {
+        "compute_bytes": 148119552,
+        "context_bytes": 939524096,
+        "free_bytes": 8469348352,
+        "kind": "device",
+        "model_bytes": 2011539712,
+        "name": "CUDA0",
+        "total_bytes": 12792365056
+      },
+      {
+        "compute_bytes": 16787456,
+        "context_bytes": 0,
+        "free_bytes": null,
+        "kind": "host",
+        "model_bytes": 323205120,
+        "name": "Host",
+        "total_bytes": null
+      }
+    ]
+  },
+  "master-long-Mistral": {
+    "matrix": [
+      {
+        "model": "artifact",
+        "context_requested": 8192,
+        "context_native": 32768,
+        "context_estimated": 8192,
+        "context_allocated": 8192,
+        "largest_prompt_processed": 7577,
+        "largest_prompt_passing_fixture": 7577,
+        "measured_attempts": 18,
+        "protocol_passes": 18,
+        "fixture_passes": 18,
+        "decode_tps_median": 97.8813251545316,
+        "decode_tps_range": [
+          89.97574253981126,
+          111.511589151657
+        ]
+      }
+    ],
+    "binary_sha256": "8b3c269d9f57bd1f2e6155a4e934759b73fbd23fedf6d1cdde1a566eefdc4e6f",
+    "harness_sha256": "08588ab3c11634f8c629645f77bb6a615baede00c25fa5b0a357b9aeb8e55403",
+    "completed_utc": "2026-12-12T06:47:17Z",
+    "cases": [
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.925
+      ]
+    ],
+    "parameters": {
+      "model": "all",
+      "prefix_checkpoint_mib": 0,
+      "contexts": "8192",
+      "occupancies": ".25,.75,.925",
+      "fixtures": "retrieval,code",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 192,
+      "recovery_max_tokens": 512,
+      "repetitions": 3,
+      "timeout": 600,
+      "suite": "all",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 96479232,
+        "ram_available_bytes": 18885308416,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {
+      "1": [
+        3,
+        3
+      ],
+      "2": [
+        6,
+        6
+      ],
+      "4": [
+        12,
+        12
+      ]
+    },
+    "load_error": null,
+    "samples": [
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "empty_state",
+        "cached_n": 0,
+        "prompt_ms": 527.5365,
+        "prompt_n": 2045,
+        "prompt_eval_work_n": 2045
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2044,
+        "prompt_ms": 6.7103,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2044,
+        "prompt_ms": 5.5735,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2044,
+        "prompt_ms": 5.1662,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 426.0208,
+        "prompt_n": 2031,
+        "prompt_eval_work_n": 2031
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2030,
+        "prompt_ms": 3.4143,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2030,
+        "prompt_ms": 4.8915,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 2030,
+        "prompt_ms": 6.4804,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 1431.2129,
+        "prompt_n": 6123,
+        "prompt_eval_work_n": 6123
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6122,
+        "prompt_ms": 4.9245,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6122,
+        "prompt_ms": 3.9124,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6122,
+        "prompt_ms": 3.7787,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 1369.1694,
+        "prompt_n": 6112,
+        "prompt_eval_work_n": 6112
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6111,
+        "prompt_ms": 3.3674,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6111,
+        "prompt_ms": 3.5686,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 6111,
+        "prompt_ms": 3.2769,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 1790.6754,
+        "prompt_n": 7577,
+        "prompt_eval_work_n": 7577
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7576,
+        "prompt_ms": 0.2205,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7576,
+        "prompt_ms": 0.2288,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7576,
+        "prompt_ms": 0.2326,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 1803.0648,
+        "prompt_n": 7563,
+        "prompt_eval_work_n": 7563
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7562,
+        "prompt_ms": 0.2872,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7562,
+        "prompt_ms": 0.2203,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "reused",
+        "cached_n": 7562,
+        "prompt_ms": 0.3316,
+        "prompt_n": 1,
+        "prompt_eval_work_n": 1
+      }
+    ],
+    "allocation": [
+      {
+        "compute_bytes": 65019904,
+        "context_bytes": 1073741824,
+        "free_bytes": 6133121024,
+        "kind": "device",
+        "model_bytes": 4296556544,
+        "name": "CUDA0",
+        "total_bytes": 12792365056
+      },
+      {
+        "compute_bytes": 20981760,
+        "context_bytes": 0,
+        "free_bytes": null,
+        "kind": "host",
+        "model_bytes": 75497472,
+        "name": "Host",
+        "total_bytes": null
+      }
+    ]
+  },
+  "master-long-qwen": {
+    "matrix": [
+      {
+        "model": "qwen",
+        "context_requested": 8192,
+        "context_native": 262144,
+        "context_estimated": 8192,
+        "context_allocated": 8192,
+        "largest_prompt_processed": 7548,
+        "largest_prompt_passing_fixture": 7548,
+        "measured_attempts": 18,
+        "protocol_passes": 18,
+        "fixture_passes": 18,
+        "decode_tps_median": 74.46838690532208,
+        "decode_tps_range": [
+          65.83291956124262,
+          77.70863819583337
+        ]
+      },
+      {
+        "model": "qwen",
+        "context_requested": 16384,
+        "context_native": 262144,
+        "context_estimated": 16384,
+        "context_allocated": 16384,
+        "largest_prompt_processed": 15142,
+        "largest_prompt_passing_fixture": 15142,
+        "measured_attempts": 18,
+        "protocol_passes": 18,
+        "fixture_passes": 18,
+        "decode_tps_median": 71.94044806778358,
+        "decode_tps_range": [
+          60.87648337388835,
+          77.39305784271151
+        ]
+      }
+    ],
+    "binary_sha256": "8b3c269d9f57bd1f2e6155a4e934759b73fbd23fedf6d1cdde1a566eefdc4e6f",
+    "harness_sha256": "08588ab3c11634f8c629645f77bb6a615baede00c25fa5b0a357b9aeb8e55403",
+    "completed_utc": "2026-12-12T06:25:01Z",
+    "cases": [
+      [
+        "other-reader",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "original-reader",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "other-reader",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "original-reader",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "other-reader",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "original-reader",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "other-reader",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "original-reader",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "other-reader",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "original-reader",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "other-reader",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "original-reader",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.925
+      ],
+      [
+        "other-reader",
+        "PASS",
+        16384,
+        0.25
+      ],
+      [
+        "original-reader",
+        "PASS",
+        16384,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        16384,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        16384,
+        0.25
+      ],
+      [
+        "other-reader",
+        "PASS",
+        16384,
+        0.25
+      ],
+      [
+        "original-reader",
+        "PASS",
+        16384,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        16384,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        16384,
+        0.25
+      ],
+      [
+        "other-reader",
+        "PASS",
+        16384,
+        0.75
+      ],
+      [
+        "original-reader",
+        "PASS",
+        16384,
+        0.75
+      ],
+      [
+        "overflow",
+        "PASS",
+        16384,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        16384,
+        0.75
+      ],
+      [
+        "other-reader",
+        "PASS",
+        16384,
+        0.75
+      ],
+      [
+        "original-reader",
+        "PASS",
+        16384,
+        0.75
+      ],
+      [
+        "overflow",
+        "PASS",
+        16384,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        16384,
+        0.75
+      ],
+      [
+        "other-reader",
+        "PASS",
+        16384,
+        0.925
+      ],
+      [
+        "original-reader",
+        "PASS",
+        16384,
+        0.925
+      ],
+      [
+        "overflow",
+        "PASS",
+        16384,
+        0.925
+      ],
+      [
+        "cancel",
+        "PASS",
+        16384,
+        0.925
+      ],
+      [
+        "other-reader",
+        "PASS",
+        16384,
+        0.925
+      ],
+      [
+        "original-reader",
+        "PASS",
+        16384,
+        0.925
+      ],
+      [
+        "overflow",
+        "PASS",
+        16384,
+        0.925
+      ],
+      [
+        "cancel",
+        "PASS",
+        16384,
+        0.925
+      ]
+    ],
+    "parameters": {
+      "model": "qwen",
+      "prefix_checkpoint_mib": 256,
+      "contexts": "8192,16384",
+      "occupancies": ".25,.75,.925",
+      "fixtures": "retrieval,code",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 192,
+      "recovery_max_tokens": 512,
+      "repetitions": 3,
+      "timeout": 600,
+      "suite": "all",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 720253984,
+        "ram_available_bytes": 14163439616,
+        "reserve_bytes_per_device": 1073741824
+      },
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 724448288,
+        "ram_available_bytes": 14229708800,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {
+      "1": [
+        6,
+        6
+      ],
+      "2": [
+        12,
+        12
+      ],
+      "4": [
+        24,
+        24
+      ]
+    },
+    "load_error": null,
+    "samples": [
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "empty_state",
+        "cached_n": 0,
+        "prompt_ms": 615.66,
+        "prompt_n": 2046,
+        "prompt_eval_work_n": 2046
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 448.429,
+        "prompt_n": 2046,
+        "prompt_eval_work_n": 2046
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 86.6529,
+        "prompt_n": 510,
+        "prompt_eval_work_n": 510
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 89.6382,
+        "prompt_n": 510,
+        "prompt_eval_work_n": 510
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 432.5869,
+        "prompt_n": 2048,
+        "prompt_eval_work_n": 2048
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 484.6221,
+        "prompt_n": 2048,
+        "prompt_eval_work_n": 2048
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 84.431,
+        "prompt_n": 512,
+        "prompt_eval_work_n": 512
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 103060276,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 1536,
+        "prompt_ms": 82.9983,
+        "prompt_n": 512,
+        "prompt_eval_work_n": 512
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 1433.4633,
+        "prompt_n": 6132,
+        "prompt_eval_work_n": 6132
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 237376308,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1495.7091,
+        "prompt_n": 6132,
+        "prompt_eval_work_n": 6132
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 237376308,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 5632,
+        "prompt_ms": 99.9921,
+        "prompt_n": 500,
+        "prompt_eval_work_n": 500
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 237376308,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 5632,
+        "prompt_ms": 104.6816,
+        "prompt_n": 500,
+        "prompt_eval_work_n": 500
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 1448.2013,
+        "prompt_n": 6134,
+        "prompt_eval_work_n": 6134
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 237376308,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1452.1098,
+        "prompt_n": 6134,
+        "prompt_eval_work_n": 6134
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 237376308,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 5632,
+        "prompt_ms": 98.5402,
+        "prompt_n": 502,
+        "prompt_eval_work_n": 502
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 237376308,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 5632,
+        "prompt_ms": 95.2426,
+        "prompt_n": 502,
+        "prompt_eval_work_n": 502
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 1830.8374,
+        "prompt_n": 7546,
+        "prompt_eval_work_n": 7546
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1825.2506,
+        "prompt_n": 7546,
+        "prompt_eval_work_n": 7546
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1824.284,
+        "prompt_n": 7546,
+        "prompt_eval_work_n": 7546
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1806.4464,
+        "prompt_n": 7546,
+        "prompt_eval_work_n": 7546
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 2243.1589,
+        "prompt_n": 7548,
+        "prompt_eval_work_n": 7548
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 2008.8319,
+        "prompt_n": 7548,
+        "prompt_eval_work_n": 7548
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1924.7541,
+        "prompt_n": 7548,
+        "prompt_eval_work_n": 7548
+      },
+      {
+        "context": 8192,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1936.4342,
+        "prompt_n": 7548,
+        "prompt_eval_work_n": 7548
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "empty_state",
+        "cached_n": 0,
+        "prompt_ms": 1058.3816,
+        "prompt_n": 4068,
+        "prompt_eval_work_n": 4068
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 170218292,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 979.7409,
+        "prompt_n": 4068,
+        "prompt_eval_work_n": 4068
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 170218292,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 3584,
+        "prompt_ms": 88.8718,
+        "prompt_n": 484,
+        "prompt_eval_work_n": 484
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 170218292,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 3584,
+        "prompt_ms": 90.4367,
+        "prompt_n": 484,
+        "prompt_eval_work_n": 484
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 996.4047,
+        "prompt_n": 4070,
+        "prompt_eval_work_n": 4070
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 170218292,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 960.7382,
+        "prompt_n": 4070,
+        "prompt_eval_work_n": 4070
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 170218292,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 3584,
+        "prompt_ms": 93.0817,
+        "prompt_n": 486,
+        "prompt_eval_work_n": 486
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 170218292,
+        "prefix_cache_status": "checkpoint_restored",
+        "cached_n": 3584,
+        "prompt_ms": 87.9654,
+        "prompt_n": 486,
+        "prompt_eval_work_n": 486
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 3055.3637,
+        "prompt_n": 12269,
+        "prompt_eval_work_n": 12269
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 3035.0888,
+        "prompt_n": 12269,
+        "prompt_eval_work_n": 12269
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 3091.6684,
+        "prompt_n": 12269,
+        "prompt_eval_work_n": 12269
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 3043.6104,
+        "prompt_n": 12269,
+        "prompt_eval_work_n": 12269
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 3076.4265,
+        "prompt_n": 12271,
+        "prompt_eval_work_n": 12271
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 3255.5235,
+        "prompt_n": 12271,
+        "prompt_eval_work_n": 12271
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 3230.7434,
+        "prompt_n": 12271,
+        "prompt_eval_work_n": 12271
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 3297.379,
+        "prompt_n": 12271,
+        "prompt_eval_work_n": 12271
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 4116.9776,
+        "prompt_n": 15140,
+        "prompt_eval_work_n": 15140
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 3977.9897,
+        "prompt_n": 15140,
+        "prompt_eval_work_n": 15140
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 4021.5625,
+        "prompt_n": 15140,
+        "prompt_eval_work_n": 15140
+      },
+      {
+        "context": 16384,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 3973.9923,
+        "prompt_n": 15140,
+        "prompt_eval_work_n": 15140
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 3800.9532,
+        "prompt_n": 15142,
+        "prompt_eval_work_n": 15142
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 3976.8686,
+        "prompt_n": 15142,
+        "prompt_eval_work_n": 15142
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 3832.4405,
+        "prompt_n": 15142,
+        "prompt_eval_work_n": 15142
+      },
+      {
+        "context": 16384,
+        "fixture": "code",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 3846.6798,
+        "prompt_n": 15142,
+        "prompt_eval_work_n": 15142
+      }
+    ],
+    "allocation": [
+      {
+        "compute_bytes": 275262592,
+        "context_bytes": 321126400,
+        "free_bytes": 5103419392,
+        "kind": "device",
+        "model_bytes": 5867603968,
+        "name": "CUDA0",
+        "total_bytes": 12792365056
+      },
+      {
+        "compute_bytes": 20984864,
+        "context_bytes": 0,
+        "free_bytes": null,
+        "kind": "host",
+        "model_bytes": 699269120,
+        "name": "Host",
+        "total_bytes": null
+      }
+    ]
+  },
+  "master-qwen4-8192-f16": {
+    "matrix": [
+      {
+        "model": "artifact",
+        "context_requested": 8192,
+        "context_native": 1048576,
+        "context_estimated": 8192,
+        "context_allocated": 8192,
+        "largest_prompt_processed": 6143,
+        "largest_prompt_passing_fixture": 6143,
+        "measured_attempts": 6,
+        "protocol_passes": 6,
+        "fixture_passes": 6,
+        "decode_tps_median": 52.94650626120929,
+        "decode_tps_range": [
+          20.01270473205407,
+          56.79580771211341
+        ]
+      }
+    ],
+    "binary_sha256": "a733116f4fcc813f6ed4c78d8f4bed1f51b77a144ae6d8812cfdbf9858132fcb",
+    "harness_sha256": "fc530ba8e0920388492bf8d18ae398ac7bc7e364093f51820c424341dc6ab957",
+    "completed_utc": "2026-12-12T06:07:08Z",
+    "cases": [
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.75
+      ]
+    ],
+    "parameters": {
+      "model": "all",
+      "contexts": "8192",
+      "occupancies": ".25,.75",
+      "fixtures": "retrieval",
+      "cache": "f16",
+      "cache_k": "f16",
+      "cache_v": "f16",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 192,
+      "recovery_max_tokens": 512,
+      "repetitions": 3,
+      "timeout": 600,
+      "suite": "context",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 13020831008,
+        "ram_available_bytes": 15885557760,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {},
+    "load_error": null,
+    "samples": [
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": null,
+        "prefix_cache_status": "empty_state",
+        "cached_n": 0,
+        "prompt_ms": 2427.7009,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": null,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1303.6726,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": null,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1405.2659,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": null,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1255.3049,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": null,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 3882.7304,
+        "prompt_n": 6143,
+        "prompt_eval_work_n": 6143
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": null,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 4104.5462,
+        "prompt_n": 6143,
+        "prompt_eval_work_n": 6143
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": null,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 4275.7211,
+        "prompt_n": 6143,
+        "prompt_eval_work_n": 6143
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": null,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 4488.5511,
+        "prompt_n": 6143,
+        "prompt_eval_work_n": 6143
+      }
+    ],
+    "allocation": [
+      {
+        "compute_bytes": 284279296,
+        "context_bytes": 275873792,
+        "free_bytes": 361189376,
+        "kind": "device",
+        "model_bytes": 9889899392,
+        "name": "CUDA0",
+        "total_bytes": 12792365056
+      },
+      {
+        "compute_bytes": 11726112,
+        "context_bytes": 0,
+        "free_bytes": null,
+        "kind": "host",
+        "model_bytes": 13009104896,
+        "name": "Host",
+        "total_bytes": null
+      }
+    ]
+  },
+  "master-qwen4-8192-q4_0": {
+    "matrix": [
+      {
+        "model": "artifact",
+        "context_requested": 8192,
+        "context_native": null,
+        "context_estimated": 8192,
+        "context_allocated": null,
+        "largest_prompt_processed": null,
+        "largest_prompt_passing_fixture": null,
+        "measured_attempts": 0,
+        "protocol_passes": 0,
+        "fixture_passes": 0,
+        "decode_tps_median": null,
+        "decode_tps_range": null
+      }
+    ],
+    "binary_sha256": "a733116f4fcc813f6ed4c78d8f4bed1f51b77a144ae6d8812cfdbf9858132fcb",
+    "harness_sha256": "c487add567a8cd115530d9dfb458c1b07443e3b19f20bb079910328ebb06d514",
+    "completed_utc": "2026-12-12T06:10:10Z",
+    "cases": [],
+    "parameters": {
+      "model": "all",
+      "prefix_checkpoint_mib": 0,
+      "contexts": "8192",
+      "occupancies": ".25,.75",
+      "fixtures": "retrieval",
+      "cache": "q4_0",
+      "cache_k": "q4_0",
+      "cache_v": "q4_0",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 192,
+      "recovery_max_tokens": 512,
+      "repetitions": 3,
+      "timeout": 600,
+      "suite": "context",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 12835306784,
+        "ram_available_bytes": 13930020864,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {},
+    "load_error": "{\"http_status\": 503, \"expected\": 200, \"body\": {\"error\": {\"code\": \"model_load_failed\", \"message\": \"Model could not be loaded\", \"param\": \"model\", \"type\": \"server_error\"}}}",
+    "samples": []
+  },
+  "master-qwen4-8192-q4retry-qwen4": {
+    "matrix": [
+      {
+        "model": "artifact",
+        "context_requested": 8192,
+        "context_native": 1048576,
+        "context_estimated": 8192,
+        "context_allocated": 8192,
+        "largest_prompt_processed": 6143,
+        "largest_prompt_passing_fixture": 6143,
+        "measured_attempts": 6,
+        "protocol_passes": 6,
+        "fixture_passes": 6,
+        "decode_tps_median": 51.9116144459974,
+        "decode_tps_range": [
+          47.49233856232775,
+          53.113835490222264
+        ]
+      }
+    ],
+    "binary_sha256": "fd1f2b151b6ea0322958b3c983630f2e84fe1c78188828ce446369bf7308469b",
+    "harness_sha256": "08588ab3c11634f8c629645f77bb6a615baede00c25fa5b0a357b9aeb8e55403",
+    "completed_utc": "2026-12-12T07:07:29Z",
+    "cases": [
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.75
+      ]
+    ],
+    "parameters": {
+      "model": "all",
+      "prefix_checkpoint_mib": 0,
+      "contexts": "8192",
+      "occupancies": ".25,.75",
+      "fixtures": "retrieval",
+      "cache": "q4_0",
+      "cache_k": "q4_0",
+      "cache_v": "q4_0",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 192,
+      "recovery_max_tokens": 512,
+      "repetitions": 3,
+      "timeout": 600,
+      "suite": "context",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 12835306784,
+        "ram_available_bytes": 19925229568,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {},
+    "load_error": null,
+    "samples": [
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "empty_state",
+        "cached_n": 0,
+        "prompt_ms": 2390.1723,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1429.6063,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1344.2434,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1348.4046,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 4067.0013,
+        "prompt_n": 6143,
+        "prompt_eval_work_n": 6143
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 3777.3852,
+        "prompt_n": 6143,
+        "prompt_eval_work_n": 6143
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 3757.7526,
+        "prompt_n": 6143,
+        "prompt_eval_work_n": 6143
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": 0,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 3605.282,
+        "prompt_n": 6143,
+        "prompt_eval_work_n": 6143
+      }
+    ],
+    "allocation": [
+      {
+        "compute_bytes": 284279296,
+        "context_bytes": 130550272,
+        "free_bytes": 438255616,
+        "kind": "device",
+        "model_bytes": 10075423616,
+        "name": "CUDA0",
+        "total_bytes": 12792365056
+      },
+      {
+        "compute_bytes": 11726112,
+        "context_bytes": 0,
+        "free_bytes": null,
+        "kind": "host",
+        "model_bytes": 12823580672,
+        "name": "Host",
+        "total_bytes": null
+      }
+    ]
+  },
+  "master-qwen4-8192-q8_0": {
+    "matrix": [
+      {
+        "model": "artifact",
+        "context_requested": 8192,
+        "context_native": 1048576,
+        "context_estimated": 8192,
+        "context_allocated": 8192,
+        "largest_prompt_processed": 6143,
+        "largest_prompt_passing_fixture": 6143,
+        "measured_attempts": 6,
+        "protocol_passes": 6,
+        "fixture_passes": 6,
+        "decode_tps_median": 53.92099361328263,
+        "decode_tps_range": [
+          13.855859342705743,
+          57.544720239948695
+        ]
+      }
+    ],
+    "binary_sha256": "a733116f4fcc813f6ed4c78d8f4bed1f51b77a144ae6d8812cfdbf9858132fcb",
+    "harness_sha256": "c487add567a8cd115530d9dfb458c1b07443e3b19f20bb079910328ebb06d514",
+    "completed_utc": "2026-12-12T06:09:07Z",
+    "cases": [
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.25
+      ],
+      [
+        "overflow",
+        "PASS",
+        8192,
+        0.75
+      ],
+      [
+        "cancel",
+        "PASS",
+        8192,
+        0.75
+      ]
+    ],
+    "parameters": {
+      "model": "all",
+      "prefix_checkpoint_mib": 0,
+      "contexts": "8192",
+      "occupancies": ".25,.75",
+      "fixtures": "retrieval",
+      "cache": "q8_0",
+      "cache_k": "q8_0",
+      "cache_v": "q8_0",
+      "flash_attn": -1,
+      "gpu_layers": -1,
+      "batch": 512,
+      "ubatch": 256,
+      "threads": 0,
+      "threads_batch": 0,
+      "backend": "cuda",
+      "profile": "auto",
+      "thinking": "off",
+      "reasoning_effort": "none",
+      "max_tokens": 192,
+      "recovery_max_tokens": 512,
+      "repetitions": 3,
+      "timeout": 600,
+      "suite": "context",
+      "continue_on_quality_failure": false,
+      "skip_error_recovery": false
+    },
+    "planning": [
+      {
+        "status": "estimated_fit",
+        "estimated_host_memory_bytes": 12922404128,
+        "ram_available_bytes": 14353575936,
+        "reserve_bytes_per_device": 1073741824
+      }
+    ],
+    "scheduler": {},
+    "load_error": null,
+    "samples": [
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": null,
+        "prefix_cache_status": "empty_state",
+        "cached_n": 0,
+        "prompt_ms": 3178.4157,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": null,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 2296.7046,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": null,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1681.8849,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": null,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 1741.49,
+        "prompt_n": 2025,
+        "prompt_eval_work_n": 2025
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": true,
+        "quality": "PASS",
+        "checkpoint_bytes": null,
+        "prefix_cache_status": "below_reuse_threshold",
+        "cached_n": 0,
+        "prompt_ms": 5587.5165,
+        "prompt_n": 6143,
+        "prompt_eval_work_n": 6143
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": null,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 4789.0727,
+        "prompt_n": 6143,
+        "prompt_eval_work_n": 6143
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": null,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 4515.402,
+        "prompt_n": 6143,
+        "prompt_eval_work_n": 6143
+      },
+      {
+        "context": 8192,
+        "fixture": "retrieval",
+        "warmup": false,
+        "quality": "PASS",
+        "checkpoint_bytes": null,
+        "prefix_cache_status": "runtime_rejected",
+        "cached_n": 0,
+        "prompt_ms": 4473.2728,
+        "prompt_n": 6143,
+        "prompt_eval_work_n": 6143
+      }
+    ],
+    "allocation": [
+      {
+        "compute_bytes": 284279296,
+        "context_bytes": 182980352,
+        "free_bytes": 457383936,
+        "kind": "device",
+        "model_bytes": 9988326272,
+        "name": "CUDA0",
+        "total_bytes": 12792365056
+      },
+      {
+        "compute_bytes": 11726112,
+        "context_bytes": 0,
+        "free_bytes": null,
+        "kind": "host",
+        "model_bytes": 12910678016,
+        "name": "Host",
+        "total_bytes": null
+      }
+    ]
+  }
+}
