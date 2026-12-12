@@ -96,6 +96,7 @@ def exercise(binary, gguf, output):
                         passed("cancelled-rerun-keeps-last-verified-record")
                     elif stage == "auto":
                         assert state["state"] == "valid"
+                        assert "lowest median" in state["selection_criterion"]
                         record = state["record"]
                         assert record["latency_ms_median"] == sorted(s["latency_ms"] for s in record["samples"])[2]
                         assert record["draft_tokens"] == 0

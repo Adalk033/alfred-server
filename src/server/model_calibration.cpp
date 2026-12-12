@@ -34,6 +34,8 @@ json ModelManager::calibration(const std::string &id) {
     const auto registry = optional_record(store_, "calibrations", id);
     const auto run = optional_record(store_, "calibration-runs", id);
     json selected = nullptr;
+    const bool throughput = manifest.at("resources").value("load_profile", inference_.defaults.load_profile)
+                            == "performance";
     std::string state = "uncalibrated";
     if (!registry.is_null()) {
         state = "stale";
@@ -42,13 +44,20 @@ json ModelManager::calibration(const std::string &id) {
         for (const auto &candidate : registry.at("records")) {
             if (candidate.at("identity") != identity) continue;
             if (context && candidate.at("allocated_context") != context) continue;
-            if (selected.is_null() || candidate.at("decode_tps_median") > selected.at("decode_tps_median"))
+            if (candidate.value("objective", "") != "short_text_generation" ||
+                !candidate.contains("latency_ms_median") || !candidate["latency_ms_median"].is_number() ||
+                candidate["latency_ms_median"] <= 0) continue;
+            if (selected.is_null() ||
+                (!throughput && candidate["latency_ms_median"] < selected["latency_ms_median"]) ||
+                ((throughput || candidate["latency_ms_median"] == selected["latency_ms_median"]) &&
+                 candidate.at("decode_tps_median") > selected.at("decode_tps_median")))
                 selected = candidate;
         }
         if (!selected.is_null()) state = "valid";
     }
     return {{"state", state}, {"record", selected}, {"last_run", run},
-            {"selection_criterion", "highest median decode rate among matching short-text measurements"},
+            {"selection_criterion", throughput ? "highest median short-text decode rate" :
+                "lowest median short-text server latency, then highest median decode rate"},
             {"records", registry.is_null() ? json::array() : registry.at("records")}};
 }
 
@@ -143,7 +152,13 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                 old.value("speculative_decoding_mode", "disabled") == record.at("speculative_decoding_mode").get<std::string>() &&
                 old.value("draft_tokens", 0) == record.at("draft_tokens").get<int>();
         });
-        if (records.size() >= 16) records.erase(records.begin());
+        // Keep a bounded history across contexts, cache formats and draft depths.
+        while (records.size() >= 64) {
+            const auto stale = std::find_if(records.begin(), records.end(), [&](const json &old) {
+                return old.at("identity") != identity;
+            });
+            records.erase(stale == records.end() ? records.begin() : stale);
+        }
         records.push_back(record);
         run["state"] = "completed";
         store_.finish_calibration(id, registry, run);
