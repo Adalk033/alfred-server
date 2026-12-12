@@ -374,6 +374,11 @@ ChatResult LLMEngine::generate_chat(const ChatRequest& request, const TokenCallb
         const auto& text = session ? sent : raw;
         result.inference.text = request.trim_output ? trim(text) : text;
     }
+    // Final parsing or delivery can fail after generate_tokens retained the sequence.
+    if (!result.inference.success && (!last_tokens_.empty() || checkpoint_tokens_)) {
+        clear_context_memory();
+        result.inference.resource_metrics = resource_plan_;
+    }
     return result;
 }
 
