@@ -370,14 +370,15 @@ void LocalInferenceService::unload() {
     loaded_.clear();
 }
 void LocalInferenceService::unload_if_idle(int seconds) {
-    if (seconds <= 0)
-        return;
     std::unique_lock lock(execution_, std::try_to_lock);
-    if (lock && !loaded_.empty() &&
-        std::chrono::steady_clock::now() - last_activity_ >= std::chrono::seconds(seconds)) {
+    if (!lock || loaded_.empty()) return;
+    const auto idle = std::chrono::steady_clock::now() - last_activity_;
+    if (seconds > 0 && idle >= std::chrono::seconds(seconds)) {
         clear_loaded_context();
         engine_.unload_model();
         loaded_.clear();
+    } else if (idle >= std::chrono::minutes(5)) {
+        engine_.discard_prefix();
     }
 }
 void LocalInferenceService::unload_model(const std::string &id) {

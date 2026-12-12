@@ -428,10 +428,41 @@ LLMEngine& LLMEngine::operator=(LLMEngine&& other) noexcept {
     return *this;
 }
 
+void LLMEngine::clear_checkpoint() {
+    checkpoint_tokens_ = 0;
+    std::vector<uint8_t>().swap(checkpoint_);
+}
+
+void LLMEngine::capture_checkpoint(size_t tokens) {
+    const size_t bytes = llama_state_seq_get_size(ctx_, 0);
+    const auto free_ram = available_system_memory();
+    const size_t limit = size_t(config_.prefix_checkpoint_mib) * 1024 * 1024;
+    if (bytes && bytes <= limit && free_ram && bytes <= *free_ram &&
+        *free_ram - bytes >= config_.fit_margin_bytes) {
+        try {
+            checkpoint_tokens_ = 0;
+            checkpoint_.resize(bytes);
+            if (llama_state_seq_get_data(ctx_, checkpoint_.data(), bytes, 0) == bytes)
+                checkpoint_tokens_ = tokens;
+        } catch (const std::bad_alloc&) {
+            checkpoint_tokens_ = 0;
+        }
+        if (!checkpoint_tokens_) std::vector<uint8_t>().swap(checkpoint_);
+    }
+}
+
+void LLMEngine::discard_prefix() {
+    std::lock_guard lock(state_mutex_);
+    if (!last_tokens_.empty() || checkpoint_tokens_) clear_context_memory();
+}
+
 void LLMEngine::clear_context_memory() {
     if (ctx_) llama_memory_clear(llama_get_memory(ctx_), true);
+    clear_checkpoint();
     last_tokens_.clear();
     if (ctx_ && resource_plan_.is_object()) {
+        resource_plan_["prefix_checkpoint_bytes"] = 0;
+        resource_plan_["prefix_checkpoint_tokens"] = 0;
         resource_plan_["used_context_tokens"] = 0;
         resource_plan_["available_context_tokens"] = llama_n_ctx_seq(ctx_);
     }
@@ -450,6 +481,7 @@ void LLMEngine::cleanup() {
     }
     last_tokens_.clear();
     last_cache_scope_.clear();
+    clear_checkpoint();
     chat_template_.reset();
     if (resource_plan_.is_object()) {
         if (resource_plan_.value("status", "") == "allocated") resource_plan_["status"] = "unloaded";
@@ -458,6 +490,8 @@ void LLMEngine::cleanup() {
         resource_plan_["effective_context_per_slot"] = nullptr;
         resource_plan_["used_context_tokens"] = nullptr;
         resource_plan_["available_context_tokens"] = nullptr;
+        resource_plan_.erase("prefix_checkpoint_bytes");
+        resource_plan_.erase("prefix_checkpoint_tokens");
         resource_plan_.erase("allocated_memory");
     }
 }
@@ -862,14 +896,27 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
     int total_tokens = static_cast<int>(tokens.size());
 
     bool prefix_removal_rejected = false;
+    bool checkpoint_restored = false;
+    // A checkpoint is tied to the prefix of last_tokens_ and one live context.
+    // Any scope change or incompatible prefix discards the snapshot.
+    if (checkpoint_tokens_ > common_prefix) {
+        clear_checkpoint();
+    }
     auto decode_prompt_from = [&](size_t prefix_to_reuse) -> bool {
         result.tokens_prompt_evaluated = 0;
         if (prefix_to_reuse == 0) {
+            clear_checkpoint();
             llama_memory_clear(llama_get_memory(ctx_), true);
         } else if (!llama_memory_seq_rm(llama_get_memory(ctx_), 0,
                                         static_cast<int32_t>(prefix_to_reuse), -1)) {
             prefix_removal_rejected = true;
-            return false;
+            if (!checkpoint_tokens_ || stop_requested()) return false;
+            llama_memory_clear(llama_get_memory(ctx_), true);
+            if (llama_state_seq_set_data(ctx_, checkpoint_.data(), checkpoint_.size(), 0) != checkpoint_.size() ||
+                llama_memory_seq_pos_max(llama_get_memory(ctx_), 0) != static_cast<llama_pos>(checkpoint_tokens_ - 1))
+                return false;
+            prefix_to_reuse = common_prefix = checkpoint_tokens_;
+            checkpoint_restored = true;
         }
 
         const auto decode_batch = [&]() {
@@ -896,6 +943,12 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
             if (batch.n_tokens >= config_.n_batch) {
                 if (stop_requested() || !decode_batch()) {
                     return false;
+                }
+                // Only capture on clean replay after the runtime rejected rollback.
+                // Leave a final batch to regenerate logits without saving user text to disk.
+                if (prefix_removal_rejected && !prefix_to_reuse && config_.prefix_checkpoint_mib > 0 &&
+                    i + 1 < total_tokens && total_tokens - i - 1 <= config_.n_batch) {
+                    capture_checkpoint(static_cast<size_t>(i + 1));
                 }
                 batch.n_tokens = 0;
             }
@@ -943,7 +996,9 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
     finish_prefill();
     result.prompt_evaluation_complete = true;
     result.tokens_reused = static_cast<int>(common_prefix);
-    if (common_prefix > 0) result.prefix_cache_status = "reused";
+    if (common_prefix > 0) result.prefix_cache_status = checkpoint_restored ? "checkpoint_restored" : "reused";
+    resource_plan_["prefix_checkpoint_bytes"] = checkpoint_.size();
+    resource_plan_["prefix_checkpoint_tokens"] = checkpoint_tokens_;
     const auto decode_start = std::chrono::steady_clock::now();
 
     // El sampler nativo de chat incorpora la gramática y sus disparadores.

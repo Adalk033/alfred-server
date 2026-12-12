@@ -231,8 +231,10 @@ class Experiment:
         config = json.loads(subprocess.check_output([str(self.args.server), "config", "show", "--data-dir", str(self.state)],
                                                    env=self.env, text=True))
         config.update({"backend": self.args.backend, "port": self.port,
-                       "models": [{"id": self.model_id, "path": str(self.args.model_dir / MODELS[self.model])}]})
+                       "models": [{"id": self.model_id, "path": str(self.args.gguf or self.args.model_dir / MODELS[self.model])}]})
         config["network"]["offline"] = True
+        if getattr(self.args, "prefix_checkpoint_mib", 0):
+            config["resources"]["prefix_checkpoint_mib"] = self.args.prefix_checkpoint_mib
         config["resources"].update({"n_ctx": context, "n_gpu_layers": self.args.gpu_layers,
             "n_batch": self.args.batch, "n_ubatch": self.args.ubatch, "n_threads": self.args.threads,
             "n_threads_batch": self.args.threads_batch, "flash_attn": self.args.flash_attn,
@@ -261,7 +263,14 @@ class Experiment:
         self.route = "/api/v1/models/" + record["admin_id"]
         estimated = self.api(self.route + "/plan")
         self.observations.update({"estimated_plan": estimated, "model_metadata": record.get("metadata", {})})
-        self.api(self.route + "/load", {})
+        try:
+            self.api(self.route + "/load", {})
+        except Exception:
+            try:
+                self.observations["plan_after_failure"] = self.api(self.route + "/plan")
+            except Exception as error:
+                self.observations["plan_error"] = self.redact(str(error))
+            raise
         self.plan = self.api(self.route + "/plan")
         if not self.plan.get("allocation_verified"):
             raise AssertionError("Successful load did not publish verified allocation")
@@ -438,6 +447,8 @@ def main():
     parser.add_argument("--model-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--model", choices=["all", *MODELS], default="all")
+    parser.add_argument("--gguf", type=Path, help="Existing GGUF or the first shard to validate")
+    parser.add_argument("--prefix-checkpoint-mib", type=int, choices=range(257), metavar="0..256", default=0)
     parser.add_argument("--contexts", default="4096,8192")
     parser.add_argument("--occupancies", default=".25,.5,.75,.925")
     parser.add_argument("--fixtures", default="retrieval", help="Comma-separated retrieval,json,code,instructions,summary")
@@ -481,7 +492,11 @@ def main():
         parser.error("Unknown fixture kind")
     if not args.server.is_file() or args.output.exists():
         parser.error("Server must exist and output must be new; previous evidence is never overwritten")
-    models = list(MODELS) if args.model == "all" else [args.model]
+    if args.gguf:
+        if args.model != "all":
+            parser.error("select either --model or --gguf")
+        args.gguf = args.gguf.resolve(strict=True)
+    models = ["artifact"] if args.gguf else list(MODELS) if args.model == "all" else [args.model]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     state = args.output.parent / (args.output.stem + "-state-" + str(time.time_ns()))
     state.mkdir()
@@ -517,7 +532,7 @@ def main():
 
     save()
     for model in models:
-        path = args.model_dir / MODELS[model]
+        path = args.gguf or args.model_dir / MODELS[model]
         report["models"][model] = {"path": str(path), "size_bytes": path.stat().st_size,
                                     "sha256": sha256(path), "mtime_ns": path.stat().st_mtime_ns}
     save()
@@ -554,6 +569,20 @@ def main():
                                 occupancy_failed |= row["protocol_status"] != "PASS" or row["quality"]["status"] != "PASS"
                                 if row["protocol_status"] != "PASS":
                                     break
+                            if args.prefix_checkpoint_mib and not occupancy_failed:
+                                reader = experiment.key("isolated checkpoint reader")["key"]
+                                for label, credential in (("other-reader", reader), ("original-reader", None)):
+                                    isolated = experiment.generate(prompt, expected, budget, credential)
+                                    metrics = isolated.get("engine_metrics", {})
+                                    valid = (isolated["protocol_status"] == isolated["quality"]["status"] == "PASS"
+                                             and metrics.get("cached_prompt_tokens") == 0
+                                             and metrics.get("timings", {}).get("prefix_cache_scope_changed") is True
+                                             and metrics.get("resource_plan", {}).get("prefix_checkpoint_bytes") == 0)
+                                    report["cases"].append({"case": label, "model": model, "fixture": kind,
+                                        "context_requested": context, "occupancy": occupancy,
+                                        "status": "PASS" if valid else "FAIL", "detail": isolated})
+                                    occupancy_failed |= not valid
+                                    save()
                             if not args.skip_error_recovery:
                                 for label, action in (("overflow", lambda: experiment.overflow(prompt)),
                                                       ("cancel", lambda: experiment.cancel(prompt))):

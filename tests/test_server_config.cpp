@@ -28,6 +28,10 @@ int main(int argc, char **argv) {
         automatic["resources"]["n_ctx"] = 0;
         automatic["resources"]["n_gpu_layers"] = -1;
         auto resolved_auto = server_engine_config(validate_server_config(automatic));
+        check(resolved_auto.prefix_checkpoint_mib == 0, "Prefix checkpoint must be opt-in");
+        automatic["resources"]["prefix_checkpoint_mib"] = 256;
+        check(server_engine_config(validate_server_config(automatic)).prefix_checkpoint_mib == 256,
+              "Prefix checkpoint budget was not preserved");
         check(resolved_auto.n_ctx == 0 && resolved_auto.n_gpu_layers == -1 &&
                   resolved_auto.load_profile == "auto", "Auto intent was not preserved");
         automatic["resources"]["fit_margin_bytes"] = 4294967296ULL;
@@ -42,6 +46,9 @@ int main(int argc, char **argv) {
                                                    {{"api_key", "not-a-real-key"}},
                                                    {{"resources", {{"n_ctx", 0}}}},
                                                    {{"resources", {{"n_threads", 257}}}},
+                                                   {{"resources", {{"prefix_checkpoint_mib", 257}}}},
+                                                   {{"resources", {{"prefix_checkpoint_mib", -1}}}},
+                                                   {{"resources", {{"prefix_checkpoint_mib", 1.5}}}},
                                                    {{"network", {{"offline", "true"}}}},
                                                    {{"sampling", {{"seed", -1}}}},
                                                    {{"sampling", {{"repeat_penalty", 0}}}},

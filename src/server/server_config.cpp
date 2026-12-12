@@ -121,7 +121,7 @@ json validate_server_config(const json &input) {
     unknown(r,
             {"n_ctx", "n_gpu_layers", "n_batch", "n_ubatch", "n_threads", "n_threads_batch", "cache_type_k",
              "cache_type_v", "flash_attn", "offload_kqv", "load_profile", "fit_margin_bytes", "fit_min_context",
-             "use_mmap", "use_mlock"},
+             "use_mmap", "use_mlock", "prefix_checkpoint_mib"},
             "resources.");
     const auto profile = r.value("load_profile", json("manual"));
     valid(profile == "manual" || profile == "auto" || profile == "performance" || profile == "long_context", "resources.load_profile");
@@ -134,6 +134,8 @@ json validate_server_config(const json &input) {
               r["fit_margin_bytes"].get<double>() <= 1099511627776.0, "resources.fit_margin_bytes");
     if (r.contains("fit_min_context"))
         number(r, "fit_min_context", 512, 131072, "resources.");
+    if (r.contains("prefix_checkpoint_mib"))
+        number(r, "prefix_checkpoint_mib", 0, 256, "resources.");
     for (const char *field : {"use_mmap", "use_mlock"})
         if (r.contains(field)) valid(r[field].is_boolean(), std::string("resources.") + field);
     number(r, "n_batch", 1, 8192, "resources.");
@@ -374,6 +376,7 @@ LLMConfig server_engine_config(const json &config) {
     result.load_profile = resources.value("load_profile", std::string("manual"));
     result.fit_margin_bytes = resources.value("fit_margin_bytes", result.fit_margin_bytes);
     result.fit_min_context = resources.value("fit_min_context", result.fit_min_context);
+    result.prefix_checkpoint_mib = resources.value("prefix_checkpoint_mib", 0);
     result.use_mmap = resources.value("use_mmap", result.use_mmap);
     result.use_mlock = resources.value("use_mlock", result.use_mlock);
     result.n_batch = resources["n_batch"];

@@ -42,6 +42,7 @@ struct LLMConfig {
     std::string load_profile = "manual";
     uint64_t fit_margin_bytes = 1024ULL * 1024ULL * 1024ULL;
     int fit_min_context = 4096;
+    int prefix_checkpoint_mib = 0;
     int n_batch         = 128;   // batch logico (tokens por llama_decode)
     int n_ubatch        = 0;     // micro-batch (0 = usar n_batch)
     int n_threads       = 0;     // 0 = auto (cores fisicos)
@@ -217,6 +218,7 @@ public:
 
     // Descargar modelo de memoria
     void unload_model();
+    void discard_prefix();
 
     // Verificar si hay modelo cargado
     bool is_loaded() const;
@@ -276,6 +278,8 @@ private:
     // Prefix caching: tokens de la ultima generacion para detectar prefijo comun
     std::vector<int32_t> last_tokens_;
     std::string last_cache_scope_;
+    std::vector<uint8_t> checkpoint_;
+    size_t checkpoint_tokens_ = 0;
 
     // Tokenizar texto
     std::vector<int32_t> tokenize(const std::string& text, bool add_bos = true,
@@ -304,6 +308,8 @@ private:
 
     // Call while holding state_mutex_: clearing retained state also invalidates
     // its usage snapshot, including early failure paths before decode finishes.
+    void clear_checkpoint();
+    void capture_checkpoint(size_t tokens);
     void clear_context_memory();
     void cleanup();
 };
