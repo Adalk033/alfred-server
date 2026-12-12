@@ -13,6 +13,22 @@
 
 namespace alfred {
 namespace {
+bool private_ip(const json &value) {
+    if (!value.is_string()) return false;
+    const auto &ip = value.get_ref<const std::string &>();
+    if (ip == "127.0.0.1") return true; // isolated HTTPS testing
+    int octets[4]{};
+    const char *cursor = ip.data(), *end = cursor + ip.size();
+    for (int i = 0; i < 4; ++i) {
+        auto [next, error] = std::from_chars(cursor, end, octets[i]);
+        if (error != std::errc{} || *cursor == '-' || octets[i] > 255 ||
+            (*cursor == '0' && next - cursor > 1)) return false;
+        if (i < 3 && (next == end || *next++ != '.')) return false;
+        cursor = next;
+    }
+    return cursor == end && (octets[0] == 10 || (octets[0] == 192 && octets[1] == 168) ||
+        (octets[0] == 172 && octets[1] >= 16 && octets[1] <= 31));
+}
 void overlay(json &target, const json &input) {
     if (!input.is_object()) {
         target = input;
@@ -162,7 +178,22 @@ json validate_server_config(const json &input) {
     number(limits, "queue_size", 1, 128, "limits.");
     number(limits, "request_timeout_seconds", 1, 3600, "limits.");
     number(limits, "usage_retention_days", 1, 3650, "limits.");
-    unknown(config["network"], {"offline", "huggingface_enabled"}, "network.");
+    unknown(config["network"], {"offline", "huggingface_enabled", "https"}, "network.");
+    if (config["network"].contains("https")) {
+        const auto &tls = config["network"]["https"];
+        unknown(tls, {"enabled", "host", "port", "allowed_clients"}, "network.https.");
+        valid(tls.contains("enabled") && tls["enabled"].is_boolean(), "network.https.enabled");
+        if (tls["enabled"] == true) {
+            valid(tls.contains("host") && private_ip(tls["host"]), "network.https.host");
+            number(tls, "port", 1, 65535, "network.https.");
+            valid(tls.contains("allowed_clients") && tls["allowed_clients"].is_array() &&
+                  !tls["allowed_clients"].empty() && tls["allowed_clients"].size() <= 64,
+                  "network.https.allowed_clients");
+            for (const auto &client : tls["allowed_clients"])
+                valid(private_ip(client) && ((client == "127.0.0.1") == (tls["host"] == "127.0.0.1")),
+                      "network.https.allowed_clients");
+        }
+    }
     for (const char *key : {"offline", "huggingface_enabled"})
         valid(config["network"][key].is_boolean(), std::string("network.") + key);
     unknown(config["logging"], {"level"}, "logging.");

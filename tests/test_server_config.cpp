@@ -23,6 +23,21 @@ int main(int argc, char **argv) {
         std::filesystem::create_directories(root);
         auto config = default_server_config(root);
         check(validate_server_config(config) == config, "default schema");
+        auto network = config;
+        auto &tls = network["network"]["https"];
+        tls = {{"enabled", true}, {"host", "192.168.100.4"}, {"port", 8443},
+               {"allowed_clients", json::array({"10.0.0.2"})}};
+        validate_server_config(network);
+        for (auto host : {"0.0.0.0", "::", "8.8.8.8", "172.32.0.1", "10.0.0.01",
+                          "127.0.0.1", "10.0.0.300", "192.168.1.", "10.0.0.1/8", "localhost"}) {
+            tls["host"] = host;
+            rejected([&] { validate_server_config(network); });
+        }
+        tls["host"] = "172.16.0.1";
+        tls["allowed_clients"] = json::array();
+        rejected([&] { validate_server_config(network); });
+        tls["allowed_clients"] = json::array({"10.0.0.1", "0.0.0.0"});
+        rejected([&] { validate_server_config(network); });
         auto automatic = config;
         automatic["resources"]["load_profile"] = "auto";
         automatic["resources"]["n_ctx"] = 0;

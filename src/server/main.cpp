@@ -6,9 +6,13 @@
 #include "alfred/logger.h"
 #include "alfred/gpu_manager.h"
 #include "build-info.h"
+#ifdef ALFRED_NATIVE_TLS
+#include "private_listener.h"
+#endif
 #include <csignal>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <thread>
 #include <charconv>
@@ -159,13 +163,6 @@ int main(int argc, char **argv) {
                 alfred::log_warn("Configured model unavailable: " + error.code);
             }
         }
-        httplib::Server http;
-        http.new_task_queue = [workers = static_cast<size_t>(service.queue_limit + 8)] {
-            return new httplib::ThreadPool(workers, workers, 64);
-        };
-        http.set_payload_max_length(4 * 1024 * 1024);
-        http.set_read_timeout(30);
-        http.set_write_timeout(service.timeout_seconds);
         const alfred::Authorizer authorize = [&store](const httplib::Request &req,
                                                       const std::string &permission) {
             auto user = store.authenticate(req.get_header_value("Authorization"));
@@ -175,6 +172,49 @@ int main(int argc, char **argv) {
             }
             return user;
         };
+        const auto launched = std::chrono::steady_clock::now();
+        std::atomic<int> idle_timeout{0};
+        try {
+            idle_timeout =
+                store.document("system", "runtime_policy").at("model_idle_timeout_seconds").get<int>();
+        } catch (const alfred::RequestError &error) {
+            if (error.status != 404)
+                throw;
+        }
+        alfred::LocalProvider local_provider(service);
+        alfred::InferenceRouter router;
+        router.defaults = service.defaults;
+        router.output_limit = service.output_limit;
+        router.add(local_provider);
+        httplib::Server local;
+        const auto tls = config["network"].value("https", alfred::json::object());
+        std::unique_ptr<httplib::Server> secure;
+        if (tls.value("enabled", false)) {
+#ifdef ALFRED_NATIVE_TLS
+            secure = alfred::private_listener(tls, options.directory / "tls");
+#else
+            throw alfred::RequestError("Native TLS unavailable in this build", {}, "tls_unavailable", 503);
+#endif
+        }
+        std::mutex policy_lock;
+        auto pending_tls = tls;
+        auto safe = [](auto handler) {
+            return [handler](const httplib::Request &req, httplib::Response &res) {
+                try {
+                    handler(req, res);
+                } catch (const alfred::RequestError &error) {
+                    res.status = error.status;
+                    res.set_content(alfred::inference_error(error).dump(), "application/json");
+                }
+            };
+        };
+        auto routes = [&](httplib::Server &http) {
+        http.new_task_queue = [workers = static_cast<size_t>(service.queue_limit + 8)] {
+            return new httplib::ThreadPool(workers, workers, 64);
+        };
+        http.set_payload_max_length(4 * 1024 * 1024);
+        http.set_read_timeout(30);
+        http.set_write_timeout(service.timeout_seconds);
         http.set_pre_routing_handler([&](const httplib::Request &req, httplib::Response &res) {
             const bool chat = req.method == "POST" && req.path == "/v1/chat/completions";
             res.set_header("X-Request-ID", (chat ? "chatcmpl-" : "req-") + alfred::secure_random_hex(16));
@@ -195,25 +235,6 @@ int main(int argc, char **argv) {
                 return httplib::Server::HandlerResponse::Handled;
             }
         });
-        auto safe = [](auto handler) {
-            return [handler](const httplib::Request &req, httplib::Response &res) {
-                try {
-                    handler(req, res);
-                } catch (const alfred::RequestError &error) {
-                    res.status = error.status;
-                    res.set_content(alfred::inference_error(error).dump(), "application/json");
-                }
-            };
-        };
-        const auto launched = std::chrono::steady_clock::now();
-        std::atomic<int> idle_timeout{0};
-        try {
-            idle_timeout =
-                store.document("system", "runtime_policy").at("model_idle_timeout_seconds").get<int>();
-        } catch (const alfred::RequestError &error) {
-            if (error.status != 404)
-                throw;
-        }
         http.Get("/health", [](const httplib::Request &, httplib::Response &res) {
             res.set_content(R"({"status":"healthy"})", "application/json");
         });
@@ -233,6 +254,15 @@ int main(int argc, char **argv) {
                      value["scheduler"] = service.scheduler_status();
                      value["calibration_api"] = 1;
                      value["backend"] = config["backend"];
+                     value["https_enabled"] = bool(secure);
+#ifdef ALFRED_NATIVE_TLS
+                     value["openssl"] = OpenSSL_version(OPENSSL_VERSION);
+                     {
+                         std::lock_guard guard(policy_lock);
+                         value["private_network"] = {{"active", tls}, {"next_start", pending_tls},
+                             {"restart_required", pending_tls != tls}};
+                     }
+#endif
                      value["offline"] = config["network"]["offline"];
                      value["uptime_seconds"] =
                          std::chrono::duration<double>(std::chrono::steady_clock::now() - launched).count();
@@ -277,11 +307,6 @@ int main(int argc, char **argv) {
                 store.audit("system.policy", user.id, "idle_timeout");
                 res.set_content(body.dump(), "application/json");
             }));
-        alfred::LocalProvider local_provider(service);
-        alfred::InferenceRouter router;
-        router.defaults = service.defaults;
-        router.output_limit = service.output_limit;
-        router.add(local_provider);
         alfred::register_inference_endpoints(http, router, authorize, store);
         http.Post("/api/v1/tokenize", safe([&](const httplib::Request &req, httplib::Response &res) {
                       const auto user = authorize(req, "inference:execute");
@@ -406,13 +431,54 @@ int main(int argc, char **argv) {
                                 .dump(),
                             "application/json");
         });
+        };
+        routes(local);
+#ifdef ALFRED_NATIVE_TLS
+        local.Patch("/api/v1/system/private-network", safe([&](const httplib::Request &req, httplib::Response &res) {
+            const auto user = authorize(req, "system:manage");
+            if (req.has_header("Forwarded") || req.has_header("X-Forwarded-For") ||
+                req.has_header("X-Forwarded-Proto"))
+                throw alfred::RequestError("Direct local administration required", {}, "local_only", 403);
+            const auto body = alfred::parse_server_json(req.body);
+            if (!body.is_object() || !body.contains("enabled") ||
+                (body["enabled"] == false && body.size() != 1))
+                throw alfred::RequestError("Expected a complete HTTPS policy", "enabled");
+            std::lock_guard guard(policy_lock);
+            if (!options.config_exists || std::filesystem::file_size(options.config_file) > 1024 * 1024)
+                throw alfred::RequestError("Configuration unavailable", {}, "configuration_unavailable", 409);
+            std::ifstream input(options.config_file, std::ios::binary);
+            std::string contents((std::istreambuf_iterator<char>(input)), {});
+            input.close();
+            auto file = alfred::parse_server_json(contents);
+            if (file["network"].value("https", alfred::json::object()) != pending_tls)
+                throw alfred::RequestError("Network configuration changed", {}, "configuration_changed", 409);
+            file["network"]["https"] = body;
+            alfred::validate_server_config(file);
+            if (body.at("enabled") == true)
+                alfred::private_listener(body, options.directory / "tls");
+            store.audit("network.request", user.id, body.at("enabled") == true ? "enable" : "disable");
+            alfred::save_server_config(options.config_file, file, true);
+            pending_tls = body;
+            res.set_content(alfred::json{{"restart_required", pending_tls != tls}}.dump(), "application/json");
+        }));
+#endif
+        if (secure) routes(*secure);
         std::signal(SIGINT, on_signal);
         std::signal(SIGTERM, on_signal);
         const auto host = config["host"].get<std::string>();
         const int port = config["port"].get<int>();
-        if (!http.bind_to_port(host, port))
+        if (!local.bind_to_port(host, port))
             throw alfred::RequestError("Could not bind listener", {}, "listener_unavailable", 503);
         alfred::log_info("Alfred Server listening on loopback port " + std::to_string(port));
+        std::jthread listener;
+        if (secure) {
+            if (!secure->bind_to_port(tls.at("host").get<std::string>(), tls.at("port").get<int>()))
+                throw alfred::RequestError("Could not bind HTTPS", {}, "tls_bind_failed", 503);
+            listener = std::jthread([&] {
+                if (!secure->listen_after_bind()) stopped = 1;
+            });
+            secure->wait_until_ready();
+        }
         std::jthread monitor([&](std::stop_token cancellation) {
             while (!stopped && !cancellation.stop_requested()) {
                 service.unload_if_idle(idle_timeout.load());
@@ -422,14 +488,16 @@ int main(int argc, char **argv) {
             alfred::log_info("Shutdown requested, scheduler=" + service.scheduler_status().dump());
             service.request_stop();
             manager.request_stop();
-            http.stop();
+            local.stop();
+            if (secure) secure->stop();
             const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
                 std::chrono::steady_clock::now() - before);
             alfred::log_info("Listener stop requested in " + std::to_string(elapsed.count()) + " ms");
         });
-        http.listen_after_bind();
+        local.listen_after_bind();
         stopped = 1;
         monitor.join();
+        if (listener.joinable()) listener.join();
         service.unload();
         alfred::log_info("Inference engine released");
         return 0;

@@ -1,9 +1,12 @@
 """Verify the supplied private TLS gateway on loopback with a process-local test CA."""
 import argparse
+import http.client
+import statistics
 import json
 import os
 from pathlib import Path
 import socket
+import shutil
 import ssl
 import subprocess
 import tempfile
@@ -16,6 +19,38 @@ def port():
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         return listener.getsockname()[1]
+
+
+def measure_health(upstream, tls, trust, output):
+    result = {"endpoint":"/health", "host":"loopback", "client_tls":ssl.OPENSSL_VERSION}
+    for secure in (False, True):
+        connect, fresh, reused = [], [], []
+        for n in range(21):
+            conn = (http.client.HTTPSConnection("127.0.0.1", tls, context=trust, timeout=10)
+                    if secure else http.client.HTTPConnection("127.0.0.1", upstream, timeout=10))
+            try:
+                start = time.perf_counter_ns()
+                conn.connect()
+                connected = time.perf_counter_ns()
+                sock = conn.sock
+                for samples in (fresh, reused):
+                    began = time.perf_counter_ns()
+                    conn.request("GET", "/health")
+                    reply = conn.getresponse()
+                    data = reply.read()
+                    end = time.perf_counter_ns()
+                    if conn.sock is not sock or reply.status != 200 or json.loads(data)["status"] != "healthy":
+                        raise AssertionError("Invalid keep-alive measurement")
+                    if n:
+                        samples.append((end - (start if samples is fresh else began))/1e6)
+                if n:
+                    connect.append((connected-start)/1e6)
+            finally:
+                conn.close()
+        result["https" if secure else "http"] = {
+            name: {"n":len(values), "median_ms":statistics.median(values), "p95_ms":sorted(values)[18]}
+            for name,values in (("connect_including_tcp",connect),("fresh_total",fresh),("reused",reused))}
+    output.write_text(json.dumps(result,indent=2),encoding="utf8")
 
 
 def run(args):
@@ -33,7 +68,7 @@ def run(args):
         while upstream == tls:
             tls = port()
         local = f"http://127.0.0.1:{upstream}"
-        base = f"https://localhost:{tls}"
+        base = f"https://127.0.0.1:{tls}" if args.native else f"https://localhost:{tls}"
         env = {k:v for k,v in os.environ.items() if not k.startswith("ALFRED_")}
         env.update(ALFRED_TLS_CERT=str(root/"server.pem"), ALFRED_TLS_KEY=str(root/"server.key"),
                    ALFRED_TLS_HOST="localhost", ALFRED_TLS_BIND="127.0.0.1", ALFRED_TLS_PORT=str(tls),
@@ -43,9 +78,9 @@ def run(args):
             subprocess.run([args.openssl,*words], cwd=root, check=True, capture_output=True, timeout=30)
         openssl("req","-x509","-newkey","rsa:2048","-nodes","-days","1","-subj","/CN=Alfred QA CA",
                 "-keyout","ca.key","-out","ca.pem","-addext","basicConstraints=critical,CA:TRUE")
-        openssl("req","-new","-newkey","rsa:2048","-nodes","-subj","/CN=localhost",
+        openssl("req","-new","-newkey","rsa:2048","-nodes","-subj","/CN=alfred-test.invalid",
                 "-keyout","server.key","-out","server.csr")
-        (root/"leaf.ext").write_text("subjectAltName=DNS:localhost\nextendedKeyUsage=serverAuth\n")
+        (root/"leaf.ext").write_text("subjectAltName="+("IP:127.0.0.1" if args.native else "DNS:localhost")+"\nextendedKeyUsage=serverAuth\n")
         openssl("x509","-req","-in","server.csr","-CA","ca.pem","-CAkey","ca.key","-CAcreateserial",
                 "-days","1","-extfile","leaf.ext","-out","server.pem")
         trust = ssl.create_default_context(cafile=str(root/"ca.pem"))
@@ -59,26 +94,47 @@ def run(args):
             except urllib.error.HTTPError as error: return error.code
         def cmd(*words):
             return json.loads(subprocess.check_output([args.server,*words,"--data-dir",str(data)], env=env, timeout=60))
-        cmd("config","init","--offline","--backend","cpu","--port",str(upstream))
+        cmd("config","init","--offline","--backend",args.backend,"--port",str(upstream))
         admin = cmd("keys","bootstrap")["key"]
+        if args.native:
+            folder = data/"tls"
+            folder.mkdir(exist_ok=True)
+            for src,dst in (("ca.pem","ca.crt"),("server.pem","server.crt"),("server.key","server.key")):
+                shutil.copyfile(root/src,folder/dst)
+            cfgpath = data/"server.json"
+            cfg = json.loads(cfgpath.read_text())
+            cfg["network"]["https"] = dict(enabled=True,host="127.0.0.1",port=tls,allowed_clients=["127.0.0.1"])
+            cfgpath.write_text(json.dumps(cfg))
+            def rejects_identity(name):
+                result = subprocess.run([args.server,"serve","--data-dir",str(data)],env=env,
+                                        capture_output=True,timeout=12)
+                check(name,result.returncode != 0 and b"invalid_tls_identity" in result.stderr)
+            (folder/"server.key").unlink()
+            rejects_identity("missing-key")
+            shutil.copyfile(root/"ca.key",folder/"server.key")
+            rejects_identity("key-mismatch")
+            shutil.copyfile(root/"server.key",folder/"server.key")
+            (folder/"server.crt").unlink()
+            rejects_identity("missing-cert")
+            shutil.copyfile(root/"server.pem",folder/"server.crt")
         if args.gguf:
             cfgpath = data/"server.json"
             cfg = json.loads(cfgpath.read_text())
             cfg["models"]=[{"id":"local/qa","path":str(args.gguf.resolve(strict=True))}]
-            cfg["resources"].update(n_ctx=1024,n_gpu_layers=0,n_threads=2)
+            cfg["resources"].update(n_ctx=1024,n_gpu_layers=0 if args.backend=="cpu" else 99,n_threads=2)
             cfgpath.write_text(json.dumps(cfg))
         caddy_args = [args.caddy,"run","--config",args.caddyfile,"--adapter","caddyfile"]
         validate = [args.caddy,"validate","--config",args.caddyfile,"--adapter","caddyfile"]
-        subprocess.run(validate,env=env,check=True,capture_output=True,timeout=10)
+        if not args.native: subprocess.run(validate,env=env,check=True,capture_output=True,timeout=10)
         with (root/"services.log").open("w") as log:
             server = subprocess.Popen([args.server,"serve","--data-dir",str(data)],env=env,stdout=log,stderr=log)
             gateway = None
             try:
-                for allowed in (True, False):
+                for allowed in ((True,) if args.native else (True, False)):
                     env["ALFRED_TLS_CLIENT"] = "127.0.0.1" if allowed else "192.0.2.1"
-                    gateway = subprocess.Popen(caddy_args,env=env,stdout=log,stderr=log)
+                    if not args.native: gateway = subprocess.Popen(caddy_args,env=env,stdout=log,stderr=log)
                     for _ in range(240):
-                        if server.poll() is not None or gateway.poll() is not None:
+                        if server.poll() is not None or gateway and gateway.poll() is not None:
                             raise RuntimeError("isolated listener exited")
                         try:
                             if status(base+"/health") == (200 if allowed else 403): break
@@ -87,12 +143,31 @@ def run(args):
                     else: raise TimeoutError("private gateway startup")
                     if allowed:
                         check("trusted-leaf-and-host", status(base+"/health")==200)
+                        if args.native:
+                            if args.benchmark:
+                                measure_health(upstream, tls, trust, args.benchmark)
+                            def handshake(context, source="127.0.0.1"):
+                                with socket.create_connection(("127.0.0.1",tls),5,(source,0)) as raw:
+                                    with context.wrap_socket(raw,server_hostname="127.0.0.1") as channel:
+                                        return channel.version()
+                            check("tls13",handshake(trust)=="TLSv1.3")
+                            legacy=ssl.create_default_context(cafile=str(root/"ca.pem"))
+                            legacy.maximum_version=ssl.TLSVersion.TLSv1_2
+                            for name,ctx,source in (("reject-tls12",legacy,"127.0.0.1"),("deny-peer",trust,"127.0.0.2")):
+                                try: handshake(ctx,source)
+                                except (ssl.SSLError,ConnectionError): check(name,True)
+                                else: check(name,False)
+                            with socket.create_connection(("127.0.0.1",tls),5) as raw:
+                                raw.sendall(b"GET /health HTTP/1.1\r\nHost: localhost\r\n\r\n")
+                                try: reply=raw.recv(128)
+                                except ConnectionError: reply=b""
+                                check("no-plaintext",not reply.startswith(b"HTTP/"))
                         for name,url,ctx in (("untrusted-ca",base,ssl.create_default_context()),
-                                              ("wrong-san",base.replace("localhost","127.0.0.1"),trust)):
+                                              ("wrong-san",base.replace("127.0.0.1","localhost") if args.native else base.replace("localhost","127.0.0.1"),trust)):
                             try:
                                 with request(url+"/health",context=ctx): pass
                             except urllib.error.URLError as error:
-                                if name == "wrong-san":
+                                if name == "wrong-san" and not args.native:
                                     # A server may reject the SNI before sending its certificate.
                                     verified = subprocess.run([args.openssl, "verify", "-CAfile", "ca.pem",
                                         "-verify_ip", "127.0.0.1", "server.pem"], cwd=root, capture_output=True)
@@ -106,6 +181,19 @@ def run(args):
                             reader=json.load(response)["key"]
                         check("bearer-models",status(base+"/v1/models",reader)==200)
                         check("admin-scope-enforced",status(base+"/api/v1/system/status",reader)==403)
+                        if args.native:
+                            def stage(key):
+                                req=urllib.request.Request(local+"/api/v1/system/private-network",
+                                    data=b'{"enabled":false}',method="PATCH",
+                                    headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"})
+                                try:
+                                    with urllib.request.urlopen(req,timeout=10) as reply:
+                                        return reply.status,json.load(reply)
+                                except urllib.error.HTTPError as error:
+                                    return error.code,{}
+                            check("policy-scope",stage(reader)[0]==403)
+                            check("disable-next-start",stage(admin)==(200,{"restart_required":True}))
+                            check("pending-preserves-session",status(base+"/health")==200)
                         if args.gguf:
                             body={"model":"local/qa","messages":[{"role":"user","content":"Reply OK."}],
                                   "stream":True,"max_completion_tokens":12,"temperature":0}
@@ -114,9 +202,10 @@ def run(args):
                                 check("stream",response.headers.get_content_type()=="text/event-stream" and b"[DONE]" in events and b'"delta"' in events)
                     else:
                         check("unapproved-peer",status(base+"/v1/models",admin)==403)
-                    gateway.terminate()
-                    gateway.wait(timeout=10)
-                    gateway=None
+                    if gateway:
+                        gateway.terminate()
+                        gateway.wait(timeout=10)
+                        gateway=None
             finally:
                 if gateway is not None and gateway.poll() is None:
                     gateway.terminate()
@@ -133,11 +222,17 @@ def run(args):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    for name in ("server","caddy","openssl","output"):
+    parser.add_argument("--native",action="store_true")
+    parser.add_argument("--benchmark",type=Path)
+    parser.add_argument("--backend",choices=["cpu","cuda"],default="cpu")
+    parser.add_argument("--caddy",type=Path)
+    for name in ("server","openssl","output"):
         parser.add_argument("--"+name,type=Path,required=True)
     parser.add_argument("--caddyfile",type=Path,default=Path(__file__).resolve().parents[1]/"docs/private-network/Caddyfile")
     parser.add_argument("--gguf",type=Path)
     options=parser.parse_args()
-    for name in ("server","caddy","openssl","caddyfile"):
+    if not options.native and not options.caddy: parser.error("Supply --caddy or --native")
+    if options.caddy: options.caddy=options.caddy.resolve(strict=True)
+    for name in ("server","openssl","caddyfile"):
         setattr(options,name,getattr(options,name).resolve(strict=True))
     run(options)

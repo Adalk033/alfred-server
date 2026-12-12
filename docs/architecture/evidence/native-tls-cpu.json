@@ -1,0 +1,70 @@
+[
+  {
+    "case": "missing-key",
+    "passed": true
+  },
+  {
+    "case": "key-mismatch",
+    "passed": true
+  },
+  {
+    "case": "missing-cert",
+    "passed": true
+  },
+  {
+    "case": "trusted-leaf-and-host",
+    "passed": true
+  },
+  {
+    "case": "tls13",
+    "passed": true
+  },
+  {
+    "case": "reject-tls12",
+    "passed": true
+  },
+  {
+    "case": "deny-peer",
+    "passed": true
+  },
+  {
+    "case": "no-plaintext",
+    "passed": true
+  },
+  {
+    "case": "untrusted-ca",
+    "passed": true
+  },
+  {
+    "case": "wrong-san",
+    "passed": true
+  },
+  {
+    "case": "unauthenticated",
+    "passed": true
+  },
+  {
+    "case": "bearer-models",
+    "passed": true
+  },
+  {
+    "case": "admin-scope-enforced",
+    "passed": true
+  },
+  {
+    "case": "policy-scope",
+    "passed": true
+  },
+  {
+    "case": "disable-next-start",
+    "passed": true
+  },
+  {
+    "case": "pending-preserves-session",
+    "passed": true
+  },
+  {
+    "case": "stream",
+    "passed": true
+  }
+]
