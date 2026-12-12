@@ -95,7 +95,7 @@ json describe_model_profile(const json &metadata) {
         (name == "Inkling-2-Mini" || basename == "Inkling-2-Mini");
     const bool qwen = arch == "qwen35" &&
         (name == "Qwen3.5-9B" || basename == "Qwen3.5-9B");
-    json profile = {{"registry_version", 1}, {"family", "unknown"}, {"variant", nullptr},
+    json profile = {{"registry_version", 2}, {"family", "unknown"}, {"variant", nullptr},
         {"validation", "unvalidated"}, {"source_revision", "retrieved-2026-12-03"},
         {"sampling_by_mode", json::object()}, {"limitations", json::array()},
         {"required_capabilities", json::array({"gguf_jinja"})}};
@@ -120,6 +120,12 @@ json describe_model_profile(const json &metadata) {
         profile["limitations"].push_back("General-task sampling; task-specific quality is not certified");
         profile["limitations"].push_back("Native vision is unavailable through this text-only runtime");
     } else {
+        if (arch == "qwen4exp") profile["family"] = "qwen4";
+        else if (arch == "gpt-oss") profile["family"] = "gpt-oss";
+        else if (arch == "gemma4") profile["family"] = "gemma4";
+        else if (arch == "llama" && name == "Mistral-7B-Instruct-v0.3") profile["family"] = "mistral";
+        else if (arch == "llama" && name == "Llama-3.2-3B-Instruct") profile["family"] = "llama3.2";
+        if (profile["family"] != "unknown" && !name.empty() && name != "Hf") profile["variant"] = name;
         profile["source"] = "general_defaults";
         profile["limitations"].push_back("No validated model-specific profile; using general defaults");
     }

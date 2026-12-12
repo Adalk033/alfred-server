@@ -474,8 +474,8 @@ void ModelManager::activate(const json &manifest) {
         }
     };
     auto metadata = manifest.value("metadata", json::object());
-    if (!metadata.contains("profile") || (metadata.value("architecture", "") == "qwen4exp" &&
-                                          !metadata.contains("mtp_head_marker"))) {
+    if (metadata.value("profile", json::object()).value("registry_version", 0) < 2 ||
+        (metadata.value("architecture", "") == "qwen4exp" && !metadata.contains("mtp_head_marker"))) {
         // Upgrade only descriptive metadata from an unchanged approved file.
         // Persistent sampling/resource choices are preserved byte-for-byte.
         try {
