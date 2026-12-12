@@ -1,5 +1,21 @@
 # Alfred · ejecución del plan maestro y ampliación de Qwen 4
 
+## Ampliación de inferencia y TLS del 12 de diciembre de 2026
+
+El [informe de mediciones y límites](docs/CONTINUATION_1212_TLS.md) actualiza las filas históricas. Estado global PARTIAL. La conexión física desde la Mac permanece DEFERRED.
+
+| Fases | Cambio y aceptación restante |
+|---|---|
+| 1, 4 | OpenSSL 3.5.10 estático y apagado de ambos listeners validados localmente. Pendiente rotación en vivo. |
+| 2, 3 | Dos auxiliares verificados en out, sin publicarlos como modelos. Faltan gestión en catálogo y recuperación transaccional de descargas. |
+| 5, 6 | 8982cfb amplía el historial y diferencia latencia de rendimiento. CPU local validada. Falta calibración de siete familias. |
+| 7, 8 | Se conservan límites y aislamiento previos. Faltan ventanas largas y checkpoints especulativos equivalentes. |
+| 9, 10 | 90adcd3 protege el rollback. Qwen4 HTTP 0–4 validado en una carga. DFlash2 sigue en sonda. Se corrigió y se volvió a medir el exceso de presupuesto. |
+| 11, 12, 13 | 56e79cc muestra el estado y guarda cambios para reinicio. Pendientes validación visual, certificados en UI y coste de monitorización. |
+| 14, 15 | 1cad1f7 permite TLS 1.3 optativo con lista de IPv4. Falta matriz completa de permisos y certificados. |
+| 16, 17 | CPU y CUDA 12/12 CTest cada uno, HTTPS y SSE en loopback. Faltan LAN, pruebas prolongadas y regresión completa de clientes. |
+| 18 | Evidencia y rollback documentados. No se ha desplegado ni cambiado la configuración instalada. |
+
 ## Continuación del 12 de diciembre de 2026
 
 El [informe de ejecución](docs/CONTINUATION_1212.md) amplía el seguimiento de las 18 fases de abajo. Puntos de partida limpios en main, Server 1743394, Desktop fcd98cb, CLI 90ff163. Se mantiene llama.cpp 1579b02545274244eb159d204218d8dfab37baf0 de dc70bcf. Las mediciones de la revisión 74e7f446 son históricas.
