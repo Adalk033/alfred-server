@@ -250,6 +250,33 @@ if(ALFRED_BUILD_TESTS)
         "${llama_cpp_SOURCE_DIR}/examples/speculative-simple/speculative-simple.cpp")
     target_link_libraries(alfred_spec_probe PRIVATE llama-common llama Threads::Threads)
     target_compile_features(alfred_spec_probe PRIVATE cxx_std_17)
+    # Probe only. Keep the pinned checkout and production graph unchanged.
+    if(MSVC AND NOT BUILD_SHARED_LIBS)
+        set(qwen_source "${llama_cpp_SOURCE_DIR}/src/models/qwen4exp.cpp")
+        file(READ "${qwen_source}" graph)
+        set(tap [=[        if ((size_t) il < cparams.embeddings_layer_inp.size() && cparams.embeddings_layer_inp[il]) {
+            res->t_layer_inp[il] = hc_stream_mean(ctx0, res_hc);
+            cb(res->t_layer_inp[il], "layer_inp", il);
+            ggml_build_forward_expand(gf, res->t_layer_inp[il]);
+        }]=])
+        set(anchor "        ggml_tensor * cur = attn_mix.cur;")
+        string(FIND "${graph}" "${tap}" tap_index)
+        string(FIND "${graph}" "${anchor}" anchor_index)
+        if(tap_index GREATER 0 AND anchor_index GREATER tap_index)
+            string(REPLACE "${tap}" "" graph "${graph}")
+            string(REPLACE "hc_stream_mean(ctx0, res_hc)" "cur" mixed "${tap}")
+            string(REPLACE "${anchor}" "${anchor}\n${mixed}" graph "${graph}")
+            set(mixed_source "${CMAKE_CURRENT_BINARY_DIR}/qwen4exp-mixed.cpp")
+            file(CONFIGURE OUTPUT "${mixed_source}" CONTENT "${graph}" @ONLY)
+            add_executable(alfred_dflash_probe EXCLUDE_FROM_ALL
+                "${llama_cpp_SOURCE_DIR}/examples/speculative-simple/speculative-simple.cpp"
+                "${mixed_source}")
+            target_include_directories(alfred_dflash_probe PRIVATE
+                "${llama_cpp_SOURCE_DIR}/src/models" "${llama_cpp_SOURCE_DIR}/src" "${llama_cpp_BINARY_DIR}/src")
+            target_link_libraries(alfred_dflash_probe PRIVATE llama-common llama Threads::Threads)
+            target_compile_options(alfred_dflash_probe PRIVATE /Zc:char8_t-)
+        endif()
+    endif()
     enable_testing()
     add_executable(test_usage_store tests/test_usage_store.cpp)
     target_link_libraries(test_usage_store PRIVATE alfred_server_store Threads::Threads)

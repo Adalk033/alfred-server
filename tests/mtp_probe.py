@@ -65,6 +65,7 @@ def main():
             if (not run.returncode and speed and row.get("n_predict", 0) > 0 and
                     0 <= row.get("n_accept", -1) <= row.get("n_drafted", 0) and row.get("n_drafted", 0)):
                 row.update(status="measured", decode_tps=float(speed[1]),
+                           within_output_budget=row["n_predict"] <= args.tokens,
                            rejected=row["n_drafted"] - row["n_accept"],
                            acceptance=row["n_accept"] / row["n_drafted"])
         row["wall_seconds"] = time.monotonic() - start
