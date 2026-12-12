@@ -1,0 +1,91 @@
+{
+  "backend": "cuda",
+  "binary_sha256": "13d4e6ae1293af2df26f63c9686e39b0171085f9e681aee9730f29175f1cc21c",
+  "gguf_sha256": "c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f",
+  "runs": [
+    {
+      "effort": "low",
+      "index": 3,
+      "protocol": "PASS",
+      "quality": "PASS",
+      "cached_tokens": 0,
+      "error": null
+    },
+    {
+      "effort": "low",
+      "index": 3,
+      "protocol": "PASS",
+      "quality": "PASS",
+      "cached_tokens": 85,
+      "error": null
+    },
+    {
+      "effort": "low",
+      "index": 0,
+      "protocol": "PASS",
+      "quality": "PASS",
+      "cached_tokens": 81,
+      "error": null
+    },
+    {
+      "effort": "medium",
+      "index": 3,
+      "protocol": "PASS",
+      "quality": "PASS",
+      "cached_tokens": 0,
+      "error": null
+    },
+    {
+      "effort": "medium",
+      "index": 3,
+      "protocol": "PASS",
+      "quality": "PASS",
+      "cached_tokens": 85,
+      "error": null
+    },
+    {
+      "effort": "medium",
+      "index": 0,
+      "protocol": "PASS",
+      "quality": "PASS",
+      "cached_tokens": 81,
+      "error": null
+    },
+    {
+      "effort": "high",
+      "index": 3,
+      "protocol": "PASS",
+      "quality": "PASS",
+      "cached_tokens": 0,
+      "error": null
+    },
+    {
+      "effort": "high",
+      "index": 3,
+      "protocol": "PASS",
+      "quality": "PASS",
+      "cached_tokens": 85,
+      "error": null
+    },
+    {
+      "effort": "high",
+      "index": 0,
+      "protocol": "PASS",
+      "quality": "PASS",
+      "cached_tokens": 81,
+      "error": null
+    }
+  ],
+  "rejections": [
+    {
+      "stream": false,
+      "status": 400,
+      "effort": "none"
+    },
+    {
+      "stream": true,
+      "status": 400,
+      "effort": "none"
+    }
+  ]
+}

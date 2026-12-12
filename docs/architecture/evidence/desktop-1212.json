@@ -1,0 +1,30 @@
+[
+  {
+    "test": "user-dpapi-and-profile-secret-isolation",
+    "status": "PASS"
+  },
+  {
+    "test": "legacy-aes-gcm-history-memory-and-idempotent-import",
+    "status": "PASS"
+  },
+  {
+    "test": "local-history-revision-search-edit-delete-and-protection",
+    "status": "PASS"
+  },
+  {
+    "test": "local-pdfium-document-extraction-without-server",
+    "status": "PASS"
+  },
+  {
+    "test": "model-names-persist-and-stay-scoped-to-server-and-id",
+    "status": "PASS"
+  },
+  {
+    "test": "invalid-model-name-preserves-alias-and-empty-restores-default",
+    "status": "PASS"
+  },
+  {
+    "test": "corrupt-legacy-encryption-preserves-store-atomically",
+    "status": "PASS"
+  }
+]

@@ -1,0 +1,134 @@
+[
+  {
+    "build": "cmake-build-local-cpu",
+    "server": "03E96FD8D3DE2D419E925841FB25636C51511255C6A095CB893C52BAED039753",
+    "cases": [
+      {
+        "name": "usage_store",
+        "seconds": 0.12,
+        "status": "PASS"
+      },
+      {
+        "name": "inference_provider",
+        "seconds": 0.06,
+        "status": "PASS"
+      },
+      {
+        "name": "server_config",
+        "seconds": 0.04,
+        "status": "PASS"
+      },
+      {
+        "name": "model_manager",
+        "seconds": 7.37,
+        "status": "PASS"
+      },
+      {
+        "name": "server_security",
+        "seconds": 0.14,
+        "status": "PASS"
+      },
+      {
+        "name": "inference_request",
+        "seconds": 0.02,
+        "status": "PASS"
+      },
+      {
+        "name": "model_profiles",
+        "seconds": 0.09,
+        "status": "PASS"
+      },
+      {
+        "name": "resource_planner",
+        "seconds": 0.05,
+        "status": "PASS"
+      },
+      {
+        "name": "chat_templates",
+        "seconds": 0.04,
+        "status": "PASS"
+      },
+      {
+        "name": "tool_protocol",
+        "seconds": 0.02,
+        "status": "PASS"
+      },
+      {
+        "name": "model_fit",
+        "seconds": 0.01,
+        "status": "PASS"
+      },
+      {
+        "name": "stream_text",
+        "seconds": 0.01,
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "build": "cmake-build-server-cuda",
+    "server": "30F2D12E6D4DA9FA906B01B62EDA769F4EFC6E667E6A6A02ED0B1FA57A4B5A19",
+    "cases": [
+      {
+        "name": "usage_store",
+        "seconds": 0.07,
+        "status": "PASS"
+      },
+      {
+        "name": "inference_provider",
+        "seconds": 0.21,
+        "status": "PASS"
+      },
+      {
+        "name": "server_config",
+        "seconds": 0.03,
+        "status": "PASS"
+      },
+      {
+        "name": "model_manager",
+        "seconds": 8.29,
+        "status": "PASS"
+      },
+      {
+        "name": "server_security",
+        "seconds": 0.05,
+        "status": "PASS"
+      },
+      {
+        "name": "inference_request",
+        "seconds": 0.01,
+        "status": "PASS"
+      },
+      {
+        "name": "model_profiles",
+        "seconds": 0.38,
+        "status": "PASS"
+      },
+      {
+        "name": "resource_planner",
+        "seconds": 0.55,
+        "status": "PASS"
+      },
+      {
+        "name": "chat_templates",
+        "seconds": 0.12,
+        "status": "PASS"
+      },
+      {
+        "name": "tool_protocol",
+        "seconds": 0.01,
+        "status": "PASS"
+      },
+      {
+        "name": "model_fit",
+        "seconds": 0.01,
+        "status": "PASS"
+      },
+      {
+        "name": "stream_text",
+        "seconds": 0.01,
+        "status": "PASS"
+      }
+    ]
+  }
+]

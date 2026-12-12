@@ -1,0 +1,76 @@
+{
+  "binary_sha256": "0811abb2aac26e42da6aab175effcf77ec9678cef2907822121714ec56ad7b47",
+  "first_file_sha256": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+  "model": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+  "flags": [
+    "-ngl",
+    "12",
+    "--fit",
+    "off",
+    "-c",
+    "4096",
+    "-b",
+    "512",
+    "-ub",
+    "256",
+    "-n",
+    "96",
+    "--temp",
+    "0",
+    "--seed",
+    "1234",
+    "--spec-type",
+    "draft-mtp"
+  ],
+  "prompt": "Continúa la secuencia sin explicaciones hasta 200: 1, 2, 3, 4, 5,",
+  "runs": [
+    {
+      "depth": 1,
+      "status": "measured",
+      "exit_code": 0,
+      "n_predict": 98,
+      "n_drafted": 49,
+      "n_accept": 49,
+      "decode_tps": 24.848,
+      "rejected": 0,
+      "acceptance": 1.0,
+      "wall_seconds": 9.26600000000326
+    },
+    {
+      "depth": 2,
+      "status": "measured",
+      "exit_code": 0,
+      "n_predict": 99,
+      "n_drafted": 66,
+      "n_accept": 66,
+      "decode_tps": 30.357,
+      "rejected": 0,
+      "acceptance": 1.0,
+      "wall_seconds": 8.218000000000757
+    },
+    {
+      "depth": 3,
+      "status": "measured",
+      "exit_code": 0,
+      "n_predict": 100,
+      "n_drafted": 75,
+      "n_accept": 75,
+      "decode_tps": 33.673,
+      "rejected": 0,
+      "acceptance": 1.0,
+      "wall_seconds": 7.7039999999979045
+    },
+    {
+      "depth": 4,
+      "status": "measured",
+      "exit_code": 0,
+      "n_predict": 100,
+      "n_drafted": 80,
+      "n_accept": 80,
+      "decode_tps": 35.512,
+      "rejected": 0,
+      "acceptance": 1.0,
+      "wall_seconds": 7.639999999999418
+    }
+  ]
+}

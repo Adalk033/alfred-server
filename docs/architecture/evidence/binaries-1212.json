@@ -1,0 +1,27 @@
+[
+  {
+    "path": "H:\\Projects\\Alfreds\\alfred-server\\cmake-build-server-cuda\\Release\\alfred-server.exe",
+    "bytes": 83810816,
+    "sha256": "30F2D12E6D4DA9FA906B01B62EDA769F4EFC6E667E6A6A02ED0B1FA57A4B5A19"
+  },
+  {
+    "path": "H:\\Projects\\Alfreds\\alfred-server\\cmake-build-local-cpu\\Release\\alfred-server.exe",
+    "bytes": 9929216,
+    "sha256": "03E96FD8D3DE2D419E925841FB25636C51511255C6A095CB893C52BAED039753"
+  },
+  {
+    "path": "H:\\Projects\\Alfreds\\alfred-server\\cmake-build-server-cuda\\Release\\alfred_spec_probe.exe",
+    "bytes": 81885696,
+    "sha256": "0811ABB2AAC26E42DA6AAB175EFFCF77EC9678CEF2907822121714EC56AD7B47"
+  },
+  {
+    "path": "H:\\Projects\\Alfreds\\alfred-desktop\\ui\\Alfred.UI\\bin\\x64\\Release\\net11.0-windows10.0.19041.0\\win-x64\\Alfred.Desktop.exe",
+    "bytes": 249344,
+    "sha256": "A817D90B836B27223ADC46381BB91BEE9A15C3B52880A35C68120C11E2DC3B70"
+  },
+  {
+    "path": "H:\\Projects\\Alfreds\\alfred-desktop\\ui\\Alfred.UI\\bin\\x64\\Release\\net11.0-windows10.0.19041.0\\win-x64\\Alfred.Desktop.dll",
+    "bytes": 773632,
+    "sha256": "4A9EEC0955FBDAD96E8BF85F96585ABFBF1E40A4CE411629EA49BD9D87D25562"
+  }
+]

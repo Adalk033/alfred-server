@@ -1,0 +1,62 @@
+[
+  {
+    "cycle": 1,
+    "scenario": "idle",
+    "exit_code": 0,
+    "shutdown_ms": 54.61
+  },
+  {
+    "cycle": 2,
+    "scenario": "idle",
+    "exit_code": 0,
+    "shutdown_ms": 37.91
+  },
+  {
+    "cycle": 3,
+    "scenario": "idle",
+    "exit_code": 0,
+    "shutdown_ms": 69.71
+  },
+  {
+    "cycle": 4,
+    "scenario": "idle",
+    "exit_code": 0,
+    "shutdown_ms": 37.89
+  },
+  {
+    "cycle": 5,
+    "scenario": "idle",
+    "exit_code": 0,
+    "shutdown_ms": 23.01
+  },
+  {
+    "cycle": 6,
+    "scenario": "idle",
+    "exit_code": 0,
+    "shutdown_ms": 37.81
+  },
+  {
+    "cycle": 7,
+    "scenario": "idle",
+    "exit_code": 0,
+    "shutdown_ms": 37.21
+  },
+  {
+    "cycle": 8,
+    "scenario": "idle",
+    "exit_code": 0,
+    "shutdown_ms": 85.88
+  },
+  {
+    "cycle": 9,
+    "scenario": "idle",
+    "exit_code": 0,
+    "shutdown_ms": 21.99
+  },
+  {
+    "cycle": 10,
+    "scenario": "idle",
+    "exit_code": 0,
+    "shutdown_ms": 87.89
+  }
+]

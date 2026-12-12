@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "fixture": "real CPU Server, distinct keys, production Desktop services, original GGUF",
+  "production_server_used": false,
+  "gpu_inference_used": false,
+  "cases": [
+    {
+      "test": "server-view-finds-model-loaded-by-another-client",
+      "status": "PASS"
+    },
+    {
+      "test": "monitoring-does-not-reset-shared-idle-policy",
+      "status": "PASS"
+    },
+    {
+      "test": "unloading-stale-model-does-not-release-another-client-model",
+      "status": "PASS"
+    },
+    {
+      "test": "desktop-releases-global-model-without-changing-chat-selection",
+      "status": "PASS"
+    },
+    {
+      "test": "server-load-control-is-independent-of-chat-model",
+      "status": "PASS"
+    },
+    {
+      "test": "busy-server-is-not-displayed-as-unloaded-or-selected-chat-model",
+      "status": "PASS"
+    },
+    {
+      "test": "read-only-admin-can-monitor-but-cannot-release-or-change-policy",
+      "status": "PASS"
+    },
+    {
+      "test": "inference-key-does-not-gain-global-server-access",
+      "status": "PASS"
+    },
+    {
+      "test": "admin-model-path-and-idle-range-validation",
+      "status": "PASS"
+    },
+    {
+      "test": "closing-admin-client-preserves-shared-server",
+      "status": "PASS"
+    },
+    {
+      "test": "shared-idle-policy-and-registry-survive-server-restart",
+      "status": "PASS"
+    },
+    {
+      "test": "original-weights-unchanged-and-not-copied",
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS"
+}
