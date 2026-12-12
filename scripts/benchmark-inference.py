@@ -42,7 +42,10 @@ def main():
     parser.add_argument('--ubatch', type=int, default=256)
     parser.add_argument('--prompt-file', type=Path)
     parser.add_argument('--model', choices=['all', 'inkling', 'qwen'], default='all')
+    parser.add_argument('--gguf', type=Path, help='Existing single GGUF or first shard of a group')
     args = parser.parse_args()
+    if args.gguf and args.model != 'all':
+        parser.error('select either --gguf or --model')
     if args.repetitions < 1:
         parser.error('repetitions must be positive')
     exe, output = args.server.resolve(), args.output.resolve()
@@ -55,6 +58,8 @@ def main():
               'local/qwen-benchmark': 'Qwen3.5-9B-Q5_K_M.gguf'}
     if args.model != 'all':
         models = {key: value for key, value in models.items() if args.model in key}
+    if args.gguf:
+        models = {'local/artifact-benchmark': str(args.gguf.resolve(strict=True))}
     report = {'schema_version': 1, 'label': args.label, 'started_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
               'binary': str(exe), 'binary_sha256': digest(exe), 'models': {}, 'runs': [],
               'fixture': 'Explain how a hash table resolves collisions. Give a detailed technical explanation.',
@@ -90,6 +95,8 @@ def main():
         # config show is a raw configuration object in the server console contract.
         config.update({'backend': args.backend, 'port': port})
         config['network']['offline'] = True
+        if context > 0:
+            config['sampling']['max_completion_tokens'] = min(config['sampling']['max_completion_tokens'], context - 1)
         config['resources'].update({'n_ctx': context, 'n_gpu_layers': args.gpu_layers, 'cache_type_k': args.cache,
                                     'cache_type_v': args.cache, 'flash_attn': args.flash_attn,
                                     'n_batch': args.batch, 'n_ubatch': args.ubatch})
@@ -122,6 +129,13 @@ def main():
                     raise TimeoutError('Server startup timeout')
                 report.setdefault('hardware', {})[str(context)] = api('/api/v1/system/resources')
                 report.setdefault('model_metadata', {})[str(context)] = api('/api/v1/models')
+                for manifest in report['model_metadata'][str(context)]['data']:
+                    artifact = report['models'].get(manifest['id'])
+                    if artifact is not None:
+                        artifact.update({'manifest_sha256': manifest['sha256'],
+                                         'hash_kind': manifest['hash_kind'],
+                                         'total_size_bytes': manifest['total_size_bytes'],
+                                         'files': manifest['files']})
                 for model in models:
                     for repetition in range(-1, args.repetitions):
                         body = {'model': model, 'messages': [{'role': 'user', 'content': report['fixture']}],
@@ -148,6 +162,9 @@ def main():
                             row['http_ms'] = (time.perf_counter() - began) * 1000
                             try:
                                 row['runtime_after_failure'] = api('/api/v1/system/status')
+                                manifest = next(item for item in report['model_metadata'][str(context)]['data']
+                                                if item['id'] == model)
+                                row['plan_after_failure'] = api('/api/v1/models/' + manifest['admin_id'] + '/plan')
                             except Exception as observation_error:
                                 row['observation_error'] = str(observation_error)
                         row.setdefault('http_ms', (time.perf_counter() - began) * 1000)

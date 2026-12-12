@@ -84,8 +84,12 @@ try:
         return {name:api('/api/v1/usage',key['key'])['summary'] for name,key in keys.items()}
     record('all-three-clients-own-usage-and-no-server-stop-permission',isolation)
     def management():
-        estimate=api('/api/v1/models/estimate',admin['key'],{'model_id':next(iter(models))})
-        assert 'approximate_estimate' in estimate['estimate']['reason_codes']
+        resident = api('/api/v1/system/status', admin['key'])['loaded_model']
+        assert resident in models
+        other = next(name for name in models if name != resident)
+        busy = api('/api/v1/models/estimate', admin['key'], {'model_id':other}, expected=409)
+        assert busy['error']['code'] == 'engine_busy'
+        assert api('/api/v1/system/status', admin['key'])['loaded_model'] == resident
         api('/api/v1/models/estimate',admin['key'],{'model_size_bytes':-1},expected=400)
         api('/api/v1/system/settings',keys['desktop']['key'],{'model_idle_timeout_seconds':1},method='PATCH',expected=403)
         api('/api/v1/system/settings',admin['key'],{'model_idle_timeout_seconds':1},method='PATCH')
@@ -95,9 +99,14 @@ try:
             if status['loaded_model'] is None:break
             time.sleep(.1)
         assert status['loaded_model'] is None,'Idle policy did not unload'
+        estimate=api('/api/v1/models/estimate',admin['key'],{'model_id':other})
+        assert 'serialized_weights_only_not_total_memory' in estimate['estimate']['reason_codes']
+        assert estimate['estimate']['assessment'] == 'unknown'
+        assert estimate['resource_plan']['allocation_verified'] is False
         assert api('/api/v1/tokenize',keys['sdk']['key'],{'model':next(iter(models)),'messages':[{'role':'user','content':'draft'}]})['available'] is False
         api('/api/v1/system/settings',admin['key'],{'model_idle_timeout_seconds':0},method='PATCH')
-        return {'estimate_is_explicitly_approximate':True,'idle_policy_unloaded':True,'unloaded_tokenizer_is_unavailable':True}
+        return {'weight_size_is_not_an_allocation':True,'busy_model_preserved':True,
+                'idle_policy_unloaded':True,'unloaded_tokenizer_is_unavailable':True}
     record('administration-estimates-idle-policy-and-honest-token-meter',management)
     before={name:api('/api/v1/usage',key['key'])['summary'] for name,key in keys.items()}
     api('/api/v1/system/stop',admin['key'],{});child.wait(timeout=20);child=launch()
