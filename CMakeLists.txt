@@ -268,9 +268,14 @@ if(ALFRED_BUILD_TESTS)
             string(REPLACE "${anchor}" "${anchor}\n${mixed}" graph "${graph}")
             set(mixed_source "${CMAKE_CURRENT_BINARY_DIR}/qwen4exp-mixed.cpp")
             file(CONFIGURE OUTPUT "${mixed_source}" CONTENT "${graph}" @ONLY)
-            add_executable(alfred_dflash_probe EXCLUDE_FROM_ALL
-                "${llama_cpp_SOURCE_DIR}/examples/speculative-simple/speculative-simple.cpp"
-                "${mixed_source}")
+            # The upstream sample uses a strict > termination test and passes
+            # zero as an unlimited draft size on the last remaining token.
+            file(READ "${llama_cpp_SOURCE_DIR}/examples/speculative-simple/speculative-simple.cpp" driver)
+            string(REPLACE "n_predict > params.n_predict" "n_predict >= params.n_predict" driver "${driver}")
+            string(REPLACE "/* .drafting   = */ true," "/* .drafting   = */ n_draft_max > 0," driver "${driver}")
+            set(bounded_source "${CMAKE_CURRENT_BINARY_DIR}/speculative-bounded.cpp")
+            file(CONFIGURE OUTPUT "${bounded_source}" CONTENT "${driver}" @ONLY)
+            add_executable(alfred_dflash_probe EXCLUDE_FROM_ALL "${bounded_source}" "${mixed_source}")
             target_include_directories(alfred_dflash_probe PRIVATE
                 "${llama_cpp_SOURCE_DIR}/src/models" "${llama_cpp_SOURCE_DIR}/src" "${llama_cpp_BINARY_DIR}/src")
             target_link_libraries(alfred_dflash_probe PRIVATE llama-common llama Threads::Threads)

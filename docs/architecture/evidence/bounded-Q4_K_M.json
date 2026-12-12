@@ -1,0 +1,49 @@
+{
+  "binary_sha256": "988a441d90557e4ffc57397f378635844ca9a05c5975c68ba4f7bcbae9f6c639",
+  "first_file_sha256": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+  "auxiliary": {
+    "sha256": "6105d5449d575c797247cd624b72fe8c36f5507d371285ce1036a902edb8b4ca",
+    "quantization": "Q4_K_M",
+    "bytes": 240357440,
+    "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad"
+  },
+  "model": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+  "flags": [
+    "-ngl",
+    "12",
+    "--fit",
+    "off",
+    "-c",
+    "4096",
+    "-b",
+    "512",
+    "-ub",
+    "256",
+    "-n",
+    "96",
+    "--temp",
+    "0",
+    "--seed",
+    "1234",
+    "--spec-type",
+    "draft-dflash2",
+    "--spec-draft-ngl",
+    "99"
+  ],
+  "prompt": "Continúa la secuencia sin explicaciones hasta 200: 1, 2, 3, 4, 5,",
+  "runs": [
+    {
+      "depth": 2,
+      "status": "measured",
+      "exit_code": 0,
+      "n_predict": 96,
+      "n_drafted": 64,
+      "n_accept": 64,
+      "decode_tps": 31.189,
+      "within_output_budget": true,
+      "rejected": 0,
+      "acceptance": 1.0,
+      "wall_seconds": 8.281999999999243
+    }
+  ]
+}
