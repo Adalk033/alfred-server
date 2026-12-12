@@ -1,0 +1,12 @@
+{
+  "reader-cannot-calibrate": true,
+  "measured": {
+    "context": 1024,
+    "decode_tps_median": 17.485299234668453
+  },
+  "persisted-across-restart": true,
+  "cancelled-rerun-keeps-last-verified-record": true,
+  "automatic-planner-rechecks-measured-context": true,
+  "explicit-context-wins": true,
+  "changed-cpu-thread-count-invalidates": true
+}

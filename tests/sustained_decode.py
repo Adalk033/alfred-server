@@ -1,11 +1,71 @@
 """Serial, fixed-output HTTP fixture. Only complete exact responses qualify."""
 import argparse
+import http.client
 import json
 import statistics
 import tempfile
 from pathlib import Path
 
 from advanced_inference_validation import Experiment, atomic_write_evidence, sha256
+
+
+def exercise_generation(server):
+    """Public fixtures only. Keep request credentials and generated text out of evidence."""
+    checks = {}
+    key = server.key("generation-boundaries")["key"]
+    route = "/v1/chat/completions"
+    for name, prompt, options in (
+        ("one", "Count from 1 to 50", dict(max_tokens=1)),
+        ("two", "Count from 1 to 50", dict(max_tokens=2)),
+        ("sample", "Write Python code to sort a list.", dict(max_tokens=64, temperature=.7,
+            top_p=.9, top_k=30, min_p=.05, repeat_penalty=1.05, seed=732)),
+        ("thinking", "What is 17+26?", dict(max_tokens=256, enable_thinking=True)),
+        ("stop", "Output exactly ALFA|BETA", dict(max_tokens=32, stop=["|"])),
+    ):
+        result = server.api(route, server.body(prompt, **options), key=key)
+        choice = result["choices"][0]
+        content = choice["message"].get("content") or ""
+        count = result["usage"]["completion_tokens"]
+        valid = 0 < count <= options["max_tokens"]
+        if name in ("one", "two"):
+            valid &= count == options["max_tokens"] and choice["finish_reason"] == "length"
+        if name == "stop":
+            valid &= content.strip() == "ALFA" and choice["finish_reason"] == "stop"
+        if name == "thinking":
+            valid &= "43" in content
+        checks[name] = dict(passed=valid, tokens=count, finish=choice["finish_reason"])
+    for field, value in (("grammar", "root ::= \"a\""), ("response_format", {"type":"json_object"})):
+        response = server.api(route, server.body("Return JSON", **{field:value}), key=key, expected=400)
+        checks[field] = dict(supported=False, rejected=bool(response.get("error")))
+    cancel = server.cancel("Write a detailed essay about oceans, at least 1500 words.")
+    checks["cancel"] = dict(status=cancel["status"], settled_ms=cancel["client_settled_ms"])
+    connection = http.client.HTTPConnection("127.0.0.1", server.port, timeout=120)
+    try:
+        body = server.body("Repite exactamente: España y café", stream=True, max_tokens=64)
+        connection.request("POST", route, json.dumps(body),
+                           {"Authorization":"Bearer "+key, "Content-Type":"application/json"})
+        response = connection.getresponse()
+        frames = [line.decode("utf8").strip()[6:] for line in response if line.startswith(b"data: ")]
+        text = "".join((c["delta"].get("content") or "") for frame in frames if frame != "[DONE]"
+                       for c in json.loads(frame)["choices"])
+        checks["unicode_after_cancel"] = dict(frames=len(frames), passed=response.status == 200 and
+            len(frames) >= 3 and frames[-1] == "[DONE]" and "España y café" in text)
+    finally:
+        connection.close()
+    tool = {"type":"function", "function":{"name":"local_clock", "description":"Read the local time.",
+            "parameters":{"type":"object","properties":{},"additionalProperties":False}}}
+    try:
+        result = server.api(route, server.body("Call local_clock to read the current time.",
+                            tools=[tool], tool_choice="required", max_tokens=256), key=key)
+        choice = result["choices"][0]
+        calls = choice["message"].get("tool_calls") or []
+        valid = (choice["finish_reason"] == "tool_calls" and len(calls) == 1 and
+                 calls[0]["function"]["name"] == "local_clock" and
+                 json.loads(calls[0]["function"]["arguments"]) == {})
+        checks["tool"] = dict(passed=valid, finish=choice["finish_reason"], calls=len(calls))
+    except (RuntimeError, KeyError, ValueError) as error:
+        checks["tool"] = dict(passed=False, error_type=type(error).__name__)
+    return checks
 
 
 def verify_drafts(metrics, depth, completion_tokens):
@@ -27,6 +87,7 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--backend", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--repetitions", type=int, default=3)
+    parser.add_argument("--functional", action="store_true")
     parser.add_argument("--layers", type=int, default=-1)
     parser.add_argument("--mtp-draft-tokens", type=int, choices=range(5), default=0)
     parser.add_argument("--cache", choices=("f16", "q8_0", "q4_0"), default="f16")
@@ -79,6 +140,12 @@ def main():
                 report["median_decode_tps"] = statistics.median(rates) if len(rates) == args.repetitions else None
                 atomic_write_evidence(args.output, report)
                 if not valid:
+                    return 1
+            if args.functional:
+                report["functional"] = exercise_generation(server)
+                atomic_write_evidence(args.output, report)
+                if any(not test.get("passed", test.get("rejected", test.get("status") == "PASS"))
+                       for test in report["functional"].values()):
                     return 1
         finally:
             server.stop()
