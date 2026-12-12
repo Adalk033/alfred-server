@@ -26,6 +26,10 @@ if($Backend -eq 'cuda'){
     if(-not $CudaArchitecture){throw 'Specify CudaArchitecture for a fresh CUDA build. The reference RTX 5070 build was validated with 120a.'}
     $arguments+="-DALFRED_CUDA_ARCH=$CudaArchitecture"
     $cudaRoot=Join-Path $env:ProgramFiles 'NVIDIA GPU Computing Toolkit\CUDA\v13.5'
+    $nvcc=Join-Path $cudaRoot 'bin\nvcc.exe'
+    if(-not (Test-Path -LiteralPath $nvcc -PathType Leaf)){throw "CUDA 13.5 compiler not found at $nvcc"}
+    # Replace a cached NOTFOUND and use the same toolkit as the VS toolset.
+    $arguments+="-DCMAKE_CUDA_COMPILER:FILEPATH=$nvcc"
     $env:PATH="$(Join-Path $cudaRoot 'bin\x64');$(Join-Path $cudaRoot 'bin');$env:PATH"
 }else{$arguments+='-DALFRED_CUDA=OFF'}
 if($OfflineDependencies){
