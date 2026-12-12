@@ -464,6 +464,12 @@ int main(int argc, char **argv) {
             manager.control(id, "cancel");
             wait(manager, id, "cancelled");
             const auto free = std::filesystem::space(store.directory / "models").available;
+            // Simulate a different transfer without writing a large fixture.
+            store.put_document("downloads", "dl_reserved", {{"id", "dl_reserved"}, {"state", "downloading"},
+                {"repo", "fixture/other"}, {"total_bytes", free}, {"bytes_downloaded", free / 4}});
+            remote->mode("aggregate.gguf", false, false, false, false, free / 2);
+            rejected([&] { manager.download(request("aggregate"), "key-A"); }, 507);
+            store.erase_document("downloads", "dl_reserved");
             remote->mode("space.gguf", false, false, false, false, free + 2 * 1024 * 1024);
             rejected([&] { manager.download(request("space"), "key-A"); }, 507);
             manager.remove(imported["admin_id"].get<std::string>(), false);

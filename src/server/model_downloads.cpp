@@ -18,6 +18,27 @@ std::filesystem::path part_file(const std::filesystem::path &folder, const json 
                ? folder / std::filesystem::path(entry["filename"].get<std::string>()).filename()
                : partial;
 }
+uint64_t remaining_bytes(const json &job) {
+    const auto total = job.at("total_bytes").get<uint64_t>();
+    return total - std::min(total, job.value("bytes_downloaded", uint64_t{0}));
+}
+void check_storage(const std::filesystem::path &directory, uint64_t remaining) {
+    const auto available = std::filesystem::space(directory).available;
+    const auto required = remaining + 1024 * 1024;
+    if (available < required)
+        throw RequestError("Insufficient storage: required " + std::to_string(required) +
+                           " bytes, available " + std::to_string(available) + " bytes",
+                           {}, "insufficient_storage", 507);
+}
+// Admission and publication run under the manager lock. Paused jobs
+// release their reservation and must acquire it again before resuming.
+void reserve_storage(ServerStore &store, uint64_t remaining) {
+    for (const auto &other : store.documents("downloads"))
+        if (other.at("state") == "queued" || other.at("state") == "downloading")
+            remaining += remaining_bytes(other);
+    check_storage(store.directory / "models", remaining);
+    check_storage(store.directory / "downloads", remaining);
+}
 } // namespace
 json ModelManager::download(const json &input, const std::string &owner) {
     require(input.is_object(), "body");
@@ -114,8 +135,7 @@ json ModelManager::download(const json &input, const std::string &owner) {
     }
     if (pending >= 32)
         throw RequestError("Download queue is full", {}, "download_queue_full", 429);
-    if (std::filesystem::space(store_.directory / "models").available < total + 1024 * 1024)
-        throw RequestError("Insufficient storage for this download", {}, "insufficient_storage", 507);
+    reserve_storage(store_, total);
     const auto id = "dl_" + secure_random_hex(8);
     json job = {{"id", id},
                 {"model_id", model_id},
@@ -153,6 +173,7 @@ json ModelManager::control(const std::string &id, const std::string &action) {
     if (action == "resume") {
         require(state == "paused" || state == "failed", "action",
                 "Only paused or failed downloads can resume");
+        reserve_storage(store_, remaining_bytes(job));
         actions_[id] = 0;
         job["state"] = "queued";
         job["error_code"] = nullptr;
@@ -277,8 +298,7 @@ void ModelManager::transfer(json job) {
                 offset = 0;
                 job["resume_note"] = "Restarted because no strong origin identity was available";
             }
-            if (std::filesystem::space(folder).available < expected - offset + 1024 * 1024)
-                throw RequestError("Insufficient storage", {}, "insufficient_storage", 507);
+            check_storage(folder, expected - offset);
             if (offset < expected) {
                 job["phase"] = "downloading";
                 persist();
@@ -351,6 +371,7 @@ void ModelManager::transfer(json job) {
                                 : 0;
                         if (now - last_save >= std::chrono::milliseconds(250)) {
                             file.flush();
+                            check_storage(folder, expected - written);
                             persist();
                             last_save = now;
                         }
@@ -405,6 +426,7 @@ void ModelManager::transfer(json job) {
         {
             std::lock_guard lock(mutex_);
             check_action();
+            check_storage(destination.parent_path(), 0);
             std::filesystem::rename(folder, destination);
         }
     }
