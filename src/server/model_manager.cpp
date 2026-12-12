@@ -366,7 +366,7 @@ json inspect_gguf(const std::filesystem::path &path, const std::string &first_ar
     info["profile"] = describe_model_profile(info);
     const auto nextn = arch + ".nextn_predict_layers";
     const bool declared = gguf_find_key(raw, nextn.c_str()) >= 0;
-    info["speculative_decoding"] = {{"mode", "disabled"}, {"runtime_supported", false},
+    info["speculative_decoding"] = {{"default_mode", "disabled"}, {"runtime_supported", nullptr},
         {"nextn_layers", declared ? json(integer(nextn)) : json(nullptr)},
         {"mtp_status", declared && integer(nextn) > 0 ? "declared" : "unknown"}};
     if (arch == "qwen4exp") {

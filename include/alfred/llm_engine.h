@@ -43,6 +43,7 @@ struct LLMConfig {
     uint64_t fit_margin_bytes = 1024ULL * 1024ULL * 1024ULL;
     int fit_min_context = 4096;
     int prefix_checkpoint_mib = 0;
+    int mtp_draft_tokens = 0;
     int n_batch         = 128;   // batch logico (tokens por llama_decode)
     int n_ubatch        = 0;     // micro-batch (0 = usar n_batch)
     int n_threads       = 0;     // 0 = auto (cores fisicos)
@@ -269,6 +270,7 @@ public:
 private:
     llama_model* model_ = nullptr;
     llama_context* ctx_ = nullptr;
+    llama_context* draft_ctx_ = nullptr;
     LLMConfig config_;
     std::string model_name_;
     std::string last_error_;

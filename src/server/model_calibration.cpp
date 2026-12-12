@@ -132,7 +132,8 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                        {"allocation", allocation}, {"decode_tps_median", rates[2]},
                        {"decode_tps_min", rates.front()}, {"decode_tps_max", rates.back()},
                        {"latency_ms_median", latencies[2]}, {"latency_ms_max", latencies.back()},
-                       {"speculative_decoding_mode", "disabled"}, {"draft_tokens", 0}};
+                       {"speculative_decoding_mode", allocation.value("speculative_mode_effective", "disabled")},
+                       {"draft_tokens", allocation.at("effective").value("mtp_draft_tokens", 0)}};
         auto registry = optional_record(store_, "calibrations", id);
         if (registry.is_null()) registry = {{"records", json::array()}};
         auto &records = registry.at("records").get_ref<json::array_t &>();

@@ -10,6 +10,7 @@
 #include "llama.h"
 #include "chat.h"
 #include "sampling.h"
+#include "mtp_session.h"
 #include "fit.h"
 #include "build-info.h"
 #include "ggml-backend.h"
@@ -155,6 +156,16 @@ PlannedLoad prepare_load_candidate(const LLMConfig& config) {
     c.offload_kqv = config.offload_kqv;
     c.type_k = parse_cache_type(config.cache_type_k);
     c.type_v = parse_cache_type(config.cache_type_v);
+    if (config.mtp_draft_tokens) {
+        if (config.mtp_draft_tokens < 1 || config.mtp_draft_tokens > 4 ||
+            std::min(c.n_batch, c.n_ubatch) <= static_cast<unsigned>(config.mtp_draft_tokens))
+            throw std::invalid_argument("MTP needs 1..4 drafts and a larger batch and microbatch");
+        m.load_mtp = true;
+        // Match llama-common's bounded recurrent rollback window. The runtime
+        // clamps this to zero for models with ordinary partial KV removal.
+        c.n_rs_seq = config.mtp_draft_tokens;
+        c.n_outputs_max = c.n_outputs_max_per_seq = config.mtp_draft_tokens + 1;
+    }
     if (config.flash_attn == 0 && ggml_is_quantized(c.type_v))
         throw std::invalid_argument("Quantized V cache requires Flash Attention; use auto/on or f16 V cache");
     const std::vector<std::string> paths{config.model_path};
@@ -171,8 +182,13 @@ PlannedLoad prepare_load_candidate(const LLMConfig& config) {
         std::vector<size_t> margins(llama_max_devices(), static_cast<size_t>(config.fit_margin_bytes));
         const uint32_t minimum = config.load_profile == "long_context" && config.n_ctx == 0
             ? std::numeric_limits<uint32_t>::max() : static_cast<uint32_t>(config.fit_min_context);
+        auto draft = c;
+        draft.ctx_type = LLAMA_CONTEXT_TYPE_MTP;
+        draft.n_rs_seq = 0;
+        common_fit_extra_model extra{paths, &m, &draft, true};
         const auto fit = common_fit_params(paths, &m, &c, plan.split.data(), plan.overrides.data(),
-                                           margins.data(), minimum, nullptr, GGML_LOG_LEVEL_ERROR);
+                                           margins.data(), minimum, config.mtp_draft_tokens ? &extra : nullptr,
+                                           GGML_LOG_LEVEL_ERROR);
         if (fit != COMMON_PARAMS_FIT_STATUS_SUCCESS)
             throw std::runtime_error("Automatic memory fitting failed; try a smaller context, partial offload or explicit CPU");
         if (config.n_gpu_layers == -1 && m.n_gpu_layers == 0)
@@ -183,6 +199,8 @@ PlannedLoad prepare_load_candidate(const LLMConfig& config) {
     plan.report["native_context_length"] = native;
     plan.report["estimated_fit_context_length"] = estimated;
     plan.report["estimated_memory"] = memory_rows(rows);
+    plan.report["mtp_draft_tokens_requested"] = config.mtp_draft_tokens;
+    plan.report["speculative_mode_requested"] = config.mtp_draft_tokens ? "mtp" : "disabled";
     plan.report["flash_attention_active"] = nullptr;
     plan.report["flash_attention_observability"] = "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn";
     plan.report["effective"] = {{"n_ctx", estimated}, {"n_gpu_layers", m.n_gpu_layers},
@@ -408,7 +426,7 @@ LLMEngine::~LLMEngine() {
 }
 
 LLMEngine::LLMEngine(LLMEngine&& other) noexcept
-    : model_(other.model_), ctx_(other.ctx_),
+    : model_(other.model_), ctx_(other.ctx_), draft_ctx_(std::exchange(other.draft_ctx_, nullptr)),
       config_(std::move(other.config_)),
       model_name_(std::move(other.model_name_)) {
     other.model_ = nullptr;
@@ -420,6 +438,7 @@ LLMEngine& LLMEngine::operator=(LLMEngine&& other) noexcept {
         cleanup();
         model_ = other.model_;
         ctx_ = other.ctx_;
+        draft_ctx_ = std::exchange(other.draft_ctx_, nullptr);
         config_ = std::move(other.config_);
         model_name_ = std::move(other.model_name_);
         other.model_ = nullptr;
@@ -457,6 +476,7 @@ void LLMEngine::discard_prefix() {
 }
 
 void LLMEngine::clear_context_memory() {
+    if (draft_ctx_) llama_memory_clear(llama_get_memory(draft_ctx_), true);
     if (ctx_) llama_memory_clear(llama_get_memory(ctx_), true);
     clear_checkpoint();
     last_tokens_.clear();
@@ -471,6 +491,10 @@ void LLMEngine::clear_context_memory() {
 void LLMEngine::cleanup() {
     std::lock_guard<std::recursive_mutex> lock(state_mutex_);
     std::lock_guard<std::recursive_mutex> planning_guard(planning_mutex);
+    if (draft_ctx_) {
+        llama_free(draft_ctx_);
+        draft_ctx_ = nullptr;
+    }
     if (ctx_) {
         llama_free(ctx_);
         ctx_ = nullptr;
@@ -493,6 +517,9 @@ void LLMEngine::cleanup() {
         resource_plan_.erase("prefix_checkpoint_bytes");
         resource_plan_.erase("prefix_checkpoint_tokens");
         resource_plan_.erase("allocated_memory");
+        resource_plan_.erase("draft_memory");
+        resource_plan_.erase("speculative_metrics");
+        resource_plan_["speculative_mode_effective"] = nullptr;
     }
 }
 
@@ -625,6 +652,33 @@ bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* can
         last_error_ = "Carga cancelada";
         return false;
     }
+    if (config.mtp_draft_tokens) {
+        const auto removal = common_context_can_seq_rm(ctx_);
+        const bool rollback = removal == COMMON_CONTEXT_SEQ_RM_TYPE_PART ||
+            (removal == COMMON_CONTEXT_SEQ_RM_TYPE_RS &&
+             llama_n_rs_seq(ctx_) >= static_cast<unsigned>(config.mtp_draft_tokens));
+        if (llama_model_n_layer_nextn(model_) <= 0)
+            resource_plan_["speculative_fallback_reason"] = "No NextN layers";
+        else if (!rollback)
+            resource_plan_["speculative_fallback_reason"] = "Target rollback unavailable";
+    }
+    if (config.mtp_draft_tokens && !resource_plan_.contains("speculative_fallback_reason")) {
+        auto draft = ctx_params;
+        draft.ctx_type = LLAMA_CONTEXT_TYPE_MTP;
+        draft.ctx_other = ctx_;
+        draft.n_ctx = llama_n_ctx(ctx_);
+        draft.n_rs_seq = 0;
+        draft_ctx_ = llama_init_from_model(model_, draft);
+        if (!draft_ctx_) resource_plan_["speculative_fallback_reason"] = "MTP context allocation failed";
+        else if (common_context_can_seq_rm(draft_ctx_) != COMMON_CONTEXT_SEQ_RM_TYPE_PART) {
+            llama_free(draft_ctx_);
+            draft_ctx_ = nullptr;
+            resource_plan_["speculative_fallback_reason"] = "Draft rollback unavailable";
+        }
+    }
+    resource_plan_["speculative_mode_effective"] = draft_ctx_ ? "mtp" : "disabled";
+    resource_plan_["effective"]["mtp_draft_tokens"] = draft_ctx_ ? config.mtp_draft_tokens : 0;
+    if (draft_ctx_) resource_plan_["draft_memory"] = memory_rows(common_memory_breakdown_rows(draft_ctx_));
     log_info("  Actual n_ctx usado: " + std::to_string(llama_n_ctx(ctx_)));
     log_info("  Actual n_batch usado: " + std::to_string(llama_n_batch(ctx_)));
 
@@ -869,6 +923,12 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
         return result;
     }
 
+    std::optional<MtpSession> mtp;
+    if (draft_ctx_) {
+        clear_context_memory();
+        resource_plan_.erase("speculative_metrics");
+        mtp.emplace(ctx_, draft_ctx_, config_.mtp_draft_tokens);
+    }
     // Prefix caching: detectar prefijo comun con la generacion anterior
     size_t common_prefix = 0;
     size_t cmp_len = std::min(tokens.size(), last_tokens_.size());
@@ -920,7 +980,7 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
         }
 
         const auto decode_batch = [&]() {
-            if (llama_decode(ctx_, batch) != 0) {
+            if (mtp ? !mtp->prefill(batch) : llama_decode(ctx_, batch) != 0) {
                 result.tokens_prompt_evaluated.reset();
                 result.tokens_prompt_evaluation_work.reset();
                 return false;
@@ -1000,6 +1060,7 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
     resource_plan_["prefix_checkpoint_bytes"] = checkpoint_.size();
     resource_plan_["prefix_checkpoint_tokens"] = checkpoint_tokens_;
     const auto decode_start = std::chrono::steady_clock::now();
+    if (mtp) mtp->begin(tokens);
 
     // El sampler nativo de chat incorpora la gramática y sus disparadores.
     std::unique_ptr<common_sampler, decltype(&common_sampler_free)> grammar_sampler(nullptr, common_sampler_free);
@@ -1045,9 +1106,10 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
 
     for (int i = 0; i < max_tokens; ++i) {
         if (stop_requested()) break;
+        const int row = mtp ? mtp->logits_row() : -1;
         const llama_token token = grammar_sampler
-            ? common_sampler_sample(grammar_sampler.get(), ctx_, -1)
-            : llama_sampler_sample(sampler.get(), ctx_, -1);
+            ? common_sampler_sample(grammar_sampler.get(), ctx_, row)
+            : llama_sampler_sample(sampler.get(), ctx_, row);
 
         if (llama_vocab_is_eog(vocab, token) || token == eos) {
             result.termination = {GenerationEnd::eog, token};
@@ -1069,6 +1131,13 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
         }
         // El último token no necesita logits para una iteración que no ocurrirá.
         if (i + 1 == max_tokens) break;
+        if (mtp) {
+            if (mtp->advance(tokens, token, max_tokens - i - 1)) continue;
+            result.success = false;
+            result.termination.end = GenerationEnd::decode_error;
+            result.error = "MTP verification or rollback failed";
+            break;
+        }
 
         // Preparar batch para siguiente token
         batch.n_tokens = 0;
@@ -1095,7 +1164,11 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
     // Preserve the exact decoded prefix, including generated tokens in the KV state.
     // Recurrent models cannot roll back to the old prompt after each continuation.
     // A changed template or content still goes through seq_rm and its clean fallback.
-    if (result.success) {
+    if (mtp) {
+        resource_plan_["speculative_metrics"] = mtp->metrics();
+        mtp.reset();
+        clear_context_memory();
+    } else if (result.success) {
         last_tokens_ = std::move(tokens);
     } else {
         clear_context_memory();

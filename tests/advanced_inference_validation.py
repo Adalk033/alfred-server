@@ -235,6 +235,8 @@ class Experiment:
         config["network"]["offline"] = True
         if getattr(self.args, "prefix_checkpoint_mib", 0):
             config["resources"]["prefix_checkpoint_mib"] = self.args.prefix_checkpoint_mib
+        if getattr(self.args, "mtp_draft_tokens", 0):
+            config["resources"]["mtp_draft_tokens"] = self.args.mtp_draft_tokens
         config["resources"].update({"n_ctx": context, "n_gpu_layers": self.args.gpu_layers,
             "n_batch": self.args.batch, "n_ubatch": self.args.ubatch, "n_threads": self.args.threads,
             "n_threads_batch": self.args.threads_batch, "flash_attn": self.args.flash_attn,
@@ -449,6 +451,7 @@ def main():
     parser.add_argument("--model", choices=["all", *MODELS], default="all")
     parser.add_argument("--gguf", type=Path, help="Existing GGUF or the first shard to validate")
     parser.add_argument("--prefix-checkpoint-mib", type=int, choices=range(257), metavar="0..256", default=0)
+    parser.add_argument("--mtp-draft-tokens", type=int, choices=range(5), default=0)
     parser.add_argument("--contexts", default="4096,8192")
     parser.add_argument("--occupancies", default=".25,.5,.75,.925")
     parser.add_argument("--fixtures", default="retrieval", help="Comma-separated retrieval,json,code,instructions,summary")
@@ -551,6 +554,9 @@ def main():
             evidence_failed = False
             try:
                 candidate.update(experiment.start(context))
+                if args.mtp_draft_tokens and experiment.plan.get("speculative_mode_effective") != "mtp":
+                    raise RuntimeError("Requested MTP unavailable: " +
+                                       str(experiment.plan.get("speculative_fallback_reason", "unknown")))
                 save()
                 if args.suite in ("context", "all"):
                     for occupancy in occupancies:
