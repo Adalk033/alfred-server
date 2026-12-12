@@ -1,0 +1,863 @@
+[
+  {
+    "name": "gemma-4-E4B_q4_0-it",
+    "server": "30f2d12e6d4da9fa906b01b62eda769f4efc6e667e6a6a02ed0b1fa57a4b5a19",
+    "first_sha256": "676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee",
+    "unchanged": true,
+    "budget": 192,
+    "matrix": {
+      "model": "artifact",
+      "context_requested": 4096,
+      "context_native": 131072,
+      "context_estimated": 4096,
+      "context_allocated": 4096,
+      "largest_prompt_processed": 2046,
+      "largest_prompt_passing_fixture": 2046,
+      "measured_attempts": 6,
+      "protocol_passes": 6,
+      "fixture_passes": 6,
+      "decode_tps_median": 122.29485548499,
+      "decode_tps_range": [
+        119.27176635191068,
+        127.41261087551575
+      ]
+    },
+    "effective": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "mtp_draft_tokens": 0,
+      "n_batch": 512,
+      "n_ctx": 4096,
+      "n_gpu_layers": -1,
+      "n_threads": 8,
+      "n_threads_batch": 8,
+      "n_ubatch": 256,
+      "offload_kqv": true,
+      "parallel_slots": 1,
+      "use_mlock": false,
+      "use_mmap": true
+    },
+    "status": "PASS",
+    "measurements": [
+      {
+        "warmup": true,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 351.3682,
+        "prefill": 5808.119298941984,
+        "decode": 113.15698236731322,
+        "elapsed": 682.9721999965841
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 14.9218,
+        "prefill": 101.56305542295935,
+        "decode": 120.27928850791538,
+        "elapsed": 338.2207000031485
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 13.9036,
+        "prefill": 95.14747859181732,
+        "decode": 119.27176635191068,
+        "elapsed": 338.241300007212
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 14.517,
+        "prefill": 118.38522552385463,
+        "decode": 119.55716027832906,
+        "elapsed": 335.25279999594204
+      },
+      {
+        "warmup": true,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 209.495,
+        "prefill": 10243.121438562799,
+        "decode": 120.10597350395498,
+        "elapsed": 526.7269999967539
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 13.4473,
+        "prefill": 109.06671611024464,
+        "decode": 127.41261087551575,
+        "elapsed": 304.9010000031558
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 14.4032,
+        "prefill": 92.54289363119807,
+        "decode": 124.58476072285463,
+        "elapsed": 330.96340000338387
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 14.0654,
+        "prefill": 103.36665185077989,
+        "decode": 124.31042246206461,
+        "elapsed": 312.7911999981734
+      }
+    ]
+  },
+  {
+    "name": "gpt-oss-20b-Q4_K_M",
+    "server": "30f2d12e6d4da9fa906b01b62eda769f4efc6e667e6a6a02ed0b1fa57a4b5a19",
+    "first_sha256": "c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f",
+    "unchanged": true,
+    "budget": 192,
+    "matrix": {
+      "model": "artifact",
+      "context_requested": 4096,
+      "context_native": 131072,
+      "context_estimated": 4096,
+      "context_allocated": 4096,
+      "largest_prompt_processed": 2040,
+      "largest_prompt_passing_fixture": 2040,
+      "measured_attempts": 6,
+      "protocol_passes": 6,
+      "fixture_passes": 6,
+      "decode_tps_median": 92.27034821305207,
+      "decode_tps_range": [
+        91.43765887293229,
+        95.38894515070191
+      ]
+    },
+    "effective": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "mtp_draft_tokens": 0,
+      "n_batch": 512,
+      "n_ctx": 4096,
+      "n_gpu_layers": 25,
+      "n_threads": 8,
+      "n_threads_batch": 8,
+      "n_ubatch": 256,
+      "offload_kqv": true,
+      "parallel_slots": 1,
+      "use_mlock": false,
+      "use_mmap": true
+    },
+    "status": "PASS",
+    "measurements": [
+      {
+        "warmup": true,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 1130.893,
+        "prefill": 1807.4128913370082,
+        "decode": 85.79398927311153,
+        "elapsed": 2063.897400003043
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 14.8375,
+        "prefill": 78.97771248953546,
+        "decode": 91.43765887293229,
+        "elapsed": 874.1442999962601
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 16.1647,
+        "prefill": 71.71080466693917,
+        "decode": 92.54926716004641,
+        "elapsed": 890.9799999964889
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 15.7335,
+        "prefill": 75.62122839123398,
+        "decode": 91.99142926605774,
+        "elapsed": 885.5136999991373
+      },
+      {
+        "warmup": true,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 774.7191,
+        "prefill": 2627.834776765436,
+        "decode": 89.4121813731638,
+        "elapsed": 2052.168599999277
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 15.4733,
+        "prefill": 75.25303834142304,
+        "decode": 94.94577572281196,
+        "elapsed": 1107.435699996131
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 17.1564,
+        "prefill": 67.1614224789281,
+        "decode": 95.38894515070191,
+        "elapsed": 1127.0523999992292
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 15.6989,
+        "prefill": 76.37552317233373,
+        "decode": 91.80103367963923,
+        "elapsed": 1162.9271999991033
+      }
+    ]
+  },
+  {
+    "name": "Inkling-2-Mini-UD-IQ1_S",
+    "server": "30f2d12e6d4da9fa906b01b62eda769f4efc6e667e6a6a02ed0b1fa57a4b5a19",
+    "first_sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+    "unchanged": true,
+    "budget": 768,
+    "matrix": {
+      "model": "artifact",
+      "context_requested": 4096,
+      "context_native": 1048576,
+      "context_estimated": 4096,
+      "context_allocated": 4096,
+      "largest_prompt_processed": 2027,
+      "largest_prompt_passing_fixture": 2027,
+      "measured_attempts": 6,
+      "protocol_passes": 6,
+      "fixture_passes": 6,
+      "decode_tps_median": 86.5881913902999,
+      "decode_tps_range": [
+        82.75701839540373,
+        87.44642683832093
+      ]
+    },
+    "effective": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "mtp_draft_tokens": 0,
+      "n_batch": 512,
+      "n_ctx": 4096,
+      "n_gpu_layers": -1,
+      "n_threads": 8,
+      "n_threads_batch": 8,
+      "n_ubatch": 256,
+      "offload_kqv": true,
+      "parallel_slots": 1,
+      "use_mlock": false,
+      "use_mmap": true
+    },
+    "status": "PASS",
+    "measurements": [
+      {
+        "warmup": true,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 1719.3753,
+        "prefill": 1179.9495200481106,
+        "decode": 87.59291743134743,
+        "elapsed": 3614.053099998273
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 1433.6893,
+        "prefill": 1452.2927561399852,
+        "decode": 83.75287318884412,
+        "elapsed": 3354.645499995968
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 1390.6892,
+        "prefill": 1495.1622612488832,
+        "decode": 87.13700244300958,
+        "elapsed": 3254.55779999902
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 1387.6392,
+        "prefill": 1494.5803948951268,
+        "decode": 82.75701839540373,
+        "elapsed": 3349.704499996733
+      },
+      {
+        "warmup": true,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 1446.4437,
+        "prefill": 1431.2041374168002,
+        "decode": 87.42299443311077,
+        "elapsed": 3167.4366000006557
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 1389.3061,
+        "prefill": 1491.9552666868199,
+        "decode": 87.44642683832093,
+        "elapsed": 3127.1429999978864
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 1448.3566,
+        "prefill": 1426.2634475513275,
+        "decode": 86.03938033759022,
+        "elapsed": 3211.987100003171
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 1422.8972,
+        "prefill": 1457.5200911047225,
+        "decode": 87.28727960751505,
+        "elapsed": 3163.291400000162
+      }
+    ]
+  },
+  {
+    "name": "Llama-3.2-3B-Instruct-Q4_K_M",
+    "server": "30f2d12e6d4da9fa906b01b62eda769f4efc6e667e6a6a02ed0b1fa57a4b5a19",
+    "first_sha256": "6c99cc00ae910f6a532a80022cb4bc1939094527a089c29294b841c0bd87f74d",
+    "unchanged": true,
+    "budget": 192,
+    "matrix": {
+      "model": "artifact",
+      "context_requested": 4096,
+      "context_native": 131072,
+      "context_estimated": 4096,
+      "context_allocated": 4096,
+      "largest_prompt_processed": 2047,
+      "largest_prompt_passing_fixture": 2047,
+      "measured_attempts": 6,
+      "protocol_passes": 6,
+      "fixture_passes": 6,
+      "decode_tps_median": 182.53624833574668,
+      "decode_tps_range": [
+        179.77103333930856,
+        188.23407613244854
+      ]
+    },
+    "effective": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "mtp_draft_tokens": 0,
+      "n_batch": 512,
+      "n_ctx": 4096,
+      "n_gpu_layers": -1,
+      "n_threads": 8,
+      "n_threads_batch": 8,
+      "n_ubatch": 256,
+      "offload_kqv": true,
+      "parallel_slots": 1,
+      "use_mlock": false,
+      "use_mmap": true
+    },
+    "status": "PASS",
+    "measurements": [
+      {
+        "warmup": true,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 295.25,
+        "prefill": 6953.366474762378,
+        "decode": 177.5492324602165,
+        "elapsed": 501.3810000018566
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 7.9257,
+        "prefill": 211.5372411313012,
+        "decode": 185.82276805079465,
+        "elapsed": 203.51679999293992
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 7.8106,
+        "prefill": 225.44864279917036,
+        "decode": 183.707867748706,
+        "elapsed": 191.77620000118623
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 8.5283,
+        "prefill": 220.54120812473812,
+        "decode": 188.23407613244854,
+        "elapsed": 208.15330000186805
+      },
+      {
+        "warmup": true,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 217.8291,
+        "prefill": 10633.976151217532,
+        "decode": 164.7504618896878,
+        "elapsed": 417.48530000040773
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 7.531,
+        "prefill": 245.38070816872374,
+        "decode": 181.36462892278738,
+        "elapsed": 229.7443000061321
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 8.0176,
+        "prefill": 233.3068918855863,
+        "decode": 179.77103333930856,
+        "elapsed": 227.47870000603143
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 8.5313,
+        "prefill": 241.3069182693468,
+        "decode": 180.380014306712,
+        "elapsed": 211.60760000202572
+      }
+    ]
+  },
+  {
+    "name": "Mistral-7B-Instruct-v0.3-Q4_K_M",
+    "server": "30f2d12e6d4da9fa906b01b62eda769f4efc6e667e6a6a02ed0b1fa57a4b5a19",
+    "first_sha256": "1270d22c0fbb3d092fb725d4d96c457b7b687a5f5a715abe1e818da303e562b6",
+    "unchanged": true,
+    "budget": 192,
+    "matrix": {
+      "model": "artifact",
+      "context_requested": 4096,
+      "context_native": 32768,
+      "context_estimated": 4096,
+      "context_allocated": 4096,
+      "largest_prompt_processed": 2045,
+      "largest_prompt_passing_fixture": 2045,
+      "measured_attempts": 6,
+      "protocol_passes": 6,
+      "fixture_passes": 6,
+      "decode_tps_median": 107.98402574510865,
+      "decode_tps_range": [
+        96.68669728555321,
+        110.929570076428
+      ]
+    },
+    "effective": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "mtp_draft_tokens": 0,
+      "n_batch": 512,
+      "n_ctx": 4096,
+      "n_gpu_layers": -1,
+      "n_threads": 8,
+      "n_threads_batch": 8,
+      "n_ubatch": 256,
+      "offload_kqv": true,
+      "parallel_slots": 1,
+      "use_mlock": false,
+      "use_mmap": true
+    },
+    "status": "PASS",
+    "measurements": [
+      {
+        "warmup": true,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 515.2766,
+        "prefill": 3973.597436689614,
+        "decode": 106.65690795461441,
+        "elapsed": 951.9149999978254
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 11.6359,
+        "prefill": 215.42902690708547,
+        "decode": 107.37934737218875,
+        "elapsed": 464.20239999861224
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 11.3348,
+        "prefill": 275.148580233326,
+        "decode": 110.929570076428,
+        "elapsed": 433.69840000377735
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 11.4163,
+        "prefill": 250.16886398318866,
+        "decode": 110.79044799225551,
+        "elapsed": 433.7907999943127
+      },
+      {
+        "warmup": true,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 449.9004,
+        "prefill": 5107.177810255394,
+        "decode": 100.89032347455512,
+        "elapsed": 871.2315000011586
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 11.5276,
+        "prefill": 260.4166666666667,
+        "decode": 108.28068084967128,
+        "elapsed": 435.9048999976949
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 10.7842,
+        "prefill": 194.17098697112678,
+        "decode": 107.68737064054602,
+        "elapsed": 452.5770000036573
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 11.7522,
+        "prefill": 260.7629925161021,
+        "decode": 96.68669728555321,
+        "elapsed": 509.423000003153
+      }
+    ]
+  },
+  {
+    "name": "Qwen3.5-9B-Q5_K_M",
+    "server": "30f2d12e6d4da9fa906b01b62eda769f4efc6e667e6a6a02ed0b1fa57a4b5a19",
+    "first_sha256": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c",
+    "unchanged": true,
+    "budget": 192,
+    "matrix": {
+      "model": "artifact",
+      "context_requested": 4096,
+      "context_native": 262144,
+      "context_estimated": 4096,
+      "context_allocated": 4096,
+      "largest_prompt_processed": 2048,
+      "largest_prompt_passing_fixture": 2048,
+      "measured_attempts": 6,
+      "protocol_passes": 6,
+      "fixture_passes": 6,
+      "decode_tps_median": 75.02024618700594,
+      "decode_tps_range": [
+        73.13238179978792,
+        76.75941535253126
+      ]
+    },
+    "effective": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "mtp_draft_tokens": 0,
+      "n_batch": 512,
+      "n_ctx": 4096,
+      "n_gpu_layers": -1,
+      "n_threads": 8,
+      "n_threads_batch": 8,
+      "n_ubatch": 256,
+      "offload_kqv": true,
+      "parallel_slots": 1,
+      "use_mlock": false,
+      "use_mmap": true
+    },
+    "status": "PASS",
+    "measurements": [
+      {
+        "warmup": true,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 586.2212,
+        "prefill": 3505.776048764214,
+        "decode": 81.81599509976733,
+        "elapsed": 1167.6358999975491
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 495.0625,
+        "prefill": 4670.265769166065,
+        "decode": 73.13238179978792,
+        "elapsed": 1087.8949000034481
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 501.8924,
+        "prefill": 4581.095123551867,
+        "decode": 75.4930450774005,
+        "elapsed": 1057.7398000023095
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 491.4104,
+        "prefill": 4697.547723962361,
+        "decode": 76.11327075469352,
+        "elapsed": 1041.6666000019177
+      },
+      {
+        "warmup": true,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 489.9463,
+        "prefill": 4716.094778767257,
+        "decode": 76.70765298616926,
+        "elapsed": 1056.8954000045778
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 490.2794,
+        "prefill": 4714.74090910242,
+        "decode": 76.75941535253126,
+        "elapsed": 1033.848900005978
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 490.922,
+        "prefill": 4695.715137009182,
+        "decode": 74.54744729661138,
+        "elapsed": 1076.1007999972207
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 495.2623,
+        "prefill": 4679.744816805585,
+        "decode": 73.47497785137612,
+        "elapsed": 1067.36059999821
+      }
+    ]
+  },
+  {
+    "name": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002",
+    "server": "30f2d12e6d4da9fa906b01b62eda769f4efc6e667e6a6a02ed0b1fa57a4b5a19",
+    "first_sha256": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+    "unchanged": true,
+    "budget": 192,
+    "matrix": {
+      "model": "artifact",
+      "context_requested": 4096,
+      "context_native": 1048576,
+      "context_estimated": 4096,
+      "context_allocated": 4096,
+      "largest_prompt_processed": 2027,
+      "largest_prompt_passing_fixture": 2027,
+      "measured_attempts": 6,
+      "protocol_passes": 6,
+      "fixture_passes": 6,
+      "decode_tps_median": 77.30284307871638,
+      "decode_tps_range": [
+        75.42623680695597,
+        79.06397043885994
+      ]
+    },
+    "effective": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "mtp_draft_tokens": 0,
+      "n_batch": 512,
+      "n_ctx": 4096,
+      "n_gpu_layers": 42,
+      "n_threads": 8,
+      "n_threads_batch": 8,
+      "n_ubatch": 256,
+      "offload_kqv": true,
+      "parallel_slots": 1,
+      "use_mlock": false,
+      "use_mmap": true
+    },
+    "status": "PASS",
+    "measurements": [
+      {
+        "warmup": true,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 2096.2752,
+        "prefill": 967.5156038766557,
+        "decode": 66.32515353812454,
+        "elapsed": 2683.701399997517
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 1235.5456,
+        "prefill": 1641.3524192764642,
+        "decode": 76.07593561778097,
+        "elapsed": 1726.4375999948243
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 1201.0564,
+        "prefill": 1688.6541951423799,
+        "decode": 79.06397043885994,
+        "elapsed": 1690.29920000321
+      },
+      {
+        "warmup": false,
+        "fixture": "retrieval",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 1216.1842,
+        "prefill": 1667.4413750256806,
+        "decode": 76.66311035015876,
+        "elapsed": 1717.0946000042022
+      },
+      {
+        "warmup": true,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 1221.3492,
+        "prefill": 1662.24999108191,
+        "decode": 78.20962525858057,
+        "elapsed": 1706.5650999938953
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 1237.9356,
+        "prefill": 1640.804899393242,
+        "decode": 78.34394821290925,
+        "elapsed": 1709.3615000048885
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 1212.1529,
+        "prefill": 1674.768541947499,
+        "decode": 75.42623680695597,
+        "elapsed": 1719.0270999999484
+      },
+      {
+        "warmup": false,
+        "fixture": "code",
+        "protocol": "PASS",
+        "quality": "PASS",
+        "ttft": 1227.1637,
+        "prefill": 1654.4989843237242,
+        "decode": 77.942575807274,
+        "elapsed": 1700.596399998176
+      }
+    ]
+  }
+]

@@ -1,5 +1,30 @@
 # Alfred · ejecución del plan maestro y ampliación de Qwen 4
 
+## Continuación del 12 de diciembre de 2026
+
+El [informe de ejecución](docs/CONTINUATION_1212.md) amplía el seguimiento de las 18 fases de abajo. Puntos de partida limpios en main, Server 1743394, Desktop fcd98cb, CLI 90ff163. Se mantiene llama.cpp 1579b02545274244eb159d204218d8dfab37baf0 de dc70bcf. Las mediciones de la revisión 74e7f446 son históricas.
+
+| Fase | Avance comprobable y aceptación pendiente |
+|---|---|
+| 1 | Inventario SHA-256 actualizado. La instalación habitual permanece intacta. |
+| 2 | Reserva agregada al admitir y reanudar, comprobaciones durante la escritura. Falta interrupción durante publicación entre volúmenes. |
+| 3 | Harmony restringido por plantilla. Pendiente matriz de herramientas por familia. |
+| 4 | Se conserva la prueba de apagado. Falta rotación prolongada de pesos. |
+| 5 | Conservación por recursos efectivos, latencia y binario. Faltan objetivos adicionales al texto corto. |
+| 6 | Revalidación del contexto medido y prioridad manual probadas. No se eligen automáticamente drafters. |
+| 7 | No se adoptan límites de contexto de Studio. Falta validar ventanas largas. |
+| 8 | No se modificó la retención de estados. Faltan ediciones multivuelta y equivalencia especulativa. |
+| 9 | GPT-OSS CPU y CUDA 9/9 y 2 rechazos HTTP 400 en cada backend. Faltan presupuestos independientes y otras familias. |
+| 10 | MTP opcional validado por HTTP en Qwen4 con offload parcial. Falta selección adaptativa y validación en otras arquitecturas. |
+| 11 | SHA-256 de arranque protegido por system:read. Falta medir sobrecarga de monitorización. |
+| 12 | Resolución de enlaces por el catálogo y precisión de sampling. Falta validar descargas reales con enlace dividido. |
+| 13 | Intervalo manual o 5/10/30 segundos y hash del servidor remoto. Falta comprobación visual. |
+| 14 | Denegación al lector y cancelación de calibración probadas. Falta matriz completa de permisos. |
+| 15 | Sin cambios de TLS, certificados o red. Mac diferida. |
+| 16 | 42/42 en los siete GGUF a 4096 tanto antes como después de integrar MTP. Serie sostenida Qwen4 de 378 tokens con MTP y sin él en el mismo binario. |
+| 17 | Contrato Desktop 7/7, administración con Server CPU 12/12. Pendientes Studio, CLI en la versión final y pruebas de 8 y 24 horas. |
+| 18 | Evidencia y compilaciones locales. Despliegue habitual pendiente de autorización. |
+
 ## Línea base del 11 de diciembre de 2026
 
 Server parte de `455f8c1`, Desktop de `9af4fda`, CLI de `90ff163` y la referencia de solo lectura de Studio de `85803859bc`. Las cuatro ramas eran main y estaban limpias. El binario instalado coincide byte por byte con el payload de prueba de la versión 1.0.2 (SHA-256 `445dd9744446ef19251a587550ebedcf74ad488af218b4363c6f4e98eb8155f6`). La configuración instalada tiene SHA-256 `70498100864147d7255e62034e1a7725d7bf6866d8c1b55ddd09da1f2e87e7af`. Escucha en 127.0.0.1:8080, usa CUDA y configura 4096 tokens. El controlador observado fue 621.01 en la RTX 5070. La compilación identificó CUDA 13.5, SM 120a, MSVC 19.52 y CMake 4.2.3.
