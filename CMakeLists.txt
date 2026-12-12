@@ -230,6 +230,12 @@ install(TARGETS alfred-server RUNTIME DESTINATION bin COMPONENT Runtime)
 
 option(ALFRED_BUILD_TESTS "Compilar tests unitarios ligeros" ON)
 if(ALFRED_BUILD_TESTS)
+    # Isolated upstream baseline for draft verification. Never installed or
+    # launched by the service.
+    add_executable(alfred_spec_probe EXCLUDE_FROM_ALL
+        "${llama_cpp_SOURCE_DIR}/examples/speculative-simple/speculative-simple.cpp")
+    target_link_libraries(alfred_spec_probe PRIVATE llama-common llama Threads::Threads)
+    target_compile_features(alfred_spec_probe PRIVATE cxx_std_17)
     enable_testing()
     add_executable(test_usage_store tests/test_usage_store.cpp)
     target_link_libraries(test_usage_store PRIVATE alfred_server_store Threads::Threads)

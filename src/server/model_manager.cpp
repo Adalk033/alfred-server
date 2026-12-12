@@ -364,6 +364,11 @@ json inspect_gguf(const std::filesystem::path &path, const std::string &first_ar
             {"split_count", integer("split.count")},
             {"split_no", integer("split.no")}};
     info["profile"] = describe_model_profile(info);
+    const auto nextn = arch + ".nextn_predict_layers";
+    const bool declared = gguf_find_key(raw, nextn.c_str()) >= 0;
+    info["speculative_decoding"] = {{"mode", "disabled"}, {"runtime_supported", false},
+        {"nextn_layers", declared ? json(integer(nextn)) : json(nullptr)},
+        {"mtp_status", declared && integer(nextn) > 0 ? "declared" : "unknown"}};
     if (arch == "qwen4exp") {
         json marker = {{"status", "unknown"}, {"sha256", nullptr}};
         const auto id = gguf_find_tensor(raw, "blk.40.indexer.k_norm.weight");
@@ -378,7 +383,6 @@ json inspect_gguf(const std::filesystem::path &path, const std::string &first_ar
                 marker["status"] = "matches_2026_12_07";
         }
         info["mtp_head_marker"] = std::move(marker);
-        info["speculative_decoding"] = {{"mode", "disabled"}, {"runtime_supported", false}};
     }
     info["discovered_controls"] = json::object();
     const auto template_source = str("tokenizer.chat_template");
