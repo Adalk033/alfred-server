@@ -142,6 +142,11 @@ json validate_server_config(const json &input) {
         if (r.contains(field)) valid(r[field].is_boolean(), std::string("resources.") + field);
     number(r, "n_batch", 1, 8192, "resources.");
     number(r, "n_ubatch", 0, 8192, "resources.");
+    // Recurrent split_equal requires strictly more space than the depth + 1 rollback tail.
+    if (const int depth = r.value("mtp_draft_tokens", 0)) {
+        valid(r["n_batch"] >= depth + 2, "resources.n_batch");
+        valid(r["n_ubatch"] == 0 || r["n_ubatch"] >= depth + 2, "resources.n_ubatch");
+    }
     number(r, "n_threads", 0, 256, "resources.");
     number(r, "n_threads_batch", 0, 256, "resources.");
     number(r, "flash_attn", -1, 1, "resources.");

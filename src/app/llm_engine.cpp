@@ -158,8 +158,8 @@ PlannedLoad prepare_load_candidate(const LLMConfig& config) {
     c.type_v = parse_cache_type(config.cache_type_v);
     if (config.mtp_draft_tokens) {
         if (config.mtp_draft_tokens < 1 || config.mtp_draft_tokens > 4 ||
-            std::min(c.n_batch, c.n_ubatch) <= static_cast<unsigned>(config.mtp_draft_tokens))
-            throw std::invalid_argument("MTP needs 1..4 drafts and a larger batch and microbatch");
+            std::min(c.n_batch, c.n_ubatch) < static_cast<unsigned>(config.mtp_draft_tokens + 2))
+            throw std::invalid_argument("MTP needs 1..4 drafts and batch and microbatch >= depth + 2");
         m.load_mtp = true;
         // Match llama-common's bounded recurrent rollback window. The runtime
         // clamps this to zero for models with ordinary partial KV removal.

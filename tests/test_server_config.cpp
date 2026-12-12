@@ -30,6 +30,20 @@ int main(int argc, char **argv) {
         auto resolved_auto = server_engine_config(validate_server_config(automatic));
         check(resolved_auto.prefix_checkpoint_mib == 0, "Prefix checkpoint must be opt-in");
         check(resolved_auto.mtp_draft_tokens == 0, "MTP must be opt-in");
+        for (int depth = 1; depth <= 4; ++depth) {
+            auto small = automatic;
+            auto &r = small["resources"];
+            r["mtp_draft_tokens"] = depth;
+            r["n_batch"] = depth + 2;
+            r["n_ubatch"] = depth + 1;
+            rejected([&] { validate_server_config(small); });
+            r["n_ubatch"] = depth + 2;
+            validate_server_config(small);
+            r["n_ubatch"] = 0;
+            validate_server_config(small);
+            r["n_batch"] = depth + 1;
+            rejected([&] { validate_server_config(small); });
+        }
         automatic["resources"]["mtp_draft_tokens"] = 3;
         check(server_engine_config(validate_server_config(automatic)).mtp_draft_tokens == 3,
               "MTP draft length changed");
