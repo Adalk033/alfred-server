@@ -6,7 +6,8 @@ param(
     [string]$CudaArchitecture,
     [string]$VisualStudioRoot='H:\ProgramData\Microsoft\Microsoft_Visual_Studio\18\Community',
     [switch]$OfflineDependencies,
-    [switch]$Tests
+    [switch]$Tests,
+    [string]$LlamaSource
 )
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
@@ -33,6 +34,10 @@ if($OfflineDependencies){
         $local=Join-Path $repo "out/dependencies/$dependency"
         if(Test-Path -LiteralPath $local){$arguments+="-DFETCHCONTENT_SOURCE_DIR_$($dependency.ToUpper())=$local"}
     }
+}
+if($LlamaSource){
+    $source=(Resolve-Path -LiteralPath $LlamaSource -ErrorAction Stop).ProviderPath
+    $arguments+="-DFETCHCONTENT_SOURCE_DIR_LLAMA_CPP:PATH=$source"
 }
 & cmake.exe @arguments
 if($LASTEXITCODE -ne 0){throw "CMake configure failed: $LASTEXITCODE"}

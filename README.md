@@ -1,6 +1,14 @@
-# Alfred Server 1.0
+# Alfred Server 1.0.4
 
 Servidor independiente de inferencia GGUF C++20 con API Chat Completions `/v1`, autenticación Bearer persistente y administración `/api/v1`. No necesita Desktop, CLI, PDFium ni datos de conversaciones.
+
+## Novedades de 1.0.4
+
+- [llama.cpp 1.1.1](https://github.com/ggml-org/llama.cpp/commit/1579b02545274244eb159d204218d8dfab37baf0) incorpora el soporte requerido por Qwen4. El catálogo agrupa los fragmentos GGUF y valida su integridad.
+- El servidor guarda calibraciones, comprueba que siguen vigentes y respeta el contexto elegido explícitamente. Ejecutar una calibración requiere el permiso adicional `calibration:manage`.
+- La opción `resources.prefix_checkpoint_mib` permite reservar hasta 256 MiB para restaurar prefijos compatibles. El valor inicial es 0. Consulta [pruebas y limitaciones](MASTER_PROGRESS.md) y la [guía de acceso privado](docs/private-network/README.md).
+
+## Compilación
 
 Windows de referencia: VS 2026 v145, CMake, CUDA 13.5 para RTX 5070 (`120a`). Build manual:
 
@@ -11,7 +19,9 @@ Windows de referencia: VS 2026 v145, CMake, CUDA 13.5 para RTX 5070 (`120a`). Bu
 
 Configure `-VisualStudioRoot` para su instalación; `H:` no es obligatorio. Dependencias fijadas por commit en CMake; primer build requiere acceso a sus repositorios. `-OfflineDependencies` usa fuentes ya disponibles en `out/dependencies/{llama_cpp,httplib,json,spdlog,sqlitecpp}` o el cache propio de CMake. No usa rutas de repositorios hermanos. Ejecutar el build directamente requiere DLL CUDA en PATH; el setup incluye las DLL necesarias junto al ejecutable.
 
-Para generar el instalador independiente Windows x64: `./installer.ps1 -OfflineDependencies`. Compila Release, ejecuta CTest y genera `out/installers/<ejecución>/Alfred-Server-v1.0.0-win-x64-cuda-sm120a-setup.exe`. Requiere Inno Setup 6/7 (o `-InnoCompiler <ISCC.exe>`); `-SkipBuild` empaqueta un Release existente. Instala por usuario, con entrada en Aplicaciones, accesos directos y desinstalador. No crea servicio/autostart ni incluye GGUF o credenciales. [Instalación y primeros pasos](docs/INSTALLATION.md).
+Si CMake conserva una copia antigua del motor y falta la plantilla de Qwen4, selecciona una copia local del commit `1579b02545274244eb159d204218d8dfab37baf0` con `-LlamaSource C:/ruta/llama.cpp`. CMake guarda la ruta en el directorio de compilación. Al cambiar de revisión, actualiza esa copia o elige otro directorio. Comprueba la versión de Server con `./cmake-build-server-cuda/Release/alfred-server.exe version`.
+
+Para generar el instalador independiente Windows x64: `./installer.ps1 -OfflineDependencies`. Compila Release, ejecuta CTest y genera `out/installers/<ejecución>/Alfred-Server-v1.0.4-win-x64-cuda-sm120a-setup.exe`. Requiere Inno Setup 6/7 (o `-InnoCompiler <ISCC.exe>`); `-SkipBuild` empaqueta un Release existente. Instala por usuario, con entrada en Aplicaciones, accesos directos y desinstalador. No crea servicio/autostart ni incluye GGUF o credenciales. [Instalación y primeros pasos](docs/INSTALLATION.md).
 
 Inicio y credenciales: [SERVER.md](docs/architecture/SERVER.md). Contrato: [API.md](docs/architecture/API.md), [OpenAPI](docs/architecture/openapi.json). Modelos: [MODELS.md](docs/architecture/MODELS.md). Cuotas: [USAGE.md](docs/architecture/USAGE.md). Proveedores: [PROVIDERS.md](docs/architecture/PROVIDERS.md). Nunca genera claves en parámetros de proceso, nunca ejecuta herramientas ni activa fallback remoto. OpenRouter está aplazado.
 

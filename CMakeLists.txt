@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 project(AlfredServer
-    VERSION 1.0.3
+    VERSION 1.0.4
     LANGUAGES CXX
     DESCRIPTION "Independent local GGUF inference server"
 )
@@ -101,11 +101,20 @@ if(ALFRED_CUDA)
 endif()
 
 # FetchContent necesita un clon sin GIT_SHALLOW para resolver estos commits.
+set(ALFRED_LLAMA_REVISION 1579b02545274244eb159d204218d8dfab37baf0)
 FetchContent_Declare(llama_cpp
     GIT_REPOSITORY https://github.com/ggml-org/llama.cpp
-    GIT_TAG        74e7f44650e264c311e777cd894e24f9847dc050 # Qwen4 pre-tokenizer
+    GIT_TAG        ${ALFRED_LLAMA_REVISION} # llama.cpp 1.1.1
 )
 FetchContent_MakeAvailable(llama_cpp)
+if(NOT EXISTS "${llama_cpp_SOURCE_DIR}/models/templates/Qwen4-35B-A3B.jinja")
+    message(FATAL_ERROR
+        "Missing Qwen4 template in ${llama_cpp_SOURCE_DIR}. "
+        "Use llama.cpp ${ALFRED_LLAMA_REVISION}. For offline builds set "
+        "FETCHCONTENT_SOURCE_DIR_LLAMA_CPP to the matching checkout. "
+        "Otherwise refresh the dependency with FETCHCONTENT_FULLY_DISCONNECTED=OFF "
+        "and FETCHCONTENT_UPDATES_DISCONNECTED=OFF.")
+endif()
 
 # Fix: llama.cpp usa u8"" literales que en C++20 MSVC son char8_t incompatible
 # con const char*. Desactivamos char8_t para targets de llama.cpp.
@@ -201,6 +210,11 @@ if(WIN32)
     target_link_libraries(alfred_server_system PRIVATE winhttp)
 endif()
 add_executable(alfred-server src/server/main.cpp src/server/admin_api.cpp src/server/model_api.cpp)
+if(WIN32)
+    enable_language(RC)
+    configure_file(src/server/version.rc.in "${CMAKE_CURRENT_BINARY_DIR}/alfred-version.rc" @ONLY)
+    target_sources(alfred-server PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/alfred-version.rc")
+endif()
 target_link_libraries(alfred-server PRIVATE alfred_server_system)
 target_compile_definitions(alfred-server PRIVATE ALFRED_VERSION="${PROJECT_VERSION}" ALFRED_CUDA_ENABLED=$<BOOL:${ALFRED_CUDA}>)
 if(MSVC)
