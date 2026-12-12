@@ -128,12 +128,14 @@ int main(int argc, char **argv) {
         service.output_limit = config["limits"]["max_output_tokens"];
         service.queue_limit = config["limits"]["queue_size"];
         service.timeout_seconds = config["limits"]["request_timeout_seconds"];
-        service.calibration_environment = [&config] {
+        const auto binary_sha256 = executable_digest();
+        service.calibration_environment = [&config, binary_sha256] {
             static const auto hw = alfred::server_hardware();
             const auto &gpu = hw.at("gpu");
             auto resources = config.at("resources");
             resources.erase("n_ctx");
             return alfred::json{{"server_version", ALFRED_VERSION}, {"llama_commit", llama_commit()},
+                {"binary_sha256", binary_sha256},
                 {"backend", config.at("backend")}, {"logical_processors", hw.at("logical_processors")},
                 {"cpu", gpu.value("cpu_name", alfred::json(nullptr))}, {"ram_total_bytes", hw.at("ram_total_bytes")},
                 {"gpu", gpu.value("device_name", alfred::json(nullptr))},
@@ -206,7 +208,6 @@ int main(int argc, char **argv) {
             };
         };
         const auto launched = std::chrono::steady_clock::now();
-        const auto binary_sha256 = executable_digest();
         std::atomic<int> idle_timeout{0};
         try {
             idle_timeout =
