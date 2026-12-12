@@ -280,7 +280,7 @@ class Experiment:
         self.native_options = {}
         if controls.get("enable_thinking", {}).get("supported"):
             self.native_options["enable_thinking"] = self.args.thinking == "on"
-        elif controls.get("reasoning_effort", {}).get("supported"):
+        elif controls.get("reasoning_effort", {}).get("supported") and self.args.reasoning_effort is not None:
             self.native_options["reasoning_effort"] = self.args.reasoning_effort
         return {"requested_configuration": config, "estimated_plan": estimated, "allocated_plan": self.plan,
                 "capabilities": capabilities, "hardware": self.api("/api/v1/system/resources"),
@@ -464,7 +464,7 @@ def main():
     parser.add_argument("--backend", choices=["cpu", "cuda"], default="cuda")
     parser.add_argument("--profile", choices=["manual", "auto", "performance", "long_context"], default="manual")
     parser.add_argument("--thinking", choices=["on", "off"], default="off")
-    parser.add_argument("--reasoning-effort", default="none")
+    parser.add_argument("--reasoning-effort", help="Explicit effort level. Omit to use the server default.")
     parser.add_argument("--max-tokens", type=int, default=512)
     parser.add_argument("--recovery-max-tokens", type=int, default=512,
                         help="Independent output reserve for small post-error recovery fixtures")

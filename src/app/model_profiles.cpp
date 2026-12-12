@@ -47,12 +47,27 @@ json describe_template_controls(const common_chat_templates *templates) {
             }
         } catch (...) {}
     }
+    // Harmony interpolates arbitrary strings into the system header. Rendering
+    // alone therefore cannot establish the GPT-OSS effort vocabulary.
+    const bool harmony = on.starts_with("<|start|>system<|message|>") &&
+        on.find("# Valid channels: analysis, commentary, final.") != std::string::npos &&
+        on.find("Reasoning: medium\n") != std::string::npos;
+    if (harmony) {
+        accepted = json::array();
+        for (const char *level : {"low", "medium", "high"}) {
+            try {
+                if (render(true, level).find(std::string("Reasoning: ") + level + "\n") != std::string::npos)
+                    accepted.push_back(level);
+            } catch (...) {}
+        }
+        coupled_off = false;
+    }
     json native_default = nullptr;
     for (const auto &level : accepted) {
         try { if (render(true, level) == on) { native_default = level; break; } } catch (...) {}
     }
     bool numeric = false;
-    if (!accepted.empty()) {
+    if (!harmony && !accepted.empty()) {
         try {
             const auto low = render(true, 0.2), middle = render(true, 0.35);
             bool rejects_low = false, rejects_high = false;
@@ -82,7 +97,10 @@ json describe_template_controls(const common_chat_templates *templates) {
     effort["native_default"] = native_default;
     if (numeric) { effort["minimum"] = 0.0; effort["maximum"] = 0.99; }
     effort["restrictions"].push_back("Effort does not guarantee a fixed number of reasoning tokens");
-    effort["restrictions"].push_back("The none level does not prove a hard reasoning-off switch");
+    if (harmony)
+        effort["restrictions"].push_back("GPT-OSS Harmony supports low, medium and high only");
+    else
+        effort["restrictions"].push_back("The none level does not prove a hard reasoning-off switch");
     auto budget = control(false, "integer");
     budget["reason"] = "No reasoning-token budget mechanism implemented in this runtime";
     return {{"enable_thinking", thinking}, {"reasoning_effort", effort}, {"reasoning_budget", budget}};

@@ -103,6 +103,15 @@ int main(int argc, char **argv) {
                           "keep n_ctx=0 and load_profile=long_context") != std::string::npos,
                   "Automatic native context was offered outside the explicit settings range");
         }
+        {
+            std::ifstream file(std::filesystem::path(argv[1]) / "openai-gpt-oss-120b.jinja", std::ios::binary);
+            const std::string source((std::istreambuf_iterator<char>(file)), {});
+            auto templates = common_chat_templates_init(nullptr, source, "<s>", "</s>");
+            const auto controls = describe_template_controls(templates.get());
+            check(controls["reasoning_effort"]["values"] == json::array({"low", "medium", "high"}),
+                  "Harmony exposed arbitrary effort strings");
+            check(controls["reasoning_effort"]["native_default"] == "medium", "Harmony default changed");
+        }
         for (const auto &[filename, metadata] : std::vector<std::pair<std::string, json>>{
                 {"thinkingmachines-Inkling-2-Small.jinja", inkling}, {"Qwen3.5-4B.jinja", qwen}}) {
             std::ifstream file(std::filesystem::path(argv[1]) / filename, std::ios::binary);
