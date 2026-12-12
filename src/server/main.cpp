@@ -19,6 +19,22 @@
 #endif
 
 namespace {
+alfred::json executable_digest() {
+    try {
+#ifdef _WIN32
+        std::wstring path(32768, L'\0');
+        const auto length = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
+        if (!length || length >= path.size()) return nullptr;
+        path.resize(length);
+        return alfred::sha256_file(path);
+#elif defined(__linux__)
+        return alfred::sha256_file("/proc/self/exe");
+#endif
+    } catch (const std::exception &) {
+        // A missing diagnostic must not prevent offline startup.
+    }
+    return nullptr;
+}
 std::atomic<bool> stopped{false};
 static_assert(std::atomic<bool>::is_always_lock_free);
 void on_signal(int) { stopped.store(true, std::memory_order_relaxed); }
@@ -190,6 +206,7 @@ int main(int argc, char **argv) {
             };
         };
         const auto launched = std::chrono::steady_clock::now();
+        const auto binary_sha256 = executable_digest();
         std::atomic<int> idle_timeout{0};
         try {
             idle_timeout =
@@ -212,6 +229,7 @@ int main(int argc, char **argv) {
                      authorize(req, "system:read");
                      auto value = service.status();
                      value["version"] = ALFRED_VERSION;
+                     value["binary_sha256"] = binary_sha256;
                      value["llama_commit"] = llama_commit();
                      value["scheduler"] = service.scheduler_status();
                      value["calibration_api"] = 1;

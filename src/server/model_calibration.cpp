@@ -83,7 +83,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                               std::chrono::steady_clock::now() < deadline; };
     try {
         json samples = json::array(), allocation;
-        std::vector<double> rates;
+        std::vector<double> rates, latencies;
         for (int n = 0; n <= 5; ++n) {
             reauthorize();
             if (!alive()) throw RequestError("Calibration interrupted", {}, "calibration_interrupted", 409);
@@ -111,6 +111,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                     throw RequestError("Effective resources changed during calibration", {}, "calibration_stale", 409);
                 allocation = r.resource_metrics;
                 rates.push_back(r.decode_tokens_per_second);
+                latencies.push_back(r.server_metrics.at("server_latency_ms").get<double>());
                 samples.push_back({{"request_id", request_id}, {"metrics", inference_timings(r)},
                     {"latency_ms", r.server_metrics.at("server_latency_ms")}, {"quality", "exact_match"},
                     {"finish_reason", generation_end_name(r.termination.end)}});
@@ -119,6 +120,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
             store_.put_document("calibration-runs", id, run);
         }
         std::sort(rates.begin(), rates.end());
+        std::sort(latencies.begin(), latencies.end());
         std::lock_guard lock(mutex_);
         reauthorize();
         const auto current = store_.document("models", id);
@@ -129,12 +131,16 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                        {"samples", samples}, {"allocated_context", allocation.at("effective_context_per_slot")},
                        {"allocation", allocation}, {"decode_tps_median", rates[2]},
                        {"decode_tps_min", rates.front()}, {"decode_tps_max", rates.back()},
-                       {"speculative_decoding_mode", "disabled"}};
+                       {"latency_ms_median", latencies[2]}, {"latency_ms_max", latencies.back()},
+                       {"speculative_decoding_mode", "disabled"}, {"draft_tokens", 0}};
         auto registry = optional_record(store_, "calibrations", id);
         if (registry.is_null()) registry = {{"records", json::array()}};
         auto &records = registry.at("records").get_ref<json::array_t &>();
         std::erase_if(records, [&](const json &old) {
-            return old.at("identity") == identity && old.at("allocated_context") == record.at("allocated_context");
+            return old.at("identity") == identity && old.at("allocated_context") == record.at("allocated_context") &&
+                old.at("allocation").at("effective") == allocation.at("effective") &&
+                old.value("speculative_decoding_mode", "disabled") == record.at("speculative_decoding_mode").get<std::string>() &&
+                old.value("draft_tokens", 0) == record.at("draft_tokens").get<int>();
         });
         if (records.size() >= 16) records.erase(records.begin());
         records.push_back(record);
