@@ -27,8 +27,6 @@ alfred::json executable_digest() {
         if (!length || length >= path.size()) return nullptr;
         path.resize(length);
         return alfred::sha256_file(path);
-#elif defined(__linux__)
-        return alfred::sha256_file("/proc/self/exe");
 #endif
     } catch (const std::exception &) {
         // A missing diagnostic must not prevent offline startup.

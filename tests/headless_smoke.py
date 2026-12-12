@@ -18,7 +18,7 @@ with open(root/'process.log','w',encoding='utf8') as log:
         assert get('/v1/models')=={'object':'list','data':[]}
         status = get('/api/v1/system/status')
         assert status['backend']=='cpu'
-        if sys.platform in ('win32', 'linux'):
+        if sys.platform == 'win32':
             assert status['binary_sha256'].lower() == hashlib.sha256(exe.read_bytes()).hexdigest()
         assert get('/api/v1/usage')['summary']['requests']==0
         assert get('/api/v1/system/status')['offline'] is True
