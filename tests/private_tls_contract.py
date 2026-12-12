@@ -116,7 +116,23 @@ def run(args):
             shutil.copyfile(root/"server.key",folder/"server.key")
             (folder/"server.crt").unlink()
             rejects_identity("missing-cert")
+            (root/"wrong.ext").write_text("subjectAltName=IP:127.0.0.2\nextendedKeyUsage=serverAuth\n")
+            openssl("x509","-req","-in","server.csr","-CA","ca.pem","-CAkey","ca.key",
+                    "-days","1","-extfile","wrong.ext","-out","wrong.pem")
+            shutil.copyfile(root/"wrong.pem",folder/"server.crt")
+            rejects_identity("server-rejects-wrong-san")
             shutil.copyfile(root/"server.pem",folder/"server.crt")
+            openssl("req","-x509","-newkey","rsa:2048","-nodes","-days","1","-subj","/CN=Other QA CA",
+                    "-keyout","other.key","-out","other.pem","-addext","basicConstraints=critical,CA:TRUE")
+            shutil.copyfile(root/"other.pem",folder/"ca.crt")
+            rejects_identity("server-rejects-untrusted-chain")
+            shutil.copyfile(root/"ca.pem",folder/"ca.crt")
+            with socket.socket() as blocked:
+                blocked.bind(("127.0.0.1",tls))
+                blocked.listen()
+                result = subprocess.run([args.server,"serve","--data-dir",str(data)],env=env,
+                                        capture_output=True,timeout=15)
+                check("occupied-port",result.returncode != 0 and b"tls_bind_failed" in result.stderr)
         if args.gguf:
             cfgpath = data/"server.json"
             cfg = json.loads(cfgpath.read_text())
@@ -198,8 +214,10 @@ def run(args):
                             body={"model":"local/qa","messages":[{"role":"user","content":"Reply OK."}],
                                   "stream":True,"max_completion_tokens":12,"temperature":0}
                             with request(base+"/v1/chat/completions",reader,body) as response:
-                                events=response.read()
-                                check("stream",response.headers.get_content_type()=="text/event-stream" and b"[DONE]" in events and b'"delta"' in events)
+                                frames=[line.decode("utf8").strip() for line in response if line.startswith(b"data: ")]
+                                check("stream",response.headers.get_content_type()=="text/event-stream" and
+                                      len(frames)>2 and frames[-1]=="data: [DONE]" and
+                                      any('"delta"' in frame for frame in frames[:-1]))
                     else:
                         check("unapproved-peer",status(base+"/v1/models",admin)==403)
                     if gateway:
@@ -218,6 +236,29 @@ def run(args):
                         if server.poll() is None:
                             server.kill()
                             server.wait(timeout=10)
+            if args.native:
+                check("graceful-stop",server.returncode==0)
+                cfg=json.loads(cfgpath.read_text())
+                check("disabled-on-disk",cfg["network"]["https"]=={"enabled":False})
+                cfg["models"]=[]
+                cfgpath.write_text(json.dumps(cfg))
+                with subprocess.Popen([args.server,"serve","--data-dir",str(data)],env=env,
+                                      stdout=log,stderr=log) as restarted:
+                    try:
+                        for _ in range(100):
+                            if restarted.poll() is not None: raise RuntimeError("local restart failed")
+                            try:
+                                if status(local+"/health")==200: break
+                            except OSError: pass
+                            time.sleep(.1)
+                        else: raise TimeoutError("local restart")
+                        with socket.socket() as test:
+                            test.settimeout(3)
+                            check("local-only-after-restart",test.connect_ex(("127.0.0.1",tls))!=0)
+                        with request(local+"/api/v1/system/stop",admin,{}): pass
+                        check("restart-stop",restarted.wait(timeout=15)==0)
+                    finally:
+                        if restarted.poll() is None: restarted.kill()
 
 
 if __name__=="__main__":

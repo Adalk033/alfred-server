@@ -85,3 +85,15 @@ with OpenAI(base_url=os.environ["ALFRED_URL"] + "/v1", api_key=os.environ["ALFRE
 Usar Get-NetTCPConnection -LocalPort 8443 y revisar OwningProcess antes de atribuir un fallo a un puerto ocupado. tls_bind_failed también puede indicar IP ausente. invalid_tls_identity requiere revisar SAN, fechas, cadena y correspondencia de la clave. En macOS comprobar route -n get 192.168.100.4 y, si se usa DNS, dscacheutil -q host -a name NOMBRE. Un corte antes del handshake puede indicar origen fuera de lista. Un timeout requiere revisar rutas, NAT y firewall. Un 401 indica credencial ausente o inválida, un 403 permisos y un 429 límites de uso.
 
 Renovar fuera del servicio, validar la cadena y SAN con openssl verify -purpose sslserver -verify_ip IP -CAfile ca.crt server.crt, detener Alfred y sustituir el conjunto completo conservando permisos. Reiniciar y repetir las pruebas. Si falla, recuperar el conjunto anterior vigente o guardar {"enabled":false} como network.https con el servicio detenido. Para regresar a Caddy liberar antes el puerto, mantener HTTP en loopback y aplicar el procedimiento inicial. Las claves, modelos y bases de datos no requieren migración.
+
+### Emisión y renovación asistida
+
+scripts/private-certificates.ps1 requiere PowerShell 7.4 o posterior sobre Windows. Ejecutarlo de forma explícita en el equipo emisor con la sesión del propietario, en ubicaciones nuevas y separadas. No suministrar la contraseña en la línea de comandos. La clave P-256 de la CA se cifra con AES-256-CBC y PBKDF2. Las carpetas nuevas limitan el acceso al usuario y SYSTEM. La contraseña existe temporalmente en memoria del proceso de emisión. El servidor de inferencia solo recibe el contenido del directorio de la hoja.
+
+```powershell
+./scripts/private-certificates.ps1 -Action NewCA -Authority X:\offline\alfred-ca
+./scripts/private-certificates.ps1 -Action Issue -Authority X:\offline\alfred-ca -Address 192.168.100.4 -OutputDirectory X:\transfer\alfred-leaf-01
+./scripts/private-certificates.ps1 -Action Inspect -Authority X:\transfer\alfred-leaf-01
+```
+
+NewCA crea una raíz de cinco años. Issue crea una hoja nueva de 90 días. Repetir Issue en un destino nuevo antes del vencimiento. Transportar la hoja y su clave solo por un canal protegido, instalar el conjunto con el servicio detenido y confirmar permisos bajo la identidad del servicio. Para los clientes exportar únicamente ca.crt. Inspect muestra la huella de esa raíz. Las herramientas no instalan certificados en el sistema operativo ni abren el firewall.

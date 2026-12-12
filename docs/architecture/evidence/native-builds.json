@@ -1,0 +1,26 @@
+{
+  "base": "992e46d",
+  "server": "1cad1f7",
+  "desktop": "56e79cc",
+  "desktop_unit_cases": 7,
+  "llama": "1579b02545274244eb159d204218d8dfab37baf0",
+  "openssl_static": {
+    "version": "3.5.10",
+    "source_sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
+    "dll_dependencies_found": false,
+    "libssl": "3762d9c3363b79b5abd075b66d30afbfac05fd059c601d698231e74b7e3093c6",
+    "libcrypto": "a65fb655943e4189f7872b59a323cd0eb53ea64ef163384e973e280b25a7d1b6"
+  },
+  "binaries": {
+    "cpu": {
+      "sha256": "1c93fdb566c73b05ea09f37fde8dc63e7b154d8218d0cea807536d9720d0cd68",
+      "ctest_passed": 12,
+      "tls_with_sse": 17
+    },
+    "cuda": {
+      "sha256": "44c33dbb1b63e71d7d487e24c4b7dfe23ad1be24fcedbfb2127e9df4182d9680",
+      "ctest_passed": 12,
+      "tls_with_sse": 17
+    }
+  }
+}
