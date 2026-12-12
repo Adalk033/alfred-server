@@ -45,7 +45,19 @@ if($LlamaSource){
 }
 & cmake.exe @arguments
 if($LASTEXITCODE -ne 0){throw "CMake configure failed: $LASTEXITCODE"}
-& cmake.exe --build $BuildDirectory --config Release --parallel 2 -- /nodeReuse:false
-if($LASTEXITCODE -ne 0){throw "Server build failed: $LASTEXITCODE"}
+$buildLog=Join-Path $BuildDirectory 'server-build.log'
+& cmake.exe --build $BuildDirectory --config Release --parallel 2 -- /nodeReuse:false /fl "/flp:LogFile=$buildLog;Verbosity=normal;Encoding=UTF-8"
+$buildExit=$LASTEXITCODE
+if($buildExit -ne 0){
+    $message="Server build failed: $buildExit"
+    if(Test-Path -LiteralPath $buildLog){
+        # MSB3721 repeats the entire nvcc command, obscuring earlier diagnostics.
+        $diagnostic=Select-String -LiteralPath $buildLog -Pattern 'nvcc\s+(fatal|error)|ptxas\s+(fatal|error)|fatal error|error\s+(C|LNK|D)\d+|:\s*error\s*[:#]|access is denied|acceso denegado' |
+            Where-Object { $_.Line -notmatch 'MSB3721' } | Select-Object -First 1
+        if($diagnostic){$message+="`n$($diagnostic.Line.Trim())"}
+        $message+="`nMSBuild log: $buildLog"
+    }
+    throw $message
+}
 if($Tests){& ctest.exe --test-dir $BuildDirectory -C Release --output-on-failure;if($LASTEXITCODE -ne 0){throw "Server tests failed: $LASTEXITCODE"}}
 Write-Output (Join-Path $BuildDirectory 'Release\alfred-server.exe')
