@@ -8,6 +8,19 @@ from pathlib import Path
 from advanced_inference_validation import Experiment, atomic_write_evidence, sha256
 
 
+def verify_drafts(metrics, depth, completion_tokens):
+    if not depth:
+        return metrics is None
+    if not isinstance(metrics, dict):
+        return False
+    proposed, accepted, unused, iterations = (metrics.get(name) for name in (
+        "draft_tokens_generated", "draft_tokens_accepted", "draft_tokens_unused", "draft_iterations"))
+    if not all(type(value) is int and value >= 0 for value in (proposed, accepted, unused, iterations)):
+        return False
+    return (0 < proposed <= iterations * depth and accepted + unused == proposed and
+            accepted <= completion_tokens and metrics.get("draft_acceptance_rate") == accepted / proposed)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("server", "gguf", "output"):
@@ -38,6 +51,8 @@ def main():
         try:
             server.start(4096)
             report["effective"] = server.plan["effective"]
+            report["allocated_memory"] = server.plan.get("allocated_memory")
+            report["draft_memory"] = server.plan.get("draft_memory")
             report["requested_depth"] = args.mtp_draft_tokens
             report["mode"] = server.plan.get("speculative_mode_effective")
             report["fallback"] = server.plan.get("speculative_fallback_reason")
@@ -50,10 +65,13 @@ def main():
                 row = server.generate(prompt, expected, server.count(prompt), key)
                 response = row.get("response", {})
                 timings = response.get("timings", {})
+                metrics = row.get("engine_metrics", {}).get("resource_plan", {}).get("speculative_metrics")
+                draft_ok = verify_drafts(metrics, args.mtp_draft_tokens, response.get("usage", {}).get("completion_tokens", 0))
                 valid = (row["protocol_status"] == row["quality"]["status"] == "PASS" and
+                         draft_ok and timings.get("cached_n") == 0 and
                          timings.get("predicted_n", 0) >= 128 and (timings.get("predicted_per_second") or 0) > 0)
                 report["runs"].append(dict(warmup=n == 0, protocol=row["protocol_status"],
-                    speculative=row.get("engine_metrics", {}).get("resource_plan", {}).get("speculative_metrics"),
+                    speculative=metrics, draft_counters_valid=draft_ok,
                     quality=row["quality"]["status"], timings=timings, usage=response.get("usage"),
                     latency_ms=row["client_http_ms"], error=row.get("error")))
                 if n and valid:

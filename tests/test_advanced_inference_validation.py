@@ -5,12 +5,25 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
+from sustained_decode import verify_drafts
 
 from advanced_inference_validation import (EXPECTED, EvidenceWriteError, Experiment, atomic_write_evidence,
                                            build_counted_fixture, check_metrics, evaluate_quality, fixture)
 
 
 class AcceptanceCriteriaTests(unittest.TestCase):
+    def test_draft_accounting_requires_evidence(self):
+        self.assertTrue(verify_drafts(None, 0, 128))
+        self.assertFalse(verify_drafts(None, 3, 128))
+        metrics = dict(draft_tokens_generated=12, draft_tokens_accepted=9, draft_tokens_unused=3,
+                       draft_iterations=4, draft_acceptance_rate=.75)
+        self.assertTrue(verify_drafts(metrics, 3, 128))
+        self.assertFalse(verify_drafts(metrics, 0, 128))
+        self.assertFalse(verify_drafts(metrics, 2, 128))
+        self.assertFalse(verify_drafts(metrics, 3, 8))
+        for field in metrics:
+            self.assertFalse(verify_drafts({**metrics, field: 0}, 3, 128))
+
     def response(self, content=None, finish="stop"):
         return {"choices": [{"message": {"content": json.dumps(EXPECTED) if content is None else content},
                               "finish_reason": finish}]}

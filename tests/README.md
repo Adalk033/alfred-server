@@ -42,4 +42,22 @@ Un fallo impide escalar ventanas; `--continue-on-quality-failure` permite termin
 
 `curl_contract.py --server <CUDAexe> --model-dir <pesos-existentes> --output out/curl.json` ejecuta curl real con Bearer por stdin, catálogo restringido, errores de autorización y JSON/SSE de ambos GGUF. No usa credenciales en argumentos ni archivos; visibilidad/terminación y protocolo se evalúan por separado de calidad semántica general.
 
+### Generación sostenida y MTP experimental
+
+Desde la raíz de Server, con un GGUF ya disponible y una ruta de salida nueva por prueba, ejecutar de forma serial:
+
+```powershell
+$server = 'cmake-build-server-cuda/Release/alfred-server.exe'
+$models = Join-Path $env:LOCALAPPDATA 'AlfredServer/models'
+$q4 = (Get-ChildItem $models -Recurse -Filter 'Qwen4*00001*.gguf').FullName
+New-Item -ItemType Directory -Force out | Out-Null
+foreach ($depth in 0,3) {
+    python tests/sustained_decode.py --server $server --gguf $q4 --mtp-draft-tokens $depth --output "out/q4-sustained-$depth.json"
+}
+```
+
+La prueba usa una clave distinta por petición. Exige JSON exacto, fin normal, al menos 128 tokens de salida, cero tokens de prefijo en caché y tres repeticiones por defecto tras el calentamiento. Con MTP exige además que se hayan propuesto candidatos, que el recuento cuadre con los aceptados y no utilizados y que el modo asignado sea MTP. Los no utilizados incluyen propuestas descartadas al terminar. Un resultado sin mediana no demuestra una mejora. El fixture es deliberadamente repetitivo.
+
+El parámetro `--layers 12` fija el perfil manual. Sin ese parámetro se estima la colocación automáticamente. Para probar capacidad de recuperación usar `advanced_inference_validation.py` con `--mtp-draft-tokens 3` y sin `--skip-error-recovery`. El objetivo de compilación opcional `alfred_spec_probe` ejecuta el ejemplo de llama.cpp mediante `tests/mtp_probe.py`. Es una medida independiente, sin el contrato de Server. Consultar [resultados y limitaciones](../docs/CONTINUATION_1212.md).
+
 `cancelled_context_contract.py --server <CUDAexe> --model-dir <pesos-existentes> --output out/cancelled-context.json` prueba por defecto Qwen a contexto128000: siembra estado previo, construye un prompt largo con conteo nativo, desconecta SSE y exige cero retenido/capacidad completa tanto en contabilidad como en el snapshot vivo. Espera la liberación del lease después del settlement y comprueba recuperación. No genera el prompt largo completo ni certifica su calidad; verifica invalidación. Admite `--model inkling --context 16384 --cache q8_0` para el segundo GGUF. Conserva el fallo y sigue probando recuperación cuando el snapshot no coincide. Las salidas deben ser nuevas.
