@@ -1,4 +1,5 @@
 """Opt-in loopback test with existing GGUFs and synthetic Desktop-style registrations."""
+from client_placement import auto_placement
 import argparse
 import json
 import os
@@ -88,10 +89,13 @@ if __name__ == "__main__":
     parser.add_argument("--cli", type=Path)
     parser.add_argument("--powershell", action="store_true")
     parser.add_argument("--unsloth-backend", type=Path)
-    parser.set_defaults(backend="cuda", gpu_layers=99, batch=512, ubatch=256, threads=0,
+    parser.set_defaults(gguf=None, mtp_draft_tokens=0, prefix_checkpoint_mib=0, max_tokens=512,
+                        recovery_max_tokens=512, backend="cuda", gpu_layers=99, batch=512, ubatch=256, threads=0,
                         threads_batch=0, flash_attn=-1, cache_k="f16", cache_v="f16",
                         profile="manual", timeout=240, thinking="off", reasoning_effort="none")
     args = parser.parse_args()
+    if auto_placement():
+        args.profile, args.gpu_layers = 'auto', -1
     args.server = args.server.resolve()
     report = {"server_sha256": sha256(args.server), "models": {}}
     with TemporaryDirectory() as workspace:

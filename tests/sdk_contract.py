@@ -1,4 +1,5 @@
 """Opt-in integration: official OpenAI SDK against a loopback Alfred Server."""
+from client_placement import configure_fixture
 from model_paths import existing_models_dir
 import json
 import os
@@ -31,6 +32,7 @@ args = [str(backend), 'serve', '--data-dir', data_dir, '--port', str(port), '--b
 for model_id, name in names.items():
     args.extend(['--model', model_id + '=' + str(models_dir / name)])
 report = {'sdk_version': openai.__version__, 'cases': [], 'started_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
+configure_fixture(backend, data_dir, env, report)
 evidence.parent.mkdir(parents=True, exist_ok=True)
 log = open(str(evidence) + '.server.log', 'w', encoding='utf8')
 child = subprocess.Popen(args, env=env, stdout=log, stderr=log, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))

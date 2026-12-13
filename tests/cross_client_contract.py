@@ -1,4 +1,5 @@
 """One real Server, three independent clients/keys. Explicit executable paths; no sibling dependency."""
+from client_placement import configure_fixture
 from model_paths import existing_models_dir
 import argparse, concurrent.futures, json, os, socket, subprocess, tempfile, time, urllib.request, urllib.error
 from pathlib import Path
@@ -14,6 +15,7 @@ with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[
 base=f'http://127.0.0.1:{port}';models={'local/inkling-cross':'Inkling-2-Mini-UD-IQ1_S.gguf','local/qwen-cross':'Qwen3.5-9B-Q5_K_M.gguf'}
 weights=existing_models_dir();report={'backend':backend,'cases':[]};child=None
 log=open(str(output)+'.server.log','w',encoding='utf8')
+configure_fixture(exe, root, env, report)
 def api(path,key,body=None,method=None,expected=200):
     request=urllib.request.Request(base+path,data=None if body is None else json.dumps(body).encode(),method=method,
         headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'})

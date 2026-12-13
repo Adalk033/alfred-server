@@ -3,6 +3,7 @@
 Bearer secrets reach curl only through --config - stdin, never argv or files.
 Only public fixtures are recorded. No network downloads or user profile changes.
 """
+from client_placement import auto_placement
 import argparse
 import hashlib
 import json
@@ -118,6 +119,8 @@ def main():
         config["network"]["offline"] = True
         config["resources"].update({"n_ctx": 4096, "n_gpu_layers": 99, "n_batch": 512, "n_ubatch": 256,
                                     "cache_type_k": "f16", "cache_type_v": "f16", "flash_attn": -1})
+        if auto_placement():
+            config["resources"].update(load_profile="auto", n_gpu_layers=-1)
         config["limits"]["request_timeout_seconds"] = 300
         (state / "server.json").write_text(json.dumps(config, indent=2), encoding="utf8")
         report["requested_configuration"] = config
