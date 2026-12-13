@@ -1,0 +1,443 @@
+[
+  {
+    "model": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+    "args": [
+      "--verbosity",
+      "4",
+      "--fit",
+      "on",
+      "--fit-ctx",
+      "8192",
+      "--fit-target",
+      "512",
+      "-np",
+      "1",
+      "-ctk",
+      "f16",
+      "-ctv",
+      "f16",
+      "-b",
+      "512",
+      "-ub",
+      "256"
+    ],
+    "binary_sha256": "237ead77a214b3d296eb54b44d3a9e89cbb9a3cc618e269383303314017baeb8",
+    "context": 8192,
+    "seconds": 3.5160000000032596,
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 1823,
+      "prompt_ms": 2708.487,
+      "prompt_per_token_ms": 1.485730663741086,
+      "prompt_per_second": 673.0695033795621,
+      "predicted_n": 37,
+      "predicted_ms": 777.835,
+      "predicted_per_token_ms": 21.606527777777778,
+      "predicted_per_second": 46.28230923010664
+    },
+    "usage": {
+      "completion_tokens": 37,
+      "prompt_tokens": 1823,
+      "total_tokens": 1860,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "exact": "PASS",
+    "allocation": [
+      "0.05.326.175 I print_info: n_ctx_train           = 1048576",
+      "0.09.297.123 I load_tensors: offloaded 42/42 layers to GPU",
+      "0.09.297.130 I load_tensors:   CPU_Mapped model buffer size =     2.01 MiB",
+      "0.09.297.131 I load_tensors:   CPU_Mapped model buffer size =   328.00 MiB",
+      "0.09.297.131 I load_tensors:   CPU_Mapped model buffer size =   196.00 MiB",
+      "0.09.297.132 I load_tensors:   CPU_Mapped model buffer size =     3.19 MiB",
+      "0.09.297.133 I load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+      "0.09.297.134 I load_tensors:        CUDA0 model buffer size = 10049.61 MiB",
+      "0.09.297.135 I load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+      "0.15.508.302 I llama_context: n_ctx_seq (8192) < n_ctx_train (1048576) -- the full capacity of the model will not be utilized",
+      "0.15.508.946 I llama_context:  CUDA_Host  output buffer size =     0.95 MiB",
+      "0.15.511.935 I llama_kv_cache:      CUDA0 KV buffer size =   160.00 MiB",
+      "0.15.513.638 I llama_memory_recurrent:      CUDA0 RS buffer size =    63.09 MiB",
+      "0.15.514.763 I llama_kv_cache:      CUDA0 KV buffer size =    40.00 MiB",
+      "0.15.597.237 I sched_reserve:      CUDA0 compute buffer size =   144.61 MiB",
+      "0.15.597.252 I sched_reserve:  CUDA_Host compute buffer size =    11.18 MiB",
+      "0.15.981.164 I sched_reserve:      CUDA0 compute buffer size =   144.61 MiB",
+      "0.15.981.174 I sched_reserve:  CUDA_Host compute buffer size =    11.18 MiB",
+      "0.16.052.136 I sched_reserve:      CUDA0 compute buffer size =   144.61 MiB",
+      "0.16.052.145 I sched_reserve:  CUDA_Host compute buffer size =    11.18 MiB"
+    ]
+  },
+  {
+    "model": "gpt-oss-20b-Q4_K_M.gguf",
+    "args": [
+      "--verbosity",
+      "4",
+      "--fit",
+      "on",
+      "--fit-ctx",
+      "8192",
+      "--fit-target",
+      "512",
+      "-np",
+      "1",
+      "-ctk",
+      "f16",
+      "-ctv",
+      "f16",
+      "-b",
+      "512",
+      "-ub",
+      "256"
+    ],
+    "binary_sha256": "237ead77a214b3d296eb54b44d3a9e89cbb9a3cc618e269383303314017baeb8",
+    "context": 8192,
+    "seconds": 3.7179999999934807,
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 1406,
+      "prompt_ms": 850.793,
+      "prompt_per_token_ms": 0.6051159317211949,
+      "prompt_per_second": 1652.5758909629017,
+      "predicted_n": 162,
+      "predicted_ms": 2865.615,
+      "predicted_per_token_ms": 17.798850931677016,
+      "predicted_per_second": 56.18340216672512
+    },
+    "usage": {
+      "completion_tokens": 162,
+      "prompt_tokens": 1406,
+      "total_tokens": 1568,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "exact": "PASS",
+    "allocation": [
+      "0.06.371.965 I print_info: n_ctx_train           = 131072",
+      "0.10.420.867 I load_tensors: offloaded 25/25 layers to GPU",
+      "0.10.420.871 I load_tensors:   CPU_Mapped model buffer size =   379.71 MiB",
+      "0.10.420.872 I load_tensors:   CPU_Mapped model buffer size =   270.00 MiB",
+      "0.10.420.873 I load_tensors:   CPU_Mapped model buffer size =   269.65 MiB",
+      "0.10.420.874 I load_tensors:   CPU_Mapped model buffer size =   134.82 MiB",
+      "0.10.420.878 I load_tensors:        CUDA0 model buffer size = 10019.67 MiB",
+      "0.16.166.712 I llama_context: n_ctx_seq (8192) < n_ctx_train (131072) -- the full capacity of the model will not be utilized",
+      "0.16.167.435 I llama_context:  CUDA_Host  output buffer size =     0.77 MiB",
+      "0.16.171.782 I llama_kv_cache:      CUDA0 KV buffer size =   192.00 MiB",
+      "0.16.172.770 I llama_kv_cache:      CUDA0 KV buffer size =    12.00 MiB",
+      "0.16.186.569 I sched_reserve:      CUDA0 compute buffer size =   175.30 MiB",
+      "0.16.186.574 I sched_reserve:  CUDA_Host compute buffer size =    15.51 MiB",
+      "0.16.371.525 I sched_reserve:      CUDA0 compute buffer size =   175.30 MiB",
+      "0.16.371.535 I sched_reserve:  CUDA_Host compute buffer size =    15.51 MiB",
+      "0.16.417.865 I sched_reserve:      CUDA0 compute buffer size =   175.30 MiB",
+      "0.16.417.873 I sched_reserve:  CUDA_Host compute buffer size =    15.51 MiB"
+    ]
+  },
+  {
+    "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+    "args": [
+      "--verbosity",
+      "4",
+      "--fit",
+      "on",
+      "--fit-ctx",
+      "8192",
+      "--fit-target",
+      "512",
+      "-np",
+      "1",
+      "-ctk",
+      "f16",
+      "-ctv",
+      "f16",
+      "-b",
+      "512",
+      "-ub",
+      "256"
+    ],
+    "binary_sha256": "237ead77a214b3d296eb54b44d3a9e89cbb9a3cc618e269383303314017baeb8",
+    "context": 97536,
+    "seconds": 4.171999999991385,
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 1530,
+      "prompt_ms": 2009.057,
+      "prompt_per_token_ms": 1.3131091503267973,
+      "prompt_per_second": 761.5513148706085,
+      "predicted_n": 170,
+      "predicted_ms": 2146.127,
+      "predicted_per_token_ms": 12.698976331360946,
+      "predicted_per_second": 78.74650475018487
+    },
+    "usage": {
+      "completion_tokens": 170,
+      "prompt_tokens": 1530,
+      "total_tokens": 1700,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "exact": "PASS",
+    "allocation": [
+      "0.01.723.354 I print_info: n_ctx_train           = 1048576",
+      "0.05.410.084 I load_tensors: offloaded 25/25 layers to GPU",
+      "0.05.410.090 I load_tensors:   CPU_Mapped model buffer size =   234.65 MiB",
+      "0.05.410.091 I load_tensors:        CUDA0 model buffer size =  7158.57 MiB",
+      "0.09.404.560 I llama_context: n_ctx_seq (97536) < n_ctx_train (1048576) -- the full capacity of the model will not be utilized",
+      "0.09.405.151 I llama_context:  CUDA_Host  output buffer size =     0.76 MiB",
+      "0.09.446.536 I llama_kv_cache:      CUDA0 KV buffer size =  3048.00 MiB",
+      "0.09.499.415 I llama_kv_cache:      CUDA0 KV buffer size =   200.00 MiB",
+      "0.09.499.933 I llama_memory_recurrent:      CUDA0 RS buffer size =     3.66 MiB",
+      "0.09.556.597 I sched_reserve:      CUDA0 compute buffer size =   106.26 MiB",
+      "0.09.556.608 I sched_reserve:  CUDA_Host compute buffer size =     5.51 MiB",
+      "0.10.011.838 I sched_reserve:      CUDA0 compute buffer size =   106.26 MiB",
+      "0.10.011.848 I sched_reserve:  CUDA_Host compute buffer size =     5.51 MiB",
+      "0.10.175.436 I sched_reserve:      CUDA0 compute buffer size =   106.26 MiB",
+      "0.10.175.453 I sched_reserve:  CUDA_Host compute buffer size =     5.51 MiB"
+    ]
+  },
+  {
+    "model": "Qwen3.5-9B-Q5_K_M.gguf",
+    "args": [
+      "--verbosity",
+      "4",
+      "--fit",
+      "on",
+      "--fit-ctx",
+      "8192",
+      "--fit-target",
+      "512",
+      "-np",
+      "1",
+      "-ctk",
+      "f16",
+      "-ctv",
+      "f16",
+      "-b",
+      "512",
+      "-ub",
+      "256"
+    ],
+    "binary_sha256": "237ead77a214b3d296eb54b44d3a9e89cbb9a3cc618e269383303314017baeb8",
+    "context": 151808,
+    "seconds": 1.937000000005355,
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 1812,
+      "prompt_ms": 983.408,
+      "prompt_per_token_ms": 0.542719646799117,
+      "prompt_per_second": 1842.571953858419,
+      "predicted_n": 46,
+      "predicted_ms": 940.296,
+      "predicted_per_token_ms": 20.895466666666668,
+      "predicted_per_second": 47.85727047653079
+    },
+    "usage": {
+      "completion_tokens": 46,
+      "prompt_tokens": 1812,
+      "total_tokens": 1858,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "exact": "PASS",
+    "allocation": [
+      "0.01.440.891 I print_info: n_ctx_train           = 262144",
+      "0.02.013.287 I load_tensors: offloaded 33/33 layers to GPU",
+      "0.02.013.290 I load_tensors:   CPU_Mapped model buffer size =   666.88 MiB",
+      "0.02.013.291 I load_tensors:        CUDA0 model buffer size =  5595.78 MiB",
+      "0.04.746.653 I llama_context: n_ctx_seq (151808) < n_ctx_train (262144) -- the full capacity of the model will not be utilized",
+      "0.04.752.813 I llama_context:  CUDA_Host  output buffer size =     0.95 MiB",
+      "0.04.820.380 I llama_kv_cache:      CUDA0 KV buffer size =  4744.00 MiB",
+      "0.04.821.774 I llama_memory_recurrent:      CUDA0 RS buffer size =    50.25 MiB",
+      "0.04.848.872 I sched_reserve:      CUDA0 compute buffer size =   126.14 MiB",
+      "0.04.848.882 I sched_reserve:  CUDA_Host compute buffer size =    90.14 MiB",
+      "0.05.038.115 I sched_reserve:      CUDA0 compute buffer size =   126.14 MiB",
+      "0.05.038.123 I sched_reserve:  CUDA_Host compute buffer size =    90.14 MiB",
+      "0.05.097.186 I sched_reserve:      CUDA0 compute buffer size =   126.14 MiB",
+      "0.05.097.196 I sched_reserve:  CUDA_Host compute buffer size =    90.14 MiB"
+    ]
+  },
+  {
+    "model": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "args": [
+      "--verbosity",
+      "4",
+      "--fit",
+      "on",
+      "--fit-ctx",
+      "8192",
+      "--fit-target",
+      "512",
+      "-np",
+      "1",
+      "-ctk",
+      "f16",
+      "-ctv",
+      "f16",
+      "-b",
+      "512",
+      "-ub",
+      "256"
+    ],
+    "binary_sha256": "237ead77a214b3d296eb54b44d3a9e89cbb9a3cc618e269383303314017baeb8",
+    "context": 77824,
+    "seconds": 0.5160000000032596,
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 1379,
+      "prompt_ms": 247.442,
+      "prompt_per_token_ms": 0.17943582306018854,
+      "prompt_per_second": 5573.023173107234,
+      "predicted_n": 33,
+      "predicted_ms": 251.529,
+      "predicted_per_token_ms": 7.86028125,
+      "predicted_per_second": 127.22191079358643
+    },
+    "usage": {
+      "completion_tokens": 33,
+      "prompt_tokens": 1379,
+      "total_tokens": 1412,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "exact": "PASS",
+    "allocation": [
+      "0.00.971.856 I print_info: n_ctx_train           = 131072",
+      "0.01.838.353 I load_tensors: offloaded 29/29 layers to GPU",
+      "0.01.838.356 I load_tensors:   CPU_Mapped model buffer size =   308.23 MiB",
+      "0.01.838.357 I load_tensors:        CUDA0 model buffer size =  1918.35 MiB",
+      "0.02.733.737 I llama_context: n_ctx_seq (77824) < n_ctx_train (131072) -- the full capacity of the model will not be utilized",
+      "0.02.734.334 I llama_context:  CUDA_Host  output buffer size =     0.49 MiB",
+      "0.02.840.604 I llama_kv_cache:      CUDA0 KV buffer size =  8512.00 MiB",
+      "0.02.854.350 I sched_reserve:      CUDA0 compute buffer size =    74.01 MiB",
+      "0.02.854.356 I sched_reserve:  CUDA_Host compute buffer size =    50.01 MiB",
+      "0.03.088.756 I sched_reserve:      CUDA0 compute buffer size =    74.01 MiB",
+      "0.03.088.763 I sched_reserve:  CUDA_Host compute buffer size =    50.01 MiB",
+      "0.03.146.615 I sched_reserve:      CUDA0 compute buffer size =    74.01 MiB",
+      "0.03.146.622 I sched_reserve:  CUDA_Host compute buffer size =    50.01 MiB"
+    ]
+  },
+  {
+    "model": "gemma-4-E4B_q4_0-it.gguf",
+    "args": [
+      "--verbosity",
+      "4",
+      "--fit",
+      "on",
+      "--fit-ctx",
+      "8192",
+      "--fit-target",
+      "512",
+      "-np",
+      "1",
+      "-ctk",
+      "f16",
+      "-ctv",
+      "f16",
+      "-b",
+      "512",
+      "-ub",
+      "256"
+    ],
+    "binary_sha256": "237ead77a214b3d296eb54b44d3a9e89cbb9a3cc618e269383303314017baeb8",
+    "context": 131072,
+    "seconds": 0.7029999999940628,
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 1825,
+      "prompt_ms": 415.692,
+      "prompt_per_token_ms": 0.2277764383561644,
+      "prompt_per_second": 4390.269718926513,
+      "predicted_n": 37,
+      "predicted_ms": 269.505,
+      "predicted_per_token_ms": 7.48625,
+      "predicted_per_second": 133.5782267490399
+    },
+    "usage": {
+      "completion_tokens": 37,
+      "prompt_tokens": 1825,
+      "total_tokens": 1862,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "exact": "PASS",
+    "allocation": [
+      "0.01.218.684 I print_info: n_ctx_train           = 131072",
+      "0.03.199.604 I load_tensors: offloaded 43/43 layers to GPU",
+      "0.03.199.607 I load_tensors:   CPU_Mapped model buffer size =  2205.00 MiB",
+      "0.03.199.608 I load_tensors:   CPU_Mapped model buffer size =   525.00 MiB",
+      "0.03.199.609 I load_tensors:        CUDA0 model buffer size =  2696.06 MiB",
+      "0.04.358.536 I llama_context:  CUDA_Host  output buffer size =     1.00 MiB",
+      "0.04.384.214 I llama_kv_cache:      CUDA0 KV buffer size =  2048.00 MiB",
+      "0.04.385.660 I llama_kv_cache:      CUDA0 KV buffer size =    30.00 MiB",
+      "0.04.405.302 I sched_reserve:      CUDA0 compute buffer size =   128.14 MiB",
+      "0.04.405.310 I sched_reserve:  CUDA_Host compute buffer size =    85.14 MiB",
+      "0.04.542.167 I sched_reserve:      CUDA0 compute buffer size =   128.14 MiB",
+      "0.04.542.179 I sched_reserve:  CUDA_Host compute buffer size =    85.14 MiB",
+      "0.04.595.939 I sched_reserve:      CUDA0 compute buffer size =   128.14 MiB",
+      "0.04.595.949 I sched_reserve:  CUDA_Host compute buffer size =    85.14 MiB"
+    ]
+  },
+  {
+    "model": "Mistral-7B-Instruct-v0.3-Q4_K_M.gguf",
+    "args": [
+      "--verbosity",
+      "4",
+      "--fit",
+      "on",
+      "--fit-ctx",
+      "8192",
+      "--fit-target",
+      "512",
+      "-np",
+      "1",
+      "-ctk",
+      "f16",
+      "-ctv",
+      "f16",
+      "-b",
+      "512",
+      "-ub",
+      "256"
+    ],
+    "binary_sha256": "237ead77a214b3d296eb54b44d3a9e89cbb9a3cc618e269383303314017baeb8",
+    "context": 32768,
+    "seconds": 1.062000000005355,
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 2045,
+      "prompt_ms": 569.468,
+      "prompt_per_token_ms": 0.2784684596577017,
+      "prompt_per_second": 3591.070964479128,
+      "predicted_n": 46,
+      "predicted_ms": 478.215,
+      "predicted_per_token_ms": 10.626999999999999,
+      "predicted_per_second": 94.09993413004611
+    },
+    "usage": {
+      "completion_tokens": 46,
+      "prompt_tokens": 2045,
+      "total_tokens": 2091,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "exact": "PASS",
+    "allocation": [
+      "0.00.287.297 I print_info: n_ctx_train           = 32768",
+      "0.01.908.769 I load_tensors: offloaded 33/33 layers to GPU",
+      "0.01.908.774 I load_tensors:   CPU_Mapped model buffer size =    72.00 MiB",
+      "0.01.908.775 I load_tensors:        CUDA0 model buffer size =  4097.52 MiB",
+      "0.03.815.786 I llama_context:  CUDA_Host  output buffer size =     0.12 MiB",
+      "0.03.868.756 I llama_kv_cache:      CUDA0 KV buffer size =  4096.00 MiB",
+      "0.03.881.280 I sched_reserve:      CUDA0 compute buffer size =    74.01 MiB",
+      "0.03.881.287 I sched_reserve:  CUDA_Host compute buffer size =    32.01 MiB",
+      "0.04.000.019 I sched_reserve:      CUDA0 compute buffer size =    74.01 MiB",
+      "0.04.000.026 I sched_reserve:  CUDA_Host compute buffer size =    32.01 MiB",
+      "0.04.036.247 I sched_reserve:      CUDA0 compute buffer size =    74.01 MiB",
+      "0.04.036.254 I sched_reserve:  CUDA_Host compute buffer size =    32.01 MiB"
+    ]
+  }
+]

@@ -1,5 +1,11 @@
 # Alfred · ejecución del plan maestro y ampliación de Qwen 4
 
+## 13 de diciembre · Server 1.0.7 y Desktop 1.0.8
+
+Estado PARTIAL. El [informe de inferencia y credenciales](docs/CONTINUATION_1213_CONVENTIONAL.md) actualiza las 18 fases y sustituye los estados anteriores cuando se solapan. Qwen4 y GPT-OSS pasaron una recuperación distribuida al 95 % en Auto F16 con 32768 tokens asignados y otra al 50 % con 65536 explícitos. Las 16 estimaciones hasta 131072 no certifican esas ventanas. Quedan pendientes más repeticiones y tareas, rendimiento por perfil, JSON estricto, pruebas físicas remotas y estabilidad de 8 y 24 horas.
+
+Server incorpora edición por revisión, suspensión, recuperación local y auditoría de claves. Desktop separa API Keys del perfil de conexión. Ver [permisos, recuperación y rollback](docs/architecture/API_KEYS.md). MTP, DFlash2 y los criterios especulativos vinculados quedan DEFERRED_BY_USER. Se conservan evidencias históricas.
+
 ## Estado vigente del 13 de diciembre de 2026
 
 PARTIAL. El [informe de motor](docs/CONTINUATION_1213_ENGINE.md) contiene el estado individual de las 18 fases y prevalece sobre anotaciones históricas. Motor c6c87bf, clientes b61db41 y prueba de presión 6c7c55d. Se verificaron los siete modelos con Auto F16 mediante extracción corta. Qwen3.5 recuperó información con 118393 y 121578 tokens de entrada en el binario final. Inkling Q8 pasó las cuatro ocupaciones. CPU final 168/168 durante una hora. Fase 15 PARTIAL por generación y SSE pendientes desde Studio en macOS. MTP experimental por diferencias en es/en y JSON fallido también en la referencia. DFlash2 y la proyección reducida siguen fuera de producción. Pendientes 8 y 24 horas.

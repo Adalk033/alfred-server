@@ -1,5 +1,13 @@
 # Alfred · Continuidad del motor · 2026-12-13
 
+## Última intervención · 13 de diciembre de 2026
+
+Prevalece esta sección sobre las instrucciones históricas. Server 1.0.7 parte de 9919647, cambios 9172543 y 007e58c. Desktop 1.0.8 parte de d2afb61, página e0e0f52 y consumo 4cc467e. Tema de diálogos 4fc19a2. CLI 90ff163 y Unsloth e538602a57 sin cambios. Un solo agente, sin push, sin tocar instalación, claves reales, pesos ni configuración de red. Mantener MTP apagado y DFlash2 fuera de producción. Trabajo especulativo DEFERRED_BY_USER.
+
+Leer [continuación y matriz de las 18 fases](docs/CONTINUATION_1213_CONVENTIONAL.md) y [contrato de claves](docs/architecture/API_KEYS.md). Archivos centrales en src/app/llm_engine.cpp, src/server/store.cpp, admin_api.cpp, main.cpp y Pages/ApiKeysPage.*. Ejecutables de esta intervención en out/final-local-cpu y out/final-server-cuda. Hashes y pruebas en docs/architecture/evidence/keys-1213.json. No usar los binarios antiguos de cmake-build-*/Release como sustitutos.
+
+Resultados finales por backend de 13 pruebas CTest convencionales, 18 de seguridad y 28 TLS aprobadas. Se comprobaron dos ediciones en carrera, dos solicitudes admitidas, suspensión y SSE con Llama. Siguiente acción concreta en CUDA, repetir 65536 con ocupaciones crecientes y tres muestras por punto en Qwen4 y GPT-OSS. Detener ante cualquier error y separar el coste con prefijo reutilizado. Para Desktop probar el ciclo completo de creación, conexión y rotación sobre HTTPS aislado antes de declarar cierre visual.
+
 Objetivo actual: validar el motor nativo y la selección por carga. Estado PARTIAL. Mantener las 18 fases de MASTER_PROGRESS.md. Consultar docs/CONTINUATION_1213_ENGINE.md y los informes anteriores de contexto y TLS.
 
 ## Identidades

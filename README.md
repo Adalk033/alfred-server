@@ -1,10 +1,16 @@
-# Alfred Server 1.0.6
+# Alfred Server 1.0.7
 
 Alfred Server is a standalone C++20 inference server for GGUF models. It exposes the Chat Completions API under `/v1` and an administration API under `/api/v1`, with persistent Bearer authentication. It runs independently of Desktop, the CLI, PDFium, and client conversation history.
 
 [Connect a Mac and Unsloth Studio over HTTPS](docs/private-network/README.md) · [Troubleshoot connections](docs/private-network/README.md#diagnóstico-rápido)
 
-## What's new in 1.0.6
+## What's new in 1.0.7
+
+- Auto can refit GPU placement for a larger conventional context after an initial successful fit. Qwen4 and GPT-OSS allocated 32,768 tokens on the test RTX 5070. Actual capacity depends on available host and device memory. See the [measurements and limits](docs/CONTINUATION_1213_CONVENTIONAL.md).
+- [API key administration](docs/architecture/API_KEYS.md) supports revision-checked edits, suspension, reactivation, recent audit events and offline recovery. Existing keys remain valid. Key writes require a full administrator with all scopes, unrestricted model access and no expiry. Use a second administrator to change your own key.
+- To recover lost access, stop Server and run `alfred-server keys recover --data-dir <absolute-path>` from a private local terminal as the data owner. Check the directory before confirming. Store the new secret securely.
+
+## Previous changes in 1.0.6
 
 - Automatic GPU placement checks available memory against the driver reading and retries when the model and draft context exceed the available budget.
 - The calibration registry retains separate measurements for different context sizes, up to 64 records per model. Auto favors median latency for short replies. Performance favors generation speed.
@@ -42,7 +48,7 @@ If a cached engine lacks the Qwen4 template, point `-LlamaSource C:/path/to/llam
 
 ## Windows x64 installer
 
-Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.6-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
+Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.7-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
 
 The per-user installer adds a Windows Apps entry, shortcuts, and an uninstaller. It leaves services and automatic startup unconfigured and excludes GGUF files and credentials. See [installation and first steps](docs/INSTALLATION.md).
 

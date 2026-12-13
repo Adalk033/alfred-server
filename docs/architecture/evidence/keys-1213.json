@@ -1,0 +1,483 @@
+{
+  "cpu": {
+    "cases": [
+      {
+        "case": "health-public-ready-protected",
+        "status": "PASS"
+      },
+      {
+        "case": "invalid-token",
+        "status": "PASS"
+      },
+      {
+        "case": "model-visibility-and-access",
+        "status": "PASS"
+      },
+      {
+        "case": "readonly-cannot-infer",
+        "status": "PASS"
+      },
+      {
+        "case": "client-cannot-administer",
+        "status": "PASS"
+      },
+      {
+        "case": "management-revision-suspension-acl-audit",
+        "status": "PASS"
+      },
+      {
+        "case": "key-list-never-reveals-secrets",
+        "status": "PASS"
+      },
+      {
+        "case": "rotation-revocation-isolated",
+        "status": "PASS"
+      },
+      {
+        "case": "per-key-rpm",
+        "status": "PASS"
+      },
+      {
+        "case": "expiry",
+        "status": "PASS"
+      },
+      {
+        "case": "bootstrap-only-on-empty-store",
+        "status": "PASS"
+      },
+      {
+        "case": "offline-recovery-cancel",
+        "status": "PASS"
+      },
+      {
+        "case": "offline-recovery-confirmed",
+        "status": "PASS"
+      },
+      {
+        "case": "recovered-manager",
+        "status": "PASS"
+      },
+      {
+        "case": "restart-preserves-key-and-scopes",
+        "status": "PASS"
+      },
+      {
+        "case": "restart-preserves-edits",
+        "status": "PASS"
+      },
+      {
+        "case": "database-and-logs-contain-no-secrets",
+        "status": "PASS"
+      },
+      {
+        "case": "remote-cleartext-bind-rejected",
+        "status": "PASS"
+      }
+    ]
+  },
+  "cuda": {
+    "cases": [
+      {
+        "case": "health-public-ready-protected",
+        "status": "PASS"
+      },
+      {
+        "case": "invalid-token",
+        "status": "PASS"
+      },
+      {
+        "case": "model-visibility-and-access",
+        "status": "PASS"
+      },
+      {
+        "case": "readonly-cannot-infer",
+        "status": "PASS"
+      },
+      {
+        "case": "client-cannot-administer",
+        "status": "PASS"
+      },
+      {
+        "case": "management-revision-suspension-acl-audit",
+        "status": "PASS"
+      },
+      {
+        "case": "key-list-never-reveals-secrets",
+        "status": "PASS"
+      },
+      {
+        "case": "rotation-revocation-isolated",
+        "status": "PASS"
+      },
+      {
+        "case": "per-key-rpm",
+        "status": "PASS"
+      },
+      {
+        "case": "expiry",
+        "status": "PASS"
+      },
+      {
+        "case": "bootstrap-only-on-empty-store",
+        "status": "PASS"
+      },
+      {
+        "case": "offline-recovery-cancel",
+        "status": "PASS"
+      },
+      {
+        "case": "offline-recovery-confirmed",
+        "status": "PASS"
+      },
+      {
+        "case": "recovered-manager",
+        "status": "PASS"
+      },
+      {
+        "case": "restart-preserves-key-and-scopes",
+        "status": "PASS"
+      },
+      {
+        "case": "restart-preserves-edits",
+        "status": "PASS"
+      },
+      {
+        "case": "database-and-logs-contain-no-secrets",
+        "status": "PASS"
+      },
+      {
+        "case": "remote-cleartext-bind-rejected",
+        "status": "PASS"
+      }
+    ]
+  },
+  "tls_cpu": [
+    {
+      "case": "missing-key",
+      "passed": true
+    },
+    {
+      "case": "key-mismatch",
+      "passed": true
+    },
+    {
+      "case": "missing-cert",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-wrong-san",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-expired",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-not-yet-valid",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-untrusted-chain",
+      "passed": true
+    },
+    {
+      "case": "occupied-port",
+      "passed": true
+    },
+    {
+      "case": "trusted-leaf-and-host",
+      "passed": true
+    },
+    {
+      "case": "tls13",
+      "passed": true
+    },
+    {
+      "case": "reject-tls10",
+      "passed": true
+    },
+    {
+      "case": "reject-tls11",
+      "passed": true
+    },
+    {
+      "case": "reject-tls12",
+      "passed": true
+    },
+    {
+      "case": "deny-peer",
+      "passed": true
+    },
+    {
+      "case": "no-plaintext",
+      "passed": true
+    },
+    {
+      "case": "untrusted-ca",
+      "passed": true
+    },
+    {
+      "case": "wrong-san",
+      "passed": true
+    },
+    {
+      "case": "unauthenticated",
+      "passed": true
+    },
+    {
+      "case": "bearer-models",
+      "passed": true
+    },
+    {
+      "case": "admin-scope-enforced",
+      "passed": true
+    },
+    {
+      "case": "active-certificate",
+      "passed": true
+    },
+    {
+      "case": "policy-scope",
+      "passed": true
+    },
+    {
+      "case": "disable-next-start",
+      "passed": true
+    },
+    {
+      "case": "pending-preserves-session",
+      "passed": true
+    },
+    {
+      "case": "graceful-stop",
+      "passed": true
+    },
+    {
+      "case": "disabled-on-disk",
+      "passed": true
+    },
+    {
+      "case": "local-only-after-restart",
+      "passed": true
+    },
+    {
+      "case": "restart-stop",
+      "passed": true
+    }
+  ],
+  "tls_cuda": [
+    {
+      "case": "missing-key",
+      "passed": true
+    },
+    {
+      "case": "key-mismatch",
+      "passed": true
+    },
+    {
+      "case": "missing-cert",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-wrong-san",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-expired",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-not-yet-valid",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-untrusted-chain",
+      "passed": true
+    },
+    {
+      "case": "occupied-port",
+      "passed": true
+    },
+    {
+      "case": "trusted-leaf-and-host",
+      "passed": true
+    },
+    {
+      "case": "tls13",
+      "passed": true
+    },
+    {
+      "case": "reject-tls10",
+      "passed": true
+    },
+    {
+      "case": "reject-tls11",
+      "passed": true
+    },
+    {
+      "case": "reject-tls12",
+      "passed": true
+    },
+    {
+      "case": "deny-peer",
+      "passed": true
+    },
+    {
+      "case": "no-plaintext",
+      "passed": true
+    },
+    {
+      "case": "untrusted-ca",
+      "passed": true
+    },
+    {
+      "case": "wrong-san",
+      "passed": true
+    },
+    {
+      "case": "unauthenticated",
+      "passed": true
+    },
+    {
+      "case": "bearer-models",
+      "passed": true
+    },
+    {
+      "case": "admin-scope-enforced",
+      "passed": true
+    },
+    {
+      "case": "active-certificate",
+      "passed": true
+    },
+    {
+      "case": "policy-scope",
+      "passed": true
+    },
+    {
+      "case": "disable-next-start",
+      "passed": true
+    },
+    {
+      "case": "pending-preserves-session",
+      "passed": true
+    },
+    {
+      "case": "graceful-stop",
+      "passed": true
+    },
+    {
+      "case": "disabled-on-disk",
+      "passed": true
+    },
+    {
+      "case": "local-only-after-restart",
+      "passed": true
+    },
+    {
+      "case": "restart-stop",
+      "passed": true
+    }
+  ],
+  "sse_cpu": {
+    "binary_sha256": "e8e9308f76b5a47a1f397cbfd0d801ca29b557443d43e20ea5e57e34afe2015c",
+    "backend": "cpu",
+    "model": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "concurrent_edits": [
+      200,
+      409
+    ],
+    "active_before_suspend": 2,
+    "new_request_rejected": true,
+    "stream_finished": true,
+    "second_finished": true,
+    "removed_scope_denied": true
+  },
+  "sse_cuda": {
+    "binary_sha256": "9b991b9361094b2642be58b0d3fab03daaabe392ce04e29cf0fa98ba853c899e",
+    "backend": "cuda",
+    "model": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "concurrent_edits": [
+      200,
+      409
+    ],
+    "active_before_suspend": 2,
+    "new_request_rejected": true,
+    "stream_finished": true,
+    "second_finished": true,
+    "removed_scope_denied": true
+  },
+  "visual": [
+    {
+      "case": "closing-desktop-leaves-server-alive",
+      "status": "PASS"
+    }
+  ],
+  "local-cpu-sha256": "e8e9308f76b5a47a1f397cbfd0d801ca29b557443d43e20ea5e57e34afe2015c",
+  "local-cpu-ctest": [
+    "      Start  1: usage_store",
+    " 1/13 Test  #1: usage_store ......................   Passed    0.08 sec",
+    "      Start  2: inference_provider",
+    " 2/13 Test  #2: inference_provider ...............   Passed    0.10 sec",
+    "      Start  3: server_config",
+    " 3/13 Test  #3: server_config ....................   Passed    0.05 sec",
+    "      Start  4: model_manager",
+    " 4/13 Test  #4: model_manager ....................   Passed    6.54 sec",
+    "      Start  5: model_manager_junction",
+    " 5/13 Test  #5: model_manager_junction ...........   Passed    0.24 sec",
+    "      Start  6: server_security",
+    " 6/13 Test  #6: server_security ..................   Passed    0.06 sec",
+    "      Start  7: inference_request",
+    " 7/13 Test  #7: inference_request ................   Passed    0.02 sec",
+    "      Start  8: model_profiles",
+    " 8/13 Test  #8: model_profiles ...................   Passed    0.08 sec",
+    "      Start  9: resource_planner",
+    " 9/13 Test  #9: resource_planner .................   Passed    0.05 sec",
+    "      Start 10: chat_templates",
+    "10/13 Test #10: chat_templates ...................   Passed    0.04 sec",
+    "      Start 11: tool_protocol",
+    "11/13 Test #11: tool_protocol ....................   Passed    0.02 sec",
+    "      Start 12: model_fit",
+    "12/13 Test #12: model_fit ........................   Passed    0.02 sec",
+    "      Start 13: stream_text",
+    "13/13 Test #13: stream_text ......................   Passed    0.02 sec",
+    "",
+    "100% tests passed, 0 tests failed out of 13",
+    "",
+    "Total Test time (real) =   7.51 sec"
+  ],
+  "server-cuda-sha256": "9b991b9361094b2642be58b0d3fab03daaabe392ce04e29cf0fa98ba853c899e",
+  "server-cuda-ctest": [
+    "      Start  1: usage_store",
+    " 1/13 Test  #1: usage_store ......................   Passed    0.09 sec",
+    "      Start  2: inference_provider",
+    " 2/13 Test  #2: inference_provider ...............   Passed    0.44 sec",
+    "      Start  3: server_config",
+    " 3/13 Test  #3: server_config ....................   Passed    0.05 sec",
+    "      Start  4: model_manager",
+    " 4/13 Test  #4: model_manager ....................   Passed    6.99 sec",
+    "      Start  5: model_manager_junction",
+    " 5/13 Test  #5: model_manager_junction ...........   Passed    0.32 sec",
+    "      Start  6: server_security",
+    " 6/13 Test  #6: server_security ..................   Passed    0.07 sec",
+    "      Start  7: inference_request",
+    " 7/13 Test  #7: inference_request ................   Passed    0.02 sec",
+    "      Start  8: model_profiles",
+    " 8/13 Test  #8: model_profiles ...................   Passed    0.50 sec",
+    "      Start  9: resource_planner",
+    " 9/13 Test  #9: resource_planner .................   Passed    0.70 sec",
+    "      Start 10: chat_templates",
+    "10/13 Test #10: chat_templates ...................   Passed    0.14 sec",
+    "      Start 11: tool_protocol",
+    "11/13 Test #11: tool_protocol ....................   Passed    0.02 sec",
+    "      Start 12: model_fit",
+    "12/13 Test #12: model_fit ........................   Passed    0.02 sec",
+    "      Start 13: stream_text",
+    "13/13 Test #13: stream_text ......................   Passed    0.02 sec",
+    "",
+    "100% tests passed, 0 tests failed out of 13",
+    "",
+    "Total Test time (real) =  11.00 sec"
+  ],
+  "desktop_dll_sha256": "094be7f54d6e79797b8049e30051a1826f47e18215a478b98b72d8826c10caa3"
+}
