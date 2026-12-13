@@ -223,3 +223,7 @@ Al repetir Q4_0 a 8192 se obtuvieron 6/6 respuestas exactas, 4/4 comprobaciones 
 Quedan abiertas la validación de contextos superiores y conversaciones editadas, las herramientas y el razonamiento por familia, el despliegue habitual, la integración real con Studio, la matriz completa de permisos, las interrupciones de publicación de fragmentos y las pruebas prolongadas. La prueba física con la Mac está diferida por decisión del usuario. Los cambios se mantienen locales.
 
 Tras 5127286 las compilaciones Release de CPU y CUDA pasaron 12/12 pruebas CTest cada una. El binario final de CPU completó una nueva comprobación de 61,046 segundos con 12/12 respuestas correctas, cero tokens reutilizados entre claves y salida 0.
+
+## 12 de diciembre de 2026 · Contexto automático · PARTIAL
+
+[Informe y reproducción](docs/CONTINUATION_1212_CONTEXT.md) y [evidencia](docs/architecture/evidence/context-1212.json). Fases 5–7 y 11–13. Auto ya compara la memoria actual con la calibración corta. En Llama CPU la recomendación antes y después con calibración de 16 384 pasó de 16 384 a 131 072. No se identificó la sesión original. Estimaciones para siete familias y 12/12 recuperaciones exactas al 25 % en cuatro configuraciones manuales de Qwen3.5 e Inkling. Se mantienen abiertos los máximos validados, selección conjunta y estabilidad. El estado agregado permanece PARTIAL.

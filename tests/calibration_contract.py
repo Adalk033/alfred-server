@@ -12,7 +12,7 @@ import urllib.request
 from private_tls_contract import port
 
 
-def exercise(binary, gguf, output):
+def exercise(binary, gguf, output, context=1024, baseline=False):
     checks = {}
     def passed(name, detail=True):
         checks[name] = detail
@@ -28,7 +28,7 @@ def exercise(binary, gguf, output):
         secret = cli("keys", "bootstrap")["key"]
         cfg_path = root / "server.json"
         cfg = json.loads(cfg_path.read_text())
-        cfg["resources"].update(n_ctx=1024, n_threads=4, n_gpu_layers=0, fit_min_context=512, load_profile="auto")
+        cfg["resources"].update(n_ctx=context, n_threads=4, n_gpu_layers=0, fit_min_context=512, load_profile="auto")
         cfg["models"] = [{"id": "local/caltest", "path": str(gguf.resolve(strict=True))}]
         cfg_path.write_text(json.dumps(cfg))
         def api(route, body=None, key=secret, expected=200):
@@ -49,7 +49,7 @@ def exercise(binary, gguf, output):
                 cfg["resources"]["n_ctx"] = 0 if stage == "auto" else 2048
                 cfg_path.write_text(json.dumps(cfg))
             if stage == "invalidate":
-                cfg["resources"]["n_ctx"] = 1024
+                cfg["resources"]["n_ctx"] = context
                 cfg["resources"]["n_threads"] = 3
                 cfg_path.write_text(json.dumps(cfg))
             with output.with_suffix(".server.log").open("a", encoding="utf8") as log:
@@ -74,8 +74,8 @@ def exercise(binary, gguf, output):
                         api(route + "/run", {}, reader, 403)
                         passed("reader-cannot-calibrate")
                         record = api(route + "/run", {})["record"]
-                        assert len(record["samples"]) == 5 and record["allocated_context"] == 1024
-                        passed("measured", {"context":1024, "decode_tps_median":record["decode_tps_median"]})
+                        assert len(record["samples"]) == 5 and record["allocated_context"] == context
+                        passed("measured", {"context":context, "decode_tps_median":record["decode_tps_median"]})
                     elif stage == "persist":
                         assert state["state"] == "valid" and state["last_run"]["completed"] == 6
                         passed("persisted-across-restart")
@@ -101,8 +101,18 @@ def exercise(binary, gguf, output):
                         assert record["latency_ms_median"] == sorted(s["latency_ms"] for s in record["samples"])[2]
                         assert record["draft_tokens"] == 0
                         plan = api(route.removesuffix("/calibration") + "/plan")
-                        assert any(change.get("source") == "calibration_registry" for change in plan["changes"]), plan
-                        passed("automatic-planner-rechecks-measured-context")
+                        if baseline:
+                            assert plan["estimated_fit_context_length"] == context
+                            assert any(c["source"] == "calibration_registry" for c in plan["changes"])
+                            passed("baseline-plan", plan)
+                            return
+                        assert plan["calibration_candidate"]["allocated_context_length"] == context, plan
+                        assert plan["requested_context_length"] == 0
+                        assert plan["recommended_context_length"] > context, plan
+                        assert plan["context_selection_reason"] == "larger_current_fit"
+                        assert plan["validated_max_context_length"] is None
+                        passed("auto-plan", plan)
+                        passed("automatic-planner-exceeds-short-calibration")
                     elif stage == "explicit":
                         assert state["state"] == "stale"
                         plan = api(route.removesuffix("/calibration") + "/plan")
@@ -126,6 +136,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("binary", "gguf", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--context", type=int, choices=(1024, 16384), default=1024)
+    parser.add_argument("--baseline", action="store_true", help="Verify pre-fix registry early return")
     args = parser.parse_args()
-    exercise(args.binary.resolve(), args.gguf, args.output)
+    exercise(args.binary.resolve(), args.gguf, args.output, args.context, args.baseline)
 

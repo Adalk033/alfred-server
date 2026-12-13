@@ -1,0 +1,2329 @@
+{
+  "binary_sha256": "65e2d4940825476bfad8b2a791e74f97f7b194f59e2e31766b822d5efa473f7c",
+  "estimates": [
+    {
+      "model": "Qwen3.5-9B-Q5_K_M.gguf",
+      "context": 0,
+      "kv": "f16",
+      "plan": {
+        "status": "estimated_fit",
+        "profile": "auto",
+        "requested_context_length": 0,
+        "native_context_length": 262144,
+        "estimated_fit_context_length": 129280,
+        "recommended_context_length": 129280,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "memory_and_placement",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 129280,
+          "n_gpu_layers": -1,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 337259648,
+            "context_bytes": 4288937984,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 5867603968,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 82981920,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 699269120,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 20626296832,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": [
+          {
+            "effective": 129280,
+            "parameter": "n_ctx",
+            "reason": "auto context bounded by native metadata and device memory",
+            "requested": 0,
+            "source": "llama.cpp fit"
+          }
+        ]
+      }
+    },
+    {
+      "model": "Qwen3.5-9B-Q5_K_M.gguf",
+      "context": 49152,
+      "kv": "f16",
+      "plan": {
+        "status": "estimated_fit",
+        "profile": "auto",
+        "requested_context_length": 49152,
+        "native_context_length": 262144,
+        "estimated_fit_context_length": 49152,
+        "recommended_context_length": null,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "explicit_request",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 49152,
+          "n_gpu_layers": -1,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 296234112,
+            "context_bytes": 1663303680,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 5867603968,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 41956384,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 699269120,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 20607844352,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": []
+      }
+    },
+    {
+      "model": "Qwen3.5-9B-Q5_K_M.gguf",
+      "context": 128000,
+      "kv": "f16",
+      "plan": {
+        "status": "estimated_fit",
+        "profile": "auto",
+        "requested_context_length": 128000,
+        "native_context_length": 262144,
+        "estimated_fit_context_length": 128000,
+        "recommended_context_length": null,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "explicit_request",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 128000,
+          "n_gpu_layers": -1,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 336604288,
+            "context_bytes": 4246994944,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 5867603968,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 82326560,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 699269120,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 20384530432,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": []
+      }
+    },
+    {
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "context": 0,
+      "kv": "f16",
+      "plan": {
+        "status": "estimated_fit",
+        "profile": "auto",
+        "requested_context_length": 0,
+        "native_context_length": 1048576,
+        "estimated_fit_context_length": 12800,
+        "recommended_context_length": 12800,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "memory_and_placement",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 12800,
+          "n_gpu_layers": -1,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 413067264,
+            "context_bytes": 2520416256,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 7506305152,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 44051488,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 246053376,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 21096034304,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": [
+          {
+            "effective": 12800,
+            "parameter": "n_ctx",
+            "reason": "auto context bounded by native metadata and device memory",
+            "requested": 0,
+            "source": "llama.cpp fit"
+          }
+        ]
+      }
+    },
+    {
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "context": 16384,
+      "kv": "q8_0",
+      "plan": {
+        "status": "estimated_fit",
+        "profile": "auto",
+        "requested_context_length": 16384,
+        "native_context_length": 1048576,
+        "estimated_fit_context_length": 16384,
+        "recommended_context_length": null,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "explicit_request",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "q8_0",
+          "cache_type_v": "q8_0",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 16384,
+          "n_gpu_layers": -1,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 413067264,
+            "context_bytes": 1719042048,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 7506305152,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 55061536,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 246053376,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 17580036096,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": []
+      }
+    },
+    {
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "context": 32768,
+      "kv": "q4_0",
+      "plan": {
+        "status": "estimated_fit",
+        "profile": "auto",
+        "requested_context_length": 32768,
+        "native_context_length": 1048576,
+        "estimated_fit_context_length": 32768,
+        "recommended_context_length": null,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "explicit_request",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "q4_0",
+          "cache_type_v": "q4_0",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 32768,
+          "n_gpu_layers": -1,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 413067264,
+            "context_bytes": 1819705344,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 7506305152,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 105393184,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 246053376,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 21424312320,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": []
+      }
+    },
+    {
+      "model": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+      "context": 0,
+      "kv": "f16",
+      "plan": {
+        "status": "estimated_fit",
+        "profile": "auto",
+        "requested_context_length": 0,
+        "native_context_length": 131072,
+        "estimated_fit_context_length": 72192,
+        "recommended_context_length": 72192,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "memory_and_placement",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 72192,
+          "n_gpu_layers": -1,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 180887552,
+            "context_bytes": 8279556096,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 2011539712,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 49555456,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 323205120,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 21420101632,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": [
+          {
+            "effective": 72192,
+            "parameter": "n_ctx",
+            "reason": "auto context bounded by native metadata and device memory",
+            "requested": 0,
+            "source": "llama.cpp fit"
+          }
+        ]
+      }
+    },
+    {
+      "model": "Mistral-7B-Instruct-v0.3-Q4_K_M.gguf",
+      "context": 0,
+      "kv": "f16",
+      "plan": {
+        "status": "estimated_fit",
+        "profile": "auto",
+        "requested_context_length": 0,
+        "native_context_length": 32768,
+        "estimated_fit_context_length": 32768,
+        "recommended_context_length": 32768,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "native_fit",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 32768,
+          "n_gpu_layers": -1,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 77602816,
+            "context_bytes": 4294967296,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 4296556544,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 33564672,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 75497472,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 21379784704,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": [
+          {
+            "effective": 32768,
+            "parameter": "n_ctx",
+            "reason": "auto context bounded by native metadata and device memory",
+            "requested": 0,
+            "source": "llama.cpp fit"
+          }
+        ]
+      }
+    },
+    {
+      "model": "gemma-4-E4B_q4_0-it.gguf",
+      "context": 0,
+      "kv": "f16",
+      "plan": {
+        "status": "estimated_fit",
+        "profile": "auto",
+        "requested_context_length": 0,
+        "native_context_length": 131072,
+        "estimated_fit_context_length": 128000,
+        "recommended_context_length": 128000,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "memory_and_placement",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 128000,
+          "n_gpu_layers": -1,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 318782464,
+            "context_bytes": 7340032000,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 2827023104,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 283657216,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 2862612480,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 21407002624,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": [
+          {
+            "effective": 128000,
+            "parameter": "n_ctx",
+            "reason": "auto context bounded by native metadata and device memory",
+            "requested": 0,
+            "source": "llama.cpp fit"
+          }
+        ]
+      }
+    },
+    {
+      "model": "gpt-oss-20b-Q4_K_M.gguf",
+      "context": 0,
+      "kv": "f16",
+      "plan": {
+        "status": "estimated_fit",
+        "profile": "auto",
+        "requested_context_length": 0,
+        "native_context_length": 131072,
+        "estimated_fit_context_length": 4096,
+        "recommended_context_length": 4096,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "memory_and_placement",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 4096,
+          "n_gpu_layers": 25,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 221916160,
+            "context_bytes": 201326592,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 9940893440,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 16005120,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 1670883968,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 21270876160,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": [
+          {
+            "effective": 4096,
+            "parameter": "n_ctx",
+            "reason": "auto context bounded by native metadata and device memory",
+            "requested": 0,
+            "source": "llama.cpp fit"
+          },
+          {
+            "effective": 25,
+            "parameter": "n_gpu_layers",
+            "reason": "profile placement and free device memory",
+            "requested": -1,
+            "source": "llama.cpp fit"
+          }
+        ]
+      }
+    },
+    {
+      "model": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+      "context": 0,
+      "kv": "f16",
+      "plan": {
+        "status": "estimated_fit",
+        "profile": "auto",
+        "requested_context_length": 0,
+        "native_context_length": 1048576,
+        "estimated_fit_context_length": 4096,
+        "recommended_context_length": 4096,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "memory_and_placement",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 4096,
+          "n_gpu_layers": 42,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 268931584,
+            "context_bytes": 171016192,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 9988326272,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 11140384,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 12910678016,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 16395636736,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": [
+          {
+            "effective": 4096,
+            "parameter": "n_ctx",
+            "reason": "auto context bounded by native metadata and device memory",
+            "requested": 0,
+            "source": "llama.cpp fit"
+          },
+          {
+            "effective": 42,
+            "parameter": "n_gpu_layers",
+            "reason": "profile placement and free device memory",
+            "requested": -1,
+            "source": "llama.cpp fit"
+          }
+        ]
+      }
+    }
+  ],
+  "llama": "1579b02545274244eb159d204218d8dfab37baf0",
+  "base": "25525b91 + local changes",
+  "driver": "621.01",
+  "cpu": "i5-14400F",
+  "gpu": "RTX 5070",
+  "cpu_before": "1c93fdb566c73b05ea09f37fde8dc63e7b154d8218d0cea807536d9720d0cd68",
+  "cpu_after": "b8c5a7567f376ffa13aa5171b764e0b0e77c1e458def83838168eef63810a8a3",
+  "cuda_before": "d1f178e91cff77e90ad7bba62cd28ef4e14bb734a4dd4ec16b41bc6e52c1b7ea",
+  "calibration_cpu_llama": {
+    "context-before": {
+      "reader-cannot-calibrate": true,
+      "measured": {
+        "context": 1024,
+        "decode_tps_median": 17.556785961125765
+      },
+      "persisted-across-restart": true,
+      "cancelled-rerun-keeps-last-verified-record": true,
+      "automatic-planner-rechecks-measured-context": true,
+      "explicit-context-wins": true,
+      "changed-cpu-thread-count-invalidates": true
+    },
+    "context-after": {
+      "reader-cannot-calibrate": true,
+      "measured": {
+        "context": 1024,
+        "decode_tps_median": 15.190788710813461
+      },
+      "persisted-across-restart": true,
+      "cancelled-rerun-keeps-last-verified-record": true,
+      "auto-plan": {
+        "status": "estimated_fit",
+        "profile": "auto",
+        "requested_context_length": 0,
+        "native_context_length": 131072,
+        "estimated_fit_context_length": 131072,
+        "recommended_context_length": 131072,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "larger_current_fit",
+        "calibration_candidate": {
+          "allocated_context_length": 1024,
+          "selected": false,
+          "status": "smaller_than_current_estimate"
+        },
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 131072,
+          "n_gpu_layers": 0,
+          "n_threads": 4,
+          "n_threads_batch": 4,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 214181888,
+            "context_bytes": 15032385536,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 649046272,
+            "name": "Host",
+            "total_bytes": null
+          },
+          {
+            "compute_bytes": 0,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "buffer_type",
+            "model_bytes": 1362493440,
+            "name": "CPU_REPACK",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 21539495936,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": [
+          {
+            "effective": 131072,
+            "parameter": "n_ctx",
+            "reason": "auto context bounded by native metadata and device memory",
+            "requested": 0,
+            "source": "llama.cpp fit"
+          }
+        ]
+      },
+      "automatic-planner-exceeds-short-calibration": true,
+      "explicit-context-wins": true,
+      "changed-cpu-thread-count-invalidates": true
+    },
+    "16k-before": {
+      "reader-cannot-calibrate": true,
+      "measured": {
+        "context": 16384,
+        "decode_tps_median": 13.793718616416458
+      },
+      "persisted-across-restart": true,
+      "cancelled-rerun-keeps-last-verified-record": true,
+      "baseline-plan": {
+        "status": "estimated_fit",
+        "profile": "auto",
+        "requested_context_length": 0,
+        "native_context_length": 131072,
+        "estimated_fit_context_length": 16384,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "effective": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 16384,
+          "n_gpu_layers": 0,
+          "n_threads": 4,
+          "n_threads_batch": 4,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 158607360,
+            "context_bytes": 1879048192,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 649046272,
+            "name": "Host",
+            "total_bytes": null
+          },
+          {
+            "compute_bytes": 0,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "buffer_type",
+            "model_bytes": 1362493440,
+            "name": "CPU_REPACK",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 21040668672,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": [
+          {
+            "effective": 16384,
+            "parameter": "n_ctx",
+            "reason": "Previously measured allocation fits current memory",
+            "requested": 0,
+            "source": "calibration_registry"
+          }
+        ]
+      }
+    },
+    "16k-after": {
+      "reader-cannot-calibrate": true,
+      "measured": {
+        "context": 16384,
+        "decode_tps_median": 13.093089685482164
+      },
+      "persisted-across-restart": true,
+      "cancelled-rerun-keeps-last-verified-record": true,
+      "auto-plan": {
+        "status": "estimated_fit",
+        "profile": "auto",
+        "requested_context_length": 0,
+        "native_context_length": 131072,
+        "estimated_fit_context_length": 131072,
+        "recommended_context_length": 131072,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "larger_current_fit",
+        "calibration_candidate": {
+          "allocated_context_length": 16384,
+          "selected": false,
+          "status": "smaller_than_current_estimate"
+        },
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 131072,
+          "n_gpu_layers": 0,
+          "n_threads": 4,
+          "n_threads_batch": 4,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 214181888,
+            "context_bytes": 15032385536,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 649046272,
+            "name": "Host",
+            "total_bytes": null
+          },
+          {
+            "compute_bytes": 0,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "buffer_type",
+            "model_bytes": 1362493440,
+            "name": "CPU_REPACK",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 20007305216,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": [
+          {
+            "effective": 131072,
+            "parameter": "n_ctx",
+            "reason": "auto context bounded by native metadata and device memory",
+            "requested": 0,
+            "source": "llama.cpp fit"
+          }
+        ]
+      },
+      "automatic-planner-exceeds-short-calibration": true,
+      "explicit-context-wins": true,
+      "changed-cpu-thread-count-invalidates": true
+    }
+  },
+  "functional": [
+    {
+      "context_requested": 49152,
+      "status": "PASS",
+      "gpu_before": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 9372 MiB, 32.98, 952 MHz"
+      },
+      "gpu_after": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 1692 MiB, 51.16, 2692 MHz"
+      },
+      "weights_sha256": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c",
+      "test": "q35-context-real",
+      "seed": 1234,
+      "temperature": 0,
+      "fixture": "retrieval",
+      "runs": [
+        {
+          "warmup": true,
+          "repetition": -1,
+          "context_allocated": 49152,
+          "client_http_ms": 4002.368999999817,
+          "protocol_status": "PASS",
+          "quality": {
+            "status": "PASS",
+            "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+            "exact_values": true,
+            "json_parse_error": null,
+            "visible_content": true,
+            "finish_reason": "stop",
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "fixture": {
+            "version": 1,
+            "kind": "retrieval",
+            "filler_lines": 359,
+            "prompt_sha256": "b07204023bc568b5c9c6bf09a62400174347be31303db6512897c91a3f325273",
+            "prompt_utf8_bytes": 33535,
+            "target_occupancy": 0.25,
+            "actual_prompt_occupancy": 0.24961344401041666,
+            "native_tokenizer_calls": 16,
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "cached_prompt_tokens": 0,
+          "prompt_tokens": 12269,
+          "completion_tokens": 45,
+          "processed_prompt_tokens": 12269,
+          "prefill_ms": 3243.1701,
+          "engine_ttft_ms": 3246.6908,
+          "decode_tokens_per_second": 61.64393694893745,
+          "server_latency_ms": 3990.5928
+        },
+        {
+          "warmup": false,
+          "repetition": 0,
+          "context_allocated": 49152,
+          "client_http_ms": 3774.1554000003816,
+          "protocol_status": "PASS",
+          "quality": {
+            "status": "PASS",
+            "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+            "exact_values": true,
+            "json_parse_error": null,
+            "visible_content": true,
+            "finish_reason": "stop",
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "fixture": {
+            "version": 1,
+            "kind": "retrieval",
+            "filler_lines": 359,
+            "prompt_sha256": "b07204023bc568b5c9c6bf09a62400174347be31303db6512897c91a3f325273",
+            "prompt_utf8_bytes": 33535,
+            "target_occupancy": 0.25,
+            "actual_prompt_occupancy": 0.24961344401041666,
+            "native_tokenizer_calls": 16,
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "cached_prompt_tokens": 0,
+          "prompt_tokens": 12269,
+          "completion_tokens": 45,
+          "processed_prompt_tokens": 12269,
+          "prefill_ms": 3089.8128,
+          "engine_ttft_ms": 3150.6258,
+          "decode_tokens_per_second": 68.80498282627629,
+          "server_latency_ms": 3760.3689
+        },
+        {
+          "warmup": false,
+          "repetition": 1,
+          "context_allocated": 49152,
+          "client_http_ms": 3793.6115000002246,
+          "protocol_status": "PASS",
+          "quality": {
+            "status": "PASS",
+            "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+            "exact_values": true,
+            "json_parse_error": null,
+            "visible_content": true,
+            "finish_reason": "stop",
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "fixture": {
+            "version": 1,
+            "kind": "retrieval",
+            "filler_lines": 359,
+            "prompt_sha256": "b07204023bc568b5c9c6bf09a62400174347be31303db6512897c91a3f325273",
+            "prompt_utf8_bytes": 33535,
+            "target_occupancy": 0.25,
+            "actual_prompt_occupancy": 0.24961344401041666,
+            "native_tokenizer_calls": 16,
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "cached_prompt_tokens": 0,
+          "prompt_tokens": 12269,
+          "completion_tokens": 45,
+          "processed_prompt_tokens": 12269,
+          "prefill_ms": 3088.9935,
+          "engine_ttft_ms": 3149.3669,
+          "decode_tokens_per_second": 66.72762111285657,
+          "server_latency_ms": 3780.2186
+        },
+        {
+          "warmup": false,
+          "repetition": 2,
+          "context_allocated": 49152,
+          "client_http_ms": 3862.7191999994466,
+          "protocol_status": "PASS",
+          "quality": {
+            "status": "PASS",
+            "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+            "exact_values": true,
+            "json_parse_error": null,
+            "visible_content": true,
+            "finish_reason": "stop",
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "fixture": {
+            "version": 1,
+            "kind": "retrieval",
+            "filler_lines": 359,
+            "prompt_sha256": "b07204023bc568b5c9c6bf09a62400174347be31303db6512897c91a3f325273",
+            "prompt_utf8_bytes": 33535,
+            "target_occupancy": 0.25,
+            "actual_prompt_occupancy": 0.24961344401041666,
+            "native_tokenizer_calls": 16,
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "cached_prompt_tokens": 0,
+          "prompt_tokens": 12269,
+          "completion_tokens": 45,
+          "processed_prompt_tokens": 12269,
+          "prefill_ms": 3177.3646,
+          "engine_ttft_ms": 3238.1306,
+          "decode_tokens_per_second": 69.70131746332433,
+          "server_latency_ms": 3847.0866
+        }
+      ],
+      "hardware": {
+        "gpu": {
+          "free_vram_mb": 1836,
+          "process_peak_working_set_bytes": 6365220864,
+          "process_private_bytes": 8892858368,
+          "process_working_set_bytes": 6365179904,
+          "total_vram_mb": 12227,
+          "used_vram_mb": 10108,
+          "vram_free_mb": 1836,
+          "vram_known": true,
+          "vram_total_mb": 12227,
+          "vram_used_mb": 10108
+        },
+        "ram_available_bytes": 14249472000,
+        "ram_total_bytes": 34125283328
+      },
+      "resources_after": {
+        "gpu": {
+          "free_vram_mb": 1836,
+          "process_peak_working_set_bytes": 6498095104,
+          "process_private_bytes": 9047040000,
+          "process_working_set_bytes": 6495125504,
+          "total_vram_mb": 12227,
+          "used_vram_mb": 10108,
+          "vram_free_mb": 1836,
+          "vram_known": true,
+          "vram_total_mb": 12227,
+          "vram_used_mb": 10108
+        },
+        "ram_available_bytes": 14570119168,
+        "ram_total_bytes": 34125283328
+      },
+      "estimated_plan": {
+        "status": "estimated_fit",
+        "profile": "manual",
+        "requested_context_length": 49152,
+        "native_context_length": 262144,
+        "estimated_fit_context_length": 49152,
+        "recommended_context_length": null,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "explicit_request",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 49152,
+          "n_gpu_layers": 99,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 296234112,
+            "context_bytes": 1663303680,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 5867603968,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 41956384,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 699269120,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 20306927616,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": []
+      },
+      "allocated_plan": {
+        "status": "allocated",
+        "profile": "manual",
+        "requested_context_length": 49152,
+        "native_context_length": 262144,
+        "estimated_fit_context_length": 49152,
+        "recommended_context_length": null,
+        "allocated_context_length": 49152,
+        "allocation_verified": true,
+        "context_selection_reason": "explicit_request",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "flash_attn": -1,
+          "mtp_draft_tokens": 0,
+          "n_batch": 512,
+          "n_ctx": 49152,
+          "n_gpu_layers": 99,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "parallel_slots": 1,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 296234112,
+            "context_bytes": 1663303680,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 5867603968,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 41956384,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 699269120,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 20501876736,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": []
+      },
+      "http_ms_min_median_max": [
+        3774.1554000003816,
+        3793.6115000002246,
+        3862.7191999994466
+      ]
+    },
+    {
+      "context_requested": 128000,
+      "status": "PASS",
+      "gpu_before": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 9264 MiB, 40.41, 2745 MHz"
+      },
+      "gpu_after": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 318 MiB, 54.09, 2685 MHz"
+      },
+      "weights_sha256": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c",
+      "test": "q35-context-real",
+      "seed": 1234,
+      "temperature": 0,
+      "fixture": "retrieval",
+      "runs": [
+        {
+          "warmup": true,
+          "repetition": -1,
+          "context_allocated": 128000,
+          "client_http_ms": 9554.203500000767,
+          "protocol_status": "PASS",
+          "quality": {
+            "status": "PASS",
+            "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+            "exact_values": true,
+            "json_parse_error": null,
+            "visible_content": true,
+            "finish_reason": "stop",
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "fixture": {
+            "version": 1,
+            "kind": "retrieval",
+            "filler_lines": 946,
+            "prompt_sha256": "362ae1bc8e315090908ad1ddb6246344b8f2b4b9202c01b217199ee60d683e76",
+            "prompt_utf8_bytes": 87539,
+            "target_occupancy": 0.25,
+            "actual_prompt_occupancy": 0.2499921875,
+            "native_tokenizer_calls": 20,
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "cached_prompt_tokens": 0,
+          "prompt_tokens": 31999,
+          "completion_tokens": 45,
+          "processed_prompt_tokens": 31999,
+          "prefill_ms": 8861.6322,
+          "engine_ttft_ms": 8864.2494,
+          "decode_tokens_per_second": 71.14420915385662,
+          "server_latency_ms": 9541.4682
+        },
+        {
+          "warmup": false,
+          "repetition": 0,
+          "context_allocated": 128000,
+          "client_http_ms": 9489.813299999696,
+          "protocol_status": "PASS",
+          "quality": {
+            "status": "PASS",
+            "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+            "exact_values": true,
+            "json_parse_error": null,
+            "visible_content": true,
+            "finish_reason": "stop",
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "fixture": {
+            "version": 1,
+            "kind": "retrieval",
+            "filler_lines": 946,
+            "prompt_sha256": "362ae1bc8e315090908ad1ddb6246344b8f2b4b9202c01b217199ee60d683e76",
+            "prompt_utf8_bytes": 87539,
+            "target_occupancy": 0.25,
+            "actual_prompt_occupancy": 0.2499921875,
+            "native_tokenizer_calls": 20,
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "cached_prompt_tokens": 0,
+          "prompt_tokens": 31999,
+          "completion_tokens": 45,
+          "processed_prompt_tokens": 31999,
+          "prefill_ms": 8678.9466,
+          "engine_ttft_ms": 8747.1925,
+          "decode_tokens_per_second": 60.38871815283526,
+          "server_latency_ms": 9471.9445
+        },
+        {
+          "warmup": false,
+          "repetition": 1,
+          "context_allocated": 128000,
+          "client_http_ms": 9730.81430000002,
+          "protocol_status": "PASS",
+          "quality": {
+            "status": "PASS",
+            "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+            "exact_values": true,
+            "json_parse_error": null,
+            "visible_content": true,
+            "finish_reason": "stop",
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "fixture": {
+            "version": 1,
+            "kind": "retrieval",
+            "filler_lines": 946,
+            "prompt_sha256": "362ae1bc8e315090908ad1ddb6246344b8f2b4b9202c01b217199ee60d683e76",
+            "prompt_utf8_bytes": 87539,
+            "target_occupancy": 0.25,
+            "actual_prompt_occupancy": 0.2499921875,
+            "native_tokenizer_calls": 20,
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "cached_prompt_tokens": 0,
+          "prompt_tokens": 31999,
+          "completion_tokens": 45,
+          "processed_prompt_tokens": 31999,
+          "prefill_ms": 8907.4681,
+          "engine_ttft_ms": 8990.8904,
+          "decode_tokens_per_second": 58.46031129466205,
+          "server_latency_ms": 9711.5206
+        },
+        {
+          "warmup": false,
+          "repetition": 2,
+          "context_allocated": 128000,
+          "client_http_ms": 9724.950800000443,
+          "protocol_status": "PASS",
+          "quality": {
+            "status": "PASS",
+            "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+            "exact_values": true,
+            "json_parse_error": null,
+            "visible_content": true,
+            "finish_reason": "stop",
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "fixture": {
+            "version": 1,
+            "kind": "retrieval",
+            "filler_lines": 946,
+            "prompt_sha256": "362ae1bc8e315090908ad1ddb6246344b8f2b4b9202c01b217199ee60d683e76",
+            "prompt_utf8_bytes": 87539,
+            "target_occupancy": 0.25,
+            "actual_prompt_occupancy": 0.2499921875,
+            "native_tokenizer_calls": 20,
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "cached_prompt_tokens": 0,
+          "prompt_tokens": 31999,
+          "completion_tokens": 45,
+          "processed_prompt_tokens": 31999,
+          "prefill_ms": 8939.4974,
+          "engine_ttft_ms": 9014.6228,
+          "decode_tokens_per_second": 61.42698154228408,
+          "server_latency_ms": 9708.8134
+        }
+      ],
+      "hardware": {
+        "gpu": {
+          "free_vram_mb": 278,
+          "process_peak_working_set_bytes": 6531235840,
+          "process_private_bytes": 11567378432,
+          "process_working_set_bytes": 6531194880,
+          "total_vram_mb": 12227,
+          "used_vram_mb": 11666,
+          "vram_free_mb": 278,
+          "vram_known": true,
+          "vram_total_mb": 12227,
+          "vram_used_mb": 11666
+        },
+        "ram_available_bytes": 13902155776,
+        "ram_total_bytes": 34125283328
+      },
+      "resources_after": {
+        "gpu": {
+          "free_vram_mb": 278,
+          "process_peak_working_set_bytes": 6627069952,
+          "process_private_bytes": 11726848000,
+          "process_working_set_bytes": 6624092160,
+          "total_vram_mb": 12227,
+          "used_vram_mb": 11666,
+          "vram_free_mb": 278,
+          "vram_known": true,
+          "vram_total_mb": 12227,
+          "vram_used_mb": 11666
+        },
+        "ram_available_bytes": 13296496640,
+        "ram_total_bytes": 34125283328
+      },
+      "estimated_plan": {
+        "status": "estimated_fit",
+        "profile": "manual",
+        "requested_context_length": 128000,
+        "native_context_length": 262144,
+        "estimated_fit_context_length": 128000,
+        "recommended_context_length": null,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "explicit_request",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 128000,
+          "n_gpu_layers": 99,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 336604288,
+            "context_bytes": 4246994944,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 5867603968,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 82326560,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 699269120,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 20864401408,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": []
+      },
+      "allocated_plan": {
+        "status": "allocated",
+        "profile": "manual",
+        "requested_context_length": 128000,
+        "native_context_length": 262144,
+        "estimated_fit_context_length": 128000,
+        "recommended_context_length": null,
+        "allocated_context_length": 128000,
+        "allocation_verified": true,
+        "context_selection_reason": "explicit_request",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "flash_attn": -1,
+          "mtp_draft_tokens": 0,
+          "n_batch": 512,
+          "n_ctx": 128000,
+          "n_gpu_layers": 99,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "parallel_slots": 1,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 336604288,
+            "context_bytes": 4246994944,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 5867603968,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 82326560,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 699269120,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 20781002752,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": []
+      },
+      "http_ms_min_median_max": [
+        9489.813299999696,
+        9724.950800000443,
+        9730.81430000002
+      ]
+    },
+    {
+      "context_requested": 16384,
+      "status": "PASS",
+      "gpu_before": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 9880 MiB, 43.57, 982 MHz"
+      },
+      "gpu_after": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 600 MiB, 50.39, 2677 MHz"
+      },
+      "weights_sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+      "test": "inkling-q8-real",
+      "seed": 1234,
+      "temperature": 0,
+      "fixture": "retrieval",
+      "runs": [
+        {
+          "warmup": true,
+          "repetition": -1,
+          "context_allocated": 16384,
+          "client_http_ms": 6177.650699999504,
+          "protocol_status": "PASS",
+          "quality": {
+            "status": "PASS",
+            "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+            "exact_values": true,
+            "json_parse_error": null,
+            "visible_content": true,
+            "finish_reason": "stop",
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "fixture": {
+            "version": 1,
+            "kind": "retrieval",
+            "filler_lines": 142,
+            "prompt_sha256": "f7dfb3f968bddb5e1fc10b4d208c9fdf3909578cedfc04724b75125d3394fe2f",
+            "prompt_utf8_bytes": 13571,
+            "target_occupancy": 0.25,
+            "actual_prompt_occupancy": 0.249755859375,
+            "native_tokenizer_calls": 14,
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "cached_prompt_tokens": 0,
+          "prompt_tokens": 4092,
+          "completion_tokens": 217,
+          "processed_prompt_tokens": 4092,
+          "prefill_ms": 3442.6962,
+          "engine_ttft_ms": 3444.2383,
+          "decode_tokens_per_second": 80.57321493105589,
+          "server_latency_ms": 6147.7448
+        },
+        {
+          "warmup": false,
+          "repetition": 0,
+          "context_allocated": 16384,
+          "client_http_ms": 5846.193899999889,
+          "protocol_status": "PASS",
+          "quality": {
+            "status": "PASS",
+            "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+            "exact_values": true,
+            "json_parse_error": null,
+            "visible_content": true,
+            "finish_reason": "stop",
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "fixture": {
+            "version": 1,
+            "kind": "retrieval",
+            "filler_lines": 142,
+            "prompt_sha256": "f7dfb3f968bddb5e1fc10b4d208c9fdf3909578cedfc04724b75125d3394fe2f",
+            "prompt_utf8_bytes": 13571,
+            "target_occupancy": 0.25,
+            "actual_prompt_occupancy": 0.249755859375,
+            "native_tokenizer_calls": 14,
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "cached_prompt_tokens": 0,
+          "prompt_tokens": 4092,
+          "completion_tokens": 217,
+          "processed_prompt_tokens": 4092,
+          "prefill_ms": 3075.5301,
+          "engine_ttft_ms": 3107.614,
+          "decode_tokens_per_second": 78.87766031266523,
+          "server_latency_ms": 5834.4887
+        },
+        {
+          "warmup": false,
+          "repetition": 1,
+          "context_allocated": 16384,
+          "client_http_ms": 5781.629300000532,
+          "protocol_status": "PASS",
+          "quality": {
+            "status": "PASS",
+            "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+            "exact_values": true,
+            "json_parse_error": null,
+            "visible_content": true,
+            "finish_reason": "stop",
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "fixture": {
+            "version": 1,
+            "kind": "retrieval",
+            "filler_lines": 142,
+            "prompt_sha256": "f7dfb3f968bddb5e1fc10b4d208c9fdf3909578cedfc04724b75125d3394fe2f",
+            "prompt_utf8_bytes": 13571,
+            "target_occupancy": 0.25,
+            "actual_prompt_occupancy": 0.249755859375,
+            "native_tokenizer_calls": 14,
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "cached_prompt_tokens": 0,
+          "prompt_tokens": 4092,
+          "completion_tokens": 217,
+          "processed_prompt_tokens": 4092,
+          "prefill_ms": 3052.9918,
+          "engine_ttft_ms": 3095.5726,
+          "decode_tokens_per_second": 80.80201473307446,
+          "server_latency_ms": 5746.9667
+        },
+        {
+          "warmup": false,
+          "repetition": 2,
+          "context_allocated": 16384,
+          "client_http_ms": 5839.649100000315,
+          "protocol_status": "PASS",
+          "quality": {
+            "status": "PASS",
+            "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+            "exact_values": true,
+            "json_parse_error": null,
+            "visible_content": true,
+            "finish_reason": "stop",
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "fixture": {
+            "version": 1,
+            "kind": "retrieval",
+            "filler_lines": 142,
+            "prompt_sha256": "f7dfb3f968bddb5e1fc10b4d208c9fdf3909578cedfc04724b75125d3394fe2f",
+            "prompt_utf8_bytes": 13571,
+            "target_occupancy": 0.25,
+            "actual_prompt_occupancy": 0.249755859375,
+            "native_tokenizer_calls": 14,
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "cached_prompt_tokens": 0,
+          "prompt_tokens": 4092,
+          "completion_tokens": 217,
+          "processed_prompt_tokens": 4092,
+          "prefill_ms": 3115.3729,
+          "engine_ttft_ms": 3162.5201,
+          "decode_tokens_per_second": 80.23765431836281,
+          "server_latency_ms": 5827.8029
+        }
+      ],
+      "hardware": {
+        "gpu": {
+          "free_vram_mb": 684,
+          "process_peak_working_set_bytes": 8049029120,
+          "process_private_bytes": 10999074816,
+          "process_working_set_bytes": 8048992256,
+          "total_vram_mb": 12227,
+          "used_vram_mb": 11260,
+          "vram_free_mb": 684,
+          "vram_known": true,
+          "vram_total_mb": 12227,
+          "vram_used_mb": 11260
+        },
+        "ram_available_bytes": 12153413632,
+        "ram_total_bytes": 34125283328
+      },
+      "resources_after": {
+        "gpu": {
+          "free_vram_mb": 684,
+          "process_peak_working_set_bytes": 8645419008,
+          "process_private_bytes": 11709222912,
+          "process_working_set_bytes": 8641429504,
+          "total_vram_mb": 12227,
+          "used_vram_mb": 11260,
+          "vram_free_mb": 684,
+          "vram_known": true,
+          "vram_total_mb": 12227,
+          "vram_used_mb": 11260
+        },
+        "ram_available_bytes": 11632394240,
+        "ram_total_bytes": 34125283328
+      },
+      "estimated_plan": {
+        "status": "estimated_fit",
+        "profile": "manual",
+        "requested_context_length": 16384,
+        "native_context_length": 1048576,
+        "estimated_fit_context_length": 16384,
+        "recommended_context_length": null,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "explicit_request",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "q8_0",
+          "cache_type_v": "q8_0",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 16384,
+          "n_gpu_layers": 99,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 413067264,
+            "context_bytes": 1719042048,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 7506305152,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 55061536,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 246053376,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 19867004928,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": []
+      },
+      "allocated_plan": {
+        "status": "allocated",
+        "profile": "manual",
+        "requested_context_length": 16384,
+        "native_context_length": 1048576,
+        "estimated_fit_context_length": 16384,
+        "recommended_context_length": null,
+        "allocated_context_length": 16384,
+        "allocation_verified": true,
+        "context_selection_reason": "explicit_request",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "q8_0",
+          "cache_type_v": "q8_0",
+          "flash_attn": -1,
+          "mtp_draft_tokens": 0,
+          "n_batch": 512,
+          "n_ctx": 16384,
+          "n_gpu_layers": 99,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "parallel_slots": 1,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 413067264,
+            "context_bytes": 1719042048,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 7506305152,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 55061536,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 246053376,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 19862286336,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": []
+      },
+      "http_ms_min_median_max": [
+        5781.629300000532,
+        5839.649100000315,
+        5846.193899999889
+      ]
+    },
+    {
+      "context_requested": 32768,
+      "status": "PASS",
+      "gpu_before": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 10012 MiB, 43.74, 1027 MHz"
+      },
+      "gpu_after": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 459 MiB, 57.25, 2677 MHz"
+      },
+      "weights_sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+      "test": "inkling-q4-real",
+      "seed": 1234,
+      "temperature": 0,
+      "fixture": "retrieval",
+      "runs": [
+        {
+          "warmup": true,
+          "repetition": -1,
+          "context_allocated": 32768,
+          "client_http_ms": 10385.320700000193,
+          "protocol_status": "PASS",
+          "quality": {
+            "status": "PASS",
+            "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+            "exact_values": true,
+            "json_parse_error": null,
+            "visible_content": true,
+            "finish_reason": "stop",
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "fixture": {
+            "version": 1,
+            "kind": "retrieval",
+            "filler_lines": 288,
+            "prompt_sha256": "c6b9d6c315e839c299d812f5b249a54b3a5eae342a46ef01370710784dec31c5",
+            "prompt_utf8_bytes": 27003,
+            "target_occupancy": 0.25,
+            "actual_prompt_occupancy": 0.249420166015625,
+            "native_tokenizer_calls": 15,
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "cached_prompt_tokens": 0,
+          "prompt_tokens": 8173,
+          "completion_tokens": 208,
+          "processed_prompt_tokens": 8173,
+          "prefill_ms": 7467.5471,
+          "engine_ttft_ms": 7469.2216,
+          "decode_tokens_per_second": 72.50099357731824,
+          "server_latency_ms": 10352.5018
+        },
+        {
+          "warmup": false,
+          "repetition": 0,
+          "context_allocated": 32768,
+          "client_http_ms": 10880.591000000095,
+          "protocol_status": "PASS",
+          "quality": {
+            "status": "PASS",
+            "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+            "exact_values": true,
+            "json_parse_error": null,
+            "visible_content": true,
+            "finish_reason": "stop",
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "fixture": {
+            "version": 1,
+            "kind": "retrieval",
+            "filler_lines": 288,
+            "prompt_sha256": "c6b9d6c315e839c299d812f5b249a54b3a5eae342a46ef01370710784dec31c5",
+            "prompt_utf8_bytes": 27003,
+            "target_occupancy": 0.25,
+            "actual_prompt_occupancy": 0.249420166015625,
+            "native_tokenizer_calls": 15,
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "cached_prompt_tokens": 0,
+          "prompt_tokens": 8173,
+          "completion_tokens": 208,
+          "processed_prompt_tokens": 8173,
+          "prefill_ms": 7758.1965,
+          "engine_ttft_ms": 7811.1173,
+          "decode_tokens_per_second": 67.78875745619298,
+          "server_latency_ms": 10843.4989
+        },
+        {
+          "warmup": false,
+          "repetition": 1,
+          "context_allocated": 32768,
+          "client_http_ms": 10388.324099999409,
+          "protocol_status": "PASS",
+          "quality": {
+            "status": "PASS",
+            "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+            "exact_values": true,
+            "json_parse_error": null,
+            "visible_content": true,
+            "finish_reason": "stop",
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "fixture": {
+            "version": 1,
+            "kind": "retrieval",
+            "filler_lines": 288,
+            "prompt_sha256": "c6b9d6c315e839c299d812f5b249a54b3a5eae342a46ef01370710784dec31c5",
+            "prompt_utf8_bytes": 27003,
+            "target_occupancy": 0.25,
+            "actual_prompt_occupancy": 0.249420166015625,
+            "native_tokenizer_calls": 15,
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "cached_prompt_tokens": 0,
+          "prompt_tokens": 8173,
+          "completion_tokens": 208,
+          "processed_prompt_tokens": 8173,
+          "prefill_ms": 7378.6372,
+          "engine_ttft_ms": 7423.7008,
+          "decode_tokens_per_second": 69.92914362282855,
+          "server_latency_ms": 10372.932
+        },
+        {
+          "warmup": false,
+          "repetition": 2,
+          "context_allocated": 32768,
+          "client_http_ms": 10883.2354999995,
+          "protocol_status": "PASS",
+          "quality": {
+            "status": "PASS",
+            "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+            "exact_values": true,
+            "json_parse_error": null,
+            "visible_content": true,
+            "finish_reason": "stop",
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "fixture": {
+            "version": 1,
+            "kind": "retrieval",
+            "filler_lines": 288,
+            "prompt_sha256": "c6b9d6c315e839c299d812f5b249a54b3a5eae342a46ef01370710784dec31c5",
+            "prompt_utf8_bytes": 27003,
+            "target_occupancy": 0.25,
+            "actual_prompt_occupancy": 0.249420166015625,
+            "native_tokenizer_calls": 15,
+            "expected": {
+              "begin": "ORION-7146",
+              "middle": "VEGA-2083",
+              "end": "LYRA-9651"
+            }
+          },
+          "cached_prompt_tokens": 0,
+          "prompt_tokens": 8173,
+          "completion_tokens": 208,
+          "processed_prompt_tokens": 8173,
+          "prefill_ms": 7917.2762,
+          "engine_ttft_ms": 7971.8631,
+          "decode_tokens_per_second": 70.88197935746372,
+          "server_latency_ms": 10871.7301
+        }
+      ],
+      "hardware": {
+        "gpu": {
+          "free_vram_mb": 578,
+          "process_peak_working_set_bytes": 8101298176,
+          "process_private_bytes": 11152158720,
+          "process_working_set_bytes": 8101261312,
+          "total_vram_mb": 12227,
+          "used_vram_mb": 11366,
+          "vram_free_mb": 578,
+          "vram_known": true,
+          "vram_total_mb": 12227,
+          "vram_used_mb": 11366
+        },
+        "ram_available_bytes": 12180480000,
+        "ram_total_bytes": 34125283328
+      },
+      "resources_after": {
+        "gpu": {
+          "free_vram_mb": 578,
+          "process_peak_working_set_bytes": 8705142784,
+          "process_private_bytes": 11862945792,
+          "process_working_set_bytes": 8697020416,
+          "total_vram_mb": 12227,
+          "used_vram_mb": 11366,
+          "vram_free_mb": 578,
+          "vram_known": true,
+          "vram_total_mb": 12227,
+          "vram_used_mb": 11366
+        },
+        "ram_available_bytes": 11266408448,
+        "ram_total_bytes": 34125283328
+      },
+      "estimated_plan": {
+        "status": "estimated_fit",
+        "profile": "manual",
+        "requested_context_length": 32768,
+        "native_context_length": 1048576,
+        "estimated_fit_context_length": 32768,
+        "recommended_context_length": null,
+        "allocated_context_length": null,
+        "allocation_verified": false,
+        "context_selection_reason": "explicit_request",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "q4_0",
+          "cache_type_v": "q4_0",
+          "flash_attn": -1,
+          "n_batch": 512,
+          "n_ctx": 32768,
+          "n_gpu_layers": 99,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 413067264,
+            "context_bytes": 1819705344,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 7506305152,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 105393184,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 246053376,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 20149350400,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": []
+      },
+      "allocated_plan": {
+        "status": "allocated",
+        "profile": "manual",
+        "requested_context_length": 32768,
+        "native_context_length": 1048576,
+        "estimated_fit_context_length": 32768,
+        "recommended_context_length": null,
+        "allocated_context_length": 32768,
+        "allocation_verified": true,
+        "context_selection_reason": "explicit_request",
+        "calibration_candidate": null,
+        "validated_max_context_length": null,
+        "effective": {
+          "cache_type_k": "q4_0",
+          "cache_type_v": "q4_0",
+          "flash_attn": -1,
+          "mtp_draft_tokens": 0,
+          "n_batch": 512,
+          "n_ctx": 32768,
+          "n_gpu_layers": 99,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "parallel_slots": 1,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "estimated_memory": [
+          {
+            "compute_bytes": 413067264,
+            "context_bytes": 1819705344,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 7506305152,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 105393184,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 246053376,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "ram_available_bytes": 20140183552,
+        "reserve_bytes_per_device": 1073741824,
+        "changes": []
+      },
+      "http_ms_min_median_max": [
+        10388.324099999409,
+        10880.591000000095,
+        10883.2354999995
+      ]
+    }
+  ],
+  "tls_cpu": [
+    {
+      "case": "missing-key",
+      "passed": true
+    },
+    {
+      "case": "key-mismatch",
+      "passed": true
+    },
+    {
+      "case": "missing-cert",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-wrong-san",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-untrusted-chain",
+      "passed": true
+    },
+    {
+      "case": "occupied-port",
+      "passed": true
+    },
+    {
+      "case": "trusted-leaf-and-host",
+      "passed": true
+    },
+    {
+      "case": "tls13",
+      "passed": true
+    },
+    {
+      "case": "reject-tls12",
+      "passed": true
+    },
+    {
+      "case": "deny-peer",
+      "passed": true
+    },
+    {
+      "case": "no-plaintext",
+      "passed": true
+    },
+    {
+      "case": "untrusted-ca",
+      "passed": true
+    },
+    {
+      "case": "wrong-san",
+      "passed": true
+    },
+    {
+      "case": "unauthenticated",
+      "passed": true
+    },
+    {
+      "case": "bearer-models",
+      "passed": true
+    },
+    {
+      "case": "admin-scope-enforced",
+      "passed": true
+    },
+    {
+      "case": "policy-scope",
+      "passed": true
+    },
+    {
+      "case": "disable-next-start",
+      "passed": true
+    },
+    {
+      "case": "pending-preserves-session",
+      "passed": true
+    },
+    {
+      "case": "graceful-stop",
+      "passed": true
+    },
+    {
+      "case": "disabled-on-disk",
+      "passed": true
+    },
+    {
+      "case": "local-only-after-restart",
+      "passed": true
+    },
+    {
+      "case": "restart-stop",
+      "passed": true
+    }
+  ]
+}

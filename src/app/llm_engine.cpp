@@ -236,26 +236,7 @@ PlannedLoad prepare_load_candidate(const LLMConfig& config) {
     return plan;
 }
 
-PlannedLoad prepare_load_plan(const LLMConfig& config) {
-    // Explicit contexts are a single immutable constraint, including when an
-    // automatic profile was selected. Only context=0 enables the search.
-    if (config.n_ctx != 0 || config.load_profile == "manual") return prepare_load_candidate(config);
-    if (config.calibrated_context >= config.fit_min_context && config.load_profile != "long_context") {
-        auto probe = config;
-        probe.n_ctx = config.calibrated_context;
-        try {
-            auto candidate = prepare_load_candidate(probe);
-            if (candidate.report["status"] == "estimated_fit" && candidate.report.value("host_memory_verified", false)) {
-                candidate.report["requested_context_length"] = 0;
-                candidate.report["changes"].push_back({{"parameter", "n_ctx"}, {"requested", 0},
-                    {"effective", probe.n_ctx}, {"source", "calibration_registry"},
-                    {"reason", "Previously measured allocation fits current memory"}});
-                return candidate;
-            }
-        } catch (const std::runtime_error&) {
-            // Current availability may differ from the recorded experiment.
-        }
-    }
+PlannedLoad search_current_memory(const LLMConfig& config) {
     std::optional<PlannedLoad> initial;
     std::string initial_error;
     json attempts = json::array();
@@ -345,6 +326,57 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
             {"reason", "native/device-only fit exceeded memory; highest verified candidate under RAM, VRAM and placement constraints"}});
     }
     return result;
+}
+PlannedLoad prepare_load_plan(const LLMConfig& config) {
+    const bool explicit_context = config.n_ctx != 0;
+    auto plan = explicit_context || config.load_profile == "manual"
+        ? prepare_load_candidate(config) : search_current_memory(config);
+    const bool measured = !explicit_context && config.calibrated_context >= config.fit_min_context &&
+        (config.load_profile == "auto" || config.load_profile == "performance");
+    json comparison = nullptr;
+    bool selected_record = false;
+    const bool feasible = plan.report["status"] == "estimated_fit";
+    const int fresh = feasible ? plan.report.at("estimated_fit_context_length").get<int>() : 0;
+    if (measured) {
+        comparison = {{"allocated_context_length", config.calibrated_context},
+                      {"status", "smaller_than_current_estimate"}};
+        if (config.calibrated_context >= fresh || config.load_profile == "performance") {
+            auto probe = config;
+            probe.n_ctx = config.calibrated_context;
+            try {
+                auto candidate = prepare_load_candidate(probe);
+                comparison["status"] = candidate.report["status"];
+                if (candidate.report["status"] == "estimated_fit" && candidate.report.value("host_memory_verified", false)) {
+                    candidate.report["candidates"] = plan.report.value("candidates", json::array());
+                    candidate.report["requested_context_length"] = 0;
+                    candidate.report["changes"].push_back({{"parameter", "n_ctx"}, {"requested", 0},
+                        {"effective", candidate.context.n_ctx}, {"source", "calibration_registry"},
+                        {"reason", "Previously measured allocation fits current memory and profile"}});
+                    plan = std::move(candidate);
+                    selected_record = true;
+                } else if (candidate.report["status"] == "estimated_fit") {
+                    comparison["status"] = "host_memory_unverified";
+                } else comparison["reason"] = candidate.report.value("reason", "");
+            } catch (const std::runtime_error& error) {
+                comparison["status"] = "error";
+                comparison["reason"] = error.what();
+            }
+        }
+        comparison["selected"] = selected_record;
+    }
+    auto& report = plan.report;
+    report["calibration_candidate"] = comparison;
+    report["runtime_max_context_length"] = nullptr;
+    report["validated_max_context_length"] = nullptr; // A short calibration does not validate full occupancy.
+    const bool fits = report["status"] == "estimated_fit";
+    const int chosen = fits ? report.at("estimated_fit_context_length").get<int>() : 0;
+    report["recommended_context_length"] = fits && !explicit_context ? json(chosen) : json(nullptr);
+    report["largest_estimated_candidate_length"] = fits && !explicit_context ? json(std::max(chosen, fresh)) : json(nullptr);
+    report["context_selection_reason"] = !fits ? "no_fit" : explicit_context ? "explicit_request" :
+        selected_record ? "measured_profile_fit" :
+        measured && fresh > config.calibrated_context ? "larger_current_fit" :
+        chosen == report["native_context_length"] ? "native_fit" : "memory_and_placement";
+    return plan;
 }
 } // namespace
 

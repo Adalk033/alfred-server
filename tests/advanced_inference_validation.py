@@ -218,7 +218,7 @@ class Experiment:
             raise RuntimeError(json.dumps({"http_status": status, "expected": expected, "body": self.redact(value)}))
         return value
 
-    def start(self, context):
+    def start(self, context, *, plan_only=False):
         self.state.mkdir()
         bootstrap = subprocess.check_output([str(self.args.server), "keys", "bootstrap", "--data-dir", str(self.state)],
                                             env=self.env, text=True)
@@ -265,6 +265,8 @@ class Experiment:
         self.route = "/api/v1/models/" + record["admin_id"]
         estimated = self.api(self.route + "/plan")
         self.observations.update({"estimated_plan": estimated, "model_metadata": record.get("metadata", {})})
+        if plan_only:
+            return estimated
         try:
             self.api(self.route + "/load", {})
         except Exception:
