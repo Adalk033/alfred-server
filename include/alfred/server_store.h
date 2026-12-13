@@ -18,7 +18,10 @@ class ServerStore {
     Principal authenticate(const std::string &authorization);
     void rate_limit(const Principal &principal);
     json create_key(const json &options, const std::string &actor, bool bootstrap = false);
+    json recover_local_admin(const json &options);
     json keys();
+    json edit_key(const std::string &id, json patch, const std::string &actor);
+    json key_history(const std::string &id);
     json key(const std::string &id);
     json rotate_key(const std::string &id, const std::string &actor);
     void revoke_key(const std::string &id, const std::string &actor);
@@ -40,6 +43,7 @@ class ServerStore {
   private:
     std::recursive_mutex mutex_;
     std::unique_ptr<SQLite::Database> db_;
+    void require_manager(const std::string &actor);
     json insert_key(const json &options, const std::string &actor);
 };
 } // namespace alfred

@@ -27,7 +27,7 @@ log=open(str(output)+'.server.log','w',encoding='utf8')
 child=None
 
 def launch():
-    args=[str(exe),'serve','--data-dir',str(root),'--port',str(port),'--backend','cpu']
+    args=[str(exe),'serve','--data-dir',str(root),'--port',str(port),'--backend',sys.argv[3] if len(sys.argv)>3 else 'cpu']
     models=existing_models_dir()
     args+=['--model','local/one='+str(models/'Inkling-2-Mini-UD-IQ1_S.gguf'),'--model','local/two='+str(models/'Qwen3.5-9B-Q5_K_M.gguf')]
     process=subprocess.Popen(args,stdout=log,stderr=log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
@@ -81,6 +81,23 @@ try:
         api('/api/v1/keys',client['key'],{'name':'escalate','scopes':['keys:manage']},expected=403)
         api('/api/v1/keys/'+admin['id']+'/revoke',client['key'],{},expected=403)
     run('client-cannot-administer',denied_admin)
+    def management():
+        limited=create('limited',['keys:manage'])
+        path='/api/v1/keys/'+readonly['id']
+        api('/api/v1/keys',limited['key'],{'name':'bad','scopes':['system:manage']},expected=403)
+        api(path,limited['key'],{'revision':1,'suspended':True},'PATCH',403)
+        api('/api/v1/keys/'+admin['id']+'/revoke',admin['key'],{},expected=409)
+        api(path,admin['key'],{'revision':1,'suspended':True},'PATCH')
+        api('/v1/models',readonly['key'],expected=401)
+        api(path,admin['key'],{'revision':1,'suspended':False},'PATCH',409)
+        api(path+'/rotate',admin['key'],{},expected=409)
+        api(path,admin['key'],{'revision':2,'suspended':False,'allowed_models':['local/two'],
+            'tokens_per_day':100,'application':'SDK','tags':'isolated','description':'QA'},'PATCH')
+        assert [m['id'] for m in api('/v1/models',readonly['key'])['data']]==['local/two']
+        events=api(path+'/audit',admin['key'])['data']
+        assert len(events)==6 and sum(e['event'].startswith('key.denied:') for e in events)==3
+        api(path+'/audit',readonly['key'],expected=403)
+    run('management-revision-suspension-acl-audit',management)
     def no_secret():
         data=json.dumps(api('/api/v1/keys',admin['key']))
         assert not any(secret in data for secret in secrets)
@@ -94,6 +111,7 @@ try:
         assert len(api('/v1/models',result['key'])['data'])==1
         api('/api/v1/keys/'+result['id']+'/revoke',admin['key'],{})
         api('/v1/models',result['key'],expected=401)
+        api('/api/v1/keys/'+result['id'],admin['key'],{'revision':1,'suspended':False},'PATCH',409)
         api('/v1/models',readonly['key'])
     run('rotation-revocation-isolated',rotate_revoke)
     rate=create('rate limit',['models:read'],rpm=1)
@@ -108,8 +126,24 @@ try:
         result=subprocess.run([str(exe),'keys','bootstrap','--data-dir',str(root)],text=True,capture_output=True)
         assert result.returncode!=0 and 'afk_' not in result.stdout
     run('bootstrap-only-on-empty-store',bootstrap_once)
-    child.terminate();child.wait(timeout=10);child=launch()
+    def recover(confirm):
+        result=subprocess.run([str(exe),'keys','recover','--data-dir',str(root)],input=confirm+'\n',
+                              text=True,capture_output=True,timeout=15)
+        if confirm!='RECOVER':
+            assert result.returncode!=0 and 'afk_' not in result.stdout
+            return
+        assert result.returncode==0
+        secrets.append(json.loads(result.stdout)['key'])
+    child.terminate();child.wait(timeout=10)
+    run('offline-recovery-cancel',lambda:recover('NO'))
+    run('offline-recovery-confirmed',lambda:recover('RECOVER'))
+    child=launch()
+    run('recovered-manager',lambda:api('/api/v1/keys',secrets[-1]))
     run('restart-preserves-key-and-scopes',lambda:api('/v1/models',readonly['key']))
+    def persisted():
+        row=api('/api/v1/keys/'+readonly['id'],admin['key'])
+        assert row['revision']==3 and row['tokens_per_day']==100 and row['application']=='SDK'
+    run('restart-preserves-edits',persisted)
     def stored():
         with sqlite3.connect(root/'server.db') as db:
             rows=db.execute('SELECT verifier,metadata FROM api_keys').fetchall()

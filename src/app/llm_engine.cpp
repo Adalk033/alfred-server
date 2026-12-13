@@ -337,6 +337,37 @@ PlannedLoad search_current_memory(const LLMConfig& config, std::optional<uint64_
             {"estimated_memory", initial->report["estimated_memory"]},
             {"estimated_host_memory_bytes", initial->report["estimated_host_memory_bytes"]}});
         if (initial->report["status"] == "estimated_fit") {
+            // A successful fit at the floor can favor weights over KV. Refit
+            // placement with a fixed window, keeping the last safe fallback.
+            if (config.load_profile == "auto" && config.n_gpu_layers == -1 && !config.mtp_draft_tokens) {
+                const auto native = initial->report.at("native_context_length").get<uint32_t>();
+                for (uint32_t target : {32768u, 16384u, 8192u}) {
+                    if (target > native || target <= initial->report.at("estimated_fit_context_length").get<uint32_t>())
+                        continue;
+                    auto probe = config;
+                    probe.n_ctx = static_cast<int>(target);
+                    try {
+                        auto candidate = prepare_load_candidate(probe, observed);
+                        auto& report = candidate.report;
+                        attempts.push_back({{"requested_context_length", target}, {"status", report.at("status")},
+                            {"estimated_context_length", report.at("estimated_fit_context_length")},
+                            {"estimated_memory", report.at("estimated_memory")},
+                            {"estimated_host_memory_bytes", report.at("estimated_host_memory_bytes")},
+                            {"reason", report.value("reason", "")}});
+                        if (report.at("status") != "estimated_fit" || !report.value("host_memory_verified", false)
+                            || report.at("estimated_fit_context_length") != target) continue;
+                        report["requested_context_length"] = 0;
+                        report["changes"].push_back({{"parameter", "n_ctx"}, {"requested", 0},
+                            {"effective", target}, {"source", "auto"},
+                            {"reason", "Fixed context refit within host and device reserves"}});
+                        initial.emplace(std::move(candidate));
+                        break;
+                    } catch (const std::runtime_error& error) {
+                        attempts.push_back({{"requested_context_length", target}, {"status", "error"},
+                                            {"reason", error.what()}});
+                    }
+                }
+            }
             initial->report["candidates"] = attempts;
             initial->report["candidate_limit"] = 12;
             return std::move(*initial);

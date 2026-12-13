@@ -18,7 +18,7 @@ json validate_options(const json &options) {
     for (const auto &[name, value] : options.items()) {
         (void)value;
         valid(name == "name" || name == "scopes" || name == "allowed_models" || name == "expires_at" ||
-                  name == "rpm" || name == "concurrency" || name == "tokens_per_day",
+                  name == "application" || name == "description" || name == "tags" || name == "rpm" || name == "concurrency" || name == "tokens_per_day",
               name.c_str());
     }
     valid(options.contains("name") && options["name"].is_string(), "name");
@@ -52,7 +52,13 @@ json validate_options(const json &options) {
     };
     const auto expires = integer("expires_at", 0, 0, 4102444800LL);
     valid(expires == 0 || expires > ServerStore::now(), "expires_at");
+    for (auto field : {"application", "description", "tags"})
+        if (options.contains(field))
+            valid(options[field].is_string() && options[field].get_ref<const std::string &>().size() <= 512, field);
     return {{"name", name},
+            {"application", options.value("application", "")},
+            {"description", options.value("description", "")},
+            {"tags", options.value("tags", "")},
             {"scopes", options["scopes"]},
             {"allowed_models", models},
             {"expires_at", expires},
@@ -126,13 +132,13 @@ void ServerStore::audit(const std::string &event, const std::string &actor, cons
     q.bind(4, now());
     q.exec();
 }
-json ServerStore::insert_key(const json &options, const std::string &actor) {
+static json normalized_options(ServerStore &store, const json &options) {
     auto metadata = validate_options(options);
     // Bind a public catalog selection to the same durable identity used by
     // existing ACLs and usage records. Unknown future registrations retain
     // their exact grant, including when the manifest catalog is empty.
     if (metadata["allowed_models"] != json::array({"*"})) {
-        const auto models = documents("models");
+        const auto models = store.documents("models");
         for (auto &allowed : metadata["allowed_models"]) {
             for (const auto &model : models) {
                 if (model.contains("public_id") && allowed == model["public_id"]) {
@@ -142,6 +148,12 @@ json ServerStore::insert_key(const json &options, const std::string &actor) {
             }
         }
     }
+    return metadata;
+}
+json ServerStore::insert_key(const json &options, const std::string &actor) {
+    auto metadata = normalized_options(*this, options);
+    metadata["revision"] = 1;
+    metadata["suspended"] = false;
     const auto id = secure_random_hex(8);
     const auto secret = "afk_" + id + "_" + secure_random_hex(32);
     const auto created = now();
@@ -163,9 +175,21 @@ json ServerStore::create_key(const json &options, const std::string &actor, bool
     SQLite::Transaction tx(*db_);
     if (bootstrap && db_->execAndGet("SELECT COUNT(*) FROM api_keys").getInt64() != 0)
         throw RequestError("Bootstrap is already complete", {}, "bootstrap_complete", 409);
+    if (!bootstrap) require_manager(actor);
     auto result = insert_key(options, actor);
     tx.commit();
     return result;
+}
+// Called only by the offline CLI under ServerDataLock. No HTTP route.
+json ServerStore::recover_local_admin(const json &options) {
+    std::lock_guard lock(mutex_);
+    SQLite::Transaction tx(*db_);
+    if (db_->execAndGet("SELECT COUNT(*) FROM api_keys").getInt64() == 0)
+        throw RequestError("Use keys bootstrap on an empty store");
+    auto admin = insert_key(options, "local-recovery");
+    audit("key.recovered", "local-recovery", admin.at("id").get<std::string>());
+    tx.commit();
+    return admin;
 }
 json ServerStore::key(const std::string &id) {
     std::lock_guard lock(mutex_);
@@ -174,6 +198,8 @@ json ServerStore::key(const std::string &id) {
     if (!q.executeStep())
         throw RequestError("Key not found", {}, "not_found", 404);
     auto result = json::parse(q.getColumn(0).getString());
+    result["revision"] = result.value("revision", 1LL);
+    result["suspended"] = result.value("suspended", false);
     result["id"] = id;
     result["prefix"] = "afk_" + id;
     result["created_at"] = q.getColumn(1).getInt64();
@@ -209,7 +235,7 @@ Principal ServerStore::authenticate(const std::string &authorization) {
     const auto metadata = json::parse(q.getColumn(1).getString());
     const bool verified = constant_time_equal(verifier, sha256_text(token));
     const auto expires = metadata.value("expires_at", int64_t{0});
-    if (!verified || q.getColumn(2).getInt64() != 0 || (expires != 0 && expires <= now()))
+    if (!verified || metadata.value("suspended", false) || q.getColumn(2).getInt64() != 0 || (expires != 0 && expires <= now()))
         return denied();
     SQLite::Statement update(*db_, "UPDATE api_keys SET last_used_at=? WHERE id=?");
     update.bind(1, now());
@@ -236,6 +262,8 @@ void ServerStore::rate_limit(const Principal &principal) {
 }
 void ServerStore::revoke_key(const std::string &id, const std::string &actor) {
     std::lock_guard lock(mutex_);
+    require_manager(actor);
+    if (actor == id) throw RequestError("Use another administrator", {}, "self_lockout", 409);
     (void)key(id);
     SQLite::Transaction tx(*db_);
     SQLite::Statement q(*db_, "UPDATE api_keys SET revoked_at=? WHERE id=? AND revoked_at=0");
@@ -247,7 +275,10 @@ void ServerStore::revoke_key(const std::string &id, const std::string &actor) {
 }
 json ServerStore::rotate_key(const std::string &id, const std::string &actor) {
     std::lock_guard lock(mutex_);
+    require_manager(actor);
+    if (actor == id) throw RequestError("Use another administrator", {}, "self_lockout", 409);
     auto old = key(id);
+    if (old.at("suspended") == true) throw RequestError("Key suspended", {}, "suspended", 409);
     if (old["revoked_at"] != 0)
         throw RequestError("Key is revoked", {}, "key_revoked", 409);
     json options;
@@ -255,14 +286,76 @@ json ServerStore::rotate_key(const std::string &id, const std::string &actor) {
          {"name", "scopes", "allowed_models", "expires_at", "rpm", "concurrency", "tokens_per_day"})
         options[name] = old[name];
     SQLite::Transaction tx(*db_);
+    for (auto field : {"description", "application", "tags"})
+        if (old.contains(field)) options[field] = old[field];
     auto replacement = insert_key(options, actor);
     SQLite::Statement q(*db_, "UPDATE api_keys SET revoked_at=? WHERE id=?");
     q.bind(1, now());
     q.bind(2, id);
     q.exec();
-    audit("key.rotated", actor, id);
+    audit("key.rotated:" + replacement.at("id").get<std::string>(), actor, id);
     tx.commit();
     return replacement;
+}
+// Only an unrestricted, non-expiring administrator can delegate authority.
+// Re-read under the store lock so a stale HTTP session cannot mutate keys.
+void ServerStore::require_manager(const std::string &actor) {
+    const auto info = key(actor);
+    const Principal user{actor, info};
+    if (info.at("revoked_at") != 0 || info.at("suspended") == true || info.at("expires_at") != 0 ||
+        info.at("allowed_models") != json::array({"*"}) ||
+        !std::all_of(scopes.begin(), scopes.end(), [&](const auto &scope) { return user.has(scope); }))
+        throw RequestError("Full administrator required", {}, "insufficient_scope", 403);
+}
+json ServerStore::edit_key(const std::string &id, json patch, const std::string &actor) {
+    std::lock_guard lock(mutex_);
+    SQLite::Transaction tx(*db_);
+    require_manager(actor);
+    if (actor == id) throw RequestError("Use another administrator", {}, "self_lockout", 409);
+    auto old = key(id);
+    if (old.at("revoked_at") != 0) throw RequestError("Key revoked", {}, "key_revoked", 409);
+    valid(patch.is_object() && patch.contains("revision") && patch.at("revision").is_number_integer(), "revision");
+    if (patch.at("revision") != old.at("revision"))
+        throw RequestError("Refresh key before editing", {}, "revision_conflict", 409);
+    patch.erase("revision");
+    const bool suspended = old.at("suspended").get<bool>();
+    if (patch.contains("suspended")) valid(patch.at("suspended").is_boolean(), "suspended");
+    const bool next = patch.value("suspended", suspended);
+    patch.erase("suspended");
+    auto options = old;
+    for (auto field : {"id", "revision", "suspended", "prefix", "created_at", "revoked_at", "last_used_at"})
+        options.erase(field);
+    options.update(patch);
+    auto metadata = normalized_options(*this, options);
+    metadata["suspended"] = next;
+    metadata["revision"] = old.at("revision").get<int64_t>() + 1;
+    // Mark the verifier too, so a downgraded binary cannot accept suspended keys.
+    SQLite::Statement update(*db_, "UPDATE api_keys SET metadata=?, verifier=CASE "
+        "WHEN ?=1 AND length(verifier)=64 THEN '!' || verifier "
+        "WHEN ?=0 AND substr(verifier,1,1)='!' THEN substr(verifier,2) ELSE verifier END "
+        "WHERE id=? AND revoked_at=0");
+    update.bind(1, metadata.dump());
+    update.bind(2, int(next));
+    update.bind(3, int(next));
+    update.bind(4, id);
+    if (update.exec() != 1) throw RequestError("Conflict", {}, "revision_conflict", 409);
+    std::string event = next == suspended ? "key.edited" : next ? "key.suspended" : "key.reactivated";
+    for (const auto &[field, value] : patch.items())
+        if (!old.contains(field) || old.at(field) != value) event += ":" + field;
+    audit(event, actor, id);
+    tx.commit();
+    return key(id);
+}
+json ServerStore::key_history(const std::string &id) {
+    std::lock_guard lock(mutex_);
+    (void)key(id);
+    SQLite::Statement q(*db_, "SELECT event,actor,created_at FROM audit_events WHERE target=? AND event LIKE 'key.%' ORDER BY id DESC LIMIT 100");
+    q.bind(1, id);
+    auto events = json::array();
+    while (q.executeStep())
+        events.push_back({{"event", q.getColumn(0).getString()}, {"actor", q.getColumn(1).getString()},
+                          {"created_at", q.getColumn(2).getInt64()}});
+    return {{"data", events}};
 }
 json ServerStore::documents(const std::string &kind) {
     std::lock_guard lock(mutex_);

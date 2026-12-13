@@ -48,12 +48,13 @@ int main(int argc, char **argv) {
             check(sha256_file(root / "hash-fixture") == sha256_text("abc"), "file hash vector");
             ServerStore store(root);
             auto admin = store.create_key(
-                {{"name", "test admin"}, {"scopes", json::array({"keys:manage", "models:read"})}}, "fixture",
+                {{"name", "test admin"}, {"scopes", json::array({"keys:manage", "models:read", "models:download", "models:manage",
+                    "models:delete", "system:read", "system:manage", "usage:read", "inference:execute", "calibration:manage"})}}, "fixture",
                 true);
             secret = admin["key"].get<std::string>();
             id = admin["id"].get<std::string>();
             auto principal = store.authenticate("Bearer " + secret);
-            check(principal.id == id && principal.has("keys:manage") && !principal.has("inference:execute"),
+            check(principal.id == id && principal.has("keys:manage") && !principal.has("unknown"),
                   "scope separation");
             denied(
                 [&] {

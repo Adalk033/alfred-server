@@ -493,7 +493,7 @@ int main(int argc, char **argv) {
                   row["alfred"]["aliases"] == json::array({legacy_id}) && !row.contains("meta") &&
                   !row.contains("context_length"), "Unloaded catalog identity or context is incorrect");
             auto key = store.create_key({{"name", "Scoped"}, {"scopes", json::array({"models:read"})},
-                {"allowed_models", json::array({catalog_id})}}, "fixture");
+                {"allowed_models", json::array({catalog_id})}}, "fixture", true);
             const auto principal = store.authenticate("Bearer " + key.at("key").get<std::string>());
             check(principal.allows(legacy_id) && !principal.allows("local/split"), "Alias ACL was not bound to identity");
             manager.settings(catalog_admin_id, {{"display_name", "Custom label"}});

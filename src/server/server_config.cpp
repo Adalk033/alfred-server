@@ -265,7 +265,7 @@ ServerOptions resolve_server_options(const std::vector<std::string> &argv,
             options.positional.push_back(arg);
     }
     const std::set<std::string> commands = {
-        "serve",       "config init",  "config show",   "config validate", "keys bootstrap", "keys create",
+        "serve",       "config init",  "config show",   "config validate", "keys bootstrap", "keys recover", "keys create",
         "keys list",   "keys inspect", "keys rotate",   "keys revoke",     "models list",    "models import",
         "models pull", "models load",  "models unload", "models remove",   "hardware",       "doctor",
         "status",      "stop",         "version", "models calibrate", "models calibration", "models cancel-calibration"};

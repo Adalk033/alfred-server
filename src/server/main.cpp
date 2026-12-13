@@ -47,7 +47,7 @@ void help() {
            "  [--backend cuda|cpu] [--offline|--online] [--import-root absolute] [--model "
            "local/id=absolute.gguf]\n"
            "alfred-server config init|show|validate [--config absolute.json] [--data-dir absolute]\n"
-           "alfred-server keys bootstrap [--data-dir absolute]\n"
+           "alfred-server keys bootstrap|recover [--data-dir absolute]\n"
            "alfred-server status|stop [--url https://trusted-server]\n"
            "alfred-server hardware|doctor|version\n"
            "alfred-server models list|import|load|unload|remove [resource] [--id local/id] [--delete-file]\n"
@@ -100,16 +100,26 @@ int main(int argc, char **argv) {
             std::cout << R"({"created":true,"schema_version":1})" << '\n';
             return 0;
         }
-        if (options.command != "serve" && options.command != "keys bootstrap") {
+        if (options.command != "serve" && options.command != "keys bootstrap" && options.command != "keys recover") {
             std::cout << alfred::run_server_command(options).dump(2) << '\n';
             return 0;
         }
         alfred::ServerDataLock data_lock(options.directory);
         alfred::ServerStore store(options.directory);
-        if (options.command == "keys bootstrap") {
+        if (options.command == "keys bootstrap" || options.command == "keys recover") {
             const auto scopes = alfred::json::array({"inference:execute", "models:read", "models:download",
                                                      "models:delete", "models:manage", "system:read",
                                                      "system:manage", "keys:manage", "usage:read", "calibration:manage"});
+            if (options.command == "keys recover") {
+                std::cerr << "Create a new administrator in " << options.directory
+                          << "? Type RECOVER to confirm: ";
+                std::string confirmation;
+                if (!std::getline(std::cin, confirmation) || confirmation != "RECOVER")
+                    throw alfred::RequestError("Recovery cancelled");
+                std::cout << store.recover_local_admin({{"name", "recovery administrator"},
+                    {"scopes", scopes}, {"rpm", 600}}).dump() << '\n';
+                return 0;
+            }
             std::cout << store
                              .create_key(
                                  {{"name", "bootstrap administrator"}, {"scopes", scopes}, {"rpm", 600}},

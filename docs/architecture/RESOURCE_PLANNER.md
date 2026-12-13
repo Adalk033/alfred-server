@@ -2,7 +2,7 @@
 
 Este documento describe el contrato y las políticas del planificador. Los resultados de cada ejecución se conservan por separado.
 
-El motor conserva llama.cpp `171527522610996f5f0acf12334e185156ca8f44`. Su biblioteca `llama-common` expone `common_fit_params`, `common_fit_measure` y `common_memory_breakdown_rows` en `common/fit.h`; no es necesario ejecutar llama-server ni trasladar sus argumentos a Alfred por analogía.
+El motor conserva llama.cpp `1579b02545274244eb159d204218d8dfab37baf0`. Su biblioteca `llama-common` expone `common_fit_params`, `common_fit_measure` y `common_memory_breakdown_rows` en `common/fit.h`; no es necesario ejecutar llama-server ni trasladar sus argumentos a Alfred por analogía.
 
 `plan_model_resources(LLMConfig)` crea un modelo y contexto con `no_alloc`: llama.cpp construye el grafo específico de la arquitectura y desglosa pesos, contexto y cómputo por dispositivo/host. El componente de contexto incluye la memoria recurrente cuando el modelo la utiliza. No se aplica una fórmula universal de bytes KV por token ni se asignan pesos para esta estimación. La simulación sí consume memoria de metadatos y trabajo del planificador.
 
@@ -17,7 +17,7 @@ La carga realiza primero su propio plan con los recursos presentes, una única a
 | Perfil | Política cuando los parámetros son auto |
 |---|---|
 | `manual` | No ajusta contexto ni ubicación. Rechaza los valores auto. |
-| `auto` | Ajuste de llama.cpp según memoria actual, contexto nativo y reserva. |
+| `auto` | Ajuste de llama.cpp según memoria actual, contexto nativo y reserva. Con contexto y capas automáticos, sin MTP, si el primer candidato cabe se intenta mejorar probando 32768, 16384 y 8192 en ese orden, solo por encima del resultado inicial y dentro del contexto nativo. Se acepta el primer ajuste exacto con RAM verificada y reserva disponible. El resultado inicial sigue disponible si todos fallan. Las ventanas iniciales superiores se conservan. |
 | `performance` | Exige offload GPU completo y ajusta contexto; falla si el conjunto no cabe. |
 | `long_context` | Intenta contexto nativo con offload parcial si hace falta; si no cabe, busca el mayor contexto viable verificado por debajo del nativo. |
 
