@@ -27,7 +27,15 @@ $stamp=(Get-Date -Format 'yyyyMMdd-HHmmss')+'-'+[guid]::NewGuid().ToString('N').
 $output=Join-Path $repo "out/installers/$stamp"
 $payload=Join-Path $output 'payload'
 New-Item -ItemType Directory -Path $payload -Force | Out-Null
-Copy-Item -LiteralPath (Join-Path $build 'Release/alfred-server.exe') -Destination $payload
+# CMake may redirect the Release target outside the build tree.
+$stage=Join-Path $output 'stage'
+& cmake --install $build --config Release --component Runtime --prefix $stage
+if ($LASTEXITCODE -ne 0) { throw 'No se pudo preparar el ejecutable de CMake.' }
+$binary=Get-Item -LiteralPath (Join-Path $stage 'bin/alfred-server.exe')
+if ($binary.VersionInfo.ProductVersion -ne $version) {
+    throw "Versión del ejecutable $($binary.VersionInfo.ProductVersion) distinta de la solicitada $version."
+}
+Copy-Item -LiteralPath $binary.FullName -Destination $payload
 Add-VcRuntime $VisualStudioRoot $payload
 $thirdParty=Join-Path $payload 'third-party'
 New-Item -ItemType Directory -Path $thirdParty | Out-Null
@@ -60,6 +68,10 @@ Write-PayloadManifest $repo $payload 'Alfred Server' $version @{ backend=$Backen
 $previousPath=$env:PATH
 try {
     $env:PATH="$payload;$env:SystemRoot/System32;$env:SystemRoot"
+    $reported=(& (Join-Path $payload 'alfred-server.exe') version) -join ''
+    if ($LASTEXITCODE -ne 0 -or $reported.Trim() -ne $version) {
+        throw "El Server empaquetado no confirma la versión $version."
+    }
     & (Join-Path $payload 'alfred-server.exe') --help | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'El Server empaquetado no arranca.' }
 } finally { $env:PATH=$previousPath }
