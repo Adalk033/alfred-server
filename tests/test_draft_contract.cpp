@@ -32,13 +32,40 @@ struct Metadata {
     }
 };
 }
+#include "draft_projection_probe.h"
 int main(int argc, char **argv) try {
     require(dflash_proposal_budget(8, 1, 8) == 0 && dflash_proposal_budget(8, 2, 8) == 1 &&
             dflash_proposal_budget(8, 40, 8) == 7 && dflash_proposal_budget(8, 8, 4) == 3, "anchor budget");
+    const DraftBoundary expected{12, 12, 111, 222, 7, 8};
+    require(expected.matches(expected), "paired replay");
+    for (auto member : {&DraftBoundary::target_digest, &DraftBoundary::draft_digest,
+                        &DraftBoundary::scope, &DraftBoundary::model_pair}) {
+        auto restored = expected;
+        ++(restored.*member);
+        require(!restored.matches(expected), "stale checkpoint");
+    }
+    auto partial = expected;
+    ++partial.draft_next;
+    require(!partial.matches(expected), "one-sided rollback");
+    auto valid = [](std::vector<DraftTraceRow> rows) {
+        return valid_dflash_batch(rows, 12, 5, 100, 8, 3, 8, 15);
+    };
+    require(valid({{12,5},{13,0},{14,99}}) && !valid({{12,6},{13,0}}) &&
+            !valid({{12,5},{14,0}}) && !valid({{12,5},{13,100}}) &&
+            !valid({{12,5},{13,0},{14,1},{15,2}}), "anchor, positions and output budget");
+    require(draft_memory_fits(100, 10, 60, 25, 5) &&
+            !draft_memory_fits(100, 10, 60, 25, 6) &&
+            !draft_memory_fits(UINT64_MAX, 1, UINT64_MAX, 0, 0), "joint rollback budget");
     DraftReadiness gates;
     require(gates.missing().size() == 5, "unsafe defaults");
     gates.post_ple_rows = true;
     require(gates.missing().size() == 4, "PLE alone must not enable decoding");
+    auto subset = DraftProjection::build(10, 3, 5, {9, 5, 9, 0});
+    require(subset && subset->rows() == std::vector<int32_t>({0,1,2,5,9}) &&
+            !subset->original_id(5), "draft ID map");
+    require(!DraftProjection::build(10, 3, 4, {7, 8}) &&
+            !DraftProjection::build(10, 3, 5, {-1}) &&
+            !DraftProjection::build(10, 3, 5, {10}), "fallback to full vocabulary");
     if (argc == 1) return 0;
     require(argc == 5, "supply two ordered target shards, Q4_K_M and Q8_0");
     const std::string hashes[] = {
@@ -70,6 +97,7 @@ int main(int argc, char **argv) try {
                     "token index mismatch");
         std::cout << hashes[i-1] << " verified metadata, tokens=" << n << ", runtime disabled\n";
     }
+    probe_projection(argv[1], argv[2], int32_t(n));
     return 0;
 } catch (const std::exception& ex) {
     std::cerr << ex.what() << '\n';

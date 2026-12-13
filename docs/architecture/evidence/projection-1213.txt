@@ -1,0 +1,10 @@
+F7AD6C61B85F9793727E188507DD6AA1AB8429F8F1A33BE2C01F37EC0A239808
+6105d5449d575c797247cd624b72fe8c36f5507d371285ce1036a902edb8b4ca verified metadata, tokens=248320, runtime disabled
+641fb7844ce537112ac48b6a73d24dc5069eddb206e8a4f9e2fe21511640546c verified metadata, tokens=248320, runtime disabled
+head=q5_K width=2048 rows=248320 selected=32808 mapping_bytes=262144 logits_bytes=131232
+repeat=-1 full_ms=29.2557 reduced_ms=4.7641 same_top1=1
+repeat=0 full_ms=27.1892 reduced_ms=4.1686 same_top1=1
+repeat=1 full_ms=27.9332 reduced_ms=3.436 same_top1=0
+repeat=2 full_ms=27.8541 reduced_ms=3.6887 same_top1=0
+repeat=3 full_ms=27.3587 reduced_ms=3.7058 same_top1=0
+repeat=4 full_ms=27.5343 reduced_ms=3.7461 same_top1=1

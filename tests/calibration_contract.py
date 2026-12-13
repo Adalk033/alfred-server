@@ -122,6 +122,14 @@ def exercise(binary, gguf, output, context=1024, baseline=False):
                         plan = api(route.removesuffix("/calibration") + "/plan")
                         assert plan["effective"]["n_ctx"] == 2048
                         passed("explicit-context-wins")
+                        second = api(route + "/run", {})["record"]
+                        assert second["allocated_context"] == 2048
+                        saved = api(route)
+                        assert saved["state"] == "valid"
+                        assert saved["record"]["allocated_context"] == 2048
+                        contexts = sorted(item["allocated_context"] for item in saved["records"])
+                        assert contexts == sorted([context, 2048]), contexts
+                        passed("distinct-contexts-retained", contexts)
                     else:
                         assert state["state"] == "stale" and state["record"] is None
                         passed("changed-cpu-thread-count-invalidates")
