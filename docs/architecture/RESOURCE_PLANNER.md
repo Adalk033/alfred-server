@@ -17,7 +17,7 @@ La carga realiza primero su propio plan con los recursos presentes, una única a
 | Perfil | Política cuando los parámetros son auto |
 |---|---|
 | `manual` | No ajusta contexto ni ubicación. Rechaza los valores auto. |
-| `auto` | Ajuste de llama.cpp según memoria actual, contexto nativo y reserva. Con contexto y capas automáticos, sin MTP, si el primer candidato cabe se intenta mejorar probando 32768, 16384 y 8192 en ese orden, solo por encima del resultado inicial y dentro del contexto nativo. Se acepta el primer ajuste exacto con RAM verificada y reserva disponible. El resultado inicial sigue disponible si todos fallan. Las ventanas iniciales superiores se conservan. |
+| `auto` | Ajuste de llama.cpp según memoria actual, contexto nativo y reserva. Con contexto y capas automáticos, sin MTP, si el primer candidato cabe justo en el mínimo configurado se intenta mejorar probando 32768, 16384 y 8192 en ese orden, solo por encima del resultado inicial y dentro del contexto nativo. Se acepta el primer ajuste exacto con RAM verificada y reserva disponible. El resultado inicial sigue disponible si todos fallan. Las ventanas iniciales superiores se conservan. |
 | `performance` | Exige offload GPU completo y ajusta contexto; falla si el conjunto no cabe. |
 | `long_context` | Intenta contexto nativo con offload parcial si hace falta; si no cabe, busca el mayor contexto viable verificado por debajo del nativo. |
 

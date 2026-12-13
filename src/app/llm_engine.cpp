@@ -339,7 +339,8 @@ PlannedLoad search_current_memory(const LLMConfig& config, std::optional<uint64_
         if (initial->report["status"] == "estimated_fit") {
             // A successful fit at the floor can favor weights over KV. Refit
             // placement with a fixed window, keeping the last safe fallback.
-            if (config.load_profile == "auto" && config.n_gpu_layers == -1 && !config.mtp_draft_tokens) {
+            if (config.load_profile == "auto" && config.n_gpu_layers == -1 && !config.mtp_draft_tokens &&
+                initial->report.at("estimated_fit_context_length") == config.fit_min_context) {
                 const auto native = initial->report.at("native_context_length").get<uint32_t>();
                 for (uint32_t target : {32768u, 16384u, 8192u}) {
                     if (target > native || target <= initial->report.at("estimated_fit_context_length").get<uint32_t>())
