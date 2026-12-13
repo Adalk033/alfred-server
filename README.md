@@ -7,6 +7,7 @@ Alfred Server is a standalone C++20 inference server for GGUF models. It exposes
 ## What's new in 1.0.7
 
 - Auto can refit GPU placement for a larger conventional context after an initial successful fit. Qwen4 and GPT-OSS allocated 32,768 tokens on the test RTX 5070. Actual capacity depends on available host and device memory. See the [measurements and limits](docs/CONTINUATION_1213_CONVENTIONAL.md).
+- Server migrates the credential database to schema 4 after verifying a backup. Token budgets cover the request, generation, minute, day and month. Rotation preserves quota charges and concurrency. Read the rollback procedure before downgrading.
 - [API key administration](docs/architecture/API_KEYS.md) supports revision-checked edits, suspension, reactivation, recent audit events and offline recovery. Existing keys remain valid. Key writes require a full administrator with all scopes, unrestricted model access and no expiry. Use a second administrator to change your own key.
 - To recover lost access, stop Server and run `alfred-server keys recover --data-dir <absolute-path>` from a private local terminal as the data owner. Check the directory before confirming. Store the new secret securely.
 

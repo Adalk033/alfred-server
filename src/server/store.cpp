@@ -18,7 +18,9 @@ json validate_options(const json &options) {
     for (const auto &[name, value] : options.items()) {
         (void)value;
         valid(name == "name" || name == "scopes" || name == "allowed_models" || name == "expires_at" ||
-                  name == "application" || name == "description" || name == "tags" || name == "rpm" || name == "concurrency" || name == "tokens_per_day",
+                  name == "application" || name == "description" || name == "tags" || name == "rpm" || name == "concurrency" || name == "tokens_per_day" ||
+                  name == "tokens_per_minute" || name == "tokens_per_month" ||
+                  name == "tokens_per_request" || name == "max_generation_tokens",
               name.c_str());
     }
     valid(options.contains("name") && options["name"].is_string(), "name");
@@ -34,7 +36,7 @@ json validate_options(const json &options) {
         valid(scopes.contains(value) && seen.insert(value).second, "scopes");
     }
     auto models = options.value("allowed_models", json::array({"*"}));
-    valid(models.is_array() && !models.empty() && models.size() <= 256, "allowed_models");
+    valid(models.is_array() && models.size() <= 256, "allowed_models");
     for (const auto &model : models) {
         valid(model.is_string(), "allowed_models");
         auto id = model.get<std::string>();
@@ -64,6 +66,10 @@ json validate_options(const json &options) {
             {"expires_at", expires},
             {"rpm", integer("rpm", 60, 1, 100000)},
             {"concurrency", integer("concurrency", 2, 1, 128)},
+            {"tokens_per_minute", integer("tokens_per_minute", 0, 0, 1000000000000LL)},
+            {"tokens_per_month", integer("tokens_per_month", 0, 0, 1000000000000LL)},
+            {"tokens_per_request", integer("tokens_per_request", 0, 0, 1000000000000LL)},
+            {"max_generation_tokens", integer("max_generation_tokens", 0, 0, 1000000000000LL)},
             {"tokens_per_day", integer("tokens_per_day", 0, 0, 1000000000000LL)}};
 }
 } // namespace
@@ -87,10 +93,10 @@ ServerStore::ServerStore(const std::filesystem::path &root) : directory(root) {
     db_->exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;");
     db_->exec("CREATE TABLE IF NOT EXISTS server_schema(version INTEGER NOT NULL);");
     auto version = db_->execAndGet("SELECT COALESCE(MAX(version),0) FROM server_schema").getInt();
-    if (version > 3)
+    if (version > 4)
         throw std::runtime_error("Server database belongs to a newer version");
-    if (version > 0 && version < 3) {
-        SQLite::Database backup((root / ("before-schema-3-" + secure_random_hex(4) + ".db")).string(),
+    if (version > 0 && version < 4) {
+        SQLite::Database backup((root / ("before-schema-4-" + secure_random_hex(4) + ".db")).string(),
                                 SQLite::OPEN_READWRITE | SQLite::OPEN_CREATE);
         SQLite::Backup copy(backup, *db_);
         if (copy.executeStep() != 101)
@@ -114,13 +120,20 @@ ServerStore::ServerStore(const std::filesystem::path &root) : directory(root) {
               "DEFAULT 0,"
               "token_limit INTEGER NOT NULL,metrics TEXT NOT NULL DEFAULT '{}');");
     db_->exec("CREATE INDEX IF NOT EXISTS usage_key_day ON usage_records(key_id,day);");
+    // Rotation changes the credential ID but keeps the accounting identity.
+    db_->exec("CREATE TABLE IF NOT EXISTS quota_keys(key_id TEXT PRIMARY KEY, family TEXT NOT NULL);"
+              "CREATE INDEX IF NOT EXISTS quota_family ON quota_keys(family);"
+              "CREATE TABLE IF NOT EXISTS quota_archive(key_id TEXT NOT NULL, month TEXT NOT NULL, "
+              "charge INTEGER NOT NULL, PRIMARY KEY(key_id,month));");
+    if (version < 4)
+        db_->exec("INSERT OR IGNORE INTO quota_keys SELECT id,id FROM api_keys;");
     // An interrupted process cannot leave concurrency leases held. Keep token
     // reservations conservatively charged until the UTC day expires.
     db_->exec("UPDATE usage_records SET state='interrupted' WHERE state='active';");
     if (version == 0)
-        db_->exec("INSERT INTO server_schema(version) VALUES(3);");
-    else if (version < 3)
-        db_->exec("UPDATE server_schema SET version=3;");
+        db_->exec("INSERT INTO server_schema(version) VALUES(4);");
+    else if (version < 4)
+        db_->exec("UPDATE server_schema SET version=4;");
     migration.commit();
 }
 void ServerStore::audit(const std::string &event, const std::string &actor, const std::string &target) {
@@ -163,6 +176,10 @@ json ServerStore::insert_key(const json &options, const std::string &actor) {
     q.bind(3, metadata.dump());
     q.bind(4, created);
     q.exec();
+    SQLite::Statement family(*db_, "INSERT INTO quota_keys(key_id,family) VALUES(?,?)");
+    family.bind(1, id);
+    family.bind(2, id);
+    family.exec();
     audit("key.created", actor, id);
     metadata["id"] = id;
     metadata["prefix"] = "afk_" + id;
@@ -247,14 +264,18 @@ void ServerStore::rate_limit(const Principal &principal) {
     std::lock_guard lock(mutex_);
     SQLite::Transaction tx(*db_);
     const auto window = now() / 60;
+    SQLite::Statement lookup(*db_, "SELECT family FROM quota_keys WHERE key_id=?");
+    lookup.bind(1, principal.id);
+    if (!lookup.executeStep()) throw std::runtime_error("Missing quota identity");
+    const auto family = lookup.getColumn(0).getString();
     SQLite::Statement insert(*db_, "INSERT INTO key_rates(key_id,window,count) VALUES(?,?,1) ON "
                                    "CONFLICT(key_id) DO UPDATE SET window=excluded.window,count=CASE WHEN "
                                    "key_rates.window=excluded.window THEN key_rates.count+1 ELSE 1 END");
-    insert.bind(1, principal.id);
+    insert.bind(1, family);
     insert.bind(2, window);
     insert.exec();
     SQLite::Statement count(*db_, "SELECT count FROM key_rates WHERE key_id=?");
-    count.bind(1, principal.id);
+    count.bind(1, family);
     count.executeStep();
     if (count.getColumn(0).getInt64() > principal.metadata.value("rpm", int64_t{60}))
         throw RequestError("Rate limit exceeded", {}, "rate_limit_exceeded", 429);
@@ -286,9 +307,14 @@ json ServerStore::rotate_key(const std::string &id, const std::string &actor) {
          {"name", "scopes", "allowed_models", "expires_at", "rpm", "concurrency", "tokens_per_day"})
         options[name] = old[name];
     SQLite::Transaction tx(*db_);
-    for (auto field : {"description", "application", "tags"})
+    for (auto field : {"description", "application", "tags", "tokens_per_minute", "tokens_per_month",
+                       "tokens_per_request", "max_generation_tokens"})
         if (old.contains(field)) options[field] = old[field];
     auto replacement = insert_key(options, actor);
+    SQLite::Statement transfer(*db_, "UPDATE quota_keys SET family=(SELECT family FROM quota_keys WHERE key_id=?) WHERE key_id=?");
+    transfer.bind(1, id);
+    transfer.bind(2, replacement.at("id").get<std::string>());
+    if (transfer.exec() != 1) throw std::runtime_error("Could not preserve quota identity");
     SQLite::Statement q(*db_, "UPDATE api_keys SET revoked_at=? WHERE id=?");
     q.bind(1, now());
     q.bind(2, id);

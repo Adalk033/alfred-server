@@ -6,6 +6,7 @@ namespace alfred {
 class UsageAccounting {
     ServerStore &store_;
     std::string id_;
+    int64_t minute_limit_, month_limit_, request_limit_, output_limit_;
     bool settled_ = false;
     bool reserved_ = false;
     bool started_ = false;

@@ -59,6 +59,13 @@ void register_key_endpoints(httplib::Server &http, ServerStore &store, const Aut
                    auto user = authorize(req, "keys:manage");
                    res.set_content(store.edit_key(req.matches[1], parse_server_json(req.body), user.id).dump(), "application/json");
                }));
+    http.Get(R"(/api/v1/keys/([a-f0-9]{16})/quota)",
+             safe([&store, authorize](const httplib::Request &req, httplib::Response &res) {
+                 auto user = authorize(req, "usage:read");
+                 if (user.id != req.matches[1].str() && !user.has("keys:manage"))
+                     throw RequestError("Cannot read another key's quota", {}, "insufficient_scope", 403);
+                 res.set_content(store.quota_usage(req.matches[1]).dump(), "application/json");
+             }));
     http.Get(R"(/api/v1/keys/([a-f0-9]{16})/audit)",
              safe([&store, authorize](const httplib::Request &req, httplib::Response &res) {
                  authorize(req, "keys:manage");

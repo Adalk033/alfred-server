@@ -6,7 +6,11 @@ json measured(double value) { return value < 0 ? json(nullptr) : json(value); }
 } // namespace
 UsageAccounting::UsageAccounting(ServerStore &store, const Principal &principal, std::string id,
                                  const std::string &model)
-    : store_(store), id_(std::move(id)) {
+    : store_(store), id_(std::move(id)),
+      minute_limit_(principal.metadata.value("tokens_per_minute", int64_t{})),
+      month_limit_(principal.metadata.value("tokens_per_month", int64_t{})),
+      request_limit_(principal.metadata.value("tokens_per_request", int64_t{})),
+      output_limit_(principal.metadata.value("max_generation_tokens", int64_t{})) {
     store_.begin_usage(principal, id_, model);
 }
 UsageAccounting::~UsageAccounting() {
@@ -20,7 +24,13 @@ void UsageAccounting::reserve(const ProviderExecution &execution) {
     if (!execution.prompt_tokens)
         throw RequestError("Exact local prompt usage is unavailable", {}, "usage_unavailable", 503);
     preparation_ = execution.preparation_metrics;
-    store_.reserve_usage(id_, int64_t(*execution.prompt_tokens) + execution.request.sampling.max_tokens);
+    const auto generated = execution.request.sampling.max_tokens;
+    const auto total = int64_t(*execution.prompt_tokens) + generated;
+    if (output_limit_ > 0 && generated > output_limit_)
+        throw RequestError("Generation budget exceeds key limit", "max_tokens", "generation_limit_exceeded", 429);
+    if (request_limit_ > 0 && total > request_limit_)
+        throw RequestError("Prompt and generation budget exceed key limit", {}, "request_token_limit_exceeded", 429);
+    store_.reserve_usage(id_, total, minute_limit_, month_limit_);
     reserved_ = true;
 }
 void UsageAccounting::finish(const ChatResult &result) {

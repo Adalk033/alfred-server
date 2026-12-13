@@ -86,6 +86,21 @@ int main(int argc, char **argv) {
             }
             check(limited);
             store.finish_usage("after-restart", "failed", {{"usage_status", "not_started"}}, 0);
+            // Keep the billing aggregate even if detailed retention is shorter.
+            const auto now = ServerStore::now();
+            SQLite::Database db((root / "server.db").string(), SQLite::OPEN_READWRITE);
+            if (db.execAndGet("SELECT CAST(strftime('%d','now') AS INTEGER)").getInt() >= 3) {
+                SQLite::Statement insert(db, "INSERT INTO usage_records(id,key_id,model,created_at,day,state,charge,token_limit) "
+                    "VALUES('old',?,'local/test',?,?,'completed',27,0)");
+                insert.bind(1,principal.id);
+                insert.bind(2,int64_t(now-172800));
+                insert.bind(3,int64_t(now/86400-2));
+                insert.exec();
+                store.prune_usage(1);
+                store.prune_usage(1);
+                check(store.quota_usage(principal.id)["month"]==127);
+                check(store.quota_usage(principal.id)["day"]==100);
+            }
             store.prune_usage(1);
             check(store.usage(principal.id, 0, ServerStore::now())["summary"]["charged_tokens"] == 100);
         }

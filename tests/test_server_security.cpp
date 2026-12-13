@@ -72,7 +72,8 @@ int main(int argc, char **argv) {
             auto client = store.create_key({{"name", "client"},
                                             {"scopes", json::array({"inference:execute", "models:read"})},
                                             {"allowed_models", json::array({"local/one"})},
-                                            {"rpm", 1}},
+                                            {"rpm", 1}, {"concurrency", 1}, {"tokens_per_month", 50},
+                                            {"tokens_per_day", 100}, {"tokens_per_minute", 40}},
                                            id);
             const auto client_token = client["key"].get<std::string>();
             auto p = store.authenticate("Bearer " + client_token);
@@ -80,10 +81,23 @@ int main(int argc, char **argv) {
                   "model policy");
             store.rate_limit(p);
             denied([&] { store.rate_limit(p); }, 429);
+            store.begin_usage(p, "before", "local/one");
+            store.reserve_usage("before", 35, 40, 50);
             auto rotated = store.rotate_key(client["id"].get<std::string>(), id);
             denied([&] { store.authenticate("Bearer " + client_token); }, 401);
             auto new_token = rotated["key"].get<std::string>();
             check(store.authenticate("Bearer " + new_token).allows("local/one"), "rotation policy changed");
+            const auto replacement = store.authenticate("Bearer " + new_token);
+            check(replacement.metadata.at("tokens_per_month")==50, "rotation lost quotas");
+            denied([&] { store.begin_usage(replacement, "overlap", "local/one"); }, 429);
+            store.finish_usage("before", "completed", json::object(), 30);
+            check(store.quota_usage(replacement.id)["day"]==30, "rotation reset consumption");
+            store.begin_usage(replacement, "after", "local/one");
+            denied([&] { store.reserve_usage("after", 21, 0, 50); }, 429);
+            denied([&] { store.reserve_usage("after", 41, 40, 0); }, 429);
+            store.reserve_usage("after", 10, 40, 50);
+            store.finish_usage("after", "completed", json::object(), 9);
+            check(store.quota_usage(replacement.id)["month"]==39, "settlement mismatch");
             store.revoke_key(rotated["id"].get<std::string>(), id);
             denied([&] { store.authenticate("Bearer " + new_token); }, 401);
             denied(
@@ -95,14 +109,14 @@ int main(int argc, char **argv) {
         }
         {
             SQLite::Database old((root / "server.db").string(), SQLite::OPEN_READWRITE);
-            old.exec("UPDATE server_schema SET version=1");
+            old.exec("DROP TABLE quota_keys; DROP TABLE quota_archive; UPDATE server_schema SET version=3;");
         }
         {
             ServerStore store(root);
             check(store.authenticate("Bearer " + secret).id == id, "restart lost key");
             bool backup = false;
             for (const auto &file : std::filesystem::directory_iterator(root))
-                if (file.path().filename().string().starts_with("before-schema-3-")) {
+                if (file.path().filename().string().starts_with("before-schema-4-")) {
                     SQLite::Database saved(file.path().string(), SQLite::OPEN_READONLY);
                     check(saved.execAndGet("PRAGMA quick_check").getString() == "ok", "backup corrupt");
                     backup = true;

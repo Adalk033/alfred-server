@@ -223,6 +223,33 @@ def run(args):
                         check("bearer-models",status(base+"/v1/models",reader)==200)
                         check("admin-scope-enforced",status(base+"/api/v1/system/status",reader)==403)
                         if args.native:
+                            # HTTPS with a temporary CA, authorization from a synthetic administrator only.
+                            with request(base+"/api/v1/keys",admin,dict(name="qa-transport",
+                                    scopes=["models:read","usage:read"],tokens_per_month=1000,
+                                    allowed_models=[])) as reply:
+                                issued=json.load(reply)
+                            key_route=base+"/api/v1/keys/"+issued["id"]
+                            check("tls-key-create",status(base+"/api/v1/session",issued["key"])==200)
+                            check("tls-keys-denied",status(key_route,reader)==403)
+                            def suspend(revision,value):
+                                req=urllib.request.Request(key_route,method="PATCH",
+                                    data=json.dumps(dict(revision=revision,suspended=value)).encode(),
+                                    headers={"Authorization":"Bearer "+admin,"Content-Type":"application/json"})
+                                with urllib.request.urlopen(req,context=trust,timeout=10) as reply:
+                                    return json.load(reply)["suspended"]
+                            check("tls-key-suspend",suspend(1,True) and status(base+"/api/v1/session",issued["key"])==401)
+                            check("tls-key-resume",not suspend(2,False) and status(key_route+"/quota",issued["key"])==200)
+                            with request(key_route+"/rotate",admin,{}) as reply:
+                                renewed=json.load(reply)
+                            check("tls-key-rotate",renewed["tokens_per_month"]==1000 and
+                                  status(base+"/api/v1/session",issued["key"])==401 and
+                                  status(base+"/api/v1/session",renewed["key"])==200)
+                            with request(base+"/api/v1/keys/"+renewed["id"]+"/revoke",admin,{}) as reply:
+                                check("tls-key-revoke",reply.status==200 and status(base+"/api/v1/session",renewed["key"])==401)
+                            with request(key_route+"/audit",admin) as reply:
+                                events=reply.read()
+                                check("tls-key-audit",b"key.rotated" in events and
+                                      all(item["key"].encode() not in events for item in (issued,renewed)))
                             with request(local+"/api/v1/system/status",admin) as reply:
                                 cert = json.load(reply)["private_network"]["certificate"]
                             der = ssl.PEM_cert_to_DER_cert((root/"server.pem").read_text())

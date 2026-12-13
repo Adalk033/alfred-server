@@ -74,6 +74,35 @@ with tempfile.TemporaryDirectory() as root:
             assert edit(dict(revision=3,suspended=False,scopes=['models:read']))==200
             server.api('/v1/chat/completions',second,client['key'],expected=403)
             report['removed_scope_denied'] = True
+            assert edit(dict(revision=4, allowed_models=[])) == 200
+            assert server.api('/v1/models', key=client['key'])['data'] == []
+            report['empty_acl'] = True
+            assert edit(dict(revision=5, scopes=['models:read','inference:execute','usage:read'],
+                             allowed_models=[server.model_id], max_generation_tokens=5)) == 200
+            for revision, field, code in (
+                (6,'max_generation_tokens','generation_limit_exceeded'),
+                (7,'tokens_per_request','request_token_limit_exceeded'),
+                (8,'tokens_per_minute','minute_quota_exceeded'),
+                (9,'tokens_per_month','monthly_quota_exceeded'),
+                (10,'tokens_per_day','token_quota_exceeded')):
+                rejected=server.api('/v1/chat/completions',second,client['key'],expected=429)
+                assert rejected['error']['code']==code
+                report[field]=True
+                next_limit={6:'tokens_per_request',7:'tokens_per_minute',8:'tokens_per_month',9:'tokens_per_day'}.get(revision)
+                patch={'revision':revision,field:0}
+                if next_limit:
+                    patch[next_limit]=1
+                assert edit(patch)==200
+            totals=server.api(route+'/quota',key=client['key'])
+            assert totals['day']>0 and totals['month']>=totals['day']
+            replacement=server.api(route+'/rotate',{})
+            server.secrets.append(replacement['key'])
+            new_route='/api/v1/keys/'+replacement['id']
+            after=server.api(new_route+'/quota',key=replacement['key'])
+            assert after['month']==totals['month']
+            server.api(route+'/quota',key=replacement['key'],expected=403)
+            server.api('/v1/models',key=client['key'],expected=401)
+            report['rotation_kept_charges']=True
     finally:
         server.stop()
         args.output.write_text(json.dumps(report,indent=2))
