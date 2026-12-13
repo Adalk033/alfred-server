@@ -1,0 +1,489 @@
+{
+  "desktop": {
+    "status": "PASS",
+    "servers": 2,
+    "catalog_size": 102,
+    "cross_server_denied": true,
+    "rotation_and_revocation": true
+  },
+  "cpu": {
+    "stream": {
+      "binary_sha256": "09d8f027761a08997f0ac33c05b125a392d47bc664f5bf49a88a97a1496e4d29",
+      "backend": "cpu",
+      "model": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+      "concurrent_edits": [
+        200,
+        409
+      ],
+      "active_before_suspend": 2,
+      "new_request_rejected": true,
+      "stream_finished": true,
+      "second_finished": true,
+      "removed_scope_denied": true,
+      "empty_acl": true,
+      "max_generation_tokens": true,
+      "tokens_per_request": true,
+      "tokens_per_minute": true,
+      "tokens_per_month": true,
+      "tokens_per_day": true,
+      "rotation_kept_charges": true
+    },
+    "security": [
+      {
+        "case": "health-public-ready-protected",
+        "status": "PASS"
+      },
+      {
+        "case": "invalid-token",
+        "status": "PASS"
+      },
+      {
+        "case": "model-visibility-and-access",
+        "status": "PASS"
+      },
+      {
+        "case": "readonly-cannot-infer",
+        "status": "PASS"
+      },
+      {
+        "case": "client-cannot-administer",
+        "status": "PASS"
+      },
+      {
+        "case": "management-revision-suspension-acl-audit",
+        "status": "PASS"
+      },
+      {
+        "case": "key-list-never-reveals-secrets",
+        "status": "PASS"
+      },
+      {
+        "case": "rotation-revocation-isolated",
+        "status": "PASS"
+      },
+      {
+        "case": "per-key-rpm",
+        "status": "PASS"
+      },
+      {
+        "case": "expiry",
+        "status": "PASS"
+      },
+      {
+        "case": "bootstrap-only-on-empty-store",
+        "status": "PASS"
+      },
+      {
+        "case": "offline-recovery-cancel",
+        "status": "PASS"
+      },
+      {
+        "case": "offline-recovery-confirmed",
+        "status": "PASS"
+      },
+      {
+        "case": "recovered-manager",
+        "status": "PASS"
+      },
+      {
+        "case": "restart-preserves-key-and-scopes",
+        "status": "PASS"
+      },
+      {
+        "case": "restart-preserves-edits",
+        "status": "PASS"
+      },
+      {
+        "case": "database-and-logs-contain-no-secrets",
+        "status": "PASS"
+      },
+      {
+        "case": "remote-cleartext-bind-rejected",
+        "status": "PASS"
+      }
+    ],
+    "tls": [
+      {
+        "case": "missing-key",
+        "passed": true
+      },
+      {
+        "case": "key-mismatch",
+        "passed": true
+      },
+      {
+        "case": "missing-cert",
+        "passed": true
+      },
+      {
+        "case": "server-rejects-wrong-san",
+        "passed": true
+      },
+      {
+        "case": "server-rejects-expired",
+        "passed": true
+      },
+      {
+        "case": "server-rejects-not-yet-valid",
+        "passed": true
+      },
+      {
+        "case": "server-rejects-untrusted-chain",
+        "passed": true
+      },
+      {
+        "case": "occupied-port",
+        "passed": true
+      },
+      {
+        "case": "trusted-leaf-and-host",
+        "passed": true
+      },
+      {
+        "case": "tls13",
+        "passed": true
+      },
+      {
+        "case": "reject-tls10",
+        "passed": true
+      },
+      {
+        "case": "reject-tls11",
+        "passed": true
+      },
+      {
+        "case": "reject-tls12",
+        "passed": true
+      },
+      {
+        "case": "deny-peer",
+        "passed": true
+      },
+      {
+        "case": "no-plaintext",
+        "passed": true
+      },
+      {
+        "case": "untrusted-ca",
+        "passed": true
+      },
+      {
+        "case": "wrong-san",
+        "passed": true
+      },
+      {
+        "case": "unauthenticated",
+        "passed": true
+      },
+      {
+        "case": "bearer-models",
+        "passed": true
+      },
+      {
+        "case": "admin-scope-enforced",
+        "passed": true
+      },
+      {
+        "case": "tls-key-create",
+        "passed": true
+      },
+      {
+        "case": "tls-keys-denied",
+        "passed": true
+      },
+      {
+        "case": "tls-key-suspend",
+        "passed": true
+      },
+      {
+        "case": "tls-key-resume",
+        "passed": true
+      },
+      {
+        "case": "tls-key-rotate",
+        "passed": true
+      },
+      {
+        "case": "tls-key-revoke",
+        "passed": true
+      },
+      {
+        "case": "tls-key-audit",
+        "passed": true
+      },
+      {
+        "case": "active-certificate",
+        "passed": true
+      },
+      {
+        "case": "policy-scope",
+        "passed": true
+      },
+      {
+        "case": "disable-next-start",
+        "passed": true
+      },
+      {
+        "case": "pending-preserves-session",
+        "passed": true
+      },
+      {
+        "case": "graceful-stop",
+        "passed": true
+      },
+      {
+        "case": "disabled-on-disk",
+        "passed": true
+      },
+      {
+        "case": "local-only-after-restart",
+        "passed": true
+      },
+      {
+        "case": "restart-stop",
+        "passed": true
+      }
+    ],
+    "ctest": 13
+  },
+  "cuda": {
+    "stream": {
+      "binary_sha256": "df0f6ee48c040a854d400d65a87d28c330fd39aeaa9591f4fe576566e0c5b339",
+      "backend": "cuda",
+      "model": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+      "concurrent_edits": [
+        200,
+        409
+      ],
+      "active_before_suspend": 2,
+      "new_request_rejected": true,
+      "stream_finished": true,
+      "second_finished": true,
+      "removed_scope_denied": true,
+      "empty_acl": true,
+      "max_generation_tokens": true,
+      "tokens_per_request": true,
+      "tokens_per_minute": true,
+      "tokens_per_month": true,
+      "tokens_per_day": true,
+      "rotation_kept_charges": true
+    },
+    "security": [
+      {
+        "case": "health-public-ready-protected",
+        "status": "PASS"
+      },
+      {
+        "case": "invalid-token",
+        "status": "PASS"
+      },
+      {
+        "case": "model-visibility-and-access",
+        "status": "PASS"
+      },
+      {
+        "case": "readonly-cannot-infer",
+        "status": "PASS"
+      },
+      {
+        "case": "client-cannot-administer",
+        "status": "PASS"
+      },
+      {
+        "case": "management-revision-suspension-acl-audit",
+        "status": "PASS"
+      },
+      {
+        "case": "key-list-never-reveals-secrets",
+        "status": "PASS"
+      },
+      {
+        "case": "rotation-revocation-isolated",
+        "status": "PASS"
+      },
+      {
+        "case": "per-key-rpm",
+        "status": "PASS"
+      },
+      {
+        "case": "expiry",
+        "status": "PASS"
+      },
+      {
+        "case": "bootstrap-only-on-empty-store",
+        "status": "PASS"
+      },
+      {
+        "case": "offline-recovery-cancel",
+        "status": "PASS"
+      },
+      {
+        "case": "offline-recovery-confirmed",
+        "status": "PASS"
+      },
+      {
+        "case": "recovered-manager",
+        "status": "PASS"
+      },
+      {
+        "case": "restart-preserves-key-and-scopes",
+        "status": "PASS"
+      },
+      {
+        "case": "restart-preserves-edits",
+        "status": "PASS"
+      },
+      {
+        "case": "database-and-logs-contain-no-secrets",
+        "status": "PASS"
+      },
+      {
+        "case": "remote-cleartext-bind-rejected",
+        "status": "PASS"
+      }
+    ],
+    "tls": [
+      {
+        "case": "missing-key",
+        "passed": true
+      },
+      {
+        "case": "key-mismatch",
+        "passed": true
+      },
+      {
+        "case": "missing-cert",
+        "passed": true
+      },
+      {
+        "case": "server-rejects-wrong-san",
+        "passed": true
+      },
+      {
+        "case": "server-rejects-expired",
+        "passed": true
+      },
+      {
+        "case": "server-rejects-not-yet-valid",
+        "passed": true
+      },
+      {
+        "case": "server-rejects-untrusted-chain",
+        "passed": true
+      },
+      {
+        "case": "occupied-port",
+        "passed": true
+      },
+      {
+        "case": "trusted-leaf-and-host",
+        "passed": true
+      },
+      {
+        "case": "tls13",
+        "passed": true
+      },
+      {
+        "case": "reject-tls10",
+        "passed": true
+      },
+      {
+        "case": "reject-tls11",
+        "passed": true
+      },
+      {
+        "case": "reject-tls12",
+        "passed": true
+      },
+      {
+        "case": "deny-peer",
+        "passed": true
+      },
+      {
+        "case": "no-plaintext",
+        "passed": true
+      },
+      {
+        "case": "untrusted-ca",
+        "passed": true
+      },
+      {
+        "case": "wrong-san",
+        "passed": true
+      },
+      {
+        "case": "unauthenticated",
+        "passed": true
+      },
+      {
+        "case": "bearer-models",
+        "passed": true
+      },
+      {
+        "case": "admin-scope-enforced",
+        "passed": true
+      },
+      {
+        "case": "tls-key-create",
+        "passed": true
+      },
+      {
+        "case": "tls-keys-denied",
+        "passed": true
+      },
+      {
+        "case": "tls-key-suspend",
+        "passed": true
+      },
+      {
+        "case": "tls-key-resume",
+        "passed": true
+      },
+      {
+        "case": "tls-key-rotate",
+        "passed": true
+      },
+      {
+        "case": "tls-key-revoke",
+        "passed": true
+      },
+      {
+        "case": "tls-key-audit",
+        "passed": true
+      },
+      {
+        "case": "active-certificate",
+        "passed": true
+      },
+      {
+        "case": "policy-scope",
+        "passed": true
+      },
+      {
+        "case": "disable-next-start",
+        "passed": true
+      },
+      {
+        "case": "pending-preserves-session",
+        "passed": true
+      },
+      {
+        "case": "graceful-stop",
+        "passed": true
+      },
+      {
+        "case": "disabled-on-disk",
+        "passed": true
+      },
+      {
+        "case": "local-only-after-restart",
+        "passed": true
+      },
+      {
+        "case": "restart-stop",
+        "passed": true
+      }
+    ],
+    "ctest": 13
+  }
+}

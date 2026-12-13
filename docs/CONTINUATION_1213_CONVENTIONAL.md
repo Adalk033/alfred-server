@@ -2,6 +2,32 @@
 
 **Resultado parcial.** En una RTX 5070 de 12 GB con Windows x64, Qwen4 y GPT-OSS pasaron de una primera estimación de 4096 a 32768 tokens asignados con F16. Las pruebas de recuperación y la medición de rendimiento son series distintas. El contexto nativo de un archivo no es una garantía de memoria ni de calidad. No se descargaron pesos ni se sustituyó la instalación.
 
+## Segunda serie del 13 de diciembre
+
+Ventana explícita de 65 536 tokens, F16, capas automáticas y tres repeticiones después de un calentamiento por ocupación. Cada respuesta debía terminar en stop y devolver un objeto JSON con los tres valores esperados. La prueba no mide razonamiento multivuelta ni garantiza que toda la ventana sea fiable en otras tareas. Los resultados siguientes actualizan las muestras preliminares del informe.
+
+| Modelo | Salida máxima | Entrada del 50 % | Entrada del 75 % | Entrada del 95 % |
+|---|---:|---:|---:|---:|
+| Qwen4 | 192 | 32 749 · 3/3 | 49 136 · 3/3 | 62 248 · 3/3 |
+| GPT-OSS | 192 | 32 759 · 3/3 | 49 136 · 0/3 | Detenido |
+| GPT-OSS | 512 | 32 759 · 3/3 | 49 136 · 3/3 | 62 247 · 3/3 tras fallo inicial |
+
+La repetición con salida máxima de 512 y el mismo hash de entrada produjo tres respuestas correctas de 84 tokens al 75 %. Cambió también el binario y la distribución de pesos de GPT-OSS en GPU y host pasó de 5570 y 5503 MiB a 5436 y 5638 MiB. Se mantuvieron 3072 MiB de contexto en GPU. El resultado no permite atribuir el fallo anterior al límite de salida ni al prefijo. El punto del 95 % con 512 se ejecutó por separado desde un proceso nuevo. El calentamiento sin prefijo terminó en stop con 125 tokens pero el contenido no se pudo analizar como JSON. Las tres repeticiones reutilizaron 62 246 tokens y acertaron con 129 tokens de salida. Resultado PARTIAL. No elevar el límite validado. Qwen4 asignó 6790 MiB de pesos en GPU, 15 048 MiB en host y 1663 MiB de contexto en GPU. Las cifras corresponden al plan asignado, sin medir picos.
+
+En Qwen4 no hubo reutilización de prefijo. La mediana de generación fue de 50,53 tokens/s en las nueve mediciones. En GPT-OSS el calentamiento al 75 % fue correcto. Las tres repeticiones siguientes reutilizaron 49 135 tokens y finalizaron por longitud. El éxito HTTP no se cuenta como recuperación correcta.
+
+[Mediciones por muestra](architecture/evidence/retrieval65-1213.json) · [Cuotas y contratos](architecture/evidence/quota-1213.json)
+
+Los dos backends pasaron 13 pruebas convencionales, 18 de seguridad, 35 de TLS y el contrato de cuotas con SSE. Server 6921b28 y Desktop 9dfe371 añaden presupuestos por minuto, mes, solicitud y generación, acceso sin modelos y consulta del saldo compartido tras rotar. La actualización al esquema 4 requiere seguir el [procedimiento de respaldo y reversión](architecture/API_KEYS.md). Los contratos prueban la conservación de cargos y la denegación por exceso en solicitudes reales. El cliente .NET comprobó dos servidores aislados, un catálogo de 102 claves, permisos restringidos, rechazo cruzado, rotación y revocación. No se verificó visualmente esa escala. Windows no permitió activar la ventana adicional. Las capturas anteriores preceden al nuevo selector de clientes y a los límites ampliados.
+
+Para repetir, usa las variables de la sección Reproducción y sustituye el GGUF por el de cada modelo. Para la segunda serie de GPT-OSS usa 512 y las ocupaciones .5,.75 y luego .95 en otra ejecución. Usa rutas de salida nuevas y servidores aislados.
+
+~~~powershell
+python tests/advanced_inference_validation.py --server $s --model-dir $m --gguf $f --output out/new65.json --contexts 65536 --occupancies .5,.75,.95 --gpu-layers -1 --profile auto --cache f16 --skip-error-recovery --repetitions 3 --max-tokens 192
+dotnet build ../alfred-desktop/tests/ClientContract -c Release --no-restore -m:1
+python ../alfred-desktop/tests/api_key_contract.py out/final-local-cpu/alfred-server.exe ../alfred-desktop/tests/ClientContract/bin/Release/net11.0-windows10.0.19041.0/ClientContract.dll out/new-client.json
+~~~
+
 ## Por qué se detenía Auto
 
 En la revisión integrada 1579b02545274244eb159d204218d8dfab37baf0, common/fit.cpp mide el grafo sin asignar pesos. Cuando no cabe todo en los dispositivos, prueba el mínimo y puede reducir el contexto antes de ajustar la residencia. El mínimo efectivo lo suministra Alfred mediante fit_min_context. El valor inicial de 4096 no procede de HTTP ni de la arquitectura. La rama para modelos con expertos usa patrones para ffn_up, ffn_gate, ffn_gate_up y ffn_down de expertos. Puede trasladar esos tensores al host manteniendo otras partes de las mismas capas en CUDA. El número de capas no equivale a la fracción de pesos en GPU. El plan no incluye el grafo auxiliar si la profundidad MTP es cero.
@@ -67,7 +93,7 @@ La matriz de 9172543 midió sin asignar pesos 4096, 8192, 16384, 32768, 49152, 6
 
 [Alta ocupación](architecture/evidence/high-1213-conventional.json) · [Inkling](architecture/evidence/inkling-1213-conventional.json)
 
-Con la política final, Inkling mantuvo 7158,6 MiB de pesos en GPU en la prueba de 11520. Falló al consumir los 192 tokens de salida. En otra carga, con 9728 de contexto automático y presupuesto de 512, terminó con stop tras 287 tokens y acertó los tres marcadores. Cambiaron dos condiciones y faltan repeticiones controladas. Para la misma tarea, Qwen4 y GPT-OSS alcanzaron 65536 asignados. La ocupación alta verificada se limita a las ventanas de 32768.
+Con la política final, Inkling mantuvo 7158,6 MiB de pesos en GPU en la prueba de 11520. Falló al consumir los 192 tokens de salida. En otra carga, con 9728 de contexto automático y presupuesto de 512, terminó con stop tras 287 tokens y acertó los tres marcadores. Cambiaron dos condiciones y faltan repeticiones controladas. Para la misma tarea, Qwen4 y GPT-OSS alcanzaron 65536 asignados. En esta primera serie se limitó la ocupación alta a las ventanas de 32768.
 
 ## API Keys
 
@@ -77,7 +103,7 @@ La [auditoría, contrato y recuperación](architecture/API_KEYS.md) describe las
 
 La serie de seguridad repetida tras 007e58c pasó 18/18 por backend, las pruebas TLS aisladas 28/28 por backend y CTest convencional 13/13 por backend. Los ensayos con junctions y el generador OpenSSL se ejecutaron fuera del sandbox tras los errores de acceso. Una primera corrida CPU usó un ejecutable previo a la recompilación y falló tres comprobaciones nuevas. Se repitió una vez terminado el enlace. El contrato de concurrencia lanza dos PATCH con igual revisión, comprueba 200 y 409 y suspende tras detectar dos solicitudes activas en la contabilidad. En CPU y CUDA el SSE y la segunda solicitud terminaron, la nueva autenticación fue rechazada y quitar el permiso de inferencia produjo 403. El contador de activas no informa por sí solo de la posición exacta en la cola.
 
-Se verificaron en local el [tema claro](architecture/evidence/keys-claro.jpg) y el [periodo personalizado](architecture/evidence/keys-periodo.jpg). Quedan pendientes HTTPS remoto en Desktop, grandes catálogos, otros tamaños de ventana y pérdida de red durante una operación. No se añadió eliminación física, transición con dos secretos vigentes, cuotas mensuales, agregación de errores por clave ni detalle exhaustivo por experto. El catálogo usa el estado actual y la actividad real por credencial. Se documentaron los clientes externos sin ejecutar cada ejemplo. No se probaron credenciales del usuario.
+Se verificaron en local el [tema claro](architecture/evidence/keys-claro.jpg) y el [periodo personalizado](architecture/evidence/keys-periodo.jpg). Quedan pendientes HTTPS remoto en Desktop, validación visual de grandes catálogos, otros tamaños de ventana y pérdida de red durante una operación. No se añadió eliminación física, transición con dos secretos vigentes, agregación de errores por clave ni detalle exhaustivo por experto. El catálogo usa el estado actual y la actividad real por credencial. Se documentaron los clientes externos sin ejecutar cada ejemplo. No se probaron credenciales del usuario.
 
 ## Seguimiento del plan existente
 
