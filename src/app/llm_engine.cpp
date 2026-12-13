@@ -36,6 +36,18 @@
 namespace alfred {
 
 namespace detail {
+// common_fit moves whole tensors. On the last attempt leave room for
+// discrete expert placement and driver fluctuations seen across probes.
+// This affects the search only. The final admission check stays unchanged.
+uint64_t placement_retry_bytes(uint64_t deficit, bool last) {
+    constexpr uint64_t mib = 1024 * 1024;
+    if (!deficit) return 0;
+    const uint64_t units = (deficit - 1) / mib + 1;
+    const auto extra = last ? 128u : 0u;
+    if (units > UINT64_MAX / mib - extra) throw std::overflow_error("GPU budget overflow");
+    return (units + extra) * mib;
+}
+
 // Returns the largest checked feasible context, not an unmeasured estimate.
 // The callback may change offload placement for each candidate. The predicate
 // is expected to become feasible as context shrinks; a bounded search never
@@ -285,9 +297,12 @@ PlannedLoad prepare_load_candidate(const LLMConfig& config, std::optional<uint64
         if (!deficit || !plan.report.value("host_memory_verified", false)) break;
         rejected.push_back({{"effective", plan.report.at("effective")},
             {"shortfall_bytes", deficit}, {"reason", config.mtp_draft_tokens ? "joint_target_draft_device_budget" : "observed_device_budget"}});
-        constexpr uint64_t mib = 1024 * 1024;
-        adjustment += ((deficit + mib - 1) / mib) * mib;
         try {
+            const auto step = detail::placement_retry_bytes(deficit, attempt == 2);
+            if (UINT64_MAX - adjustment < step ||
+                UINT64_MAX - adjustment - step < config.fit_margin_bytes)
+                throw std::overflow_error("GPU placement margin overflow");
+            adjustment += step;
             auto retry = config;
             // Keep explicit and Long Context windows. Auto can refit both axes.
             if (config.n_ctx || config.load_profile == "long_context")

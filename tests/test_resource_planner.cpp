@@ -4,6 +4,7 @@
 #include <iostream>
 using namespace alfred;
 namespace alfred::detail {
+uint64_t placement_retry_bytes(uint64_t, bool);
 std::optional<uint32_t> bounded_fit_context_search(uint32_t minimum, uint32_t maximum,
     size_t budget, const std::function<bool(uint32_t)>& fits);
 }
@@ -12,6 +13,14 @@ static void require(bool value, const char* message) {
 }
 int main(int argc, char** argv) {
     {
+        constexpr uint64_t mib = 1024 * 1024;
+        require(detail::placement_retry_bytes(0, true) == 0, "No retry on fit");
+        require(detail::placement_retry_bytes(mib + 1, false) == 2*mib, "Round deficit up");
+        require(detail::placement_retry_bytes(102399616, true) == 226*mib, "Last Inkling retry");
+        bool rejected = false;
+        try { detail::placement_retry_bytes(UINT64_MAX, true); }
+        catch (const std::overflow_error&) { rejected = true; }
+        require(rejected, "Reject wrapping margin");
         std::vector<uint32_t> tried;
         auto found = detail::bounded_fit_context_search(4096, 262144, 12, [&](uint32_t context) {
             tried.push_back(context); return context <= 50000;
