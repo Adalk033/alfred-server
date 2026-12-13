@@ -1,26 +1,69 @@
-# Continuidad de Alfred Server y Desktop
+# Alfred · Continuidad del motor · 2026-12-13
 
-Leer MASTER_PROGRESS.md, docs/CONTINUATION_1212_TLS.md y docs/CONTINUATION_1212.md en ese orden. El seguimiento conserva las 18 fases. Estado general PARTIAL. La sesión no cambió la instalación, las reglas de red, los almacenes de confianza ni los pesos. No se hizo push. Mantener la ejecución individual y pedir autorización para cambios de configuración del equipo.
+Objetivo actual: validar el motor nativo y la selección por carga. Estado PARTIAL. Mantener las 18 fases de MASTER_PROGRESS.md. Consultar docs/CONTINUATION_1213_ENGINE.md y los informes anteriores de contexto y TLS.
 
-## Identidad y pruebas
+## Identidades
 
-- Server partió de 992e46d. d20a2f0 incorporó las comprobaciones de auxiliares. 8982cfb cambió la clasificación de calibraciones. 90adcd3 corrigió la cola recurrente. 1cad1f7 agregó el listener TLS. 100cee9 contiene la sonda posterior a PLE previa a la corrección de presupuesto. cbe1a78 amplió las pruebas TLS y 6230ce7 registró la matriz MTP.
-- Desktop 56e79cc agrega estado y edición local para el siguiente inicio. CLI y el checkout de Unsloth quedaron sin cambios de código. Se obtuvo la etiqueta oficial v0.1.934-beta.
-- Las compilaciones Release están en cmake-build-local-cpu y cmake-build-server-cuda. Se usaron los directorios de fuentes ya presentes y ALFRED_TLS_ROOT apuntando a out/openssl-3.5.10. Comprobar docs/architecture/evidence/native-builds.json antes de comparar mediciones. No usar un build sin la opción para validar el listener.
-- No subir out, claves, certificados, logs de proceso o GGUF. Los auxiliares descargados bajo out/dflash2 son reproducibles a partir de la revisión y hashes registrados. No reimportarlos como modelos de chat.
+- Server main, motor final c6c87bf2a3525a39647e7addc17890ed6ed537a5e2ae6d17b4fab9441e54e1b8, clientes b61db414a1050b354f1943639b1622afc6a8f2a8f8791d13e9fe7e68c2c58cd2
+- Server intermedio 6017114e1881e75425901c4bd40ae2079b922b08bca67ca4fa5687ac54cb5239
+- Desktop main e9a2869fbd347c9452e91932a7055c9a942477b85a8dde6c7f503f104044cbe3
+- CLI main 90ff1633f379fcec6837a770efb2da8d96992e06132e32adea094cdc682aa9d4
+- Unsloth main 7f026a4a5dbbf533effc18250eb7ef699927ec73
+- llama.cpp detached 1579b02545274244eb159d204218d8dfab37baf0
+- cmake-build-local-cpu/Release/alfred-server.exe SHA-256 1cae68e720edd48a10278a36c9cd3d9fe8dc1b4063a9e9cce9d0b8c50f24e11b
+- out/consolidated-cuda/alfred-server.exe SHA-256 4cdce83d0bad64abbf60a89f436c0748303ef1e41b9c1cc490f2ea165f2d7f0f
+- cmake-build-server-cuda/Release/alfred-server.exe SHA-256 65e2d4940825476bfad8b2a791e74f97f7b194f59e2e31766b822d5efa473f7c
+- Instalación habitual SHA-256 d1f178e91cff77e90ad7bba62cd28ef4e14bb734a4dd4ec16b41bc6e52c1b7ea
 
-## Siguiente trabajo sobre las fases existentes
+## Fases
 
-1. Mantener generación convencional por defecto. Antes de integrar DFlash2 en el motor, demostrar el contrato del objetivo mediante tareas variadas, controlar memoria del auxiliar y su identidad en Model Manager, comprobar equivalencia de muestreo y cubrir rechazo, cancelación y aislamiento. Las sondas no se distribuyen con Server.
-2. Validar el selector contra candidatos múltiples, ampliar las cargas de calibración y volver a medir las siete familias. No extrapolar la velocidad de copia JSON a prosa ni combinar métricas de HTTP con speculative-simple.
-3. Comprobar restauración simultánea de objetivo y auxiliar antes de habilitar checkpoints especulativos. Siguen pendientes MoE, kernels, contextos largos y fallos de publicación de archivos.
-4. HTTPS sigue optativo. Faltan revisión de permisos efectivos de claves importadas, ciclo de certificados en UI, inventario de interfaces, rotación en vivo y pruebas negativas adicionales. Se confirmó desde macOS el handshake TLS 1.3 con SAN válido, HTTP 200 en /health, el catálogo y la conexión de Studio. Falta comprobar la inferencia y SSE desde Studio. Consultar [acceso privado](docs/private-network/README.md). No activar LAN por iniciativa propia.
-5. Repetir pruebas de clientes reales, matriz de seguridad, validación visual y estabilidad prolongada. El procedimiento local y rollback están en docs/private-network/README.md.
+- 1 · Auditoría · PARTIAL
+- 2 · Split GGUF · PARTIAL
+- 3 · Compatibilidad · PARTIAL
+- 4 · Ciclo de vida · PARTIAL
+- 5 · Calibration Registry · PARTIAL
+- 6 · Selección · PARTIAL
+- 7 · Contexto · PARTIAL
+- 8 · Prefix caching · PARTIAL
+- 9 · Razonamiento · PARTIAL
+- 10 · Memoria · PARTIAL
+- 11 · API de diagnóstico · PARTIAL
+- 12 · Catálogo Desktop · PARTIAL
+- 13 · Diagnostics Desktop · PARTIAL
+- 14 · Permisos · PARTIAL
+- 15 · Acceso privado · PARTIAL
+- 16 · Benchmarks · PARTIAL
+- 17 · Estabilidad e interoperabilidad · PARTIAL
+- 18 · Cierre · PARTIAL
 
-## 2026-12-12 · Contexto automático · PARTIAL
+## Decisiones y resultados
 
-Objetivo actual: reproducir la terminación prematura de Auto al encontrar una calibración corta. Continuar con docs/CONTINUATION_1212_CONTEXT.md y la evidencia context-1212.json. No cambiar instalación ni red. Repositorios main limpios al inicio: alfred-server 25525b91, alfred-desktop 0b274aee, alfred-cli 90ff1633, unsloth 7f026a4a (solo lectura). llama.cpp 1579b02545274244eb159d204218d8dfab37baf0. El binario instalado coincide con el CUDA anterior. El ajuste persistente quedó inaccesible incluso tras elevar la lectura.
+Server a6344eb ya contenía los cambios anteriores. Desktop eff4a12 consolidó el diagnóstico inicial. El nuevo código migra la generación a common_batch y llama_process. Se reserva memoria para el checkpoint y se vuelve a medir el contexto de MTP sin duplicar pesos. MTP sigue desactivado por defecto. DFlash2 permanece experimental. Ambos drafters coinciden en vocabulario, capas y dimensiones, pero el grafo fijado expone la media previa a PLE. No compartir checkpoints sin restauración coordinada. Unsloth es solo referencia, ver docs/CONTINUATION_1212_TLS.md.
 
-Cambio local en src/app/llm_engine.cpp, tests/calibration_contract.py, tests/advanced_inference_validation.py, tests/context_estimates.py y en Desktop, AlfredApiClient.Server.cs y tests/ClientContract/Program.cs. Se mide primero el ajuste actual en Auto. Con Llama CPU, la calibración de 1024 ya no impide recomendar 131072. No confundir la estimación con validación a alta ocupación. CTest CPU y CUDA 11/12 dentro del sandbox y model_manager 1/1 en cada backend fuera por la unión de directorios. ClientContract Release pasó. Usar --parallel 1 en MSBuild. Fases 1–14 y 16–18 PARTIAL, 15 DEFERRED para la Mac. Próximo paso: verificar los resultados de 16384 y la recuperación de Qwen3.5 y continuar la matriz sin habilitar especulación automática.
+Fase 15 PARTIAL. El usuario confirmó TLS 1.3 desde macOS, SAN, salud 200, catálogo autenticado y conexión de Studio. No se ha comprobado generación ni SSE desde ese cliente. El contrato automatizado de loopback es independiente. Sin rotación en caliente. Mantener reinicio controlado.
 
-Cierre del bloque de contexto. Llama CPU calibrado a 16384 reprodujo 16384 antes y recomendó 131072 después. CUDA Qwen3.5 e Inkling 12/12 al 25 %. TLS CPU 23/23. Binarios finales CPU b8c5a756… y CUDA 65e2d494… con hashes completos en docs/architecture/evidence/context-1212.json. Ver docs/CONTINUATION_1212_CONTEXT.md para comandos, rollback y siguientes ocupaciones. Las pruebas largas de esta compilación no se iniciaron.
+CMake Release, VS 18, CUDA 13.5 120a y OpenSSL 3.5.10. CUDA se generó en out/consolidated-cuda para conservar disponible el ejecutable de la corrida de contexto. No confundir hashes. Las pruebas de junction requieren permisos fuera del sandbox. El fixture ordinario ahora pasa de forma independiente. Se verificó la pantalla Servidor de Desktop con Llama 4096, perfil aislado y HTTPS deshabilitado. El cargador de pruebas usó el mismo ejecutable con nombre temporal y copia del PRI.
+
+Un único agente. No cambiar instalación, pesos, LAN, firewall, confianza, CLI ni Unsloth. Sin push. No publicar credenciales, perfiles, trazas privadas ni GGUF. Siguiente acción: revisar las diferencias deterministas es/en y el JSON estricto. Usar python tests/inference_matrix.py --help, tests/advanced_inference_validation.py y tests/endurance.py. Revisar las salidas en out/consolidate-*.json antes de repetir. Los archivos de implementación se enumeran con git show --stat 292eecc y en Desktop git show --stat e9a2869.
+
+
+## Reanudación del 13 de diciembre
+
+6017114 añade el límite de VRAM observado por el controlador en un dispositivo y hasta tres reintentos de colocación. El binario anterior rechazó MTP 1–4 con HTTP 503. La sonda sin asignación mostró un déficit de 59915904 bytes en profundidad 3. Se mantuvo la reserva. Ver docs/architecture/evidence/placement-before-1213.json y q35-128k-1213.json. En la compilación intermedia CPU se mezclaron objetos durante el cambio de LLMConfig, se descartó la prueba y se recompilaron ambas variantes. No reutilizar sus resultados. Matriz controlada con 22 capas solicitadas en out/mtp-1213.json. No usar una ventana validada en un ejecutable como garantía para otro.
+
+Las dos compilaciones de 6017114 pasaron CTest 13 + 1 con el fixture de junction separado, TLS 28/28 por backend y seguridad CPU 13/13. La matriz MTP terminó con fallo de calidad en JSON para las cinco profundidades. No promover el modo automático. Ver docs/architecture/evidence/mtp-1213.json.
+
+## Revisión de colocación
+
+502241c valida los contratos sintéticos y la proyección CPU. c6c87bf ajusta la última búsqueda para Inkling. Los siguientes binarios finales sustituyen a los anteriores solo para nuevas mediciones.
+
+- out/final-local-cpu/alfred-server.exe SHA-256 833fd90443a8ecbc7d7f4d5799af66d81f03f8eab8607ea0c90367c7d131c3f9
+- out/final-server-cuda/alfred-server.exe SHA-256 6a52028c2f7e984f1b43682a83032bd48094eff9904e7e1fce9abce8a2967c99
+
+- Desktop x64 Release net11.0-windows10.0.19041.0 Alfred.Desktop.exe SHA-256 48917010770718f1605f8283f24ec8b22ba2d47017122bb14ffaf839e716b078
+- ClientContract.dll Release SHA-256 ba92acc9efc252556ef3535aaf2d03e371a682b0d5e6ed69eead19c3aedfeafc
+- Extensión main b08bba3a9d212df87c040c6d806bc141896d6132 sin cambios.
+
+Bloque de regresiones. La versión final 1.0.6 incluye el cambio independiente 684f628. No revertirlo. b61db41 permite ALFRED_TEST_AUTO_PLACEMENT=1 en tests/client_placement.py y los cuatro contratos. Con los binarios finales pasaron 10/10 cruzadas, 13/13 SDK, 12/12 curl y descubrimiento PowerShell en ambos modelos. Ejecutar git show --stat 502241c c6c87bf b61db41 para el inventario. Ver comandos y enlaces en docs/CONTINUATION_1213_ENGINE.md.
+
+6c7c55db606fb4e668db1b5b125ec0a9f254cfe3edb0ff8ce530bd802b16349e añade reproducción de presión en tests/test_resource_planner.cpp. Ambos déficits desaparecen en la estimación. Ver pressure-1213.json. Auto final 7/7 en extracción corta, Qwen3.5 128000 final 15/15 más 10 controles, Inkling Q8 16384 final 12/12 más ocho controles. CPU final 3601,297 s 168/168. Ver contracts-1213.json y q35-128-final-1213.json en docs/architecture/evidence. Sin procesos de prueba activos. Siguiente acción concreta en tests/inference_matrix.py, registrar la primera divergencia por token de es/en en Qwen4 y diagnosticar el formato estricto antes de cualquier promoción de MTP. No declarar aprobadas las corridas de 8 o 24 horas.

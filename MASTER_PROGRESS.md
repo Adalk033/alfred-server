@@ -1,8 +1,13 @@
 # Alfred · ejecución del plan maestro y ampliación de Qwen 4
 
+## Estado vigente del 13 de diciembre de 2026
+
+PARTIAL. El [informe de motor](docs/CONTINUATION_1213_ENGINE.md) contiene el estado individual de las 18 fases y prevalece sobre anotaciones históricas. Motor c6c87bf, clientes b61db41 y prueba de presión 6c7c55d. Se verificaron los siete modelos con Auto F16 mediante extracción corta. Qwen3.5 recuperó información con 118393 y 121578 tokens de entrada en el binario final. Inkling Q8 pasó las cuatro ocupaciones. CPU final 168/168 durante una hora. Fase 15 PARTIAL por generación y SSE pendientes desde Studio en macOS. MTP experimental por diferencias en es/en y JSON fallido también en la referencia. DFlash2 y la proyección reducida siguen fuera de producción. Pendientes 8 y 24 horas.
+
+
 ## Ampliación de inferencia y TLS del 12 de diciembre de 2026
 
-El [informe de mediciones y límites](docs/CONTINUATION_1212_TLS.md) actualiza las filas históricas. Estado global PARTIAL. PHYSICALLY_VALIDATED por reporte del usuario para TLS 1.3 desde macOS, salud, catálogo autenticado y conexión de Unsloth Studio. Quedan por confirmar la generación y el streaming desde ese cliente. Ver la [guía reproducible](docs/private-network/README.md).
+El [informe de mediciones y límites](docs/CONTINUATION_1212_TLS.md) actualiza las filas históricas. Estado global PARTIAL. Fase 15 PARTIAL por reporte del usuario para TLS 1.3 desde macOS, salud, catálogo autenticado y conexión de Unsloth Studio. Quedan por confirmar la generación y el streaming desde ese cliente. Ver la [guía reproducible](docs/private-network/README.md).
 
 | Fases | Cambio y aceptación restante |
 |---|---|
@@ -36,7 +41,7 @@ El [informe de ejecución](docs/CONTINUATION_1212.md) amplía el seguimiento de 
 | 12 | Resolución de enlaces por el catálogo y precisión de sampling. Falta validar descargas reales con enlace dividido. |
 | 13 | Intervalo manual o 5/10/30 segundos y hash del servidor remoto. Falta comprobación visual. |
 | 14 | Denegación al lector y cancelación de calibración probadas. Falta matriz completa de permisos. |
-| 15 | Sin cambios de TLS, certificados o red. Mac diferida. |
+| 15 | Sin cambios de TLS, certificados o red. Conectividad macOS confirmada por el usuario. |
 | 16 | 42/42 en los siete GGUF a 4096 tanto antes como después de integrar MTP. Serie sostenida Qwen4 de 378 tokens con MTP y sin él en el mismo binario. |
 | 17 | Contrato Desktop 7/7, administración con Server CPU 12/12. Pendientes Studio, CLI en la versión final y pruebas de 8 y 24 horas. |
 | 18 | Evidencia y compilaciones locales. Despliegue habitual pendiente de autorización. |
@@ -83,10 +88,10 @@ Los anuncios de kernels fusionados, selección de vocabulario del drafter, prefi
 | Fase | Estado | Evidencia o criterio pendiente |
 |---|---|---|
 | 1 · Auditoría | PARTIAL | Revisiones, hashes, GPU, datos persistentes y CTest base documentados. |
-| 2 · Split GGUF | IN_PROGRESS | Trabajo recuperado offline y registrado con dos fragmentos. Falta probar interrupciones en publicación. |
+| 2 · Split GGUF | PARTIAL | Trabajo recuperado offline y registrado con dos fragmentos. Falta probar interrupciones en publicación. |
 | 3 · Compatibilidad | PARTIAL | Siete familias generaron con 2048 y 4096. Quedan herramientas y controles específicos por variante. |
-| 4 · Ciclo de vida | IN_PROGRESS | Banco reproducible tests/lifecycle_cycles.py. Cinco apagados durante SSE activo terminaron con código 0. Faltan cargas heterogéneas y duración prolongada. |
-| 5 · Calibration Registry | IN_PROGRESS | Cinco muestras exactas con Llama 3.2, persistencia tras reinicio, invalidación por recursos y scopes verificados. |
+| 4 · Ciclo de vida | PARTIAL | Banco reproducible tests/lifecycle_cycles.py. Cinco apagados durante SSE activo terminaron con código 0. Faltan cargas heterogéneas y duración prolongada. |
+| 5 · Calibration Registry | PARTIAL | Cinco muestras exactas con Llama 3.2, persistencia tras reinicio, invalidación por recursos y scopes verificados. |
 | 6 · Selección | PARTIAL | El planner revalida el contexto medido y respeta el contexto explícito. Falta comparar más objetivos y familias. |
 | 7 · Contexto | PARTIAL | Recuperación y extracción de constantes al 50 % en siete familias. Se ampliaron las pruebas hasta 8192 o 16 384 según variante. Faltan límites superiores. |
 | 8 · Prefix caching | PARTIAL | Reutilización medida en cuatro familias. Tres requieren fallback. Restauración opcional medida en Qwen3.5, Inkling y Qwen4. |
@@ -96,7 +101,7 @@ Los anuncios de kernels fusionados, selección de vocabulario del drafter, prefi
 | 12 · Catálogo Desktop | PARTIAL | Cruce por public_id, nombre publicado, tamaño del grupo y estimación según permisos. |
 | 13 · Diagnostics Desktop | PARTIAL | Se conserva el panel de administración. Vista de calibración y diagnósticos compilada en Release. Verificado el panel con permisos de lectura y las restricciones sin system:read. La vista autenticada mostró revisión del motor, cola, modelo y recursos. Cerrar Desktop dejó vivo al servidor. |
 | 14 · Permisos | PARTIAL | Scopes y ACL previos. Permisos y concurrencia de calibración verificados. Falta completar la matriz por rol. |
-| 15 · Acceso privado | DEFERRED | Ocho comprobaciones de TLS local aprobadas. Prueba física de la Mac aplazada por el usuario. |
+| 15 · Acceso privado | PARTIAL | Usuario confirmó desde macOS TLS 1.3, SAN, /health 200, catálogo autenticado y conexión de Studio. Pendientes generación y SSE desde Studio. |
 | 16 · Benchmarks | PARTIAL | Banco ampliado para aceptar la primera ruta de un grupo GGUF. |
 | 17 · Estabilidad e interoperabilidad | PARTIAL | SDK 13/13, curl 12/12 y tres clientes sobre el mismo servidor. Prueba de una hora aprobada con 115 solicitudes. Quedan ocho y veinticuatro horas. |
 | 18 · Cierre | PARTIAL | Seguimiento activo. La matriz completa y la validación visual siguen abiertas. |
@@ -115,7 +120,7 @@ En el motor de referencia, el banco con contexto 2048, un calentamiento y tres r
 
 En 100 ciclos de arranque y parada en reposo, los 100 procesos terminaron con código 0. Mediana de parada 81,345 ms, máximo 398,19 ms. Evidencia local en out/lifecycle-idle-baseline.json. En Desktop pasaron el contrato de cliente y la prueba de catálogo con dos GGUF reales, nombres, alias, estimaciones y tamaño. La compilación Release que incorpora la vista de calibración terminó sin avisos ni errores. Evidencia en el directorio out de Desktop, master-model-import.json.
 
-El proxy TLS pasó ocho pruebas en loopback, incluidas confianza, SAN, restricciones de cliente, Bearer, autorización administrativa y streaming SSE con inferencia real. Evidencia en out/master-private-tls.json y procedimiento en docs/private-network/README.md. Para acreditar conectividad desde la Mac hace falta probar en ella la ruta al host y la CA seleccionada.
+El proxy TLS pasó ocho pruebas en loopback, incluidas confianza, SAN, restricciones de cliente, Bearer, autorización administrativa y streaming SSE con inferencia real. Evidencia en out/master-private-tls.json y procedimiento en docs/private-network/README.md. El usuario confirmó posteriormente la conexión desde macOS.
 
 La rama de Unsloth tiene rutas optativas distintas. La poda del vocabulario actúa en el cabezal borrador y requiere comprobar fallback y aceptación en español y código. DFlash2 corrige las entradas del modelo auxiliar después de la mezcla de bloques. Los kernels de CUDA candidatos abarcan router, reducción de expertos y reutilización de K/V en atención agrupada. La presencia de estos cambios en el fork no demuestra que aceleren la inferencia con offload parcial en esta máquina. [Cabezal borrador](https://github.com/unslothai/llama.cpp/pull/538) · [DFlash2](https://github.com/unslothai/llama.cpp/pull/544) · [Router](https://github.com/unslothai/llama.cpp/pull/583) · [Reducción de expertos](https://github.com/unslothai/llama.cpp/pull/584) · [Atención agrupada](https://github.com/unslothai/llama.cpp/pull/586)
 
@@ -178,7 +183,7 @@ Qwen4 con F16 y Q8_0 a 8192 pasó seis de seis recuperaciones por formato y cuat
 
 Server mantiene la autoridad sobre los permisos, la planificación, la cola, la inferencia y el registro persistente. Desktop consume las API de Server. Los commits locales de Server son 1ad0baa (motor), 4467b60 (GGUF dividido y calibración), 1707ac5 (plantilla Qwen4), c850b27 (familias), 02d9b63 (TLS), 3f715a3 (bancos de pruebas) y 957e2cb (estado de prefijo). Desktop incorpora f165715. La prueba conjunta de clientes pasó 10/10. Cuando ya hay un modelo cargado, la estimación de otro devuelve 409 engine_busy. Tras descargar el modelo de memoria, la estimación sin tokenizador no acredita una asignación real.
 
-La calibración se consulta con models:read y system:read. Para ejecutarla se requieren calibration:manage, system:read, models:manage e inference:execute. Se verificaron la cancelación y la conservación de la medición anterior. La [guía de TLS](docs/private-network/README.md) describe la prueba pendiente desde la Mac. Los ocho casos locales no acreditan conectividad desde otro equipo.
+La calibración se consulta con models:read y system:read. Para ejecutarla se requieren calibration:manage, system:read, models:manage e inference:execute. Se verificaron la cancelación y la conservación de la medición anterior. La [guía de TLS](docs/private-network/README.md) describe la conexión desde la Mac, ya confirmada por el usuario. Los ocho casos locales no acreditan conectividad desde otro equipo.
 
 Ejemplo para PowerShell desde la raíz de Server. Los nombres de salida deben estar libres. Los bancos usan un directorio aislado y escucha local. Los archivos de estado pueden contener credenciales de prueba y deben mantenerse fuera de Git.
 
@@ -220,10 +225,20 @@ A 4096 con F16 y 256 MiB de presupuesto, Qwen4 acertó 10/10 y pasó 8/8 comprob
 
 Al repetir Q4_0 a 8192 se obtuvieron 6/6 respuestas exactas, 4/4 comprobaciones adicionales y 51,91 tokens/s de mediana. El máximo de entrada aprobado fue de 6143 tokens. La asignación de contexto en CUDA fue de 275 873 792 bytes con F16, 182 980 352 con Q8_0 y 130 550 272 con Q4_0. El último valor supone una reducción del 52,7 % del buffer de contexto respecto a F16. No representa la reducción del consumo total de VRAM. Q4_0 se repitió con un binario posterior y otra carga del sistema. El resultado no permite atribuir la diferencia de velocidad al formato. El registro inicial de 503 se conserva en la evidencia.
 
-Quedan abiertas la validación de contextos superiores y conversaciones editadas, las herramientas y el razonamiento por familia, el despliegue habitual, la integración real con Studio, la matriz completa de permisos, las interrupciones de publicación de fragmentos y las pruebas prolongadas. La prueba física con la Mac está diferida por decisión del usuario. Los cambios se mantienen locales.
+Quedan abiertas la validación de contextos superiores y conversaciones editadas, las herramientas y el razonamiento por familia, el despliegue habitual, la integración real con Studio, la matriz completa de permisos, las interrupciones de publicación de fragmentos y las pruebas prolongadas. El usuario confirmó la conectividad desde macOS. Faltan generación y SSE desde Studio. Los cambios se mantienen locales.
 
 Tras 5127286 las compilaciones Release de CPU y CUDA pasaron 12/12 pruebas CTest cada una. El binario final de CPU completó una nueva comprobación de 61,046 segundos con 12/12 respuestas correctas, cero tokens reutilizados entre claves y salida 0.
 
 ## 12 de diciembre de 2026 · Contexto automático · PARTIAL
 
 [Informe y reproducción](docs/CONTINUATION_1212_CONTEXT.md) y [evidencia](docs/architecture/evidence/context-1212.json). Fases 5–7 y 11–13. Auto ya compara la memoria actual con la calibración corta. En Llama CPU la recomendación antes y después con calibración de 16 384 pasó de 16 384 a 131 072. No se identificó la sesión original. Estimaciones para siete familias y 12/12 recuperaciones exactas al 25 % en cuatro configuraciones manuales de Qwen3.5 e Inkling. Se mantienen abiertos los máximos validados, selección conjunta y estabilidad. El estado agregado permanece PARTIAL.
+
+## Consolidación de inferencia del 12 de diciembre de 2026
+
+Server 292eecc y Desktop e9a2869. Fase 7 PARTIAL. Qwen3.5 128000 F16 pasó recuperación distribuida en 15/15 repeticiones, cinco calentamientos y diez controles de error con el binario anterior a la migración de batches. Máximo observado 121578 tokens de entrada. Los binarios nuevos pasaron CTest con la unión aislada y el contrato TLS 28/28 en cada backend. Fase 15 PARTIAL, falta generación desde Studio en macOS. Ver AGENT_HANDOFF.md y docs/CONTINUATION_1213_ENGINE.md.
+
+El 13 de diciembre, 6017114 incorporó la disponibilidad del controlador y reintentos de colocación ante déficit del grafo combinado. Evidencia de partida en [memoria](docs/architecture/evidence/placement-before-1213.json) y [contexto](docs/architecture/evidence/q35-128k-1213.json). Las fases 5 a 8 y 10 siguen PARTIAL.
+
+La [matriz de MTP](docs/architecture/evidence/mtp-1213.json) con 22 capas y 4096 tokens ejecutó las profundidades 0 a 4. La prueba estricta de JSON falló en todas y cambiaron las respuestas es/en con MTP. La validación de ancla, posición, presupuesto y restauración de dos estados usa trazas sintéticas. Fases 8, 9 y 16 PARTIAL.
+
+502241c y c6c87bf. El registro conserva dos ventanas distintas tras calibrar y se verificó una proyección parcial de la cabeza del auxiliar fuera del servidor. Auto F16 completó la extracción corta de las siete familias con 6017114. Persistía un fallo de carga de Inkling a ventana fija. Ver [informe del 13](docs/CONTINUATION_1213_ENGINE.md) para el reajuste y los binarios finales.

@@ -1,0 +1,1142 @@
+{
+  "cross": {
+    "cases": [
+      {
+        "case": "local/inkling-cross-external-official-sdk",
+        "status": "FAIL"
+      },
+      {
+        "case": "local/inkling-cross-official-cli-standard-transport",
+        "status": "FAIL"
+      },
+      {
+        "case": "local/inkling-cross-desktop-production-services",
+        "status": "FAIL"
+      },
+      {
+        "case": "local/qwen-cross-external-official-sdk",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen-cross-official-cli-standard-transport",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen-cross-desktop-production-services",
+        "status": "PASS"
+      },
+      {
+        "case": "client-parameters-and-identities-remain-isolated",
+        "status": "PASS"
+      },
+      {
+        "case": "all-three-clients-own-usage-and-no-server-stop-permission",
+        "status": "PASS"
+      },
+      {
+        "case": "administration-estimates-idle-policy-and-honest-token-meter",
+        "status": "PASS"
+      },
+      {
+        "case": "restart-preserves-all-clients-and-policy",
+        "status": "PASS"
+      }
+    ],
+    "fatal": false,
+    "sdk_version": null
+  },
+  "sdk": {
+    "cases": [
+      {
+        "case": "unauthorized",
+        "status": "PASS"
+      },
+      {
+        "case": "models-with-slashes",
+        "status": "PASS"
+      },
+      {
+        "case": "local/inkling-2-mini-ud-iq1-s-json",
+        "status": "FAIL"
+      },
+      {
+        "case": "local/inkling-2-mini-ud-iq1-s-sse-utf8",
+        "status": "FAIL"
+      },
+      {
+        "case": "local/inkling-2-mini-ud-iq1-s-tools-stream-continuation",
+        "status": "FAIL"
+      },
+      {
+        "case": "local/qwen3.5-9b-q5-k-m-json",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen3.5-9b-q5-k-m-sse-utf8",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen3.5-9b-q5-k-m-tools-stream-continuation",
+        "status": "PASS"
+      },
+      {
+        "case": "unknown-model",
+        "status": "PASS"
+      },
+      {
+        "case": "unsupported-parameter",
+        "status": "PASS"
+      },
+      {
+        "case": "context-overflow",
+        "status": "PASS"
+      },
+      {
+        "case": "max-tokens-alias-conflict",
+        "status": "PASS"
+      },
+      {
+        "case": "disconnect-releases-engine",
+        "status": "PASS"
+      }
+    ],
+    "fatal": false,
+    "sdk_version": "3.63.0"
+  },
+  "curl": {
+    "cases": [
+      {
+        "case": "curl-missing-bearer",
+        "status": "PASS"
+      },
+      {
+        "case": "curl-invalid-bearer",
+        "status": "PASS"
+      }
+    ],
+    "fatal": true,
+    "sdk_version": null
+  },
+  "security": {
+    "cases": [
+      {
+        "case": "health-public-ready-protected",
+        "status": "PASS"
+      },
+      {
+        "case": "invalid-token",
+        "status": "PASS"
+      },
+      {
+        "case": "model-visibility-and-access",
+        "status": "PASS"
+      },
+      {
+        "case": "readonly-cannot-infer",
+        "status": "PASS"
+      },
+      {
+        "case": "client-cannot-administer",
+        "status": "PASS"
+      },
+      {
+        "case": "key-list-never-reveals-secrets",
+        "status": "PASS"
+      },
+      {
+        "case": "rotation-revocation-isolated",
+        "status": "PASS"
+      },
+      {
+        "case": "per-key-rpm",
+        "status": "PASS"
+      },
+      {
+        "case": "expiry",
+        "status": "PASS"
+      },
+      {
+        "case": "bootstrap-only-on-empty-store",
+        "status": "PASS"
+      },
+      {
+        "case": "restart-preserves-key-and-scopes",
+        "status": "PASS"
+      },
+      {
+        "case": "database-and-logs-contain-no-secrets",
+        "status": "PASS"
+      },
+      {
+        "case": "remote-cleartext-bind-rejected",
+        "status": "PASS"
+      }
+    ],
+    "fatal": false,
+    "sdk_version": null
+  },
+  "cross-auto": {
+    "cases": [
+      {
+        "case": "local/inkling-cross-external-official-sdk",
+        "status": "FAIL"
+      },
+      {
+        "case": "local/inkling-cross-official-cli-standard-transport",
+        "status": "FAIL"
+      },
+      {
+        "case": "local/inkling-cross-desktop-production-services",
+        "status": "FAIL"
+      },
+      {
+        "case": "local/qwen-cross-external-official-sdk",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen-cross-official-cli-standard-transport",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen-cross-desktop-production-services",
+        "status": "PASS"
+      },
+      {
+        "case": "client-parameters-and-identities-remain-isolated",
+        "status": "PASS"
+      },
+      {
+        "case": "all-three-clients-own-usage-and-no-server-stop-permission",
+        "status": "PASS"
+      },
+      {
+        "case": "administration-estimates-idle-policy-and-honest-token-meter",
+        "status": "PASS"
+      },
+      {
+        "case": "restart-preserves-all-clients-and-policy",
+        "status": "PASS"
+      }
+    ],
+    "fatal": false,
+    "sdk_version": null
+  },
+  "sdk-auto": {
+    "cases": [
+      {
+        "case": "unauthorized",
+        "status": "PASS"
+      },
+      {
+        "case": "models-with-slashes",
+        "status": "PASS"
+      },
+      {
+        "case": "local/inkling-2-mini-ud-iq1-s-json",
+        "status": "FAIL"
+      },
+      {
+        "case": "local/inkling-2-mini-ud-iq1-s-sse-utf8",
+        "status": "FAIL"
+      },
+      {
+        "case": "local/inkling-2-mini-ud-iq1-s-tools-stream-continuation",
+        "status": "FAIL"
+      },
+      {
+        "case": "local/qwen3.5-9b-q5-k-m-json",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen3.5-9b-q5-k-m-sse-utf8",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen3.5-9b-q5-k-m-tools-stream-continuation",
+        "status": "PASS"
+      },
+      {
+        "case": "unknown-model",
+        "status": "PASS"
+      },
+      {
+        "case": "unsupported-parameter",
+        "status": "PASS"
+      },
+      {
+        "case": "context-overflow",
+        "status": "PASS"
+      },
+      {
+        "case": "max-tokens-alias-conflict",
+        "status": "PASS"
+      },
+      {
+        "case": "disconnect-releases-engine",
+        "status": "PASS"
+      }
+    ],
+    "fatal": false,
+    "sdk_version": "3.63.0"
+  },
+  "curl-auto": {
+    "cases": [
+      {
+        "case": "curl-missing-bearer",
+        "status": "PASS"
+      },
+      {
+        "case": "curl-invalid-bearer",
+        "status": "PASS"
+      }
+    ],
+    "fatal": true,
+    "sdk_version": null
+  },
+  "cross-final": {
+    "cases": [
+      {
+        "case": "local/inkling-cross-external-official-sdk",
+        "status": "PASS"
+      },
+      {
+        "case": "local/inkling-cross-official-cli-standard-transport",
+        "status": "PASS"
+      },
+      {
+        "case": "local/inkling-cross-desktop-production-services",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen-cross-external-official-sdk",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen-cross-official-cli-standard-transport",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen-cross-desktop-production-services",
+        "status": "PASS"
+      },
+      {
+        "case": "client-parameters-and-identities-remain-isolated",
+        "status": "PASS"
+      },
+      {
+        "case": "all-three-clients-own-usage-and-no-server-stop-permission",
+        "status": "PASS"
+      },
+      {
+        "case": "administration-estimates-idle-policy-and-honest-token-meter",
+        "status": "PASS"
+      },
+      {
+        "case": "restart-preserves-all-clients-and-policy",
+        "status": "PASS"
+      }
+    ],
+    "fatal": false,
+    "sdk_version": null
+  },
+  "sdk-final": {
+    "cases": [
+      {
+        "case": "unauthorized",
+        "status": "PASS"
+      },
+      {
+        "case": "models-with-slashes",
+        "status": "PASS"
+      },
+      {
+        "case": "local/inkling-2-mini-ud-iq1-s-json",
+        "status": "PASS"
+      },
+      {
+        "case": "local/inkling-2-mini-ud-iq1-s-sse-utf8",
+        "status": "PASS"
+      },
+      {
+        "case": "local/inkling-2-mini-ud-iq1-s-tools-stream-continuation",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen3.5-9b-q5-k-m-json",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen3.5-9b-q5-k-m-sse-utf8",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen3.5-9b-q5-k-m-tools-stream-continuation",
+        "status": "PASS"
+      },
+      {
+        "case": "unknown-model",
+        "status": "PASS"
+      },
+      {
+        "case": "unsupported-parameter",
+        "status": "PASS"
+      },
+      {
+        "case": "context-overflow",
+        "status": "PASS"
+      },
+      {
+        "case": "max-tokens-alias-conflict",
+        "status": "PASS"
+      },
+      {
+        "case": "disconnect-releases-engine",
+        "status": "PASS"
+      }
+    ],
+    "fatal": false,
+    "sdk_version": "3.63.0"
+  },
+  "curl-final": {
+    "cases": [
+      {
+        "case": "curl-missing-bearer",
+        "status": "PASS"
+      },
+      {
+        "case": "curl-invalid-bearer",
+        "status": "PASS"
+      },
+      {
+        "case": "local/inkling-curl/curl-catalog-acl",
+        "status": "PASS"
+      },
+      {
+        "case": "local/inkling-curl/curl-denied-administration",
+        "status": "PASS"
+      },
+      {
+        "case": "local/inkling-curl/curl-denied-other-model",
+        "status": "PASS"
+      },
+      {
+        "case": "local/inkling-curl/curl-json",
+        "status": "PASS"
+      },
+      {
+        "case": "local/inkling-curl/curl-sse",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen-curl/curl-catalog-acl",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen-curl/curl-denied-administration",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen-curl/curl-denied-other-model",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen-curl/curl-json",
+        "status": "PASS"
+      },
+      {
+        "case": "local/qwen-curl/curl-sse",
+        "status": "PASS"
+      }
+    ],
+    "fatal": false,
+    "sdk_version": null
+  },
+  "security-final": {
+    "cases": [
+      {
+        "case": "health-public-ready-protected",
+        "status": "PASS"
+      },
+      {
+        "case": "invalid-token",
+        "status": "PASS"
+      },
+      {
+        "case": "model-visibility-and-access",
+        "status": "PASS"
+      },
+      {
+        "case": "readonly-cannot-infer",
+        "status": "PASS"
+      },
+      {
+        "case": "client-cannot-administer",
+        "status": "PASS"
+      },
+      {
+        "case": "key-list-never-reveals-secrets",
+        "status": "PASS"
+      },
+      {
+        "case": "rotation-revocation-isolated",
+        "status": "PASS"
+      },
+      {
+        "case": "per-key-rpm",
+        "status": "PASS"
+      },
+      {
+        "case": "expiry",
+        "status": "PASS"
+      },
+      {
+        "case": "bootstrap-only-on-empty-store",
+        "status": "PASS"
+      },
+      {
+        "case": "restart-preserves-key-and-scopes",
+        "status": "PASS"
+      },
+      {
+        "case": "database-and-logs-contain-no-secrets",
+        "status": "PASS"
+      },
+      {
+        "case": "remote-cleartext-bind-rejected",
+        "status": "PASS"
+      }
+    ],
+    "fatal": false,
+    "sdk_version": null
+  },
+  "tls-cpu": [
+    {
+      "case": "missing-key",
+      "passed": true
+    },
+    {
+      "case": "key-mismatch",
+      "passed": true
+    },
+    {
+      "case": "missing-cert",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-wrong-san",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-expired",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-not-yet-valid",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-untrusted-chain",
+      "passed": true
+    },
+    {
+      "case": "occupied-port",
+      "passed": true
+    },
+    {
+      "case": "trusted-leaf-and-host",
+      "passed": true
+    },
+    {
+      "case": "tls13",
+      "passed": true
+    },
+    {
+      "case": "reject-tls10",
+      "passed": true
+    },
+    {
+      "case": "reject-tls11",
+      "passed": true
+    },
+    {
+      "case": "reject-tls12",
+      "passed": true
+    },
+    {
+      "case": "deny-peer",
+      "passed": true
+    },
+    {
+      "case": "no-plaintext",
+      "passed": true
+    },
+    {
+      "case": "untrusted-ca",
+      "passed": true
+    },
+    {
+      "case": "wrong-san",
+      "passed": true
+    },
+    {
+      "case": "unauthenticated",
+      "passed": true
+    },
+    {
+      "case": "bearer-models",
+      "passed": true
+    },
+    {
+      "case": "admin-scope-enforced",
+      "passed": true
+    },
+    {
+      "case": "active-certificate",
+      "passed": true
+    },
+    {
+      "case": "policy-scope",
+      "passed": true
+    },
+    {
+      "case": "disable-next-start",
+      "passed": true
+    },
+    {
+      "case": "pending-preserves-session",
+      "passed": true
+    },
+    {
+      "case": "graceful-stop",
+      "passed": true
+    },
+    {
+      "case": "disabled-on-disk",
+      "passed": true
+    },
+    {
+      "case": "local-only-after-restart",
+      "passed": true
+    },
+    {
+      "case": "restart-stop",
+      "passed": true
+    }
+  ],
+  "tls-cuda": [
+    {
+      "case": "missing-key",
+      "passed": true
+    },
+    {
+      "case": "key-mismatch",
+      "passed": true
+    },
+    {
+      "case": "missing-cert",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-wrong-san",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-expired",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-not-yet-valid",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-untrusted-chain",
+      "passed": true
+    },
+    {
+      "case": "occupied-port",
+      "passed": true
+    },
+    {
+      "case": "trusted-leaf-and-host",
+      "passed": true
+    },
+    {
+      "case": "tls13",
+      "passed": true
+    },
+    {
+      "case": "reject-tls10",
+      "passed": true
+    },
+    {
+      "case": "reject-tls11",
+      "passed": true
+    },
+    {
+      "case": "reject-tls12",
+      "passed": true
+    },
+    {
+      "case": "deny-peer",
+      "passed": true
+    },
+    {
+      "case": "no-plaintext",
+      "passed": true
+    },
+    {
+      "case": "untrusted-ca",
+      "passed": true
+    },
+    {
+      "case": "wrong-san",
+      "passed": true
+    },
+    {
+      "case": "unauthenticated",
+      "passed": true
+    },
+    {
+      "case": "bearer-models",
+      "passed": true
+    },
+    {
+      "case": "admin-scope-enforced",
+      "passed": true
+    },
+    {
+      "case": "active-certificate",
+      "passed": true
+    },
+    {
+      "case": "policy-scope",
+      "passed": true
+    },
+    {
+      "case": "disable-next-start",
+      "passed": true
+    },
+    {
+      "case": "pending-preserves-session",
+      "passed": true
+    },
+    {
+      "case": "graceful-stop",
+      "passed": true
+    },
+    {
+      "case": "disabled-on-disk",
+      "passed": true
+    },
+    {
+      "case": "local-only-after-restart",
+      "passed": true
+    },
+    {
+      "case": "restart-stop",
+      "passed": true
+    }
+  ],
+  "tls-final-server-cuda": [
+    {
+      "case": "missing-key",
+      "passed": true
+    },
+    {
+      "case": "key-mismatch",
+      "passed": true
+    },
+    {
+      "case": "missing-cert",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-wrong-san",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-expired",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-not-yet-valid",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-untrusted-chain",
+      "passed": true
+    },
+    {
+      "case": "occupied-port",
+      "passed": true
+    },
+    {
+      "case": "trusted-leaf-and-host",
+      "passed": true
+    },
+    {
+      "case": "tls13",
+      "passed": true
+    },
+    {
+      "case": "reject-tls10",
+      "passed": true
+    },
+    {
+      "case": "reject-tls11",
+      "passed": true
+    },
+    {
+      "case": "reject-tls12",
+      "passed": true
+    },
+    {
+      "case": "deny-peer",
+      "passed": true
+    },
+    {
+      "case": "no-plaintext",
+      "passed": true
+    },
+    {
+      "case": "untrusted-ca",
+      "passed": true
+    },
+    {
+      "case": "wrong-san",
+      "passed": true
+    },
+    {
+      "case": "unauthenticated",
+      "passed": true
+    },
+    {
+      "case": "bearer-models",
+      "passed": true
+    },
+    {
+      "case": "admin-scope-enforced",
+      "passed": true
+    },
+    {
+      "case": "active-certificate",
+      "passed": true
+    },
+    {
+      "case": "policy-scope",
+      "passed": true
+    },
+    {
+      "case": "disable-next-start",
+      "passed": true
+    },
+    {
+      "case": "pending-preserves-session",
+      "passed": true
+    },
+    {
+      "case": "graceful-stop",
+      "passed": true
+    },
+    {
+      "case": "disabled-on-disk",
+      "passed": true
+    },
+    {
+      "case": "local-only-after-restart",
+      "passed": true
+    },
+    {
+      "case": "restart-stop",
+      "passed": true
+    }
+  ],
+  "tls-final-local-cpu": [
+    {
+      "case": "missing-key",
+      "passed": true
+    },
+    {
+      "case": "key-mismatch",
+      "passed": true
+    },
+    {
+      "case": "missing-cert",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-wrong-san",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-expired",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-not-yet-valid",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-untrusted-chain",
+      "passed": true
+    },
+    {
+      "case": "occupied-port",
+      "passed": true
+    },
+    {
+      "case": "trusted-leaf-and-host",
+      "passed": true
+    },
+    {
+      "case": "tls13",
+      "passed": true
+    },
+    {
+      "case": "reject-tls10",
+      "passed": true
+    },
+    {
+      "case": "reject-tls11",
+      "passed": true
+    },
+    {
+      "case": "reject-tls12",
+      "passed": true
+    },
+    {
+      "case": "deny-peer",
+      "passed": true
+    },
+    {
+      "case": "no-plaintext",
+      "passed": true
+    },
+    {
+      "case": "untrusted-ca",
+      "passed": true
+    },
+    {
+      "case": "wrong-san",
+      "passed": true
+    },
+    {
+      "case": "unauthenticated",
+      "passed": true
+    },
+    {
+      "case": "bearer-models",
+      "passed": true
+    },
+    {
+      "case": "admin-scope-enforced",
+      "passed": true
+    },
+    {
+      "case": "active-certificate",
+      "passed": true
+    },
+    {
+      "case": "policy-scope",
+      "passed": true
+    },
+    {
+      "case": "disable-next-start",
+      "passed": true
+    },
+    {
+      "case": "pending-preserves-session",
+      "passed": true
+    },
+    {
+      "case": "graceful-stop",
+      "passed": true
+    },
+    {
+      "case": "disabled-on-disk",
+      "passed": true
+    },
+    {
+      "case": "local-only-after-restart",
+      "passed": true
+    },
+    {
+      "case": "restart-stop",
+      "passed": true
+    }
+  ],
+  "cal": {
+    "reader-cannot-calibrate": true,
+    "measured": "recorded",
+    "persisted-across-restart": true,
+    "cancelled-rerun-keeps-last-verified-record": true,
+    "auto-plan": "recorded",
+    "automatic-planner-exceeds-short-calibration": true,
+    "explicit-context-wins": true,
+    "distinct-contexts-retained": [
+      2048,
+      16384
+    ],
+    "changed-cpu-thread-count-invalidates": true
+  },
+  "cal-final": {
+    "reader-cannot-calibrate": true,
+    "measured": "recorded",
+    "persisted-across-restart": true,
+    "cancelled-rerun-keeps-last-verified-record": true,
+    "auto-plan": "recorded",
+    "automatic-planner-exceeds-short-calibration": true,
+    "explicit-context-wins": true,
+    "distinct-contexts-retained": [
+      2048,
+      16384
+    ],
+    "changed-cpu-thread-count-invalidates": true
+  },
+  "soak": {
+    "status": "PASS",
+    "target_seconds": 3600,
+    "binary_sha256": "1cae68e720edd48a10278a36c9cd3d9fe8dc1b4063a9e9cce9d0b8c50f24e11b",
+    "first_file_sha256": "6c99cc00ae910f6a532a80022cb4bc1939094527a089c29294b841c0bd87f74d",
+    "backend": "cpu",
+    "model": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "server_commit": "6017114e1881e75425901c4bd40ae2079b922b08bca67ca4fa5687ac54cb5239",
+    "workload": "alternating-credentials-json",
+    "seed": 1234,
+    "temperature": 0,
+    "warmups": 0,
+    "effective": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "mtp_draft_tokens": 0,
+      "n_batch": 256,
+      "n_ctx": 2048,
+      "n_gpu_layers": 0,
+      "n_threads": 4,
+      "n_threads_batch": 4,
+      "n_ubatch": 128,
+      "offload_kqv": true,
+      "parallel_slots": 1,
+      "use_mlock": false,
+      "use_mmap": true
+    },
+    "interval_seconds": 20,
+    "elapsed_seconds": 3601.9220000000023,
+    "exit_code": 0,
+    "sample_count": 165,
+    "protocol_pass": 165,
+    "quality_pass": 165,
+    "cached": 0,
+    "rss_bytes_first_min_median_max_last": [
+      3730788352,
+      2056617984,
+      3386318848,
+      3732307968,
+      2289586176
+    ],
+    "private_bytes_first_min_median_max_last": [
+      1826004992,
+      1826004992,
+      1838067712,
+      1847431168,
+      1847431168
+    ],
+    "ttft_ms_first_min_median_max_last": [
+      1554.2348,
+      718.8295,
+      899.9247,
+      4347.8156,
+      886.0176
+    ],
+    "decode_tps_first_min_median_max_last": [
+      8.820095627476793,
+      3.38883644978264,
+      10.603055871389174,
+      15.776111041384596,
+      9.98149763055882
+    ],
+    "http_ms_first_min_median_max_last": [
+      2615.628600000491,
+      1355.3052999995998,
+      1804.3590000015683,
+      7040.332700002182,
+      1824.8201000023982
+    ]
+  },
+  "soak-final": {
+    "status": "PASS",
+    "target_seconds": 3600,
+    "binary_sha256": "833fd90443a8ecbc7d7f4d5799af66d81f03f8eab8607ea0c90367c7d131c3f9",
+    "first_file_sha256": "6c99cc00ae910f6a532a80022cb4bc1939094527a089c29294b841c0bd87f74d",
+    "backend": "cpu",
+    "model": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "server_commit": "c6c87bf2a3525a39647e7addc17890ed6ed537a5e2ae6d17b4fab9441e54e1b8",
+    "workload": "alternating-credentials-json",
+    "seed": 1234,
+    "temperature": 0,
+    "warmups": 0,
+    "effective": {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "flash_attn": -1,
+      "mtp_draft_tokens": 0,
+      "n_batch": 256,
+      "n_ctx": 2048,
+      "n_gpu_layers": 0,
+      "n_threads": 4,
+      "n_threads_batch": 4,
+      "n_ubatch": 128,
+      "offload_kqv": true,
+      "parallel_slots": 1,
+      "use_mlock": false,
+      "use_mmap": true
+    },
+    "interval_seconds": 20,
+    "elapsed_seconds": 3601.2969999999987,
+    "exit_code": 0,
+    "sample_count": 168,
+    "protocol_pass": 168,
+    "quality_pass": 168,
+    "cached": 0,
+    "rss_bytes_first_min_median_max_last": [
+      3730829312,
+      2270650368,
+      2284904448.0,
+      3734786048,
+      2292035584
+    ],
+    "private_bytes_first_min_median_max_last": [
+      1826263040,
+      1826263040,
+      1839228928.0,
+      1848340480,
+      1848340480
+    ],
+    "ttft_ms_first_min_median_max_last": [
+      998.2634,
+      627.4434,
+      879.6136,
+      1314.9717,
+      627.4434
+    ],
+    "decode_tps_first_min_median_max_last": [
+      10.237694234653867,
+      6.440348065033203,
+      13.989736150114158,
+      17.988969164108568,
+      17.988969164108568
+    ],
+    "http_ms_first_min_median_max_last": [
+      1918.0585999929463,
+      1172.8196999974898,
+      1576.3934500027972,
+      2624.382699999842,
+      1172.8196999974898
+    ]
+  },
+  "ps-final": {
+    "inkling": "PASS",
+    "qwen": "PASS"
+  }
+}

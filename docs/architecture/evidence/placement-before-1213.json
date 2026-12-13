@@ -1,0 +1,1602 @@
+{
+  "http_before_retry": {
+    "server": "alfred-server.exe",
+    "binary": "20057ef7c025184158ea442bfadedfbb0d3c2d3553991fbe75d420ef06fe635a",
+    "suite": "mtp",
+    "commit": "292eecc7d471638f6898c0a3cf58e64cf080560cf53f73b324ab652177699484",
+    "repeats": 3,
+    "warmups": 1,
+    "seed": 1234,
+    "temperature": 0,
+    "models": {
+      "Qwen4*00001*": {
+        "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+        "Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    },
+    "candidates": [
+      {
+        "model": "Qwen4*00001*",
+        "depth": 0,
+        "kv": "f16",
+        "requested": 4096,
+        "before": {
+          "scope": "device_global_snapshot_not_request_or_peak",
+          "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 10623 MiB, 46.12, 2070 MHz"
+        },
+        "status": "completed",
+        "runs": [
+          {
+            "task": "extract",
+            "repeat": -1,
+            "exact": true,
+            "http_ms": 2188.2076999991114,
+            "context_advice": {
+              "action": "keep_live_context",
+              "evidence": "rendered_token_count_only",
+              "fits_full_budget": true,
+              "generation_including_reasoning": 160,
+              "growth_target_tokens": 0,
+              "next_load_candidate": 4096,
+              "profile": "auto",
+              "required_tokens": 580
+            },
+            "timings": {
+              "cached_n": 0,
+              "first_token_ms": 1445.972,
+              "first_visible_ms": 1449.2652,
+              "predicted_ms": 698.1299,
+              "predicted_n": 36,
+              "predicted_per_second": 51.56633457469734,
+              "prefix_attempted_n": 0,
+              "prefix_cache_scope_changed": true,
+              "prefix_cache_status": "empty_state",
+              "prefix_candidate_n": 0,
+              "prompt_eval_work_n": 420,
+              "prompt_evaluation_complete": true,
+              "prompt_ms": 1442.2069,
+              "prompt_n": 420,
+              "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+              "prompt_per_second": 291.2203512547333,
+              "reasoning_tokens": null,
+              "tokenize_ms": 1.1488,
+              "visible_tokens": null
+            },
+            "error": null
+          },
+          {
+            "task": "extract",
+            "repeat": 0,
+            "exact": true,
+            "http_ms": 1112.8803999999946,
+            "context_advice": {
+              "action": "keep_live_context",
+              "evidence": "rendered_token_count_only",
+              "fits_full_budget": true,
+              "generation_including_reasoning": 160,
+              "growth_target_tokens": 0,
+              "next_load_candidate": 4096,
+              "profile": "auto",
+              "required_tokens": 580
+            },
+            "timings": {
+              "cached_n": 0,
+              "first_token_ms": 461.8485,
+              "first_visible_ms": 463.2678,
+              "predicted_ms": 626.6674,
+              "predicted_n": 36,
+              "predicted_per_second": 57.44674128572828,
+              "prefix_attempted_n": 0,
+              "prefix_cache_scope_changed": true,
+              "prefix_cache_status": "empty_state",
+              "prefix_candidate_n": 0,
+              "prompt_eval_work_n": 420,
+              "prompt_evaluation_complete": true,
+              "prompt_ms": 459.4306,
+              "prompt_n": 420,
+              "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+              "prompt_per_second": 914.1750680080952,
+              "reasoning_tokens": null,
+              "tokenize_ms": 0.7066,
+              "visible_tokens": null
+            },
+            "error": null
+          },
+          {
+            "task": "es",
+            "repeat": 0,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 1367.251400000896,
+            "finish": "stop",
+            "exact": null,
+            "text_sha256": "baf0654d242a651377ff1fc3c1c293a4bb3a74039ecb34669ba7703aaf83e823",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 40,
+              "processed_prompt_tokens": 40,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 68,
+              "engine_ttft_ms": 147.7916,
+              "prefill_ms": 145.1495,
+              "decode_tokens_per_second": 56.58639885988392,
+              "server_latency_ms": 1355.4307
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "en",
+            "repeat": 0,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 1246.2125999991258,
+            "finish": "stop",
+            "exact": null,
+            "text_sha256": "03780a5641dd203cbfa62ce437e4e7e8aa21b45eb39a140da41ae9fefc9355a6",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 35,
+              "processed_prompt_tokens": 35,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 60,
+              "engine_ttft_ms": 115.4874,
+              "prefill_ms": 113.6285,
+              "decode_tokens_per_second": 55.10176699428035,
+              "server_latency_ms": 1212.2488
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "code",
+            "repeat": 0,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 689.2191000006278,
+            "finish": "stop",
+            "exact": null,
+            "text_sha256": "29b4011b0d37d2e16a16499281bd513f94b5178637456511d38d5f09973af7b9",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 37,
+              "processed_prompt_tokens": 37,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 31,
+              "engine_ttft_ms": 110.6192,
+              "prefill_ms": 108.6665,
+              "decode_tokens_per_second": 55.89722987753819,
+              "server_latency_ms": 672.4117
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "edit",
+            "repeat": 0,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 386.074699999881,
+            "finish": "stop",
+            "exact": null,
+            "text_sha256": "b649842f4ef0ae480f3ccb778e48a6987443db0d7d8171d8bed8f3b20d21c2c0",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 44,
+              "processed_prompt_tokens": 44,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 14,
+              "engine_ttft_ms": 101.394,
+              "prefill_ms": 99.6442,
+              "decode_tokens_per_second": 57.04615808386845,
+              "server_latency_ms": 351.7854
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "logic",
+            "repeat": 0,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 166.7978999994375,
+            "finish": "stop",
+            "exact": true,
+            "text_sha256": "44cb730c420480a0477b505ae68af508fb90f96cf0ec54c6ad16949dd427f13a",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 43,
+              "processed_prompt_tokens": 43,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 2,
+              "engine_ttft_ms": 98.7272,
+              "prefill_ms": 96.7904,
+              "decode_tokens_per_second": 39.95556940681962,
+              "server_latency_ms": 153.6638
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "dialog",
+            "repeat": 0,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 275.1423999998224,
+            "finish": "stop",
+            "exact": true,
+            "text_sha256": "7ca5eee3005b27a41bb6a69edd45adfa68dd2d494c97e2aaf11c8ab0c46cbf2c",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 60,
+              "processed_prompt_tokens": 60,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 7,
+              "engine_ttft_ms": 118.0323,
+              "prefill_ms": 115.8609,
+              "decode_tokens_per_second": 50.009537533229555,
+              "server_latency_ms": 263.0502
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "structured",
+            "repeat": 0,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 522.6624000006268,
+            "finish": "stop",
+            "exact": false,
+            "text_sha256": "0cd4fec71911b626f09ad7db690e081ecab8b5c8fc2d90d2b2dd62915eb9645a",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 48,
+              "processed_prompt_tokens": 48,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 21,
+              "engine_ttft_ms": 123.9124,
+              "prefill_ms": 121.9167,
+              "decode_tokens_per_second": 55.871882049667974,
+              "server_latency_ms": 507.8465
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "sample",
+            "repeat": 0,
+            "sampling": {
+              "seed": 730,
+              "temperature": 0.7
+            },
+            "http_ms": 2165.6492999991315,
+            "finish": "stop",
+            "exact": null,
+            "text_sha256": "1dd2e4aeefad006718624220cdf895acff0ab1f341c8a6c8f25f95afa34544d0",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 35,
+              "processed_prompt_tokens": 35,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 122,
+              "engine_ttft_ms": 89.695,
+              "prefill_ms": 87.8879,
+              "decode_tokens_per_second": 59.24194492859087,
+              "server_latency_ms": 2153.3396
+            }
+          },
+          {
+            "task": "es",
+            "repeat": 1,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 1241.456100000505,
+            "finish": "stop",
+            "exact": null,
+            "text_sha256": "baf0654d242a651377ff1fc3c1c293a4bb3a74039ecb34669ba7703aaf83e823",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 40,
+              "processed_prompt_tokens": 40,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 68,
+              "engine_ttft_ms": 82.7698,
+              "prefill_ms": 81.0318,
+              "decode_tokens_per_second": 60.761864424196446,
+              "server_latency_ms": 1206.641
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "en",
+            "repeat": 1,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 1178.9621999996598,
+            "finish": "stop",
+            "exact": null,
+            "text_sha256": "03780a5641dd203cbfa62ce437e4e7e8aa21b45eb39a140da41ae9fefc9355a6",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 35,
+              "processed_prompt_tokens": 35,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 60,
+              "engine_ttft_ms": 100.1423,
+              "prefill_ms": 98.1639,
+              "decode_tokens_per_second": 57.617692780157384,
+              "server_latency_ms": 1145.2866
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "code",
+            "repeat": 1,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 664.3854000012652,
+            "finish": "stop",
+            "exact": null,
+            "text_sha256": "29b4011b0d37d2e16a16499281bd513f94b5178637456511d38d5f09973af7b9",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 37,
+              "processed_prompt_tokens": 37,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 31,
+              "engine_ttft_ms": 104.9006,
+              "prefill_ms": 103.0098,
+              "decode_tokens_per_second": 57.2760331580194,
+              "server_latency_ms": 651.2473
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "edit",
+            "repeat": 1,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 366.1105999999563,
+            "finish": "stop",
+            "exact": null,
+            "text_sha256": "b649842f4ef0ae480f3ccb778e48a6987443db0d7d8171d8bed8f3b20d21c2c0",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 44,
+              "processed_prompt_tokens": 44,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 14,
+              "engine_ttft_ms": 102.9279,
+              "prefill_ms": 101.011,
+              "decode_tokens_per_second": 57.121127799547274,
+              "server_latency_ms": 352.5137
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "logic",
+            "repeat": 1,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 182.29909999899974,
+            "finish": "stop",
+            "exact": true,
+            "text_sha256": "44cb730c420480a0477b505ae68af508fb90f96cf0ec54c6ad16949dd427f13a",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 43,
+              "processed_prompt_tokens": 43,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 2,
+              "engine_ttft_ms": 103.3725,
+              "prefill_ms": 101.5445,
+              "decode_tokens_per_second": 42.01327619527771,
+              "server_latency_ms": 155.0466
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "dialog",
+            "repeat": 1,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 289.9269000008644,
+            "finish": "stop",
+            "exact": true,
+            "text_sha256": "7ca5eee3005b27a41bb6a69edd45adfa68dd2d494c97e2aaf11c8ab0c46cbf2c",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 60,
+              "processed_prompt_tokens": 60,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 7,
+              "engine_ttft_ms": 118.1458,
+              "prefill_ms": 116.2537,
+              "decode_tokens_per_second": 52.569917990927934,
+              "server_latency_ms": 255.7415
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "structured",
+            "repeat": 1,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 511.09530000030645,
+            "finish": "stop",
+            "exact": false,
+            "text_sha256": "0cd4fec71911b626f09ad7db690e081ecab8b5c8fc2d90d2b2dd62915eb9645a",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 48,
+              "processed_prompt_tokens": 48,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 21,
+              "engine_ttft_ms": 108.6449,
+              "prefill_ms": 106.4799,
+              "decode_tokens_per_second": 54.485986982519336,
+              "server_latency_ms": 498.0266
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "sample",
+            "repeat": 1,
+            "sampling": {
+              "seed": 731,
+              "temperature": 0.7
+            },
+            "http_ms": 2737.5863999986905,
+            "finish": "stop",
+            "exact": null,
+            "text_sha256": "fdbe1d33ef6c42bc9b6946758a065094106d4bd6eff50dcfb7ee0268d5144f14",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 35,
+              "processed_prompt_tokens": 35,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 153,
+              "engine_ttft_ms": 101.9568,
+              "prefill_ms": 99.6028,
+              "decode_tokens_per_second": 58.975086995962485,
+              "server_latency_ms": 2700.158
+            }
+          },
+          {
+            "task": "es",
+            "repeat": 2,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 1186.3377999998193,
+            "finish": "stop",
+            "exact": null,
+            "text_sha256": "baf0654d242a651377ff1fc3c1c293a4bb3a74039ecb34669ba7703aaf83e823",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 40,
+              "processed_prompt_tokens": 40,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 68,
+              "engine_ttft_ms": 86.324,
+              "prefill_ms": 84.4946,
+              "decode_tokens_per_second": 62.82047681480967,
+              "server_latency_ms": 1173.8056
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "en",
+            "repeat": 2,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 1094.691000000239,
+            "finish": "stop",
+            "exact": null,
+            "text_sha256": "03780a5641dd203cbfa62ce437e4e7e8aa21b45eb39a140da41ae9fefc9355a6",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 35,
+              "processed_prompt_tokens": 35,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 60,
+              "engine_ttft_ms": 97.3051,
+              "prefill_ms": 95.3139,
+              "decode_tokens_per_second": 61.290671212527656,
+              "server_latency_ms": 1081.2997
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "code",
+            "repeat": 2,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 642.291699999987,
+            "finish": "stop",
+            "exact": null,
+            "text_sha256": "29b4011b0d37d2e16a16499281bd513f94b5178637456511d38d5f09973af7b9",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 37,
+              "processed_prompt_tokens": 37,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 31,
+              "engine_ttft_ms": 103.1002,
+              "prefill_ms": 100.7854,
+              "decode_tokens_per_second": 59.70585046072694,
+              "server_latency_ms": 626.6603
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "edit",
+            "repeat": 2,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 382.84220000059577,
+            "finish": "stop",
+            "exact": null,
+            "text_sha256": "b649842f4ef0ae480f3ccb778e48a6987443db0d7d8171d8bed8f3b20d21c2c0",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 44,
+              "processed_prompt_tokens": 44,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 14,
+              "engine_ttft_ms": 112.8242,
+              "prefill_ms": 110.4754,
+              "decode_tokens_per_second": 55.528144043178685,
+              "server_latency_ms": 369.5453
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "logic",
+            "repeat": 2,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 193.40460000057647,
+            "finish": "stop",
+            "exact": true,
+            "text_sha256": "44cb730c420480a0477b505ae68af508fb90f96cf0ec54c6ad16949dd427f13a",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 43,
+              "processed_prompt_tokens": 43,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 2,
+              "engine_ttft_ms": 111.9673,
+              "prefill_ms": 109.8711,
+              "decode_tokens_per_second": 35.54961481992343,
+              "server_latency_ms": 175.0495
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "dialog",
+            "repeat": 2,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 279.06570000050124,
+            "finish": "stop",
+            "exact": true,
+            "text_sha256": "7ca5eee3005b27a41bb6a69edd45adfa68dd2d494c97e2aaf11c8ab0c46cbf2c",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 60,
+              "processed_prompt_tokens": 60,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 7,
+              "engine_ttft_ms": 124.4031,
+              "prefill_ms": 122.4092,
+              "decode_tokens_per_second": 50.17716121993582,
+              "server_latency_ms": 267.746
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "structured",
+            "repeat": 2,
+            "sampling": {
+              "seed": 1234,
+              "temperature": 0
+            },
+            "http_ms": 499.28109999927983,
+            "finish": "stop",
+            "exact": false,
+            "text_sha256": "0cd4fec71911b626f09ad7db690e081ecab8b5c8fc2d90d2b2dd62915eb9645a",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 48,
+              "processed_prompt_tokens": 48,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 21,
+              "engine_ttft_ms": 111.536,
+              "prefill_ms": 109.7712,
+              "decode_tokens_per_second": 57.624582976381056,
+              "server_latency_ms": 481.7578
+            },
+            "same_as_conventional": true
+          },
+          {
+            "task": "sample",
+            "repeat": 2,
+            "sampling": {
+              "seed": 732,
+              "temperature": 0.7
+            },
+            "http_ms": 2509.4429000000673,
+            "finish": "stop",
+            "exact": null,
+            "text_sha256": "ed66a8ea19173a1a15d5c91a780028c17509493c60e6afbdc353b72f387dfc31",
+            "visible": true,
+            "counters_valid": true,
+            "speculative": null,
+            "timings": {
+              "prompt_tokens": 35,
+              "processed_prompt_tokens": 35,
+              "cached_prompt_tokens": 0,
+              "completion_tokens": 136,
+              "engine_ttft_ms": 110.6396,
+              "prefill_ms": 108.6594,
+              "decode_tokens_per_second": 57.1387589974114,
+              "server_latency_ms": 2497.3921
+            }
+          }
+        ],
+        "hardware": {
+          "gpu": {
+            "architecture": "x86_64",
+            "available": true,
+            "cpu_logical_threads": 16,
+            "cpu_name": "Intel(R) Core(TM) i5-14400F",
+            "cpu_physical_cores": 10,
+            "cuda_compute_capability": "12.0",
+            "dedicated_memory_available_bytes": 591396864,
+            "dedicated_memory_total_bytes": 12820938752,
+            "device_count": 1,
+            "device_name": "NVIDIA GeForce RTX 5070",
+            "driver_version": "621.01",
+            "engine_capabilities": {
+              "automatic_memory_fit": true,
+              "cache_type_compatibility": "validated against model graph; quantized V requires Flash Attention",
+              "cache_types": [
+                "f16",
+                "q8_0",
+                "q4_0",
+                "q5_0",
+                "q5_1",
+                "q4_1"
+              ],
+              "compiler": "MSVC 19.52.37032.0",
+              "devices": [
+                {
+                  "async": true,
+                  "backend": "CUDA",
+                  "description": "NVIDIA GeForce RTX 5070",
+                  "device_id": "0000:01:00.0",
+                  "free_bytes": 239759360,
+                  "host_buffer": true,
+                  "memory_kind": "dedicated",
+                  "mmap": true,
+                  "name": "CUDA0",
+                  "total_bytes": 12792365056
+                },
+                {
+                  "async": false,
+                  "backend": "CPU",
+                  "description": "Intel(R) Core(TM) i5-14400F",
+                  "device_id": null,
+                  "free_bytes": 8383885312,
+                  "host_buffer": false,
+                  "memory_kind": "system",
+                  "mmap": true,
+                  "name": "CPU",
+                  "total_bytes": 34125283328
+                }
+              ],
+              "flash_attention": {
+                "available": null,
+                "reason": "requires model and backend graph validation"
+              },
+              "gpu_offload": true,
+              "memory_fit_requires_model": true,
+              "mlock": true,
+              "mmap": true,
+              "parallel_slots": 1,
+              "runtime": "llama.cpp",
+              "runtime_build": "b12977-1579b0254",
+              "runtime_revision": "1579b0254",
+              "system_info": "CUDA : ARCHS = 1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | ",
+              "tensor_split": {
+                "engine_available": true,
+                "server_configurable": false
+              }
+            },
+            "free_vram_mb": 564,
+            "has_cuda": true,
+            "os": "windows",
+            "process_peak_working_set_bytes": 10459279360,
+            "process_private_bytes": 11831992320,
+            "process_working_set_bytes": 10459246592,
+            "ram_available_bytes": 8383885312,
+            "ram_total_bytes": 34125283328,
+            "shared_memory_bytes": null,
+            "shared_memory_reason": "Not queried; shared host memory is never counted as dedicated VRAM",
+            "total_vram_mb": 12227,
+            "used_vram_mb": 11380,
+            "vram_free_mb": 564,
+            "vram_known": true,
+            "vram_total_mb": 12227,
+            "vram_used_mb": 11380
+          },
+          "logical_processors": 16,
+          "ram_available_bytes": 8383791104,
+          "ram_total_bytes": 34125283328
+        },
+        "controls": {
+          "enable_thinking": false
+        },
+        "estimated": 4096,
+        "allocation": {
+          "allocated_context_length": 4096,
+          "native_context_length": 1048576,
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 42,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "allocated_memory": [
+            {
+              "compute_bytes": 268931584,
+              "context_bytes": 171016192,
+              "free_bytes": 219705344,
+              "kind": "device",
+              "model_bytes": 9988326272,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 11140384,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 12910678016,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "draft_memory": null,
+          "estimated_memory": [
+            {
+              "compute_bytes": 268931584,
+              "context_bytes": 171016192,
+              "free_bytes": 11571036160,
+              "kind": "device",
+              "model_bytes": 9988326272,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "compute_bytes": 11140384,
+              "context_bytes": 0,
+              "free_bytes": null,
+              "kind": "host",
+              "model_bytes": 12910678016,
+              "name": "Host",
+              "total_bytes": null
+            }
+          ],
+          "estimated_draft_increment": null,
+          "context_selection_reason": "explicit_request",
+          "speculative_mode_effective": "disabled",
+          "speculative_fallback_reason": null
+        },
+        "boundaries": {
+          "one": {
+            "passed": true,
+            "tokens": 1,
+            "finish": "length"
+          },
+          "two": {
+            "passed": true,
+            "tokens": 2,
+            "finish": "length"
+          },
+          "sample": {
+            "passed": true,
+            "tokens": 64,
+            "finish": "length"
+          },
+          "thinking": {
+            "passed": true,
+            "tokens": 78,
+            "finish": "stop"
+          },
+          "stop": {
+            "passed": true,
+            "tokens": 3,
+            "finish": "stop"
+          },
+          "grammar": {
+            "supported": false,
+            "rejected": true
+          },
+          "response_format": {
+            "supported": false,
+            "rejected": true
+          },
+          "cancel": {
+            "status": "PASS",
+            "settled_ms": 223.9767999999458
+          },
+          "unicode_after_cancel": {
+            "frames": 5,
+            "passed": true
+          },
+          "tool": {
+            "passed": true,
+            "finish": "tool_calls",
+            "calls": 1
+          }
+        },
+        "after": {
+          "scope": "device_global_snapshot_not_request_or_peak",
+          "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 10654 MiB, 45.84, 2722 MHz"
+        },
+        "http_ms": {
+          "code": [
+            642.291699999987,
+            664.3854000012652,
+            689.2191000006278
+          ],
+          "dialog": [
+            275.1423999998224,
+            279.06570000050124,
+            289.9269000008644
+          ],
+          "edit": [
+            366.1105999999563,
+            382.84220000059577,
+            386.074699999881
+          ],
+          "en": [
+            1094.691000000239,
+            1178.9621999996598,
+            1246.2125999991258
+          ],
+          "es": [
+            1186.3377999998193,
+            1241.456100000505,
+            1367.251400000896
+          ],
+          "extract": [
+            1112.8803999999946,
+            1112.8803999999946,
+            1112.8803999999946
+          ],
+          "logic": [
+            166.7978999994375,
+            182.29909999899974,
+            193.40460000057647
+          ],
+          "sample": [
+            2165.6492999991315,
+            2509.4429000000673,
+            2737.5863999986905
+          ],
+          "structured": [
+            499.28109999927983,
+            511.09530000030645,
+            522.6624000006268
+          ]
+        }
+      },
+      {
+        "model": "Qwen4*00001*",
+        "depth": 1,
+        "kv": "f16",
+        "requested": 4096,
+        "before": {
+          "scope": "device_global_snapshot_not_request_or_peak",
+          "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 10654 MiB, 45.84, 2722 MHz"
+        },
+        "status": "failed",
+        "runs": [],
+        "error": "{\"http_status\": 503, \"expected\": 200, \"body\": {\"error\": {\"code\": \"model_load_failed\", \"message\": \"Model could not be loaded\", \"param\": \"model\", \"type\": \"server_error\"}}}",
+        "after": {
+          "scope": "device_global_snapshot_not_request_or_peak",
+          "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 10666 MiB, 43.17, 2242 MHz"
+        },
+        "http_ms": {}
+      },
+      {
+        "model": "Qwen4*00001*",
+        "depth": 3,
+        "kv": "f16",
+        "requested": 4096,
+        "before": {
+          "scope": "device_global_snapshot_not_request_or_peak",
+          "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 10666 MiB, 43.17, 2272 MHz"
+        },
+        "status": "failed",
+        "runs": [],
+        "error": "{\"http_status\": 503, \"expected\": 200, \"body\": {\"error\": {\"code\": \"model_load_failed\", \"message\": \"Model could not be loaded\", \"param\": \"model\", \"type\": \"server_error\"}}}",
+        "after": {
+          "scope": "device_global_snapshot_not_request_or_peak",
+          "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 10584 MiB, 42.03, 2340 MHz"
+        },
+        "http_ms": {}
+      },
+      {
+        "model": "Qwen4*00001*",
+        "depth": 4,
+        "kv": "f16",
+        "requested": 4096,
+        "before": {
+          "scope": "device_global_snapshot_not_request_or_peak",
+          "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 10584 MiB, 42.03, 2340 MHz"
+        },
+        "status": "failed",
+        "runs": [],
+        "error": "{\"http_status\": 503, \"expected\": 200, \"body\": {\"error\": {\"code\": \"model_load_failed\", \"message\": \"Model could not be loaded\", \"param\": \"model\", \"type\": \"server_error\"}}}",
+        "after": {
+          "scope": "device_global_snapshot_not_request_or_peak",
+          "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 10667 MiB, 41.23, 2317 MHz"
+        },
+        "http_ms": {}
+      },
+      {
+        "model": "Qwen4*00001*",
+        "depth": 2,
+        "kv": "f16",
+        "requested": 4096,
+        "before": {
+          "scope": "device_global_snapshot_not_request_or_peak",
+          "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 10667 MiB, 41.23, 2317 MHz"
+        },
+        "status": "failed",
+        "runs": [],
+        "error": "{\"http_status\": 503, \"expected\": 200, \"body\": {\"error\": {\"code\": \"model_load_failed\", \"message\": \"Model could not be loaded\", \"param\": \"model\", \"type\": \"server_error\"}}}",
+        "after": {
+          "scope": "device_global_snapshot_not_request_or_peak",
+          "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 10614 MiB, 38.90, 900 MHz"
+        },
+        "http_ms": {}
+      }
+    ]
+  },
+  "estimates": {
+    "mtp-fit": {
+      "allocated_context_length": null,
+      "allocation_verified": false,
+      "available_context_tokens": null,
+      "calibration_candidate": null,
+      "changes": [
+        {
+          "effective": 42,
+          "parameter": "n_gpu_layers",
+          "reason": "profile placement and free device memory",
+          "requested": -1,
+          "source": "llama.cpp fit"
+        }
+      ],
+      "checkpoint_budget_bytes": 0,
+      "context_selection_reason": "no_fit",
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 42,
+        "n_threads": 8,
+        "n_threads_batch": 8,
+        "n_ubatch": 256,
+        "offload_kqv": true,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "effective_context_per_slot": null,
+      "estimated_draft_increment": [
+        {
+          "compute_bytes": 195563520,
+          "context_bytes": 10485760,
+          "free_bytes": 11571036160,
+          "kind": "device",
+          "model_bytes": 0,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 11119936,
+          "context_bytes": 0,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 0,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ],
+      "estimated_fit_context_length": 4096,
+      "estimated_host_memory_bytes": 13385922272,
+      "estimated_memory": [
+        {
+          "compute_bytes": 346530816,
+          "context_bytes": 188545024,
+          "free_bytes": 11571036160,
+          "kind": "device",
+          "model_bytes": 10022134400,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 22259424,
+          "context_bytes": 0,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 13363662848,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ],
+      "flash_attention_active": null,
+      "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+      "gpu_layers_requested": -1,
+      "host_memory_verified": true,
+      "largest_estimated_candidate_length": null,
+      "method": "llama.cpp common_fit no_alloc graph",
+      "mtp_draft_tokens_requested": 3,
+      "native_context_length": 1048576,
+      "parallel_slots": 1,
+      "profile": "auto",
+      "ram_available_bytes": 18520539136,
+      "reason": "Estimated allocation exceeds current available memory or reserved headroom",
+      "recommended_context_length": null,
+      "requested_context_length": 4096,
+      "reserve_bytes_per_device": 1073741824,
+      "runtime_max_context_length": null,
+      "schema_version": 1,
+      "speculative_mode_requested": "mtp",
+      "status": "does_not_fit",
+      "used_context_tokens": null,
+      "validated_max_context_length": null
+    },
+    "mtp-refit": {
+      "allocated_context_length": null,
+      "allocation_verified": false,
+      "available_context_tokens": null,
+      "calibration_candidate": null,
+      "changes": [
+        {
+          "effective": 42,
+          "parameter": "n_gpu_layers",
+          "reason": "profile placement and free device memory",
+          "requested": -1,
+          "source": "llama.cpp fit"
+        }
+      ],
+      "checkpoint_budget_bytes": 0,
+      "context_selection_reason": "explicit_request",
+      "device_shortfall_bytes": 0,
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 42,
+        "n_threads": 8,
+        "n_threads_batch": 8,
+        "n_ubatch": 256,
+        "offload_kqv": true,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "effective_context_per_slot": null,
+      "estimated_draft_increment": [
+        {
+          "compute_bytes": 195563520,
+          "context_bytes": 10485760,
+          "free_bytes": 11571036160,
+          "kind": "device",
+          "model_bytes": 0,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 11119936,
+          "context_bytes": 0,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 0,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ],
+      "estimated_fit_context_length": 4096,
+      "estimated_host_memory_bytes": 13484349152,
+      "estimated_memory": [
+        {
+          "compute_bytes": 346530816,
+          "context_bytes": 188545024,
+          "free_bytes": 11571036160,
+          "kind": "device",
+          "model_bytes": 9923707520,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 22259424,
+          "context_bytes": 0,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 13462089728,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ],
+      "flash_attention_active": null,
+      "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+      "gpu_layers_requested": -1,
+      "host_memory_verified": true,
+      "largest_estimated_candidate_length": null,
+      "method": "llama.cpp common_fit no_alloc graph",
+      "mtp_draft_tokens_requested": 3,
+      "native_context_length": 1048576,
+      "parallel_slots": 1,
+      "placement_adjustment_bytes": 121634816,
+      "profile": "auto",
+      "ram_available_bytes": 18728325120,
+      "recommended_context_length": null,
+      "rejected_placements": [
+        {
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 42,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "reason": "joint_target_draft_device_budget",
+          "shortfall_bytes": 59915904
+        },
+        {
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 42,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "reason": "joint_target_draft_device_budget",
+          "shortfall_bytes": 59915904
+        }
+      ],
+      "requested_context_length": 4096,
+      "reserve_bytes_per_device": 1073741824,
+      "runtime_max_context_length": null,
+      "schema_version": 1,
+      "speculative_mode_requested": "mtp",
+      "status": "estimated_fit",
+      "used_context_tokens": null,
+      "validated_max_context_length": null
+    },
+    "fit-1213": {
+      "allocated_context_length": null,
+      "allocation_verified": false,
+      "available_context_tokens": null,
+      "calibration_candidate": null,
+      "changes": [
+        {
+          "effective": 42,
+          "parameter": "n_gpu_layers",
+          "reason": "profile placement and free device memory",
+          "requested": -1,
+          "source": "llama.cpp fit"
+        }
+      ],
+      "checkpoint_budget_bytes": 0,
+      "context_selection_reason": "explicit_request",
+      "device_shortfall_bytes": 0,
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 42,
+        "n_threads": 8,
+        "n_threads_batch": 8,
+        "n_ubatch": 256,
+        "offload_kqv": true,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "effective_context_per_slot": null,
+      "estimated_draft_increment": [
+        {
+          "compute_bytes": 195563520,
+          "context_bytes": 10485760,
+          "free_bytes": 11571036160,
+          "kind": "device",
+          "model_bytes": 0,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 11119936,
+          "context_bytes": 0,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 0,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ],
+      "estimated_fit_context_length": 4096,
+      "estimated_host_memory_bytes": 13484349152,
+      "estimated_memory": [
+        {
+          "compute_bytes": 346530816,
+          "context_bytes": 188545024,
+          "free_bytes": 11571036160,
+          "kind": "device",
+          "model_bytes": 9923707520,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 22259424,
+          "context_bytes": 0,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 13462089728,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ],
+      "flash_attention_active": null,
+      "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+      "gpu_layers_requested": -1,
+      "host_memory_verified": true,
+      "largest_estimated_candidate_length": null,
+      "method": "llama.cpp common_fit no_alloc graph",
+      "mtp_draft_tokens_requested": 3,
+      "native_context_length": 1048576,
+      "parallel_slots": 1,
+      "placement_adjustment_bytes": 121634816,
+      "profile": "auto",
+      "ram_available_bytes": 16982523904,
+      "recommended_context_length": null,
+      "rejected_placements": [
+        {
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 42,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "reason": "joint_target_draft_device_budget",
+          "shortfall_bytes": 59915904
+        },
+        {
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "n_batch": 512,
+            "n_ctx": 4096,
+            "n_gpu_layers": 42,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "reason": "joint_target_draft_device_budget",
+          "shortfall_bytes": 59915904
+        }
+      ],
+      "requested_context_length": 4096,
+      "reserve_bytes_per_device": 1073741824,
+      "runtime_max_context_length": null,
+      "schema_version": 1,
+      "speculative_mode_requested": "mtp",
+      "status": "estimated_fit",
+      "used_context_tokens": null,
+      "validated_max_context_length": null
+    },
+    "probe-12": {
+      "allocated_context_length": null,
+      "allocation_verified": false,
+      "available_context_tokens": null,
+      "calibration_candidate": null,
+      "changes": [],
+      "checkpoint_budget_bytes": 0,
+      "context_selection_reason": "explicit_request",
+      "device_shortfall_bytes": 0,
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 12,
+        "n_threads": 8,
+        "n_threads_batch": 8,
+        "n_ubatch": 256,
+        "offload_kqv": true,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "effective_context_per_slot": null,
+      "estimated_draft_increment": [
+        {
+          "compute_bytes": 57923968,
+          "context_bytes": 10485760,
+          "free_bytes": 11571036160,
+          "kind": "device",
+          "model_bytes": 0,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 11119936,
+          "context_bytes": 0,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 0,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ],
+      "estimated_fit_context_length": 4096,
+      "estimated_host_memory_bytes": 19668470752,
+      "estimated_memory": [
+        {
+          "compute_bytes": 183091712,
+          "context_bytes": 58924032,
+          "free_bytes": 11571036160,
+          "kind": "device",
+          "model_bytes": 3869191552,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 22259424,
+          "context_bytes": 129620992,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 19516590336,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ],
+      "flash_attention_active": null,
+      "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+      "gpu_layers_requested": 12,
+      "host_memory_verified": true,
+      "largest_estimated_candidate_length": null,
+      "method": "llama.cpp common_fit no_alloc graph",
+      "mtp_draft_tokens_requested": 3,
+      "native_context_length": 1048576,
+      "parallel_slots": 1,
+      "placement_adjustment_bytes": 0,
+      "profile": "manual",
+      "ram_available_bytes": 22270111744,
+      "recommended_context_length": null,
+      "requested_context_length": 4096,
+      "reserve_bytes_per_device": 1073741824,
+      "runtime_max_context_length": null,
+      "schema_version": 1,
+      "speculative_mode_requested": "mtp",
+      "status": "estimated_fit",
+      "used_context_tokens": null,
+      "validated_max_context_length": null
+    },
+    "probe-14": {
+      "allocated_context_length": null,
+      "allocation_verified": false,
+      "available_context_tokens": null,
+      "calibration_candidate": null,
+      "changes": [],
+      "checkpoint_budget_bytes": 0,
+      "context_selection_reason": "explicit_request",
+      "device_shortfall_bytes": 0,
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 14,
+        "n_threads": 8,
+        "n_threads_batch": 8,
+        "n_ubatch": 256,
+        "offload_kqv": true,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "effective_context_per_slot": null,
+      "estimated_draft_increment": [
+        {
+          "compute_bytes": 57923968,
+          "context_bytes": 10485760,
+          "free_bytes": 11571036160,
+          "kind": "device",
+          "model_bytes": 0,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 11119936,
+          "context_bytes": 0,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 0,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ],
+      "estimated_fit_context_length": 4096,
+      "estimated_host_memory_bytes": 19113860576,
+      "estimated_memory": [
+        {
+          "compute_bytes": 183091712,
+          "context_bytes": 63775744,
+          "free_bytes": 11571036160,
+          "kind": "device",
+          "model_bytes": 4418951040,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 22259424,
+          "context_bytes": 124769280,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 18966831872,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ],
+      "flash_attention_active": null,
+      "flash_attention_observability": "The public llama.cpp context API has no active-state getter; engine input is recorded in effective.flash_attn",
+      "gpu_layers_requested": 14,
+      "host_memory_verified": true,
+      "largest_estimated_candidate_length": null,
+      "method": "llama.cpp common_fit no_alloc graph",
+      "mtp_draft_tokens_requested": 3,
+      "native_context_length": 1048576,
+      "parallel_slots": 1,
+      "placement_adjustment_bytes": 0,
+      "profile": "manual",
+      "ram_available_bytes": 22456369152,
+      "recommended_context_length": null,
+      "requested_context_length": 4096,
+      "reserve_bytes_per_device": 1073741824,
+      "runtime_max_context_length": null,
+      "schema_version": 1,
+      "speculative_mode_requested": "mtp",
+      "status": "estimated_fit",
+      "used_context_tokens": null,
+      "validated_max_context_length": null
+    }
+  },
+  "note": "Probe runs are no_alloc estimates and precede the independent driver snapshot. They are not inference results."
+}

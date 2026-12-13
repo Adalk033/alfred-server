@@ -1,0 +1,2155 @@
+{
+  "server": "alfred-server.exe",
+  "binary": "4cdce83d0bad64abbf60a89f436c0748303ef1e41b9c1cc490f2ea165f2d7f0f",
+  "suite": "kv",
+  "commit": "6017114e1881e75425901c4bd40ae2079b922b08bca67ca4fa5687ac54cb5239",
+  "repeats": 3,
+  "warmups": 1,
+  "seed": 1234,
+  "temperature": 0,
+  "layers": -1,
+  "profile": "auto",
+  "models": {
+    "Inkling*": {
+      "Inkling-2-Mini-UD-IQ1_S.gguf": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db"
+    },
+    "gpt-oss*": {
+      "gpt-oss-20b-Q4_K_M.gguf": "c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f"
+    },
+    "Qwen4*00001*": {
+      "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+      "Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    }
+  },
+  "candidates": [
+    {
+      "model": "Inkling*",
+      "depth": 0,
+      "kv": "q8_0",
+      "requested": 0,
+      "before": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 9151 MiB, 37.28, 2070 MHz"
+      },
+      "status": "failed",
+      "runs": [
+        {
+          "task": "extract",
+          "repeat": -1,
+          "exact": false,
+          "http_ms": 3047.7344000028097,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 194,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 549
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 809.9563,
+            "first_visible_ms": 2678.8315,
+            "predicted_ms": 2223.4953,
+            "predicted_n": 160,
+            "predicted_per_second": 71.95877589667043,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 389,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 808.0779,
+            "prompt_n": 389,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 481.3892323995001,
+            "reasoning_tokens": null,
+            "tokenize_ms": 1.0048,
+            "visible_tokens": null
+          },
+          "error": null
+        }
+      ],
+      "hardware": {
+        "engine": {
+          "automatic_memory_fit": true,
+          "cache_type_compatibility": "validated against model graph; quantized V requires Flash Attention",
+          "cache_types": [
+            "f16",
+            "q8_0",
+            "q4_0",
+            "q5_0",
+            "q5_1",
+            "q4_1"
+          ],
+          "compiler": "MSVC 19.52.37032.0",
+          "devices": [
+            {
+              "async": true,
+              "backend": "CUDA",
+              "description": "NVIDIA GeForce RTX 5070",
+              "device_id": "0000:01:00.0",
+              "free_bytes": 2089050112,
+              "host_buffer": true,
+              "memory_kind": "dedicated",
+              "mmap": true,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "async": false,
+              "backend": "CPU",
+              "description": "Intel(R) Core(TM) i5-14400F",
+              "device_id": null,
+              "free_bytes": 9044987904,
+              "host_buffer": false,
+              "memory_kind": "system",
+              "mmap": true,
+              "name": "CPU",
+              "total_bytes": 34125283328
+            }
+          ],
+          "flash_attention": {
+            "available": null,
+            "reason": "requires model and backend graph validation"
+          },
+          "gpu_offload": true,
+          "memory_fit_requires_model": true,
+          "mlock": true,
+          "mmap": true,
+          "parallel_slots": 1,
+          "runtime": "llama.cpp",
+          "runtime_build": "b12977-1579b0254",
+          "runtime_revision": "1579b0254",
+          "system_info": "CUDA : ARCHS = 1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | ",
+          "tensor_split": {
+            "engine_available": true,
+            "server_configurable": false
+          }
+        },
+        "gpu": {
+          "architecture": "x86_64",
+          "available": true,
+          "cpu_logical_threads": 16,
+          "cpu_name": "Intel(R) Core(TM) i5-14400F",
+          "cpu_physical_cores": 10,
+          "cuda_compute_capability": "12.0",
+          "dedicated_memory_available_bytes": 9373220864,
+          "dedicated_memory_total_bytes": 12820938752,
+          "device_count": 1,
+          "device_name": "NVIDIA GeForce RTX 5070",
+          "driver_version": "621.01",
+          "free_vram_mb": 8939,
+          "has_cuda": true,
+          "os": "windows",
+          "process_peak_working_set_bytes": 7921623040,
+          "process_private_bytes": 9583595520,
+          "process_working_set_bytes": 7921623040,
+          "ram_available_bytes": 9044983808,
+          "ram_total_bytes": 34125283328,
+          "shared_memory_bytes": null,
+          "shared_memory_reason": "Not queried; shared host memory is never counted as dedicated VRAM",
+          "total_vram_mb": 12227,
+          "used_vram_mb": 3005,
+          "vram_free_mb": 8939,
+          "vram_known": true,
+          "vram_total_mb": 12227,
+          "vram_used_mb": 3005
+        },
+        "logical_processors": 16,
+        "ram_available_bytes": 9044987904,
+        "ram_total_bytes": 34125283328
+      },
+      "controls": {},
+      "estimated": 4096,
+      "allocation": {
+        "allocated_context_length": 4096,
+        "native_context_length": 1048576,
+        "effective": {
+          "cache_type_k": "q8_0",
+          "cache_type_v": "q8_0",
+          "flash_attn": -1,
+          "mtp_draft_tokens": 0,
+          "n_batch": 512,
+          "n_ctx": 4096,
+          "n_gpu_layers": 49,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "parallel_slots": 1,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "allocated_memory": [
+          {
+            "compute_bytes": 413068288,
+            "context_bytes": 435585024,
+            "free_bytes": 2091147264,
+            "kind": "device",
+            "model_bytes": 7410753536,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 17312800,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 341604864,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "draft_memory": null,
+        "estimated_memory": [
+          {
+            "compute_bytes": 413068288,
+            "context_bytes": 435585024,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 7410753536,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 17312800,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 341604864,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "estimated_draft_increment": null,
+        "context_selection_reason": "memory_and_placement",
+        "speculative_mode_effective": "disabled",
+        "speculative_fallback_reason": null,
+        "observed_device_free_bytes": 9373220864,
+        "device_budget_free_bytes": 9373220864,
+        "placement_adjustment_bytes": 2173698048,
+        "rejected_placements": [
+          {
+            "effective": {
+              "cache_type_k": "q8_0",
+              "cache_type_v": "q8_0",
+              "flash_attn": -1,
+              "n_batch": 512,
+              "n_ctx": 23296,
+              "n_gpu_layers": -1,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "reason": "observed_device_budget",
+            "shortfall_bytes": 2060880000
+          },
+          {
+            "effective": {
+              "cache_type_k": "q8_0",
+              "cache_type_v": "q8_0",
+              "flash_attn": -1,
+              "n_batch": 512,
+              "n_ctx": 4608,
+              "n_gpu_layers": -1,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "reason": "observed_device_budget",
+            "shortfall_bytes": 111315072
+          }
+        ]
+      },
+      "error": "distributed extraction failed",
+      "estimated_plan": {
+        "status": "estimated_fit",
+        "reason": null,
+        "estimated_memory": [
+          {
+            "compute_bytes": 413068288,
+            "context_bytes": 435585024,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 7410753536,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 17312800,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 341604864,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "estimated_host_memory_bytes": 358917664,
+        "ram_available_bytes": 16559972352,
+        "device_shortfall_bytes": 0,
+        "estimated_draft_increment": null,
+        "observed_device_free_bytes": 9366929408,
+        "rejected_placements": [
+          {
+            "effective": {
+              "cache_type_k": "q8_0",
+              "cache_type_v": "q8_0",
+              "flash_attn": -1,
+              "n_batch": 512,
+              "n_ctx": 23296,
+              "n_gpu_layers": -1,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "reason": "observed_device_budget",
+            "shortfall_bytes": 2067171456
+          },
+          {
+            "effective": {
+              "cache_type_k": "q8_0",
+              "cache_type_v": "q8_0",
+              "flash_attn": -1,
+              "n_batch": 512,
+              "n_ctx": 4608,
+              "n_gpu_layers": -1,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "reason": "observed_device_budget",
+            "shortfall_bytes": 117606528
+          }
+        ],
+        "placement_error": null
+      },
+      "after": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 9096 MiB, 38.02, 2737 MHz"
+      },
+      "http_ms": {}
+    },
+    {
+      "model": "Inkling*",
+      "depth": 0,
+      "kv": "q4_0",
+      "requested": 0,
+      "before": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 9097 MiB, 38.02, 2737 MHz"
+      },
+      "status": "completed",
+      "runs": [
+        {
+          "task": "extract",
+          "repeat": -1,
+          "exact": true,
+          "http_ms": 2763.6702000017976,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 194,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 549
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 661.137,
+            "first_visible_ms": 2230.4522,
+            "predicted_ms": 2089.4813,
+            "predicted_n": 158,
+            "predicted_per_second": 75.61685285242802,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 389,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 659.2959,
+            "prompt_n": 389,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 590.0233870709646,
+            "reasoning_tokens": null,
+            "tokenize_ms": 0.8173,
+            "visible_tokens": null
+          },
+          "error": null
+        },
+        {
+          "task": "extract",
+          "repeat": 0,
+          "exact": true,
+          "http_ms": 2416.0081000009086,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 194,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 549
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 362.8645,
+            "first_visible_ms": 1887.8909,
+            "predicted_ms": 2054.7764,
+            "predicted_n": 158,
+            "predicted_per_second": 76.89401143598884,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 389,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 333.5249,
+            "prompt_n": 389,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 1166.3297103154816,
+            "reasoning_tokens": null,
+            "tokenize_ms": 1.1239,
+            "visible_tokens": null
+          },
+          "error": null
+        },
+        {
+          "task": "extract",
+          "repeat": 1,
+          "exact": true,
+          "http_ms": 2412.944800002151,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 194,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 549
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 338.7447,
+            "first_visible_ms": 1878.8531,
+            "predicted_ms": 2076.2764,
+            "predicted_n": 158,
+            "predicted_per_second": 76.09776810062475,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 389,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 307.2602,
+            "prompt_n": 389,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 1266.0279463464517,
+            "reasoning_tokens": null,
+            "tokenize_ms": 1.1377,
+            "visible_tokens": null
+          },
+          "error": null
+        },
+        {
+          "task": "extract",
+          "repeat": 2,
+          "exact": true,
+          "http_ms": 2407.0725999990827,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 194,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 549
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 352.0277,
+            "first_visible_ms": 1888.1214,
+            "predicted_ms": 2053.5095,
+            "predicted_n": 158,
+            "predicted_per_second": 76.94145072131393,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 389,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 323.0933,
+            "prompt_n": 389,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 1203.9865883941263,
+            "reasoning_tokens": null,
+            "tokenize_ms": 0.7277,
+            "visible_tokens": null
+          },
+          "error": null
+        }
+      ],
+      "hardware": {
+        "engine": {
+          "automatic_memory_fit": true,
+          "cache_type_compatibility": "validated against model graph; quantized V requires Flash Attention",
+          "cache_types": [
+            "f16",
+            "q8_0",
+            "q4_0",
+            "q5_0",
+            "q5_1",
+            "q4_1"
+          ],
+          "compiler": "MSVC 19.52.37032.0",
+          "devices": [
+            {
+              "async": true,
+              "backend": "CUDA",
+              "description": "NVIDIA GeForce RTX 5070",
+              "device_id": "0000:01:00.0",
+              "free_bytes": 2151903232,
+              "host_buffer": true,
+              "memory_kind": "dedicated",
+              "mmap": true,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "async": false,
+              "backend": "CPU",
+              "description": "Intel(R) Core(TM) i5-14400F",
+              "device_id": null,
+              "free_bytes": 9092382720,
+              "host_buffer": false,
+              "memory_kind": "system",
+              "mmap": true,
+              "name": "CPU",
+              "total_bytes": 34125283328
+            }
+          ],
+          "flash_attention": {
+            "available": null,
+            "reason": "requires model and backend graph validation"
+          },
+          "gpu_offload": true,
+          "memory_fit_requires_model": true,
+          "mlock": true,
+          "mmap": true,
+          "parallel_slots": 1,
+          "runtime": "llama.cpp",
+          "runtime_build": "b12977-1579b0254",
+          "runtime_revision": "1579b0254",
+          "system_info": "CUDA : ARCHS = 1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | ",
+          "tensor_split": {
+            "engine_available": true,
+            "server_configurable": false
+          }
+        },
+        "gpu": {
+          "architecture": "x86_64",
+          "available": true,
+          "cpu_logical_threads": 16,
+          "cpu_name": "Intel(R) Core(TM) i5-14400F",
+          "cpu_physical_cores": 10,
+          "cuda_compute_capability": "12.0",
+          "dedicated_memory_available_bytes": 9283043328,
+          "dedicated_memory_total_bytes": 12820938752,
+          "device_count": 1,
+          "device_name": "NVIDIA GeForce RTX 5070",
+          "driver_version": "621.01",
+          "free_vram_mb": 8853,
+          "has_cuda": true,
+          "os": "windows",
+          "process_peak_working_set_bytes": 8017682432,
+          "process_private_bytes": 9528057856,
+          "process_working_set_bytes": 8017682432,
+          "ram_available_bytes": 9092378624,
+          "ram_total_bytes": 34125283328,
+          "shared_memory_bytes": null,
+          "shared_memory_reason": "Not queried; shared host memory is never counted as dedicated VRAM",
+          "total_vram_mb": 12227,
+          "used_vram_mb": 3091,
+          "vram_free_mb": 8853,
+          "vram_known": true,
+          "vram_total_mb": 12227,
+          "vram_used_mb": 3091
+        },
+        "logical_processors": 16,
+        "ram_available_bytes": 9092382720,
+        "ram_total_bytes": 34125283328
+      },
+      "controls": {},
+      "estimated": 10496,
+      "allocation": {
+        "allocated_context_length": 4864,
+        "native_context_length": 1048576,
+        "effective": {
+          "cache_type_k": "q4_0",
+          "cache_type_v": "q4_0",
+          "flash_attn": -1,
+          "mtp_draft_tokens": 0,
+          "n_batch": 512,
+          "n_ctx": 4864,
+          "n_gpu_layers": -1,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "parallel_slots": 1,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "allocated_memory": [
+          {
+            "compute_bytes": 415426560,
+            "context_bytes": 276725760,
+            "free_bytes": 2146136064,
+            "kind": "device",
+            "model_bytes": 7506305152,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 19672096,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 246053376,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "draft_memory": null,
+        "estimated_memory": [
+          {
+            "compute_bytes": 415426560,
+            "context_bytes": 276725760,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 7506305152,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 19672096,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 246053376,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "estimated_draft_increment": null,
+        "context_selection_reason": "memory_and_placement",
+        "speculative_mode_effective": "disabled",
+        "speculative_fallback_reason": null,
+        "observed_device_free_bytes": 9283043328,
+        "device_budget_free_bytes": 9283043328,
+        "placement_adjustment_bytes": 0,
+        "rejected_placements": null
+      },
+      "quality_failures": [],
+      "after": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 9179 MiB, 39.79, 2737 MHz"
+      },
+      "http_ms": {
+        "extract": [
+          2407.0725999990827,
+          2412.944800002151,
+          2416.0081000009086
+        ]
+      }
+    },
+    {
+      "model": "gpt-oss*",
+      "depth": 0,
+      "kv": "q8_0",
+      "requested": 0,
+      "before": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 9199 MiB, 38.36, 1875 MHz"
+      },
+      "status": "completed",
+      "runs": [
+        {
+          "task": "extract",
+          "repeat": -1,
+          "exact": true,
+          "http_ms": 3781.2264999956824,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 196,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 552
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 1480.9443,
+            "first_visible_ms": 3267.4556,
+            "predicted_ms": 2285.631,
+            "predicted_n": 103,
+            "predicted_per_second": 45.06414202467503,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 392,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 1478.582,
+            "prompt_n": 392,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 265.11887741092477,
+            "reasoning_tokens": null,
+            "tokenize_ms": 1.5905,
+            "visible_tokens": null
+          },
+          "error": null
+        },
+        {
+          "task": "extract",
+          "repeat": 0,
+          "exact": true,
+          "http_ms": 2839.1229000044405,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 196,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 552
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 631.7551,
+            "first_visible_ms": 2296.869,
+            "predicted_ms": 2182.5949,
+            "predicted_n": 103,
+            "predicted_per_second": 47.191533344094225,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 392,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 629.651,
+            "prompt_n": 392,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 622.5671046341545,
+            "reasoning_tokens": null,
+            "tokenize_ms": 1.708,
+            "visible_tokens": null
+          },
+          "error": null
+        },
+        {
+          "task": "extract",
+          "repeat": 1,
+          "exact": true,
+          "http_ms": 2861.9297000041115,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 196,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 552
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 626.1903,
+            "first_visible_ms": 2352.4346,
+            "predicted_ms": 2220.8049,
+            "predicted_n": 103,
+            "predicted_per_second": 46.37958066465001,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 392,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 624.0989,
+            "prompt_n": 392,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 628.1055774974127,
+            "reasoning_tokens": null,
+            "tokenize_ms": 1.7342,
+            "visible_tokens": null
+          },
+          "error": null
+        },
+        {
+          "task": "extract",
+          "repeat": 2,
+          "exact": true,
+          "http_ms": 2809.3841999943834,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 196,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 552
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 650.0297,
+            "first_visible_ms": 2248.4731,
+            "predicted_ms": 2129.5585,
+            "predicted_n": 103,
+            "predicted_per_second": 48.36683284352132,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 392,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 647.6387,
+            "prompt_n": 392,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 605.2757501983746,
+            "reasoning_tokens": null,
+            "tokenize_ms": 1.5227,
+            "visible_tokens": null
+          },
+          "error": null
+        }
+      ],
+      "hardware": {
+        "engine": {
+          "automatic_memory_fit": true,
+          "cache_type_compatibility": "validated against model graph; quantized V requires Flash Attention",
+          "cache_types": [
+            "f16",
+            "q8_0",
+            "q4_0",
+            "q5_0",
+            "q5_1",
+            "q4_1"
+          ],
+          "compiler": "MSVC 19.52.37032.0",
+          "devices": [
+            {
+              "async": true,
+              "backend": "CUDA",
+              "description": "NVIDIA GeForce RTX 5070",
+              "device_id": "0000:01:00.0",
+              "free_bytes": 2087874560,
+              "host_buffer": true,
+              "memory_kind": "dedicated",
+              "mmap": true,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "async": false,
+              "backend": "CPU",
+              "description": "Intel(R) Core(TM) i5-14400F",
+              "device_id": null,
+              "free_bytes": 8799395840,
+              "host_buffer": false,
+              "memory_kind": "system",
+              "mmap": true,
+              "name": "CPU",
+              "total_bytes": 34125283328
+            }
+          ],
+          "flash_attention": {
+            "available": null,
+            "reason": "requires model and backend graph validation"
+          },
+          "gpu_offload": true,
+          "memory_fit_requires_model": true,
+          "mlock": true,
+          "mmap": true,
+          "parallel_slots": 1,
+          "runtime": "llama.cpp",
+          "runtime_build": "b12977-1579b0254",
+          "runtime_revision": "1579b0254",
+          "system_info": "CUDA : ARCHS = 1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | ",
+          "tensor_split": {
+            "engine_available": true,
+            "server_configurable": false
+          }
+        },
+        "gpu": {
+          "architecture": "x86_64",
+          "available": true,
+          "cpu_logical_threads": 16,
+          "cpu_name": "Intel(R) Core(TM) i5-14400F",
+          "cpu_physical_cores": 10,
+          "cuda_compute_capability": "12.0",
+          "dedicated_memory_available_bytes": 9461301248,
+          "dedicated_memory_total_bytes": 12820938752,
+          "device_count": 1,
+          "device_name": "NVIDIA GeForce RTX 5070",
+          "driver_version": "621.01",
+          "free_vram_mb": 9023,
+          "has_cuda": true,
+          "os": "windows",
+          "process_peak_working_set_bytes": 8468066304,
+          "process_private_bytes": 9159647232,
+          "process_working_set_bytes": 8468066304,
+          "ram_available_bytes": 8799391744,
+          "ram_total_bytes": 34125283328,
+          "shared_memory_bytes": null,
+          "shared_memory_reason": "Not queried; shared host memory is never counted as dedicated VRAM",
+          "total_vram_mb": 12227,
+          "used_vram_mb": 2921,
+          "vram_free_mb": 9023,
+          "vram_known": true,
+          "vram_total_mb": 12227,
+          "vram_used_mb": 2921
+        },
+        "logical_processors": 16,
+        "ram_available_bytes": 8799395840,
+        "ram_total_bytes": 34125283328
+      },
+      "controls": {},
+      "estimated": 4096,
+      "allocation": {
+        "allocated_context_length": 4096,
+        "native_context_length": 131072,
+        "effective": {
+          "cache_type_k": "q8_0",
+          "cache_type_v": "q8_0",
+          "flash_attn": -1,
+          "mtp_draft_tokens": 0,
+          "n_batch": 512,
+          "n_ctx": 4096,
+          "n_gpu_layers": 25,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "parallel_slots": 1,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "allocated_memory": [
+          {
+            "compute_bytes": 221916160,
+            "context_bytes": 107741184,
+            "free_bytes": 2087948288,
+            "kind": "device",
+            "model_bytes": 7961663488,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 16005120,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 3650112128,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "draft_memory": null,
+        "estimated_memory": [
+          {
+            "compute_bytes": 221916160,
+            "context_bytes": 107741184,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 7961663488,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 16005120,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 3650112128,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "estimated_draft_increment": null,
+        "context_selection_reason": "memory_and_placement",
+        "speculative_mode_effective": "disabled",
+        "speculative_fallback_reason": null,
+        "observed_device_free_bytes": 9461301248,
+        "device_budget_free_bytes": 9461301248,
+        "placement_adjustment_bytes": 2070937600,
+        "rejected_placements": [
+          {
+            "effective": {
+              "cache_type_k": "q8_0",
+              "cache_type_v": "q8_0",
+              "flash_attn": -1,
+              "n_batch": 512,
+              "n_ctx": 4096,
+              "n_gpu_layers": 25,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "reason": "observed_device_budget",
+            "shortfall_bytes": 2024364928
+          },
+          {
+            "effective": {
+              "cache_type_k": "q8_0",
+              "cache_type_v": "q8_0",
+              "flash_attn": -1,
+              "n_batch": 512,
+              "n_ctx": 4096,
+              "n_gpu_layers": 25,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "reason": "observed_device_budget",
+            "shortfall_bytes": 45503744
+          }
+        ]
+      },
+      "quality_failures": [],
+      "after": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 9185 MiB, 38.25, 2212 MHz"
+      },
+      "http_ms": {
+        "extract": [
+          2809.3841999943834,
+          2839.1229000044405,
+          2861.9297000041115
+        ]
+      }
+    },
+    {
+      "model": "gpt-oss*",
+      "depth": 0,
+      "kv": "q4_0",
+      "requested": 0,
+      "before": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 9185 MiB, 38.25, 2212 MHz"
+      },
+      "status": "completed",
+      "runs": [
+        {
+          "task": "extract",
+          "repeat": -1,
+          "exact": true,
+          "http_ms": 3248.3123000056366,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 196,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 552
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 1377.7714,
+            "first_visible_ms": 2744.9495,
+            "predicted_ms": 1846.0135,
+            "predicted_n": 85,
+            "predicted_per_second": 46.04516705863744,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 392,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 1374.2568,
+            "prompt_n": 392,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 285.2450866533824,
+            "reasoning_tokens": null,
+            "tokenize_ms": 1.5981,
+            "visible_tokens": null
+          },
+          "error": null
+        },
+        {
+          "task": "extract",
+          "repeat": 0,
+          "exact": true,
+          "http_ms": 2355.653300000995,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 196,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 552
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 656.7256,
+            "first_visible_ms": 1842.4763,
+            "predicted_ms": 1684.1799,
+            "predicted_n": 85,
+            "predicted_per_second": 50.46966775936466,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 392,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 654.5189,
+            "prompt_n": 392,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 598.9131864641341,
+            "reasoning_tokens": null,
+            "tokenize_ms": 1.8543,
+            "visible_tokens": null
+          },
+          "error": null
+        },
+        {
+          "task": "extract",
+          "repeat": 1,
+          "exact": true,
+          "http_ms": 2326.8352000013692,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 196,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 552
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 603.2386,
+            "first_visible_ms": 1813.6512,
+            "predicted_ms": 1708.7732,
+            "predicted_n": 85,
+            "predicted_per_second": 49.74328951320163,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 392,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 600.6014,
+            "prompt_n": 392,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 652.6791312840762,
+            "reasoning_tokens": null,
+            "tokenize_ms": 1.7081,
+            "visible_tokens": null
+          },
+          "error": null
+        },
+        {
+          "task": "extract",
+          "repeat": 2,
+          "exact": true,
+          "http_ms": 2319.918499997584,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 196,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 552
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 585.1025,
+            "first_visible_ms": 1800.5507,
+            "predicted_ms": 1717.5296,
+            "predicted_n": 85,
+            "predicted_per_second": 49.48968565083245,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 392,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 582.5977,
+            "prompt_n": 392,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 672.8485196560165,
+            "reasoning_tokens": null,
+            "tokenize_ms": 2.0957,
+            "visible_tokens": null
+          },
+          "error": null
+        }
+      ],
+      "hardware": {
+        "engine": {
+          "automatic_memory_fit": true,
+          "cache_type_compatibility": "validated against model graph; quantized V requires Flash Attention",
+          "cache_types": [
+            "f16",
+            "q8_0",
+            "q4_0",
+            "q5_0",
+            "q5_1",
+            "q4_1"
+          ],
+          "compiler": "MSVC 19.52.37032.0",
+          "devices": [
+            {
+              "async": true,
+              "backend": "CUDA",
+              "description": "NVIDIA GeForce RTX 5070",
+              "device_id": "0000:01:00.0",
+              "free_bytes": 2008150016,
+              "host_buffer": true,
+              "memory_kind": "dedicated",
+              "mmap": true,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "async": false,
+              "backend": "CPU",
+              "description": "Intel(R) Core(TM) i5-14400F",
+              "device_id": null,
+              "free_bytes": 8921378816,
+              "host_buffer": false,
+              "memory_kind": "system",
+              "mmap": true,
+              "name": "CPU",
+              "total_bytes": 34125283328
+            }
+          ],
+          "flash_attention": {
+            "available": null,
+            "reason": "requires model and backend graph validation"
+          },
+          "gpu_offload": true,
+          "memory_fit_requires_model": true,
+          "mlock": true,
+          "mmap": true,
+          "parallel_slots": 1,
+          "runtime": "llama.cpp",
+          "runtime_build": "b12977-1579b0254",
+          "runtime_revision": "1579b0254",
+          "system_info": "CUDA : ARCHS = 1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | ",
+          "tensor_split": {
+            "engine_available": true,
+            "server_configurable": false
+          }
+        },
+        "gpu": {
+          "architecture": "x86_64",
+          "available": true,
+          "cpu_logical_threads": 16,
+          "cpu_name": "Intel(R) Core(TM) i5-14400F",
+          "cpu_physical_cores": 10,
+          "cuda_compute_capability": "12.0",
+          "dedicated_memory_available_bytes": 9494855680,
+          "dedicated_memory_total_bytes": 12820938752,
+          "device_count": 1,
+          "device_name": "NVIDIA GeForce RTX 5070",
+          "driver_version": "621.01",
+          "free_vram_mb": 9055,
+          "has_cuda": true,
+          "os": "windows",
+          "process_peak_working_set_bytes": 8611856384,
+          "process_private_bytes": 9254240256,
+          "process_working_set_bytes": 8611856384,
+          "ram_available_bytes": 8921374720,
+          "ram_total_bytes": 34125283328,
+          "shared_memory_bytes": null,
+          "shared_memory_reason": "Not queried; shared host memory is never counted as dedicated VRAM",
+          "total_vram_mb": 12227,
+          "used_vram_mb": 2889,
+          "vram_free_mb": 9055,
+          "vram_known": true,
+          "vram_total_mb": 12227,
+          "vram_used_mb": 2889
+        },
+        "logical_processors": 16,
+        "ram_available_bytes": 8921378816,
+        "ram_total_bytes": 34125283328
+      },
+      "controls": {},
+      "estimated": 4096,
+      "allocation": {
+        "allocated_context_length": 4096,
+        "native_context_length": 131072,
+        "effective": {
+          "cache_type_k": "q4_0",
+          "cache_type_v": "q4_0",
+          "flash_attn": -1,
+          "mtp_draft_tokens": 0,
+          "n_batch": 512,
+          "n_ctx": 4096,
+          "n_gpu_layers": 25,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "parallel_slots": 1,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "allocated_memory": [
+          {
+            "compute_bytes": 221916160,
+            "context_bytes": 57409536,
+            "free_bytes": 2008158208,
+            "kind": "device",
+            "model_bytes": 8103405824,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 16005120,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 3508369920,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "draft_memory": null,
+        "estimated_memory": [
+          {
+            "compute_bytes": 221916160,
+            "context_bytes": 57409536,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 8103405824,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 16005120,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 3508369920,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "estimated_draft_increment": null,
+        "context_selection_reason": "memory_and_placement",
+        "speculative_mode_effective": "disabled",
+        "speculative_fallback_reason": null,
+        "observed_device_free_bytes": 9494855680,
+        "device_budget_free_bytes": 9494855680,
+        "placement_adjustment_bytes": 2043674624,
+        "rejected_placements": [
+          {
+            "effective": {
+              "cache_type_k": "q4_0",
+              "cache_type_v": "q4_0",
+              "flash_attn": -1,
+              "n_batch": 512,
+              "n_ctx": 4096,
+              "n_gpu_layers": 25,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "reason": "observed_device_budget",
+            "shortfall_bytes": 1940478848
+          },
+          {
+            "effective": {
+              "cache_type_k": "q4_0",
+              "cache_type_v": "q4_0",
+              "flash_attn": -1,
+              "n_batch": 512,
+              "n_ctx": 4096,
+              "n_gpu_layers": 25,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "reason": "observed_device_budget",
+            "shortfall_bytes": 102622464
+          }
+        ]
+      },
+      "quality_failures": [],
+      "after": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 9197 MiB, 38.22, 2280 MHz"
+      },
+      "http_ms": {
+        "extract": [
+          2319.918499997584,
+          2326.8352000013692,
+          2355.653300000995
+        ]
+      }
+    },
+    {
+      "model": "Qwen4*00001*",
+      "depth": 0,
+      "kv": "q8_0",
+      "requested": 0,
+      "before": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 9205 MiB, 37.48, 2085 MHz"
+      },
+      "status": "completed",
+      "runs": [
+        {
+          "task": "extract",
+          "repeat": -1,
+          "exact": true,
+          "http_ms": 2775.2137999996194,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 210,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 580
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 1977.9076,
+            "first_visible_ms": 1980.8983,
+            "predicted_ms": 780.9679,
+            "predicted_n": 36,
+            "predicted_per_second": 46.09664494533002,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 420,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 1974.6208,
+            "prompt_n": 420,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 212.6990660687865,
+            "reasoning_tokens": null,
+            "tokenize_ms": 1.0995,
+            "visible_tokens": null
+          },
+          "error": null
+        },
+        {
+          "task": "extract",
+          "repeat": 0,
+          "exact": true,
+          "http_ms": 1434.2753999953857,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 210,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 580
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 765.1352,
+            "first_visible_ms": 767.6681,
+            "predicted_ms": 648.3126,
+            "predicted_n": 36,
+            "predicted_per_second": 55.528768066516065,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 420,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 762.8448,
+            "prompt_n": 420,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 550.5707058631061,
+            "reasoning_tokens": null,
+            "tokenize_ms": 1.0006,
+            "visible_tokens": null
+          },
+          "error": null
+        },
+        {
+          "task": "extract",
+          "repeat": 1,
+          "exact": true,
+          "http_ms": 1569.3414999986999,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 210,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 580
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 756.0608,
+            "first_visible_ms": 757.8569,
+            "predicted_ms": 784.2838,
+            "predicted_n": 36,
+            "predicted_per_second": 45.901751381323955,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 420,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 753.6619,
+            "prompt_n": 420,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 557.279066382419,
+            "reasoning_tokens": null,
+            "tokenize_ms": 0.9034,
+            "visible_tokens": null
+          },
+          "error": null
+        },
+        {
+          "task": "extract",
+          "repeat": 2,
+          "exact": true,
+          "http_ms": 1417.8864999994403,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 210,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 580
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 717.9292,
+            "first_visible_ms": 720.0214,
+            "predicted_ms": 662.8432,
+            "predicted_n": 36,
+            "predicted_per_second": 54.311487241628186,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 420,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 715.8352,
+            "prompt_n": 420,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 586.7272243667257,
+            "reasoning_tokens": null,
+            "tokenize_ms": 1.1828,
+            "visible_tokens": null
+          },
+          "error": null
+        }
+      ],
+      "hardware": {
+        "engine": {
+          "automatic_memory_fit": true,
+          "cache_type_compatibility": "validated against model graph; quantized V requires Flash Attention",
+          "cache_types": [
+            "f16",
+            "q8_0",
+            "q4_0",
+            "q5_0",
+            "q5_1",
+            "q4_1"
+          ],
+          "compiler": "MSVC 19.52.37032.0",
+          "devices": [
+            {
+              "async": true,
+              "backend": "CUDA",
+              "description": "NVIDIA GeForce RTX 5070",
+              "device_id": "0000:01:00.0",
+              "free_bytes": 2257690624,
+              "host_buffer": true,
+              "memory_kind": "dedicated",
+              "mmap": true,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "async": false,
+              "backend": "CPU",
+              "description": "Intel(R) Core(TM) i5-14400F",
+              "device_id": null,
+              "free_bytes": 9433780224,
+              "host_buffer": false,
+              "memory_kind": "system",
+              "mmap": true,
+              "name": "CPU",
+              "total_bytes": 34125283328
+            }
+          ],
+          "flash_attention": {
+            "available": null,
+            "reason": "requires model and backend graph validation"
+          },
+          "gpu_offload": true,
+          "memory_fit_requires_model": true,
+          "mlock": true,
+          "mmap": true,
+          "parallel_slots": 1,
+          "runtime": "llama.cpp",
+          "runtime_build": "b12977-1579b0254",
+          "runtime_revision": "1579b0254",
+          "system_info": "CUDA : ARCHS = 1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | ",
+          "tensor_split": {
+            "engine_available": true,
+            "server_configurable": false
+          }
+        },
+        "gpu": {
+          "architecture": "x86_64",
+          "available": true,
+          "cpu_logical_threads": 16,
+          "cpu_name": "Intel(R) Core(TM) i5-14400F",
+          "cpu_physical_cores": 10,
+          "cuda_compute_capability": "12.0",
+          "dedicated_memory_available_bytes": 8953790464,
+          "dedicated_memory_total_bytes": 12820938752,
+          "device_count": 1,
+          "device_name": "NVIDIA GeForce RTX 5070",
+          "driver_version": "621.01",
+          "free_vram_mb": 8539,
+          "has_cuda": true,
+          "os": "windows",
+          "process_peak_working_set_bytes": 7917690880,
+          "process_private_bytes": 9258786816,
+          "process_working_set_bytes": 7917690880,
+          "ram_available_bytes": 9433780224,
+          "ram_total_bytes": 34125283328,
+          "shared_memory_bytes": null,
+          "shared_memory_reason": "Not queried; shared host memory is never counted as dedicated VRAM",
+          "total_vram_mb": 12227,
+          "used_vram_mb": 3405,
+          "vram_free_mb": 8539,
+          "vram_known": true,
+          "vram_total_mb": 12227,
+          "vram_used_mb": 3405
+        },
+        "logical_processors": 16,
+        "ram_available_bytes": 9433780224,
+        "ram_total_bytes": 34125283328
+      },
+      "controls": {
+        "enable_thinking": false
+      },
+      "estimated": 4096,
+      "allocation": {
+        "allocated_context_length": 4096,
+        "native_context_length": 1048576,
+        "effective": {
+          "cache_type_k": "q8_0",
+          "cache_type_v": "q8_0",
+          "flash_attn": -1,
+          "mtp_draft_tokens": 0,
+          "n_batch": 512,
+          "n_ctx": 4096,
+          "n_gpu_layers": 42,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "parallel_slots": 1,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "allocated_memory": [
+          {
+            "compute_bytes": 268931584,
+            "context_bytes": 127274752,
+            "free_bytes": 2257690624,
+            "kind": "device",
+            "model_bytes": 7442383744,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 11140384,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 15456620544,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "draft_memory": null,
+        "estimated_memory": [
+          {
+            "compute_bytes": 268931584,
+            "context_bytes": 127274752,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 7442383744,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 11140384,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 15456620544,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "estimated_draft_increment": null,
+        "context_selection_reason": "memory_and_placement",
+        "speculative_mode_effective": "disabled",
+        "speculative_fallback_reason": null,
+        "observed_device_free_bytes": 8953790464,
+        "device_budget_free_bytes": 8953790464,
+        "placement_adjustment_bytes": 2592079872,
+        "rejected_placements": [
+          {
+            "effective": {
+              "cache_type_k": "q8_0",
+              "cache_type_v": "q8_0",
+              "flash_attn": -1,
+              "n_batch": 512,
+              "n_ctx": 4096,
+              "n_gpu_layers": 42,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "reason": "observed_device_budget",
+            "shortfall_bytes": 2591581312
+          }
+        ]
+      },
+      "quality_failures": [],
+      "after": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 8784 MiB, 37.59, 2737 MHz"
+      },
+      "http_ms": {
+        "extract": [
+          1417.8864999994403,
+          1434.2753999953857,
+          1569.3414999986999
+        ]
+      }
+    },
+    {
+      "model": "Qwen4*00001*",
+      "depth": 0,
+      "kv": "q4_0",
+      "requested": 0,
+      "before": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 8784 MiB, 37.59, 2737 MHz"
+      },
+      "status": "completed",
+      "runs": [
+        {
+          "task": "extract",
+          "repeat": -1,
+          "exact": true,
+          "http_ms": 2759.264499996789,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 210,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 580
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 1934.9137,
+            "first_visible_ms": 1937.522,
+            "predicted_ms": 804.996,
+            "predicted_n": 36,
+            "predicted_per_second": 44.72071910916328,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 420,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 1931.873,
+            "prompt_n": 420,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 217.40559550239587,
+            "reasoning_tokens": null,
+            "tokenize_ms": 0.7235,
+            "visible_tokens": null
+          },
+          "error": null
+        },
+        {
+          "task": "extract",
+          "repeat": 0,
+          "exact": true,
+          "http_ms": 1688.2933000015328,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 210,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 580
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 986.1816,
+            "first_visible_ms": 987.8399,
+            "predicted_ms": 679.4928,
+            "predicted_n": 36,
+            "predicted_per_second": 52.98069383516647,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 420,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 984.0228,
+            "prompt_n": 420,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 426.8193785753745,
+            "reasoning_tokens": null,
+            "tokenize_ms": 1.0841,
+            "visible_tokens": null
+          },
+          "error": null
+        },
+        {
+          "task": "extract",
+          "repeat": 1,
+          "exact": true,
+          "http_ms": 1309.171000000788,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 210,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 580
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 660.4695,
+            "first_visible_ms": 662.1186,
+            "predicted_ms": 630.5914,
+            "predicted_n": 36,
+            "predicted_per_second": 57.08926572737909,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 420,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 658.0909,
+            "prompt_n": 420,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 638.2097062882954,
+            "reasoning_tokens": null,
+            "tokenize_ms": 0.9816,
+            "visible_tokens": null
+          },
+          "error": null
+        },
+        {
+          "task": "extract",
+          "repeat": 2,
+          "exact": true,
+          "http_ms": 1336.889300000621,
+          "context_advice": {
+            "action": "keep_live_context",
+            "evidence": "rendered_token_count_only",
+            "fits_full_budget": true,
+            "generation_including_reasoning": 160,
+            "growth_target_tokens": 210,
+            "next_load_candidate": 4096,
+            "profile": "auto",
+            "required_tokens": 580
+          },
+          "timings": {
+            "cached_n": 0,
+            "first_token_ms": 660.0694,
+            "first_visible_ms": 661.8838,
+            "predicted_ms": 649.4175,
+            "predicted_n": 36,
+            "predicted_per_second": 55.43429303953158,
+            "prefix_attempted_n": 0,
+            "prefix_cache_scope_changed": true,
+            "prefix_cache_status": "empty_state",
+            "prefix_candidate_n": 0,
+            "prompt_eval_work_n": 420,
+            "prompt_evaluation_complete": true,
+            "prompt_ms": 658.2084,
+            "prompt_n": 420,
+            "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+            "prompt_per_second": 638.0957763528997,
+            "reasoning_tokens": null,
+            "tokenize_ms": 1.2697,
+            "visible_tokens": null
+          },
+          "error": null
+        }
+      ],
+      "hardware": {
+        "engine": {
+          "automatic_memory_fit": true,
+          "cache_type_compatibility": "validated against model graph; quantized V requires Flash Attention",
+          "cache_types": [
+            "f16",
+            "q8_0",
+            "q4_0",
+            "q5_0",
+            "q5_1",
+            "q4_1"
+          ],
+          "compiler": "MSVC 19.52.37032.0",
+          "devices": [
+            {
+              "async": true,
+              "backend": "CUDA",
+              "description": "NVIDIA GeForce RTX 5070",
+              "device_id": "0000:01:00.0",
+              "free_bytes": 2132647936,
+              "host_buffer": true,
+              "memory_kind": "dedicated",
+              "mmap": true,
+              "name": "CUDA0",
+              "total_bytes": 12792365056
+            },
+            {
+              "async": false,
+              "backend": "CPU",
+              "description": "Intel(R) Core(TM) i5-14400F",
+              "device_id": null,
+              "free_bytes": 9524142080,
+              "host_buffer": false,
+              "memory_kind": "system",
+              "mmap": true,
+              "name": "CPU",
+              "total_bytes": 34125283328
+            }
+          ],
+          "flash_attention": {
+            "available": null,
+            "reason": "requires model and backend graph validation"
+          },
+          "gpu_offload": true,
+          "memory_fit_requires_model": true,
+          "mlock": true,
+          "mmap": true,
+          "parallel_slots": 1,
+          "runtime": "llama.cpp",
+          "runtime_build": "b12977-1579b0254",
+          "runtime_revision": "1579b0254",
+          "system_info": "CUDA : ARCHS = 1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | ",
+          "tensor_split": {
+            "engine_available": true,
+            "server_configurable": false
+          }
+        },
+        "gpu": {
+          "architecture": "x86_64",
+          "available": true,
+          "cpu_logical_threads": 16,
+          "cpu_name": "Intel(R) Core(TM) i5-14400F",
+          "cpu_physical_cores": 10,
+          "cuda_compute_capability": "12.0",
+          "dedicated_memory_available_bytes": 9062842368,
+          "dedicated_memory_total_bytes": 12820938752,
+          "device_count": 1,
+          "device_name": "NVIDIA GeForce RTX 5070",
+          "driver_version": "621.01",
+          "free_vram_mb": 8643,
+          "has_cuda": true,
+          "os": "windows",
+          "process_peak_working_set_bytes": 8076701696,
+          "process_private_bytes": 9390002176,
+          "process_working_set_bytes": 8076701696,
+          "ram_available_bytes": 9524142080,
+          "ram_total_bytes": 34125283328,
+          "shared_memory_bytes": null,
+          "shared_memory_reason": "Not queried; shared host memory is never counted as dedicated VRAM",
+          "total_vram_mb": 12227,
+          "used_vram_mb": 3301,
+          "vram_free_mb": 8643,
+          "vram_known": true,
+          "vram_total_mb": 12227,
+          "vram_used_mb": 3301
+        },
+        "logical_processors": 16,
+        "ram_available_bytes": 9524142080,
+        "ram_total_bytes": 34125283328
+      },
+      "controls": {
+        "enable_thinking": false
+      },
+      "estimated": 4096,
+      "allocation": {
+        "allocated_context_length": 4096,
+        "native_context_length": 1048576,
+        "effective": {
+          "cache_type_k": "q4_0",
+          "cache_type_v": "q4_0",
+          "flash_attn": -1,
+          "mtp_draft_tokens": 0,
+          "n_batch": 512,
+          "n_ctx": 4096,
+          "n_gpu_layers": 42,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256,
+          "offload_kqv": true,
+          "parallel_slots": 1,
+          "use_mlock": false,
+          "use_mmap": true
+        },
+        "allocated_memory": [
+          {
+            "compute_bytes": 268931584,
+            "context_bytes": 101059072,
+            "free_bytes": 2132647936,
+            "kind": "device",
+            "model_bytes": 7601906560,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 11140384,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 15297097728,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "draft_memory": null,
+        "estimated_memory": [
+          {
+            "compute_bytes": 268931584,
+            "context_bytes": 101059072,
+            "free_bytes": 11571036160,
+            "kind": "device",
+            "model_bytes": 7601906560,
+            "name": "CUDA0",
+            "total_bytes": 12792365056
+          },
+          {
+            "compute_bytes": 11140384,
+            "context_bytes": 0,
+            "free_bytes": null,
+            "kind": "host",
+            "model_bytes": 15297097728,
+            "name": "Host",
+            "total_bytes": null
+          }
+        ],
+        "estimated_draft_increment": null,
+        "context_selection_reason": "memory_and_placement",
+        "speculative_mode_effective": "disabled",
+        "speculative_fallback_reason": null,
+        "observed_device_free_bytes": 9062842368,
+        "device_budget_free_bytes": 9062842368,
+        "placement_adjustment_bytes": 2456813568,
+        "rejected_placements": [
+          {
+            "effective": {
+              "cache_type_k": "q4_0",
+              "cache_type_v": "q4_0",
+              "flash_attn": -1,
+              "n_batch": 512,
+              "n_ctx": 4096,
+              "n_gpu_layers": 42,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "reason": "observed_device_budget",
+            "shortfall_bytes": 2456313728
+          }
+        ]
+      },
+      "quality_failures": [],
+      "after": {
+        "scope": "device_global_snapshot_not_request_or_peak",
+        "nvidia_smi": "name, driver_version, memory.total [MiB], memory.free [MiB], temperature.gpu, clocks.current.sm [MHz]\nNVIDIA GeForce RTX 5070, 621.01, 12227 MiB, 8813 MiB, 37.39, 2737 MHz"
+      },
+      "http_ms": {
+        "extract": [
+          1309.171000000788,
+          1336.889300000621,
+          1688.2933000015328
+        ]
+      }
+    }
+  ]
+}
