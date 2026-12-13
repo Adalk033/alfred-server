@@ -88,7 +88,12 @@ int main(int argc, char** argv) {
             config.n_gpu_layers = argc > 4 ? std::stoi(argv[4]) : -1;
             config.load_profile = config.n_gpu_layers < 0 ? "auto" : "manual";
             if (argc > 5) {
-                const auto available = std::stoull(argv[5]) * 1024 * 1024;
+                // Preserve the MiB CLI and allow exact replay of a recorded driver snapshot.
+                const std::string amount = argv[5];
+                const bool bytes = !amount.empty() && amount.back() == 'B';
+                const auto available = std::stoull(amount) * (bytes ? 1ULL : 1048576ULL);
+                if (argc > 6) config.n_ctx = std::stoi(argv[6]);
+                if (argc > 7) config.cache_type_k = config.cache_type_v = argv[7];
                 config.device_free_bytes = [available] { return available; };
             }
         }
