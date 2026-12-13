@@ -24,6 +24,7 @@ struct InferenceRequest {
     bool include_usage = false;
     const char *explicit_output_parameter() const;
     int output_reserve(int available_tokens) const;
+    json context_advice(const LLMConfig &config, int prompt, int allocated) const;
 };
 InferenceRequest parse_inference_request(const json &body, const LLMConfig &defaults, int output_limit);
 json parse_server_json(const std::string &body);

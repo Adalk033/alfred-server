@@ -195,7 +195,28 @@ PlannedLoad prepare_load_candidate(const LLMConfig& config) {
             throw std::runtime_error("Automatic plan would use CPU only; choose CPU explicitly or reduce context");
     }
     uint32_t native = 0, estimated = 0;
-    const auto rows = common_fit_measure(paths, &m, &c, &native, &estimated, GGML_LOG_LEVEL_ERROR);
+    auto rows = common_fit_measure(paths, &m, &c, &native, &estimated, GGML_LOG_LEVEL_ERROR);
+    if (config.mtp_draft_tokens) {
+        // common_fit_params accounts for the draft during automatic placement.
+        // Recheck both contexts in the independent final gate, including Manual.
+        auto draft = c;
+        draft.ctx_type = LLAMA_CONTEXT_TYPE_MTP;
+        draft.n_ctx = estimated;
+        draft.n_rs_seq = 0;
+        auto extra = common_fit_measure(paths, &m, &draft, nullptr, nullptr, GGML_LOG_LEVEL_ERROR);
+        for (auto& row : extra) {
+            row.model = 0; // Shared weights, separate graph and KV allocations.
+            auto match = std::find_if(rows.begin(), rows.end(), [&](const auto& primary) {
+                return primary.kind == row.kind && primary.name == row.name;
+            });
+            if (match == rows.end()) rows.push_back(row);
+            else {
+                match->context += row.context;
+                match->compute += row.compute;
+            }
+        }
+        plan.report["estimated_draft_increment"] = memory_rows(extra);
+    }
     plan.report["native_context_length"] = native;
     plan.report["estimated_fit_context_length"] = estimated;
     plan.report["estimated_memory"] = memory_rows(rows);
@@ -225,6 +246,9 @@ PlannedLoad prepare_load_candidate(const LLMConfig& config) {
             host += bytes;
         }
     }
+    const uint64_t checkpoint_budget = static_cast<uint64_t>(config.prefix_checkpoint_mib) * 1024 * 1024;
+    plan.report["checkpoint_budget_bytes"] = checkpoint_budget;
+    host += checkpoint_budget;
     const auto ram = available_system_memory();
     plan.report["ram_available_bytes"] = ram ? json(*ram) : json(nullptr);
     plan.report["estimated_host_memory_bytes"] = host;
@@ -981,10 +1005,11 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
     if (result.tokens_prefix_candidate > 0)
         result.prefix_cache_status = common_prefix > 0 ? "reuse_attempted" : "below_reuse_threshold";
 
+    // A target-only checkpoint cannot reconstruct the drafter's hidden rows.
+    if (mtp) result.prefix_cache_status = "mtp_paired_state_unavailable";
+
     // Crear batch y procesar tokens del prompt.
-    llama_batch batch = llama_batch_init(config_.n_batch, 0, 1);
-    const auto free_batch = [](llama_batch* value) { llama_batch_free(*value); };
-    std::unique_ptr<llama_batch, decltype(free_batch)> batch_guard(&batch, free_batch);
+    common_batch batch(ctx_);
     int total_tokens = static_cast<int>(tokens.size());
 
     bool prefix_removal_rejected = false;
@@ -1012,27 +1037,21 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
         }
 
         const auto decode_batch = [&]() {
-            if (mtp ? !mtp->prefill(batch) : llama_decode(ctx_, batch) != 0) {
+            if (mtp ? !mtp->prefill(batch) : llama_process(ctx_, LLAMA_PROCESS_TYPE_DECODE, batch.get()) != 0) {
                 result.tokens_prompt_evaluated.reset();
                 result.tokens_prompt_evaluation_work.reset();
                 return false;
             }
-            *result.tokens_prompt_evaluated += batch.n_tokens;
+            *result.tokens_prompt_evaluated += batch.size();
             if (result.tokens_prompt_evaluation_work)
-                *result.tokens_prompt_evaluation_work += batch.n_tokens;
+                *result.tokens_prompt_evaluation_work += batch.size();
             return true;
         };
-        batch.n_tokens = 0;
+        batch.clear();
         for (int i = static_cast<int>(prefix_to_reuse); i < total_tokens; ++i) {
             if (cancel && cancel->load()) return false;
-            batch.token[batch.n_tokens] = tokens[static_cast<size_t>(i)];
-            batch.pos[batch.n_tokens] = i;
-            batch.n_seq_id[batch.n_tokens] = 1;
-            batch.seq_id[batch.n_tokens][0] = 0;
-            batch.logits[batch.n_tokens] = (i == total_tokens - 1) ? 1 : 0;
-            batch.n_tokens++;
-
-            if (batch.n_tokens >= config_.n_batch) {
+            batch.add(tokens[static_cast<size_t>(i)], i, 0, i == total_tokens - 1);
+            if (batch.size() >= config_.n_batch) {
                 if (stop_requested() || !decode_batch()) {
                     return false;
                 }
@@ -1042,12 +1061,12 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
                     i + 1 < total_tokens && total_tokens - i - 1 <= config_.n_batch) {
                     capture_checkpoint(static_cast<size_t>(i + 1));
                 }
-                batch.n_tokens = 0;
+                batch.clear();
             }
         }
 
         if (stop_requested()) return false;
-        if (batch.n_tokens > 0) {
+        if (batch.size() > 0) {
             if (!decode_batch()) {
                 return false;
             }
@@ -1172,22 +1191,17 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
         }
 
         // Preparar batch para siguiente token
-        batch.n_tokens = 0;
-        batch.token[0] = token;
-        batch.pos[0] = result.tokens_prompt + i;
-        batch.n_seq_id[0] = 1;
-        batch.seq_id[0][0] = 0;
-        batch.logits[0] = 1;
-        batch.n_tokens = 1;
+        batch.clear();
+        batch.add(token, result.tokens_prompt + i, 0, true);
 
-        if (llama_decode(ctx_, batch) != 0) {
+        if (llama_process(ctx_, LLAMA_PROCESS_TYPE_DECODE, batch.get()) != 0) {
             result.success = false;
             result.termination.end = cancel && cancel->load() ? GenerationEnd::cancelled : GenerationEnd::decode_error;
             result.error = cancel && cancel->load() ? "Cancelado" :
                 "Error durante generacion en token " + std::to_string(i);
             break;
         }
-        // Match the token identity to the state actually advanced by llama_decode.
+        // Match the token identity to the state actually advanced by llama_process.
         // EOG, callback stops and the final undecoded budget token never reach here.
         tokens.push_back(token);
     }

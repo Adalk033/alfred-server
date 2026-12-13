@@ -485,7 +485,8 @@ json LocalInferenceService::token_budget(const json &body) {
     return {{"available", true},
             {"prompt_tokens", count},
             {"context_tokens", engine_.context_length()},
-            {"output_reserve", reserve}};
+            {"output_reserve", reserve},
+            {"context_advice", request.context_advice(model.config, count, engine_.context_length())}};
 }
 json inference_error(const RequestError &error) {
     return {{"error",

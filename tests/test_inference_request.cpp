@@ -10,6 +10,26 @@ static void check(bool ok, const char *message) {
 }
 int run() {
     {
+        InferenceRequest request;
+        request.sampling.max_tokens = 512;
+        LLMConfig config;
+        config.load_profile = "auto";
+        config.n_ctx = 0;
+        auto advice = request.context_advice(config, 8192, 32768);
+        check(advice.at("next_load_candidate") == 12800, "Auto must leave conversation headroom");
+        config.load_profile = "performance";
+        check(request.context_advice(config, 8192, 32768).at("next_load_candidate") == 8704, "Performance budget");
+        config.load_profile = "long_context";
+        check(request.context_advice(config, 8192, 32768).at("next_load_candidate") == 32768, "Long context");
+        config.n_ctx = 16384;
+        config.load_profile = "manual";
+        check(request.context_advice(config, 8192, 16384).at("next_load_candidate") == 16384, "Manual preserved");
+        request.explicit_sampling.insert("max_tokens");
+        advice = request.context_advice(config, 16300, 16384);
+        check(advice.at("next_load_candidate").is_null() && advice.at("action") == "request_exceeds_context",
+              "No silent context truncation");
+    }
+    {
         LLMConfig defaults;
         bool rejected = false;
         try {

@@ -75,6 +75,10 @@ def exercise(binary, gguf, output, context=1024, baseline=False):
                         passed("reader-cannot-calibrate")
                         record = api(route + "/run", {})["record"]
                         assert len(record["samples"]) == 5 and record["allocated_context"] == context
+                        if not baseline:
+                            assert record["candidate"]["allocated_context"] == context
+                            assert record["verified_repetitions"] == 5 and record["warmups"] == 1
+                            assert all(x["input_tokens"] > 0 and x["output_tokens"] > 0 for x in record["samples"])
                         passed("measured", {"context":context, "decode_tps_median":record["decode_tps_median"]})
                     elif stage == "persist":
                         assert state["state"] == "valid" and state["last_run"]["completed"] == 6

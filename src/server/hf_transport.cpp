@@ -1,3 +1,4 @@
+#include "alfred/environment.h"
 #include "alfred/hf_transport.h"
 #include <cstdlib>
 #include <regex>
@@ -220,9 +221,8 @@ class NativeTransport final : public HfTransport {
                     headers += L"If-Range: " + wide(etag) + L"\r\n";
             }
             if (host == L"huggingface.co") {
-                const char *token = std::getenv("HF_TOKEN");
-                if (token && *token) {
-                    std::string secret = token;
+                const auto secret = environment_value("HF_TOKEN").value_or("");
+                if (!secret.empty()) {
                     if (secret.find_first_of("\r\n") != std::string::npos)
                         throw RequestError("Invalid HF credential", {}, "credential_error", 500);
                     headers += L"Authorization: Bearer " + wide(secret) + L"\r\n";

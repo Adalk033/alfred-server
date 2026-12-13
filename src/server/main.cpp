@@ -189,9 +189,12 @@ int main(int argc, char **argv) {
         httplib::Server local;
         const auto tls = config["network"].value("https", alfred::json::object());
         std::unique_ptr<httplib::Server> secure;
+#ifdef ALFRED_NATIVE_TLS
+        alfred::ListenerCertificate active_certificate;
+#endif
         if (tls.value("enabled", false)) {
 #ifdef ALFRED_NATIVE_TLS
-            secure = alfred::private_listener(tls, options.directory / "tls");
+            secure = alfred::private_listener(tls, options.directory / "tls", &active_certificate);
 #else
             throw alfred::RequestError("Native TLS unavailable in this build", {}, "tls_unavailable", 503);
 #endif
@@ -259,7 +262,7 @@ int main(int argc, char **argv) {
                      value["openssl"] = OpenSSL_version(OPENSSL_VERSION);
                      {
                          std::lock_guard guard(policy_lock);
-                         value["private_network"] = {{"active", tls}, {"next_start", pending_tls},
+                         value["private_network"] = {{"active", tls}, {"certificate", active_certificate.status()}, {"next_start", pending_tls},
                              {"restart_required", pending_tls != tls}};
                      }
 #endif

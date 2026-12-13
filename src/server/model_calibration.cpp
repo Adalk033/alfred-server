@@ -122,6 +122,8 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                 rates.push_back(r.decode_tokens_per_second);
                 latencies.push_back(r.server_metrics.at("server_latency_ms").get<double>());
                 samples.push_back({{"request_id", request_id}, {"metrics", inference_timings(r)},
+                    {"input_tokens", r.tokens_prompt}, {"output_tokens", r.tokens_generated},
+                    {"speculative_metrics", r.resource_metrics.value("speculative_metrics", json(nullptr))},
                     {"latency_ms", r.server_metrics.at("server_latency_ms")}, {"quality", "exact_match"},
                     {"finish_reason", generation_end_name(r.termination.end)}});
             }
@@ -143,11 +145,20 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                        {"latency_ms_median", latencies[2]}, {"latency_ms_max", latencies.back()},
                        {"speculative_decoding_mode", allocation.value("speculative_mode_effective", "disabled")},
                        {"draft_tokens", allocation.at("effective").value("mtp_draft_tokens", 0)}};
+        record["measurement_schema"] = 2;
+        record["warmups"] = 1;
+        record["verified_repetitions"] = samples.size();
+        record["latency_ms_min"] = latencies.front();
+        record["candidate"] = {{"effective", allocation.at("effective")},
+            {"allocated_context", record.at("allocated_context")},
+            {"speculative_mode", record.at("speculative_decoding_mode")},
+            {"objective", record.at("objective")}};
         auto registry = optional_record(store_, "calibrations", id);
         if (registry.is_null()) registry = {{"records", json::array()}};
         auto &records = registry.at("records").get_ref<json::array_t &>();
         std::erase_if(records, [&](const json &old) {
-            return old.at("identity") == identity && old.at("allocated_context") == record.at("allocated_context") &&
+            return old.value("objective", "") == record.at("objective").get<std::string>() &&
+                old.at("identity") == identity && old.at("allocated_context") == record.at("allocated_context") &&
                 old.at("allocation").at("effective") == allocation.at("effective") &&
                 old.value("speculative_decoding_mode", "disabled") == record.at("speculative_decoding_mode").get<std::string>() &&
                 old.value("draft_tokens", 0) == record.at("draft_tokens").get<int>();
@@ -157,7 +168,40 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
             const auto stale = std::find_if(records.begin(), records.end(), [&](const json &old) {
                 return old.at("identity") != identity;
             });
-            records.erase(stale == records.end() ? records.begin() : stale);
+            if (stale != records.end()) {
+                records.erase(stale);
+                continue;
+            }
+            // Keep the long-context and latency/throughput frontier. A smaller
+            // allocation is not interchangeable with a larger, slower one.
+            const auto dominated = std::find_if(records.begin(), records.end(), [&](const json& a) {
+                return std::any_of(records.begin(), records.end(), [&](const json& b) {
+                    if (a.value("objective", "") != b.value("objective", "") ||
+                        !a.contains("latency_ms_median") || !b.contains("latency_ms_median")) return false;
+                    const auto& ac = a.at("allocated_context");
+                    const auto& bc = b.at("allocated_context");
+                    const auto& al = a.at("latency_ms_median");
+                    const auto& bl = b.at("latency_ms_median");
+                    const auto& ad = a.at("decode_tps_median");
+                    const auto& bd = b.at("decode_tps_median");
+                    return bc >= ac && bl <= al && bd >= ad && (bc > ac || bl < al || bd > ad);
+                });
+            });
+            if (dominated != records.end()) records.erase(dominated);
+            else {
+                // If all are useful, make room in the densest context range.
+                std::stable_sort(records.begin(), records.end(), [](const json& a, const json& b) {
+                    return a.at("allocated_context") < b.at("allocated_context");
+                });
+                size_t victim = 1;
+                auto gap = [&](size_t i) {
+                    return records[i+1].at("allocated_context").get<int>() -
+                           records[i-1].at("allocated_context").get<int>();
+                };
+                for (size_t i = 2; i + 1 < records.size(); ++i)
+                    if (gap(i) < gap(victim)) victim = i;
+                records.erase(records.begin() + victim);
+            }
         }
         records.push_back(record);
         run["state"] = "completed";

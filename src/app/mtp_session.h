@@ -33,10 +33,7 @@ public:
         if (!spec_) throw std::runtime_error("MTP initialization failed");
     }
     int logits_row() const { return row_; }
-    bool prefill(const llama_batch &input) {
-        common_batch batch(target_);
-        for (int i = 0; i < input.n_tokens; ++i)
-            batch.add(input.token[i], input.pos[i], 0, input.logits[i] != 0);
+    bool prefill(common_batch &batch) {
         return llama_process(target_, LLAMA_PROCESS_TYPE_DECODE, batch.get()) == 0 &&
             common_speculative_process(spec_.get(), batch);
     }

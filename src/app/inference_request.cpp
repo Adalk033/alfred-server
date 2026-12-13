@@ -52,6 +52,27 @@ int InferenceRequest::output_reserve(int available_tokens) const {
     return std::clamp(available_tokens, 0, sampling.max_tokens);
 }
 
+json InferenceRequest::context_advice(const LLMConfig &config, int prompt, int allocated) const {
+    // The output limit includes reasoning. Do not reserve it twice.
+    const int64_t required = int64_t(prompt) + sampling.max_tokens;
+    const bool fixed = config.n_ctx > 0 || config.load_profile == "manual";
+    const bool balanced = !fixed && config.load_profile == "auto";
+    // Advisory for a future cold load only. A smaller allocation mid-turn
+    // would discard the current prefix and change future request capacity.
+    const int64_t growth = balanced ? std::max<int64_t>(sampling.max_tokens, prompt / 2) : 0;
+    const int64_t target = std::max<int64_t>(config.fit_min_context, required + growth);
+    const int64_t aligned = ((target + 255) / 256) * 256;
+    const int64_t preferred = fixed || config.load_profile == "long_context" ? allocated :
+        std::min<int64_t>(aligned, allocated);
+    return {{"profile", config.load_profile}, {"required_tokens", required},
+            {"generation_including_reasoning", sampling.max_tokens}, {"growth_target_tokens", growth},
+            {"fits_full_budget", required <= allocated},
+            {"next_load_candidate", required <= allocated ? json(preferred) : json(nullptr)},
+            {"action", required <= allocated ? "keep_live_context" :
+                explicit_output_parameter() || prompt >= allocated ? "request_exceeds_context" : "default_output_capped"},
+            {"evidence", "rendered_token_count_only"}};
+}
+
 InferenceRequest parse_inference_request(const json &body, const LLMConfig &defaults, int output_limit) {
     require(body.is_object(), "body", "Expected a JSON object");
     fields(body, {"model", "messages", "temperature", "top_p", "top_k", "min_p", "repeat_penalty",

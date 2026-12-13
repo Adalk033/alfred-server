@@ -62,7 +62,7 @@ static bool junction(const std::filesystem::path &path, const std::filesystem::p
     const auto handle = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_EXISTING,
                                     FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, nullptr);
     if (handle == INVALID_HANDLE_VALUE)
-        return false;
+        throw std::system_error(static_cast<int>(GetLastError()), std::system_category(), "open junction fixture");
     const auto print = target.wstring(), substitute = L"\\??\\" + print;
     const size_t names = (substitute.size() + print.size() + 2) * sizeof(wchar_t);
     std::vector<unsigned char> buffer(16 + names, 0);
@@ -79,8 +79,11 @@ static bool junction(const std::filesystem::path &path, const std::filesystem::p
     const bool result =
         DeviceIoControl(handle, FSCTL_SET_REPARSE_POINT, buffer.data(), static_cast<DWORD>(buffer.size()),
                         nullptr, 0, &written, nullptr) != 0;
+    const auto error = GetLastError();
     CloseHandle(handle);
-    return result;
+    if (!result)
+        throw std::system_error(static_cast<int>(error), std::system_category(), "set junction fixture");
+    return true;
 #else
     std::error_code error;
     std::filesystem::create_directory_symlink(target, path, error);
@@ -212,7 +215,7 @@ static json wait(ModelManager &manager, const std::string &id, const std::string
 }
 int main(int argc, char **argv) {
     try {
-        check(argc == 3, "test data root and upstream template directory required");
+        check(argc == 3 || (argc == 4 && std::string(argv[3]) == "--junction"), "test data root and upstream template directory required");
         const auto root = std::filesystem::absolute(argv[1]) / secure_random_hex(6);
         const auto imports = root / "imports";
         std::filesystem::create_directories(imports);
@@ -249,6 +252,8 @@ int main(int argc, char **argv) {
                   "UNC path reached filesystem validation");
             check(!safe_model_path(imports / ".." / "outside.gguf", {imports}),
                   "traversal was normalized into an access");
+            fixture(imports / "draft.gguf", -1, "dflash");
+            rejected([&] { manager.import_model(imports / "draft.gguf", "local/draft"); });
             auto imported = manager.import_model(imports / "fixture.gguf", "local/fixture");
             const auto original_hash = sha256_file(imports / "fixture.gguf");
             check(imported["sha256"] == original_hash && !imported.contains("path"), "import metadata");
@@ -360,13 +365,16 @@ int main(int argc, char **argv) {
             const auto outside = root / "outside.gguf";
             fixture(outside);
             rejected([&] { manager.import_model(outside, "local/outside"); });
-            const auto escaped = root / "escaped";
-            std::filesystem::create_directory(escaped);
-            fixture(escaped / "outside.gguf");
-            check(junction(imports / "escape-link", escaped), "cannot create junction security fixture");
-            rejected([&] {
-                manager.import_model(imports / "escape-link" / "outside.gguf", "local/junction-escape");
-            });
+            if (argc == 4) {
+                const auto escaped = root / "escaped";
+                std::filesystem::create_directory(escaped);
+                fixture(escaped / "outside.gguf");
+                check(junction(imports / "escape-link", escaped), "cannot create junction security fixture");
+                rejected([&] {
+                    manager.import_model(imports / "escape-link" / "outside.gguf", "local/junction-escape");
+                });
+                return 0;
+            }
             std::ofstream(imports / "bad.gguf", std::ios::binary) << "invalid";
             rejected([&] { manager.import_model(imports / "bad.gguf", "local/bad"); });
             {

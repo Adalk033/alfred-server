@@ -1,3 +1,4 @@
+#include "alfred/environment.h"
 #include "alfred/server_config.h"
 #include "alfred/server_security.h"
 #include <charconv>
@@ -218,9 +219,7 @@ ServerOptions resolve_server_options(const std::vector<std::string> &argv,
                                      const EnvironmentReader &supplied) {
     const auto env =
         supplied ? supplied : EnvironmentReader([](const std::string &key) -> std::optional<std::string> {
-            if (const char *value = std::getenv(key.c_str()))
-                return std::string(value);
-            return {};
+            return environment_value(key.c_str());
         });
     ServerOptions options;
     const std::set<std::string> value_flags = {

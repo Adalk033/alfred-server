@@ -276,6 +276,7 @@ json inspect_gguf(const std::filesystem::path &path, const std::string &first_ar
         integer("split.no") < integer("split.count"))
         arch = first_architecture;
     valid(!arch.empty(), "path", "GGUF architecture is missing");
+    valid(arch != "dflash", "path", "DFlash is a draft artifact and cannot be imported as a chat model");
     json defaults = json::object();
     for (const auto &[gguf_key, api_key] :
          std::vector<std::pair<std::string, std::string>>{{"temp", "temperature"},
@@ -319,8 +320,8 @@ json inspect_gguf(const std::filesystem::path &path, const std::string &first_ar
         case GGUF_TYPE_ARRAY:
             if (gguf_get_arr_type(raw, i) == GGUF_TYPE_UINT32 && gguf_get_arr_n(raw, i) <= 8192) {
                 auto values = json::array();
-                const auto *data = static_cast<const uint32_t *>(gguf_get_arr_data(raw, i));
-                for (size_t j = 0; j < gguf_get_arr_n(raw, i); ++j) values.push_back(data[j]);
+                const auto *elements = static_cast<const uint32_t *>(gguf_get_arr_data(raw, i));
+                for (size_t j = 0; j < gguf_get_arr_n(raw, i); ++j) values.push_back(elements[j]);
                 selected[key] = std::move(values);
             }
             break;

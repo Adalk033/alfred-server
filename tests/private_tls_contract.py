@@ -1,5 +1,7 @@
 """Verify the supplied private TLS gateway on loopback with a process-local test CA."""
 import argparse
+import hashlib
+from datetime import datetime, timedelta, timezone
 import http.client
 import statistics
 import json
@@ -121,6 +123,21 @@ def run(args):
                     "-days","1","-extfile","wrong.ext","-out","wrong.pem")
             shutil.copyfile(root/"wrong.pem",folder/"server.crt")
             rejects_identity("server-rejects-wrong-san")
+            # Sign the same CSR and SAN on both sides of the validity interval.
+            (root/"index.txt").touch()
+            (root/"serial").write_text("1000\n")
+            (root/"qa.cnf").write_text(
+                "[ca]\ndefault_ca=qa\n[qa]\ndatabase=index.txt\nserial=serial\nnew_certs_dir=.\n"
+                "certificate=ca.pem\nprivate_key=ca.key\ndefault_md=sha256\npolicy=subject\n"
+                "unique_subject=no\n[subject]\ncommonName=supplied\n")
+            now = datetime.now(timezone.utc)
+            for name, start, end in (("expired", -3, -1), ("not-yet-valid", 1, 3)):
+                openssl("ca", "-batch", "-config", "qa.cnf", "-notext", "-in", "server.csr",
+                        "-extfile", "leaf.ext", "-out", "dated.pem",
+                        "-startdate", (now + timedelta(days=start)).strftime("%y%m%d%H%M%SZ"),
+                        "-enddate", (now + timedelta(days=end)).strftime("%y%m%d%H%M%SZ"))
+                shutil.copyfile(root/"dated.pem",folder/"server.crt")
+                rejects_identity("server-rejects-" + name)
             shutil.copyfile(root/"server.pem",folder/"server.crt")
             openssl("req","-x509","-newkey","rsa:2048","-nodes","-days","1","-subj","/CN=Other QA CA",
                     "-keyout","other.key","-out","other.pem","-addext","basicConstraints=critical,CA:TRUE")
@@ -167,12 +184,20 @@ def run(args):
                                     with context.wrap_socket(raw,server_hostname="127.0.0.1") as channel:
                                         return channel.version()
                             check("tls13",handshake(trust)=="TLSv1.3")
-                            legacy=ssl.create_default_context(cafile=str(root/"ca.pem"))
-                            legacy.maximum_version=ssl.TLSVersion.TLSv1_2
-                            for name,ctx,source in (("reject-tls12",legacy,"127.0.0.1"),("deny-peer",trust,"127.0.0.2")):
-                                try: handshake(ctx,source)
-                                except (ssl.SSLError,ConnectionError): check(name,True)
-                                else: check(name,False)
+                            for suffix,version in (("10",ssl.TLSVersion.TLSv1),
+                                                   ("11",ssl.TLSVersion.TLSv1_1),
+                                                   ("12",ssl.TLSVersion.TLSv1_2)):
+                                legacy=ssl.create_default_context(cafile=str(root/"ca.pem"))
+                                # Allow a real legacy ClientHello only in this disposable test client.
+                                legacy.set_ciphers("DEFAULT:@SECLEVEL=0")
+                                legacy.minimum_version=legacy.maximum_version=version
+                                try: handshake(legacy)
+                                except ssl.SSLError as error:
+                                    check("reject-tls"+suffix,error.reason=="TLSV1_ALERT_PROTOCOL_VERSION")
+                                else: check("reject-tls"+suffix,False)
+                            try: handshake(trust,"127.0.0.2")
+                            except (ssl.SSLError,ConnectionError): check("deny-peer",True)
+                            else: check("deny-peer",False)
                             with socket.create_connection(("127.0.0.1",tls),5) as raw:
                                 raw.sendall(b"GET /health HTTP/1.1\r\nHost: localhost\r\n\r\n")
                                 try: reply=raw.recv(128)
@@ -198,6 +223,13 @@ def run(args):
                         check("bearer-models",status(base+"/v1/models",reader)==200)
                         check("admin-scope-enforced",status(base+"/api/v1/system/status",reader)==403)
                         if args.native:
+                            with request(local+"/api/v1/system/status",admin) as reply:
+                                cert = json.load(reply)["private_network"]["certificate"]
+                            der = ssl.PEM_cert_to_DER_cert((root/"server.pem").read_text())
+                            check("active-certificate", cert["sha256"] == hashlib.sha256(der).hexdigest()
+                                  and cert["verified_ip_san"] == "127.0.0.1" and cert["state"] == "valid"
+                                  and cert["not_before_unix"] <= time.time() < cert["not_after_unix"]
+                                  and cert["renewal_due"] is True)
                             def stage(key):
                                 req=urllib.request.Request(local+"/api/v1/system/private-network",
                                     data=b'{"enabled":false}',method="PATCH",

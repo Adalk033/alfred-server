@@ -1,3 +1,4 @@
+#include "alfred/environment.h"
 #include "alfred/server_console.h"
 #include "alfred/hf_transport.h"
 #include "alfred/gpu_manager.h"
@@ -185,10 +186,8 @@ json run_server_command(const ServerOptions &options) {
         std::string("http://") +
         (options.effective["host"] == "::1" ? "[::1]" : options.effective["host"].get<std::string>()) + ":" +
         std::to_string(options.effective["port"].get<int>());
-    const char *configured_url = std::getenv("ALFRED_SERVER_URL");
-    const auto base = get("--url", configured_url ? configured_url : default_url);
-    const char *configured_key = std::getenv("ALFRED_API_KEY");
-    const std::string key = configured_key ? configured_key : "";
+    const auto base = get("--url", alfred::environment_value("ALFRED_SERVER_URL").value_or(default_url));
+    const auto key = alfred::environment_value("ALFRED_API_KEY").value_or("");
     auto request = [&](const std::string &route, const json &body = json(nullptr),
                        const std::string &method = std::string("GET")) {
         return server_http_request(base, key, method, route, body);

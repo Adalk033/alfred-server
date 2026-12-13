@@ -1,3 +1,4 @@
+#include "alfred/environment.h"
 #include "alfred/llm_engine.h"
 #include "alfred/stop_sequence.h"
 #include "alfred/string_utils.h"
@@ -256,7 +257,7 @@ ChatResult LLMEngine::generate_chat(const ChatRequest& request, const TokenCallb
     }
 
     json diagnostics;
-    if (const char* enabled = std::getenv("ALFRED_INFERENCE_DIAGNOSTICS"); enabled && std::string_view(enabled) == "1") {
+    if (environment_value("ALFRED_INFERENCE_DIAGNOSTICS") == "1") {
         std::string preview;
         if (session) {
             for (const auto& part : session->prompt().parts) {
