@@ -37,6 +37,8 @@ struct LLMConfig {
     int n_gpu_layers    = 20;
     int configured_gpu_layers = -1;
     int calibrated_context = 0;
+    // Optional independent snapshot for a single CUDA device. Never serialized.
+    std::function<std::optional<uint64_t>()> device_free_bytes;
     // Automatic fitting is opt-in. Zero context and -1 GPU layers are auto only
     // for non-manual profiles; explicit positive values are never reduced.
     std::string load_profile = "manual";

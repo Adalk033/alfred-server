@@ -119,7 +119,7 @@ struct PlannedLoad {
         std::vector<llama_model_tensor_buft_override>(llama_max_tensor_buft_overrides());
     json report;
 };
-PlannedLoad prepare_load_candidate(const LLMConfig& config) {
+PlannedLoad measure_placement(const LLMConfig& config, uint64_t placement_adjustment, std::optional<uint64_t> observed) {
     initialize_backend();
     PlannedLoad plan;
     auto& m = plan.model;
@@ -179,7 +179,7 @@ PlannedLoad prepare_load_candidate(const LLMConfig& config) {
                    {"reserve_bytes_per_device", config.fit_margin_bytes},
                    {"allocation_verified", false}, {"changes", json::array()}};
     if (automatic) {
-        std::vector<size_t> margins(llama_max_devices(), static_cast<size_t>(config.fit_margin_bytes));
+        std::vector<size_t> margins(llama_max_devices(), static_cast<size_t>(config.fit_margin_bytes + placement_adjustment));
         const uint32_t minimum = config.load_profile == "long_context" && config.n_ctx == 0
             ? std::numeric_limits<uint32_t>::max() : static_cast<uint32_t>(config.fit_min_context);
         auto draft = c;
@@ -235,13 +235,21 @@ PlannedLoad prepare_load_candidate(const LLMConfig& config) {
     if (m.n_gpu_layers != config.n_gpu_layers)
         plan.report["changes"].push_back({{"parameter", "n_gpu_layers"}, {"requested", config.n_gpu_layers},
             {"effective", m.n_gpu_layers}, {"source", "llama.cpp fit"}, {"reason", "profile placement and free device memory"}});
-    uint64_t host = 0;
+    plan.report["observed_device_free_bytes"] = observed ? json(*observed) : json(nullptr);
+    uint64_t host = 0, device_shortfall = 0;
     bool fits = true;
     for (const auto& row : rows) {
         const uint64_t bytes = static_cast<uint64_t>(row.model) + row.context + row.compute;
         if (row.kind == common_memory_breakdown_row::DEVICE) {
-            if (row.total <= 0 || row.free < 0 || bytes > static_cast<uint64_t>(row.free) ||
-                config.fit_margin_bytes > static_cast<uint64_t>(row.free) - bytes) fits = false;
+            if (row.total > 0 && row.free >= 0) {
+                const auto graph_free = static_cast<uint64_t>(row.free);
+                const auto free = observed ? std::min(graph_free, *observed) : graph_free;
+                if (observed) plan.report["device_budget_free_bytes"] = free;
+                const auto required = bytes + config.fit_margin_bytes;
+                if (required > free)
+                    device_shortfall = std::max(device_shortfall, required - free);
+            }
+            if (row.total <= 0 || row.free < 0 || device_shortfall) fits = false;
         } else {
             host += bytes;
         }
@@ -253,6 +261,8 @@ PlannedLoad prepare_load_candidate(const LLMConfig& config) {
     plan.report["ram_available_bytes"] = ram ? json(*ram) : json(nullptr);
     plan.report["estimated_host_memory_bytes"] = host;
     if (ram && (host > *ram || config.fit_margin_bytes > *ram - host)) fits = false;
+    plan.report["device_shortfall_bytes"] = device_shortfall;
+    plan.report["placement_adjustment_bytes"] = placement_adjustment;
     plan.report["host_memory_verified"] = ram.has_value();
     plan.report["status"] = fits ? "estimated_fit" : "does_not_fit";
     if (!fits) plan.report["reason"] = "Estimated allocation exceeds current available memory or reserved headroom";
@@ -260,12 +270,51 @@ PlannedLoad prepare_load_candidate(const LLMConfig& config) {
     return plan;
 }
 
-PlannedLoad search_current_memory(const LLMConfig& config) {
+PlannedLoad prepare_load_candidate(const LLMConfig& config, std::optional<uint64_t> observed) {
+    auto plan = measure_placement(config, 0, observed);
+    if ((!config.mtp_draft_tokens && !observed) || config.n_gpu_layers != -1 ||
+        config.load_profile == "performance" || config.load_profile == "manual") return plan;
+
+    // The draft graph can change after llama.cpp selects tensor overrides.
+    // Feed only the measured deficit back into placement. The final gate uses
+    // the original reserve on both host and device, including after retries.
+    json rejected = json::array();
+    uint64_t adjustment = 0;
+    for (int attempt = 0; attempt < 3; ++attempt) {
+        const auto deficit = plan.report.at("device_shortfall_bytes").get<uint64_t>();
+        if (!deficit || !plan.report.value("host_memory_verified", false)) break;
+        rejected.push_back({{"effective", plan.report.at("effective")},
+            {"shortfall_bytes", deficit}, {"reason", config.mtp_draft_tokens ? "joint_target_draft_device_budget" : "observed_device_budget"}});
+        constexpr uint64_t mib = 1024 * 1024;
+        adjustment += ((deficit + mib - 1) / mib) * mib;
+        try {
+            auto retry = config;
+            // Keep explicit and Long Context windows. Auto can refit both axes.
+            if (config.n_ctx || config.load_profile == "long_context")
+                retry.n_ctx = static_cast<int>(plan.context.n_ctx);
+            plan = measure_placement(retry, adjustment, observed);
+        } catch (const std::runtime_error& error) {
+            plan.report["placement_error"] = error.what();
+            break;
+        }
+    }
+    if (!rejected.empty()) {
+        plan.report["rejected_placements"] = std::move(rejected);
+        plan.report["requested_context_length"] = config.n_ctx;
+        if (config.n_ctx == 0 && config.load_profile == "long_context")
+            plan.report["changes"].push_back({{"parameter", "n_ctx"}, {"requested", 0},
+                {"effective", plan.context.n_ctx}, {"source", "llama.cpp fit"},
+                {"reason", "long context retained during placement retry"}});
+    }
+    return plan;
+}
+
+PlannedLoad search_current_memory(const LLMConfig& config, std::optional<uint64_t> observed) {
     std::optional<PlannedLoad> initial;
     std::string initial_error;
     json attempts = json::array();
     try {
-        initial.emplace(prepare_load_candidate(config));
+        initial.emplace(prepare_load_candidate(config, observed));
         attempts.push_back({{"requested_context_length", 0},
             {"estimated_context_length", initial->report["estimated_fit_context_length"]},
             {"status", initial->report["status"]},
@@ -310,7 +359,7 @@ PlannedLoad search_current_memory(const LLMConfig& config) {
         auto candidate_config = config;
         candidate_config.n_ctx = static_cast<int>(context);
         try {
-            auto candidate = prepare_load_candidate(candidate_config);
+            auto candidate = prepare_load_candidate(candidate_config, observed);
             const bool fits = candidate.report["status"] == "estimated_fit";
             attempts.push_back({{"requested_context_length", context},
                 {"estimated_context_length", candidate.report["estimated_fit_context_length"]},
@@ -352,9 +401,11 @@ PlannedLoad search_current_memory(const LLMConfig& config) {
     return result;
 }
 PlannedLoad prepare_load_plan(const LLMConfig& config) {
+    const auto observed = config.n_gpu_layers != 0 && config.device_free_bytes
+        ? config.device_free_bytes() : std::nullopt;
     const bool explicit_context = config.n_ctx != 0;
     auto plan = explicit_context || config.load_profile == "manual"
-        ? prepare_load_candidate(config) : search_current_memory(config);
+        ? prepare_load_candidate(config, observed) : search_current_memory(config, observed);
     const bool measured = !explicit_context && config.calibrated_context >= config.fit_min_context &&
         (config.load_profile == "auto" || config.load_profile == "performance");
     json comparison = nullptr;
@@ -368,7 +419,7 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
             auto probe = config;
             probe.n_ctx = config.calibrated_context;
             try {
-                auto candidate = prepare_load_candidate(probe);
+                auto candidate = prepare_load_candidate(probe, observed);
                 comparison["status"] = candidate.report["status"];
                 if (candidate.report["status"] == "estimated_fit" && candidate.report.value("host_memory_verified", false)) {
                     candidate.report["candidates"] = plan.report.value("candidates", json::array());

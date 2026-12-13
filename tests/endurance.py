@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import tempfile
+import subprocess
 import time
 
 from advanced_inference_validation import Experiment, atomic_write_evidence, sha256
@@ -21,6 +22,11 @@ def run(args):
         server = Experiment(args, Path(root) / "server", "soak")
         try:
             server.start(2048)
+            report.update(backend=args.backend, model=args.gguf.name,
+                          server_commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
+                          workload="alternating-credentials-json", seed=1234, temperature=0, warmups=0,
+                          effective=server.plan["effective"], interval_seconds=args.interval,
+                          hardware=server.api("/api/v1/system/resources"))
             readers = [server.key("synthetic reader " + str(n)) for n in range(2)]
             started = time.monotonic()
             while True:
@@ -37,6 +43,10 @@ def run(args):
                 sample = {"elapsed_seconds": time.monotonic() - started,
                           "protocol": row["protocol_status"], "quality": row["quality"]["status"],
                           "cached_tokens": metrics.get("cached_prompt_tokens"),
+                          "prompt_tokens": metrics.get("prompt_tokens"),
+                          "completion_tokens": metrics.get("completion_tokens"),
+                          "prefill_ms": metrics.get("prefill_ms"),
+                          "ttft_ms": metrics.get("engine_ttft_ms"),
                           "decode_tps": metrics.get("decode_tokens_per_second"),
                           "rss_bytes": resources.get("process_working_set_bytes"),
                           "private_bytes": resources.get("process_private_bytes"),

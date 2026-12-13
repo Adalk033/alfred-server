@@ -74,11 +74,25 @@ int main(int argc, char** argv) {
         config.n_ubatch = 256;
         config.flash_attn = -1;
         config.n_gpu_layers = argc > 2 && std::string(argv[2]) == "cuda" ? 99 : 0;
+        if (argc > 3) {
+            config.mtp_draft_tokens = std::stoi(argv[3]);
+            config.n_gpu_layers = argc > 4 ? std::stoi(argv[4]) : -1;
+            config.load_profile = config.n_gpu_layers < 0 ? "auto" : "manual";
+            if (argc > 5) {
+                const auto available = std::stoull(argv[5]) * 1024 * 1024;
+                config.device_free_bytes = [available] { return available; };
+            }
+        }
         auto plan = plan_model_resources(config);
         std::cout << plan.dump() << '\n';
         require(plan["status"] == "estimated_fit", "Real model does not fit");
         require(plan["native_context_length"].get<int>() > 0, "Native context missing");
         require(plan["allocated_context_length"].is_null(), "Estimate presented as allocation");
+        if (argc > 3) {
+            if (config.mtp_draft_tokens)
+                require(plan.contains("estimated_draft_increment"), "Missing MTP memory estimate");
+            return 0;
+        }
         LLMEngine engine;
         require(engine.load_model(config), engine.last_error().c_str());
         auto allocated = engine.resource_plan();

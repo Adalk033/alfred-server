@@ -72,21 +72,28 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--suite", choices=("auto", "mtp", "kv"), required=True)
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--layers", type=int, default=-1, help="Hold manual GPU placement fixed in MTP comparisons")
+    parser.add_argument("--depths", type=int, nargs="+", choices=range(5), default=list(range(5)))
     args = parser.parse_args()
+    if args.layers != -1 and (args.suite != "mtp" or not 1 <= args.layers <= 8192):
+        parser.error("Fixed GPU layers apply only to the MTP suite")
     if args.output.exists() or args.repeats < 1:
         parser.error("Require new evidence path and positive repeats")
     args.server = args.server.resolve(strict=True)
     args.backend, args.profile = "cuda", "auto"
-    args.gpu_layers, args.batch, args.ubatch = -1, 512, 256
+    args.gpu_layers, args.batch, args.ubatch = args.layers, 512, 256
+    if args.layers > 0:
+        args.profile = "manual"
     args.threads = args.threads_batch = 0
     args.flash_attn, args.thinking, args.reasoning_effort = -1, "off", None
     args.max_tokens, args.timeout = 160, 600
     report = dict(server=args.server.name, binary=sha256(args.server), suite=args.suite,
                   commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
-                  repeats=args.repeats, warmups=1, seed=1234, temperature=0, models={}, candidates=[])
+                  repeats=args.repeats, warmups=1, seed=1234, temperature=0,
+                  layers=args.layers, profile=args.profile, models={}, candidates=[])
     candidates = [(p, 0, "f16", 0) for p in MODELS]
     if args.suite == "mtp":
-        depths = list(range(5))
+        depths = args.depths.copy()
         random.Random(1212).shuffle(depths)
         candidates = [(MODELS[-1], d, "f16", 4096) for d in depths]
     elif args.suite == "kv":
@@ -111,7 +118,8 @@ def main():
                 entry["estimated"] = info["estimated_plan"].get("estimated_fit_context_length")
                 entry["allocation"] = selected(server.plan, "allocated_context_length native_context_length "
                     "effective allocated_memory draft_memory estimated_memory estimated_draft_increment "
-                    "context_selection_reason speculative_mode_effective speculative_fallback_reason")
+                    "context_selection_reason speculative_mode_effective speculative_fallback_reason "
+                    "observed_device_free_bytes device_budget_free_bytes placement_adjustment_bytes rejected_placements")
                 if depth and server.plan.get("speculative_mode_effective") != "mtp":
                     raise RuntimeError("MTP fallback")
                 prompt, expected = fixture(8, "code")
@@ -130,9 +138,16 @@ def main():
                             entry["runs"].append(request(server, task, depth, n))
                         atomic_write_evidence(args.output, report)
                     entry["boundaries"] = exercise_generation(server)
+                entry["quality_failures"] = [r["task"] for r in entry["runs"] if r["exact"] is False]
                 entry["status"] = "completed"
             except Exception as exc:
                 entry.update(status="failed", error=server.redact(str(exc))[:300])
+                for stage in ("estimated_plan", "plan_after_failure"):
+                    if stage in server.observations:
+                        entry[stage] = selected(server.observations[stage],
+                            "status reason estimated_memory estimated_host_memory_bytes ram_available_bytes "
+                            "device_shortfall_bytes estimated_draft_increment observed_device_free_bytes "
+                            "rejected_placements placement_error")
             finally:
                 server.stop()
                 entry["after"] = gpu_observation()
@@ -153,7 +168,10 @@ def main():
             if values:
                 c["http_ms"][task] = [min(values), statistics.median(values), max(values)]
     atomic_write_evidence(args.output, report)
+    return int(any(c["status"] != "completed" or c.get("quality_failures") or
+                   any(not r.get("counters_valid", True) for r in c["runs"])
+                   for c in report["candidates"]))
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

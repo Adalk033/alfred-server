@@ -127,6 +127,15 @@ int main(int argc, char **argv) {
         alfred::LocalInferenceService service;
         service.defaults = alfred::server_engine_config(config);
         service.cpu_only = config["backend"] == "cpu";
+        if (!service.cpu_only) {
+            service.defaults.device_free_bytes = []() -> std::optional<uint64_t> {
+                auto &gpu = alfred::GPUManager::instance();
+                gpu.refresh();
+                const auto snapshot = gpu.memory_snapshot();
+                if (snapshot.gpu_available && snapshot.gpu_count == 1) return snapshot.gpu_free_bytes;
+                return std::nullopt;
+            };
+        }
         service.output_limit = config["limits"]["max_output_tokens"];
         service.queue_limit = config["limits"]["queue_size"];
         service.timeout_seconds = config["limits"]["request_timeout_seconds"];
