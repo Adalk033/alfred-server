@@ -1,39 +1,57 @@
-# Alfred Server 1.0.5
+# Alfred Server 1.0.6
 
-Servidor independiente de inferencia GGUF C++20 con API Chat Completions `/v1`, autenticación Bearer persistente y administración `/api/v1`. No necesita Desktop, CLI, PDFium ni datos de conversaciones.
+Alfred Server is a standalone C++20 inference server for GGUF models. It exposes the Chat Completions API under `/v1` and an administration API under `/api/v1`, with persistent Bearer authentication. It runs independently of Desktop, the CLI, PDFium, and client conversation history.
 
-[Conectar una Mac y Unsloth Studio por HTTPS](docs/private-network/README.md) · [Resolver errores de conexión](docs/private-network/README.md#diagnóstico-rápido)
+[Connect a Mac and Unsloth Studio over HTTPS](docs/private-network/README.md) · [Troubleshoot connections](docs/private-network/README.md#diagnóstico-rápido)
 
-## Novedades de 1.0.5
+## What's new in 1.0.6
 
-- El [acceso privado](docs/private-network/README.md) admite HTTPS nativo con TLS 1.3, certificados PEM y una lista de clientes IPv4 autorizados. Está desactivado por defecto. HTTP sigue limitado a loopback.
-- Para compilar con HTTPS, sigue las [instrucciones de OpenSSL estático](THIRD_PARTY_NOTICES.md) y configura CMake con `ALFRED_TLS_ROOT`. Caddy sigue disponible como alternativa.
-- La generación especulativa MTP es experimental. `resources.mtp_draft_tokens` acepta de 0 a 4 y empieza en 0. Con MTP activo, el batch y el microbatch efectivo deben admitir al menos la profundidad más dos tokens. DFlash2 solo está disponible en las [sondas de prueba](docs/CONTINUATION_1212_TLS.md).
-- El registro conserva hasta 64 calibraciones por modelo. El perfil automático prioriza la latencia mediana en respuestas cortas y el perfil de rendimiento prioriza la velocidad de generación.
+- Automatic GPU placement checks available memory against the driver reading and retries when the model and draft context exceed the available budget.
+- The calibration registry retains separate measurements for different context sizes, up to 64 records per model. Auto favors median latency for short replies. Performance favors generation speed.
+- The [inference validation report](docs/CONTINUATION_1213_ENGINE.md) covers seven model families, long-context retrieval, and experimental multi-token prediction (MTP).
 
-## Modelos y contexto
+## Models and context
 
-- [llama.cpp 1.1.1](https://github.com/ggml-org/llama.cpp/commit/1579b02545274244eb159d204218d8dfab37baf0) incorpora el soporte requerido por Qwen4. El catálogo agrupa los fragmentos GGUF y valida su integridad.
-- El servidor guarda calibraciones, comprueba que siguen vigentes y respeta el contexto elegido explícitamente. Ejecutar una calibración requiere el permiso adicional `calibration:manage`.
-- La opción `resources.prefix_checkpoint_mib` permite reservar hasta 256 MiB para restaurar prefijos compatibles. El valor inicial es 0. Consulta [pruebas y limitaciones](MASTER_PROGRESS.md) y la [guía de acceso privado](docs/private-network/README.md).
+- The pinned [llama.cpp 1.1.1 revision](https://github.com/ggml-org/llama.cpp/commit/1579b02545274244eb159d204218d8dfab37baf0) supports Qwen4. The catalog groups GGUF shards and checks their integrity.
+- Server checks whether saved calibrations still apply and honors explicit context settings. Running a calibration requires the additional `calibration:manage` permission.
+- Set `resources.prefix_checkpoint_mib` to reserve up to 256 MiB for restoring compatible prefixes. The default is 0. See [validation results and limitations](MASTER_PROGRESS.md).
+- MTP is experimental. Set `resources.mtp_draft_tokens` from 0 to 4. The default is 0 (disabled). With MTP enabled, both the effective batch and microbatch must accommodate the draft depth plus two tokens. DFlash2 is available only in [experimental probes](docs/CONTINUATION_1212_TLS.md).
 
-## Compilación
+Automatic fitting is opt-in. Server preserves valid manual settings. See [model profiles and controls](docs/architecture/MODEL_CONFIGURATIONS.md), [memory and context planning](docs/architecture/RESOURCE_PLANNER.md), and [JSON and SSE metrics](docs/architecture/INFERENCE_TELEMETRY.md).
 
-Windows de referencia: VS 2026 v145, CMake, CUDA 13.5 para RTX 5070 (`120a`). Build manual:
+## Private network access
+
+[Private access](docs/private-network/README.md) supports native HTTPS with TLS 1.3, PEM certificates, and an IPv4 client allowlist. It is disabled by default. Plain HTTP is restricted to loopback.
+
+To build with HTTPS, follow the [static OpenSSL instructions](THIRD_PARTY_NOTICES.md) and set `ALFRED_TLS_ROOT` in CMake. Caddy remains an alternative.
+
+## Build on Windows
+
+The reference setup uses Visual Studio 2026 with the v145 toolset, CMake, and CUDA 13.5 for the RTX 5070 (`120a`). Choose the command for your backend.
 
 ```powershell
 ./scripts/build-server.ps1 -Backend cuda -CudaArchitecture 120a -Tests
 ./scripts/build-server.ps1 -Backend cpu -Tests
 ```
 
-Configure `-VisualStudioRoot` para su instalación; `H:` no es obligatorio. Dependencias fijadas por commit en CMake; primer build requiere acceso a sus repositorios. `-OfflineDependencies` usa fuentes ya disponibles en `out/dependencies/{llama_cpp,httplib,json,spdlog,sqlitecpp}` o el cache propio de CMake. No usa rutas de repositorios hermanos. Ejecutar el build directamente requiere DLL CUDA en PATH; el setup incluye las DLL necesarias junto al ejecutable.
+Set `-VisualStudioRoot` to your installation directory. The reference `H:` drive is optional. A CUDA build requires the CUDA toolchain and fails explicitly if it is missing. Use `-Backend cpu` for a CPU build.
 
-Si CMake conserva una copia antigua del motor y falta la plantilla de Qwen4, selecciona una copia local del commit `1579b02545274244eb159d204218d8dfab37baf0` con `-LlamaSource C:/ruta/llama.cpp`. CMake guarda la ruta en el directorio de compilación. Al cambiar de revisión, actualiza esa copia o elige otro directorio. Comprueba la versión de Server con `./cmake-build-server-cuda/Release/alfred-server.exe version`.
+CMake pins dependencies by commit. The first build needs access to their repositories. For offline builds, `-OfflineDependencies` uses sources in `out/dependencies/{llama_cpp,httplib,json,spdlog,sqlitecpp}` or the CMake cache. The build is independent of sibling repositories. Running the CUDA build directly requires the CUDA DLLs on `PATH`. The installer bundles them alongside the executable.
 
-Para generar el instalador independiente Windows x64: `./installer.ps1 -OfflineDependencies`. Compila Release, ejecuta CTest y genera `out/installers/<ejecución>/Alfred-Server-v1.0.5-win-x64-cuda-sm120a-setup.exe`. Requiere Inno Setup 6/7 (o `-InnoCompiler <ISCC.exe>`); `-SkipBuild` empaqueta un Release existente. Instala por usuario, con entrada en Aplicaciones, accesos directos y desinstalador. No crea servicio/autostart ni incluye GGUF o credenciales. [Instalación y primeros pasos](docs/INSTALLATION.md).
+If a cached engine lacks the Qwen4 template, point `-LlamaSource C:/path/to/llama.cpp` at a local checkout of commit `1579b02545274244eb159d204218d8dfab37baf0`. CMake caches the path in the build directory. When changing revisions, update that checkout or choose a new build directory. Check the server version with `./cmake-build-server-cuda/Release/alfred-server.exe version`.
 
-Inicio y credenciales: [SERVER.md](docs/architecture/SERVER.md). Contrato: [API.md](docs/architecture/API.md), [OpenAPI](docs/architecture/openapi.json). Modelos: [MODELS.md](docs/architecture/MODELS.md). Cuotas: [USAGE.md](docs/architecture/USAGE.md). Proveedores: [PROVIDERS.md](docs/architecture/PROVIDERS.md). Nunca genera claves en parámetros de proceso, nunca ejecuta herramientas ni activa fallback remoto. OpenRouter está aplazado.
+## Windows x64 installer
 
-La licencia Apache 2.0 original se conserva en LICENSE.txt. Las dependencias conservan sus licencias en sus fuentes; véase THIRD_PARTY_NOTICES.md. Historia pertinente extraída del commit original `df8137a3ac9d85e9c1ed4e543896b829eef14c82`, sin reescribir el original ni publicar remotos.
+Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.6-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
 
-Configuración del motor: [perfiles y controles por modelo](docs/architecture/MODEL_CONFIGURATIONS.md), [planificación de memoria/contexto](docs/architecture/RESOURCE_PLANNER.md) y [métricas JSON/SSE](docs/architecture/INFERENCE_TELEMETRY.md). El ajuste automático es opt-in; los parámetros manuales válidos se conservan. Un build CUDA solicitado sin toolchain CUDA falla explícitamente; seleccione `-Backend cpu` para compilar la variante CPU.
+The per-user installer adds a Windows Apps entry, shortcuts, and an uninstaller. It leaves services and automatic startup unconfigured and excludes GGUF files and credentials. See [installation and first steps](docs/INSTALLATION.md).
+
+## API and operations
+
+[Startup and credentials](docs/architecture/SERVER.md) · [API reference](docs/architecture/API.md) · [OpenAPI](docs/architecture/openapi.json) · [Models](docs/architecture/MODELS.md) · [Quotas](docs/architecture/USAGE.md) · [Providers](docs/architecture/PROVIDERS.md)
+
+Server keeps keys out of process arguments. It never executes tools or falls back to a remote provider. OpenRouter support is deferred.
+
+## License and history
+
+The original Apache 2.0 license is preserved in LICENSE.txt. Dependencies retain their licenses in their source trees. See [third-party notices](THIRD_PARTY_NOTICES.md). Relevant history was extracted from commit `df8137a3ac9d85e9c1ed4e543896b829eef14c82` without rewriting the original repository or publishing to remotes.
