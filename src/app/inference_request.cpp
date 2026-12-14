@@ -223,7 +223,7 @@ InferenceRequest parse_inference_request(const json &body, const LLMConfig &defa
     std::set<std::string> pending, seen;
     for (const auto &m : body["messages"]) {
         require(m.is_object() && m.contains("role") && m["role"].is_string(), "messages.role");
-        fields(m, {"role", "content", "tool_calls", "tool_call_id", "name"}, "messages.");
+        fields(m, {"role", "content", "reasoning_content", "tool_calls", "tool_call_id", "name"}, "messages.");
         ChatMessage message;
         message.role = m["role"].get<std::string>();
         require(message.role == "user" || message.role == "system" || message.role == "developer" ||
@@ -231,6 +231,11 @@ InferenceRequest parse_inference_request(const json &body, const LLMConfig &defa
                 "messages.role");
         if (message.role == "developer")
             message.role = "system"; // documented normalization for GGUF system-role support
+        if (m.contains("reasoning_content")) {
+            require(message.role == "assistant", "messages.reasoning_content");
+            if (!m["reasoning_content"].is_null())
+                message.reasoning_content = text(m["reasoning_content"], "messages.reasoning_content");
+        }
         if (m.contains("content") && !m["content"].is_null())
             message.content = text(m["content"], "messages.content");
         else
@@ -252,11 +257,13 @@ InferenceRequest parse_inference_request(const json &body, const LLMConfig &defa
                 require(call.is_object() && call.value("type", json{}) == "function" && call.contains("id") &&
                             call.contains("function"),
                         "messages.tool_calls");
+                fields(call, {"id", "type", "function"}, "messages.tool_calls.");
                 const auto id = text(call["id"], "messages.tool_calls.id", 128);
                 const auto &f = call["function"];
                 require(!id.empty() && seen.insert(id).second && f.is_object() && f.contains("name") &&
                             f.contains("arguments"),
                         "messages.tool_calls");
+                fields(f, {"name", "arguments"}, "messages.tool_calls.function.");
                 const auto name = text(f["name"], "messages.tool_calls.function.name", 64);
                 require(name_ok(name), "messages.tool_calls.function.name");
                 const auto args = text(f["arguments"], "messages.tool_calls.function.arguments");

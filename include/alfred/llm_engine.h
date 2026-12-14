@@ -179,6 +179,7 @@ struct ChatMessage {
     std::vector<ToolCall> tool_calls;
     std::string tool_call_id;
     std::string tool_name;
+    std::string reasoning_content; // unprivileged assistant history; native template owns rendering
 };
 
 struct ChatRequest {

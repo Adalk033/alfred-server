@@ -19,6 +19,7 @@ common_chat_msg native_message(const ChatMessage& message) {
     common_chat_msg converted;
     converted.role = message.role;
     converted.content = message.content;
+    converted.reasoning_content = message.reasoning_content;
     converted.tool_call_id = message.tool_call_id;
     converted.tool_name = message.tool_name;
     for (const auto& call : message.tool_calls) {

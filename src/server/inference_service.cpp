@@ -3,12 +3,28 @@
 #include "alfred/server_security.h"
 #include "alfred/model_profiles.h"
 #include "alfred/inference_metrics.h"
+#include "alfred/logger.h"
 #include <ctime>
 #include <random>
 #include <thread>
 
 namespace alfred {
 namespace {
+// Closed, bounded diagnostic payload: never include exception text or request data.
+void rejected_request(const std::string &id, const RequestError &error,
+                      const char *endpoint, const char *method, const char *stage, double elapsed_ms) {
+    auto bounded = [](const std::string &value) {
+        std::string out;
+        for (unsigned char ch : value.substr(0, 96))
+            out += (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') ||
+                   (ch >= '0' && ch <= '9') || ch == '_' || ch == '.' || ch == '-' ? char(ch) : '_';
+        return out;
+    };
+    log_warn(json({{"event", "request_rejected"}, {"request_id", bounded(id)},
+        {"timestamp", static_cast<int64_t>(std::time(nullptr))}, {"endpoint", endpoint}, {"method", method},
+        {"http_status", error.status}, {"code", bounded(error.code)}, {"param", bounded(error.param)},
+        {"stage", stage}, {"duration_ms", elapsed_ms}}).dump());
+}
 json public_model(const RegisteredModel &model, int output_limit) {
     auto capabilities = model.capabilities;
     auto discovered = model.metadata.value("discovered_controls", json::object());
@@ -599,9 +615,14 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
                                   const Authorizer &authorize, ServerStore &store) {
     auto safe = [](auto handler) {
         return [handler](const httplib::Request &req, httplib::Response &res) {
+            const auto began = std::chrono::steady_clock::now();
             try {
                 handler(req, res);
             } catch (const RequestError &error) {
+                rejected_request(res.get_header_value("X-Request-ID"), error,
+                    req.method == "POST" ? "/v1/chat/completions" : "/v1/models",
+                    req.method == "POST" ? "POST" : "GET", "before_response",
+                    std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - began).count());
                 res.status = error.status;
                 res.set_content(inference_error(error).dump(), "application/json");
             } catch (...) {
@@ -668,7 +689,8 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
             }
             res.set_header("Cache-Control", "no-cache");
             res.set_header("X-Accel-Buffering", "no");
-            res.set_chunked_content_provider("text/event-stream", [prepared, accounting, id,
+            const auto stream_began = std::chrono::steady_clock::now();
+            res.set_chunked_content_provider("text/event-stream", [prepared, accounting, id, stream_began,
                                                                    created](size_t, httplib::DataSink &sink) {
                 bool connected = true;
                 const auto alive = [&] { return connected && (!sink.is_writable || sink.is_writable()); };
@@ -730,6 +752,8 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
                     sink.done();
                     return true;
                 } catch (const RequestError &error) {
+                    rejected_request(id, error, "/v1/chat/completions", "POST", "sse_generation",
+                        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - stream_began).count());
                     if (alive())
                         send(inference_error(error));
                     sink.done();

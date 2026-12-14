@@ -57,6 +57,46 @@ int run() {
     const json minimal = {{"model", "local/test"},
                           {"messages", json::array({{{"role", "user"}, {"content", "Hello"}}})}};
     auto r = parse_inference_request(minimal, defaults, 4096);
+    for (const auto &reasoning : std::vector<json>{nullptr, "", "Synthetic prior reasoning"}) {
+        auto history = minimal;
+        history["messages"].push_back({{"role", "assistant"}, {"content", "43"}, {"reasoning_content", reasoning}});
+        history["messages"].push_back({{"role", "user"}, {"content", "Add ten"}});
+        auto parsed = parse_inference_request(history, defaults, 4096);
+        check(parsed.chat.turn[1].reasoning_content == (reasoning.is_null() ? "" : reasoning.get<std::string>()),
+              "assistant reasoning history lost");
+        for (const auto &role : {"user", "system", "developer", "tool"}) {
+            history["messages"][1]["role"] = role;
+            bool rejected = false;
+            try { (void)parse_inference_request(history, defaults, 4096); }
+            catch (const RequestError &e) { rejected = e.param == "messages.reasoning_content"; }
+            check(rejected, "reasoning must belong to assistant");
+        }
+    }
+    for (const auto &bad : std::vector<json>{42, true, json::object(), json::array(), std::string(1024*1024+1, 'x')}) {
+        auto history = minimal;
+        history["messages"].push_back({{"role", "assistant"}, {"content", "43"}, {"reasoning_content", bad}});
+        bool rejected = false;
+        try { (void)parse_inference_request(history, defaults, 4096); }
+        catch (const RequestError &e) { rejected = e.param == "messages.reasoning_content"; }
+        check(rejected, "invalid reasoning accepted");
+    }
+    {
+        auto history = minimal;
+        const auto call = [](const char *id) { return json{{"id", id}, {"type", "function"},
+            {"function", {{"name", "clock"}, {"arguments", "{}"}}}}; };
+        history["messages"].push_back({{"role", "assistant"}, {"content", nullptr},
+            {"reasoning_content", "Use both synthetic clocks"}, {"tool_calls", json::array({call("a"),call("b")})}});
+        for (const auto *id : {"b", "a"})
+            history["messages"].push_back({{"role", "tool"}, {"content", ""}, {"tool_call_id", id}});
+        auto parsed = parse_inference_request(history, defaults, 4096);
+        check(parsed.chat.turn[1].tool_calls.size() == 2 && !parsed.chat.turn[1].reasoning_content.empty(),
+              "parallel tool reasoning lost");
+        history["messages"][3]["tool_call_id"] = "b";
+        bool rejected = false;
+        try { (void)parse_inference_request(history, defaults, 4096); }
+        catch (const RequestError &) { rejected = true; }
+        check(rejected, "duplicate tool result accepted");
+    }
     check(r.chat.system.empty() && r.chat.history.empty() && r.chat.tools.empty(), "hidden client state");
     check(!r.chat.truncate_history && r.chat.enforce_output_reserve, "overflow must be explicit");
     auto body = minimal;
