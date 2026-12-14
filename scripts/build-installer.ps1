@@ -63,8 +63,15 @@ foreach ($dependency in 'llama_cpp','httplib','json','spdlog','sqlitecpp') {
     }
 }
 foreach ($name in 'LICENSE.txt','THIRD_PARTY_NOTICES.md') { Copy-Item -LiteralPath (Join-Path $repo $name) -Destination $payload }
+$tlsRoot=[regex]::Match($cache,'(?m)^ALFRED_TLS_ROOT:PATH=(.+)\r?$').Groups[1].Value.Trim()
+if ($tlsRoot) {
+    $tlsNotice=Join-Path $thirdParty 'openssl'
+    New-Item -ItemType Directory -Path $tlsNotice -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $tlsRoot 'LICENSE.txt') -Destination $tlsNotice
+}
 Copy-Item -LiteralPath (Join-Path $repo 'docs/INSTALLATION.md') -Destination (Join-Path $payload 'PRIMEROS-PASOS.txt')
-Write-PayloadManifest $repo $payload 'Alfred Server' $version @{ backend=$Backend; cuda_architecture=$architecture; weights_included=$false }
+Write-PayloadManifest $repo $payload 'Alfred Server' $version @{ backend=$Backend; cuda_architecture=$architecture; weights_included=$false;
+    packager_sha256=(Get-FileHash -LiteralPath $PSCommandPath -Algorithm SHA256).Hash.ToLowerInvariant() }
 $previousPath=$env:PATH
 try {
     $env:PATH="$payload;$env:SystemRoot/System32;$env:SystemRoot"
