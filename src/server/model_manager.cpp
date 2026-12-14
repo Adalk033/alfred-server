@@ -708,6 +708,14 @@ json ModelManager::models() {
                 break;
             }
         }
+        value["context"] = nullptr;
+        if (installed) {
+            try {
+                value["context"] = inference_.model(manifest.at("id").get<std::string>()).at("alfred").at("context");
+            } catch (const RequestError &) {
+                // A file can disappear between the disk check and registry validation.
+            }
+        }
         value["installed"] = installed;
         value["disk_state"] = installed ? "validated" : "missing_or_changed";
         result.push_back(value);

@@ -262,3 +262,9 @@ El [Caddyfile](Caddyfile) admite estos valores en el entorno del proceso. El mod
 | ALFRED_LOOPBACK_PORT | Puerto local de Alfred, por defecto 8080 |
 
 Con Caddy disponible, ejecutar caddy validate --config Caddyfile --adapter caddyfile y después caddy run --config Caddyfile --adapter caddyfile. El archivo usa certificados suministrados y deshabilita la administración de Caddy por HTTP. La configuración se ejecuta en primer plano. La red y el firewall requieren revisión del administrador antes de utilizar la LAN. Las decisiones de filtrado usan el par TCP, sin confiar en X-Forwarded-For del cliente. [Opciones](https://caddyserver.com/docs/caddyfile/options) · [Interfaz](https://caddyserver.com/docs/caddyfile/directives/bind) · [Filtro por dirección](https://caddyserver.com/docs/caddyfile/matchers#remote-ip) · [Streaming del proxy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)
+
+## Contexto y salida en conexiones Custom
+
+En Server 1.0.9 consulta `/v1/models` después de cargar el modelo. Si Studio conserva una ventana anterior, vuelve a consultar la lista de la conexión y comprueba el contexto mostrado. Un valor de 4096 con origen `auto_floor` indica que todavía falta una referencia mejor. Al liberar el modelo, `previous_allocation` conserva la última ventana de esa sesión para la misma configuración.
+
+Si recibes `output_limit_exceeded`, comprueba `max_output_tokens` del modelo y fija un máximo de salida compatible en la conexión o el chat. Deja espacio para la entrada y la plantilla. Con 32768 de contexto y 8192 de salida quedan como máximo 24576 para la entrada ya formateada. El campo vacío en Studio puede usar la ventana completa para calcular el rango del control.

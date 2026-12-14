@@ -242,6 +242,32 @@ int main(int argc, char **argv) {
         const std::string legacy_id = "local/desktop-0123456789abcdef01234567";
         std::string catalog_id, catalog_admin_id;
         std::string interrupted_id;
+        {
+            LocalInferenceService catalog;
+            catalog.output_limit = 8192;
+            RegisteredModel m;
+            m.id = "history";
+            m.config.n_ctx = 0;
+            m.config.load_profile = "auto";
+            m.config.fit_min_context = 4096;
+            m.config.calibrated_context = 86528;
+            catalog.register_model(m);
+            auto row = catalog.model(m.id);
+            check(row["context_length"] == 86528 && row["max_output_tokens"] == 8192 &&
+                  row["alfred"]["context"]["source"] == "calibration" &&
+                  row["alfred"]["context"]["effective"].is_null() &&
+                  row["alfred"]["context"]["validated_max"].is_null(), "Calibration discovery failed");
+            m.previous_context = 32768;
+            m.metadata["native_context_length"] = 30000;
+            catalog.register_model(m);
+            check(catalog.model(m.id)["context_length"] == 30000, "Native clamp failed");
+            m.config.context_limit = 16384;
+            catalog.register_model(m);
+            check(catalog.model(m.id)["context_length"] == 16384, "Administrative clamp failed");
+            m.config.n_ctx = 4096;
+            catalog.register_model(m);
+            check(catalog.model(m.id)["max_output_tokens"] == 4095, "Explicit context ignored");
+        }
         LocalInferenceService inference;
         inference.defaults.n_gpu_layers = 0;
         inference.cpu_only = true;

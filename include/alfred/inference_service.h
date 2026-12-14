@@ -21,6 +21,7 @@ struct RegisteredModel {
     std::string display_name;
     json effective_context = nullptr;
     json context_plan = nullptr;
+    int previous_context = 0;
 };
 class LocalInferenceService {
   public:

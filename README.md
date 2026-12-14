@@ -1,10 +1,18 @@
-# Alfred Server 1.0.8
+# Alfred Server 1.0.9
 
 Alfred Server is a standalone C++20 inference server for GGUF models. It exposes the Chat Completions API under `/v1` and an administration API under `/api/v1`, with persistent Bearer authentication. It runs independently of Desktop, the CLI, PDFium, and client conversation history.
 
 [Connect a Mac and Unsloth Studio over HTTPS](docs/private-network/README.md) · [Troubleshoot connections](docs/private-network/README.md#diagnóstico-rápido)
 
-## What's new in 1.0.8
+## What's new in 1.0.9
+
+The public catalog exposes `alfred.context`. The administrative list exposes the same fields under `context` for available models. Check `source` before sizing a request.
+
+- `allocated` reports the live slot. Otherwise an explicit context takes precedence over a previous allocation for the current registration, a compatible calibration selected at registration, and the conservative Auto floor, in that order.
+- `previous_allocation` expires on re-registration or restart. A calibration may survive restart. Neither guarantees that memory is still available or that a long prompt has passed quality checks.
+- `max_output` is bounded by the advertised window and the administrative output limit (8192 by default). `input_with_default_output` and `input_with_max_output` include template overhead in the input budget. Refresh discovery after loading and check actual prompt size. Requests above the administrative cap still fail with `output_limit_exceeded`.
+
+## Changes introduced in 1.0.8
 
 - New server profiles use Auto. Existing explicit limits survive upgrades. To remove a fixed context and layer count for one model, send `{"load_profile":"auto"}` to `PATCH /api/v1/models/{admin_id}/settings` with model management permission. This takes effect on the next load. A conventional chat request needs no Alfred parameters.
 - The model catalog includes a discovery window even before loading. Check `alfred.context.source` and `alfred.context.effective` to distinguish an advertised hint from a live allocation. Server administrators can set `resources.context_limit` in server.json. It defaults to 131072 tokens. Increasing it requires separate memory and quality checks.
@@ -58,7 +66,7 @@ If a cached engine lacks the Qwen4 template, point `-LlamaSource C:/path/to/llam
 
 ## Windows x64 installer
 
-Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.8-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
+Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.9-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
 
 The per-user installer adds a Windows Apps entry, shortcuts, and an uninstaller. It leaves services and automatic startup unconfigured and excludes GGUF files and credentials. See [installation and first steps](docs/INSTALLATION.md).
 

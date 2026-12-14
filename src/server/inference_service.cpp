@@ -73,8 +73,11 @@ json public_model(const RegisteredModel &model, int output_limit) {
         sources[key] = model.resource_preferences.contains(key) ? "model" : "server";
     const bool live = model.effective_context.is_number_integer() && model.effective_context > 0;
     const auto native = model.metadata.value("native_context_length", json(nullptr));
+    const int history = model.previous_context > 0 ? model.previous_context : cfg.calibrated_context;
+    const char *source = live ? "allocated" : cfg.n_ctx ? "configured" :
+        model.previous_context > 0 ? "previous_allocation" : history > 0 ? "calibration" : "auto_floor";
     int window = live ? model.effective_context.get<int>() : std::min(cfg.context_limit,
-        cfg.n_ctx > 0 ? cfg.n_ctx : cfg.fit_min_context);
+        cfg.n_ctx > 0 ? cfg.n_ctx : history > 0 ? history : cfg.fit_min_context);
     if (!live && native.is_number_integer() && native > 0 && native < window) window = native.get<int>();
     const auto &plan = model.context_plan;
     const auto field = [&](const char *key) -> json {
@@ -86,7 +89,10 @@ json public_model(const RegisteredModel &model, int output_limit) {
     result["meta"] = {{"n_ctx", window}};
     result["max_output_tokens"] = output;
     result["alfred"]["context"] = {
-        {"source", live ? "allocated" : cfg.n_ctx ? "configured" : "auto_floor"},
+        {"source", source}, {"advertised", window},
+        {"previously_allocated", history > 0 ? json(history) : json(nullptr)},
+        {"max_output", output}, {"default_output", std::min(cfg.max_tokens, output)},
+        {"input_with_max_output", std::max(0, window - output)},
         {"configured", cfg.n_ctx ? json(cfg.n_ctx) : json(nullptr)},
         {"native", native}, {"administrative_limit", cfg.context_limit},
         {"effective", model.effective_context}, {"recommended", field("recommended_context_length")},
@@ -392,7 +398,10 @@ void LocalInferenceService::clear_loaded_context() {
     std::lock_guard lock(registry_mutex_);
     const auto found = registry_.find(loaded_);
     if (found != registry_.end()) {
-        found->second.effective_context = nullptr;
+        auto &model = found->second;
+        if (model.revision == loaded_revision_ && model.effective_context.is_number_integer())
+            model.previous_context = model.effective_context.get<int>();
+        model.effective_context = nullptr;
         found->second.context_plan = nullptr;
     }
 }
