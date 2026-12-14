@@ -1,5 +1,13 @@
 # Alfred · Continuidad del motor · 2026-12-13
 
+## 13 de diciembre · Descubrimiento y planificación · Server 1.0.8 y Desktop 1.0.9
+
+Estado PARTIAL. Prevalece el [informe de continuidad](docs/CONTINUATION_1213_DISCOVERY.md) sobre resultados anteriores para estos binarios. Server 86eae95 y Desktop 69083dd en main. Sin push, sin modificar instalación, modelos ni credenciales. Conservar las 18 fases. MTP y DFlash2 siguen DEFERRED_BY_USER.
+
+Se actualizaron src/app/llm_engine.cpp, inference_request.cpp, chat_inference.cpp, src/server/{server_config,model_manager,inference_service,model_calibration}.cpp, include/alfred/response_schema.h y ModelsPage en Desktop. Ver tests/context_series.py, tests/discovery_contract.py y tests/structured_contract.py. Los binarios y pruebas vigentes están en out/final-local-cpu y out/final-server-cuda. El empaquetador ahora respeta el destino de CMake. No usar los ejecutables antiguos de Release.
+
+El plugin 1.0.0 pasó cuatro estados en siete modelos. CTest 13/13, seguridad 18/18 y TLS 35/35 por backend. Qwen4 asignó 98304 y 131072 y extrajo correctamente tres constantes de código dos veces por ventana al 25 %. Estas mediciones no validan la ocupación máxima. Inkling llegó a 97536 pero su grafo de cómputo sigue limitando los pesos en GPU. Siguiente prueba prioritaria, escalar la ocupación de Qwen4 sin mezclar resultados de colocaciones distintas y conservar los fallos en frío.
+
 ## Última intervención · 13 de diciembre de 2026
 
 Prevalece esta sección sobre las instrucciones históricas. Server 1.0.7 parte de 9919647, cambios 9172543 y 007e58c. Desktop 1.0.8 parte de d2afb61, página e0e0f52 y consumo 4cc467e. Tema de diálogos 4fc19a2. Informe 3ada6d8, cuotas de Server 6921b28 y guía de Desktop 9dfe371. Ver src/server/usage_store.cpp, usage_accounting.cpp y tests/ClientContract/KeyContract.cs. CLI 90ff163 y Unsloth e538602a57 sin cambios. Un solo agente, sin push, sin tocar instalación, claves reales, pesos ni configuración de red. Mantener MTP apagado y DFlash2 fuera de producción. Trabajo especulativo DEFERRED_BY_USER.

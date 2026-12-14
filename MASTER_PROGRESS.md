@@ -1,5 +1,13 @@
 # Alfred · ejecución del plan maestro y ampliación de Qwen 4
 
+## 13 de diciembre · Descubrimiento y planificación · Server 1.0.8 y Desktop 1.0.9
+
+Estado PARTIAL. Prevalece el [informe de continuidad](docs/CONTINUATION_1213_DISCOVERY.md) sobre resultados anteriores para estos binarios. Server 86eae95 y Desktop 69083dd en main. Sin push, sin modificar instalación, modelos ni credenciales. Conservar las 18 fases. MTP y DFlash2 siguen DEFERRED_BY_USER.
+
+Se actualizaron src/app/llm_engine.cpp, inference_request.cpp, chat_inference.cpp, src/server/{server_config,model_manager,inference_service,model_calibration}.cpp, include/alfred/response_schema.h y ModelsPage en Desktop. Ver tests/context_series.py, tests/discovery_contract.py y tests/structured_contract.py. Los binarios y pruebas vigentes están en out/final-local-cpu y out/final-server-cuda. El empaquetador ahora respeta el destino de CMake. No usar los ejecutables antiguos de Release.
+
+El plugin 1.0.0 pasó cuatro estados en siete modelos. CTest 13/13, seguridad 18/18 y TLS 35/35 por backend. Qwen4 asignó 98304 y 131072 y extrajo correctamente tres constantes de código dos veces por ventana al 25 %. Estas mediciones no validan la ocupación máxima. Inkling llegó a 97536 pero su grafo de cómputo sigue limitando los pesos en GPU. Siguiente prueba prioritaria, escalar la ocupación de Qwen4 sin mezclar resultados de colocaciones distintas y conservar los fallos en frío.
+
 ## 13 de diciembre · Server 1.0.7 y Desktop 1.0.8
 
 Estado PARTIAL. El [informe de inferencia y credenciales](docs/CONTINUATION_1213_CONVENTIONAL.md) actualiza las 18 fases y sustituye los estados anteriores cuando se solapan. Qwen4 y GPT-OSS pasaron una recuperación distribuida al 95 % en Auto F16 con 32768 tokens asignados. Con 65536 explícitos Qwen4 pasó las nueve repeticiones y los calentamientos hasta 62248 tokens. GPT-OSS falló en frío con 62247 y acertó tres veces con prefijo. Al 75 % pasó con presupuesto 512 pero falló con 192 en otra distribución. Siguiente acción en CUDA, fijar la distribución y aislar salida y caché con cargas nuevas de GPT-OSS. Las cuotas por familia y la migración al esquema 4 se documentan en [API Keys](docs/architecture/API_KEYS.md). Las 16 estimaciones hasta 131072 no certifican esas ventanas. Quedan pendientes más repeticiones y tareas, rendimiento por perfil, JSON estricto, pruebas físicas remotas y estabilidad de 8 y 24 horas.

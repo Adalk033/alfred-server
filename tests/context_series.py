@@ -15,23 +15,29 @@ p.add_argument('--contexts', type=int, nargs='+', required=True)
 p.add_argument('--fill', type=float, nargs='+', default=[0])
 p.add_argument('--cache', default='f16')
 p.add_argument('--layers', type=int, default=-1)
+p.add_argument('--ubatch', type=int, default=256, choices=range(1,513),metavar='1..512')
 p.add_argument('--samples', type=int, default=3)
+p.add_argument('--warm-budgets', type=int, nargs='+', help='Interleave output caps on one warmed prefix')
 p.add_argument('--compare-schema', action='store_true')
 p.add_argument('--flash', type=int, default=-1, choices=[-1,0,1])
 p.add_argument('--kind', choices=['retrieval','code','summary','instructions'], default='retrieval')
 p.add_argument('--budget', type=int, default=512)
 args = p.parse_args()
+if args.samples < 1 or not 1 <= args.budget <= 8192 or any(not 0 <= x < 1 for x in args.fill):
+    p.error('Use positive repetitions, valid output budget and occupancy below one')
+if args.warm_budgets and (args.compare_schema or any(not 1 <= n <= 8192 for n in args.warm_budgets)):
+    p.error('Warm budget sweeps require unstructured output and caps in 1..8192')
 if args.output.exists():
     raise FileExistsError(args.output)
 args.server, args.gguf = args.server.resolve(strict=True), args.gguf.resolve(strict=True)
 args.backend, args.profile, args.thinking, args.reasoning_effort = 'cuda','auto','off',None
 args.gpu_layers, args.flash_attn = args.layers,args.flash
-args.batch, args.ubatch, args.threads, args.threads_batch = 512,256,0,0
+args.batch, args.ubatch, args.threads, args.threads_batch = 512,args.ubatch,0,0
 args.timeout, args.max_tokens = 1200,args.budget
 args.cache_k = args.cache_v = args.cache
 report = dict(binary=sha256(args.server), model=args.gguf.name, gguf=sha256(args.gguf),
               commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
-              workload=args.kind, seed=1234, temperature=0, budget=args.budget, cache=args.cache, cases=[])
+              batch=args.batch, ubatch=args.ubatch, requested_flash=args.flash_attn, workload=args.kind, seed=1234, temperature=0, budget=args.budget, cache=args.cache, cases=[])
 def save():
     args.output.write_text(json.dumps(report, indent=2)+'\n')
 for ctx in args.contexts:
@@ -59,14 +65,30 @@ for ctx in args.contexts:
                                   required=list(expected), additionalProperties=False)
                     formats.append(dict(response_format=dict(type='json_schema',
                         json_schema=dict(name='retrieval',strict=True,schema=schema))))
-                for i in range((args.samples+1)*len(formats)):
-                    extra = formats[i//(args.samples+1)]
+                steps = [(i==0, args.budget, extra) for extra in formats for i in range(args.samples+1)]
+                if args.warm_budgets:
+                    steps = [(True,args.budget,{})] + [
+                        (False,cap,{}) for j in range(args.samples)
+                        for cap in (args.warm_budgets if j%2==0 else reversed(args.warm_budgets))]
+                for i,(warmup,cap,extra) in enumerate(steps):
+                    if preflight['prompt_tokens'] + cap > s.context:
+                        raise ValueError('Output budget exceeds remaining context')
                     # Independent auth scopes force separate cold starts on one allocation.
-                    if i % (args.samples+1) == 0:
+                    if warmup:
                         key = s.key('case-'+str(i))['key'] if args.compare_schema else None
-                    sample = s.generate(prompt,expected,preflight,key=key,**extra)
+                    sample = s.generate(prompt,expected,preflight,key=key,max_tokens=cap,**extra)
                     metrics = sample.get('engine_metrics',{})
-                    case['runs'].append(dict(fill=fill, warmup=i%(args.samples+1)==0, quality=sample['quality'],
+                    message = sample.get('response',{}).get('choices',[{}])[0].get('message',{})
+                    # The fixtures contain synthetic data only. Preserve visible output verbatim.
+                    visible = message.get('content') or ''
+                    failure = None
+                    if sample['quality']['status'] != 'PASS':
+                        failure = ('request_or_runtime' if sample['protocol_status'] != 'PASS' else
+                                   'budget' if sample['quality'].get('finish_reason') == 'length' else
+                                   'empty' if not visible.strip() else
+                                   'markdown' if visible.lstrip().startswith('```') else
+                                   'invalid_json' if sample['quality'].get('json_parse_error') else 'wrong_values')
+                    case['runs'].append(dict(content=visible, failure=failure, fill=fill, warmup=warmup, budget=cap, quality=sample['quality'],
                         structured=bool(extra), prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),
                         protocol=sample['protocol_status'], error=sample.get('error','')[:180],
                         ms=sample['client_http_ms'], metrics={k:metrics.get(k) for k in

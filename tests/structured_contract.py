@@ -1,5 +1,5 @@
 """Test actual template grammar application with an isolated inference server."""
-import argparse, json, subprocess, tempfile, time
+import argparse, json, subprocess, tempfile
 from pathlib import Path
 from advanced_inference_validation import Experiment, sha256
 
@@ -8,6 +8,8 @@ p.add_argument('server', type=Path)
 p.add_argument('gguf', type=Path)
 p.add_argument('output', type=Path)
 p.add_argument('--backend',default='cuda')
+p.add_argument('--desktop',type=Path)
+p.add_argument('--cli',type=Path)
 args = p.parse_args()
 args.server, args.gguf = args.server.resolve(), args.gguf.resolve()
 if args.output.exists():
@@ -20,13 +22,13 @@ report = dict(binary=sha256(args.server),model=args.gguf.name,tests={})
 with tempfile.TemporaryDirectory() as tmp:
     s = Experiment(args,Path(tmp)/'state','schema')
     try:
-        started = time.perf_counter()
+        from time import perf_counter
         first = s.start(0,plan_only=True)
         times = []
         for _ in range(3):
-            t = time.perf_counter()
+            t = perf_counter()
             result = s.api(s.route+'/plan')
-            times.append(dict(ms=(time.perf_counter()-t)*1000,cache=result.get('estimate_cache')))
+            times.append(dict(ms=(perf_counter()-t)*1000,cache=result.get('estimate_cache')))
         report['timings'] = dict(initial=first.get('planning_metrics'),repeats=times)
         route = '/v1/chat/completions'
         shape = {'type':'object','properties':{'name':{'type':'string','enum':['Alfred']},
@@ -64,6 +66,25 @@ with tempfile.TemporaryDirectory() as tmp:
             response = sdk.chat.completions.create(**test,response_format=strict)
             assert json.loads(response.choices[0].message.content)=={'name':'Alfred','values':[1,2]}
             report['tests']['sdk']='PASS'
+        if args.desktop or args.cli:
+            limited = s.key('integration')['key']
+            env = {k:v for k,v in s.env.items() if not k.startswith('ALFRED_')}
+            env.update(ALFRED_TEST_URL=s.base+'/v1',ALFRED_TEST_MODEL=s.model_id,
+                       ALFRED_TEST_DESKTOP_KEY=limited,ALFRED_DESKTOP_DATA_DIR=str(Path(tmp)/'desktop'),
+                       ALFRED_CLI_STATE_DIR=str(Path(tmp)/'cli'), ALFRED_DATA_DIR=str(Path(tmp)/'data'),
+                       ALFRED_BASE_URL=s.base+'/v1',ALFRED_MODEL=s.model_id,ALFRED_API_KEY=limited)
+            if args.cli:
+                result=subprocess.run(['node',args.cli.resolve(),'models'],env=env,cwd=tmp,
+                    capture_output=True,timeout=45)
+                assert result.returncode==0 and s.model_id.encode() in result.stdout
+                report['tests']['cli_models']='PASS'
+            if args.desktop:
+                result=subprocess.run(['dotnet',args.desktop.resolve(),'live'],env=env,cwd=tmp,
+                    capture_output=True,timeout=300)
+                cases=json.loads(result.stdout)['cases']
+                for case in cases:
+                    report['tests']['desktop_'+case['test']]=case['status']
+                assert result.returncode==0
     finally:
         s.stop()
         args.output.write_text(json.dumps(report,indent=2)+'\n')

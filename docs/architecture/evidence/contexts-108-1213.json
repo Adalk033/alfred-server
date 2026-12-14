@@ -1,0 +1,1621 @@
+{
+  "environment": {
+    "server": "86eae95",
+    "desktop": "69083dd",
+    "llama_cpp": "1579b02545274244eb159d204218d8dfab37baf0",
+    "gpu": "RTX 5070",
+    "driver": "621.01",
+    "os": "Windows x64",
+    "cpu": "Intel Core i5-14400F",
+    "sampling": {
+      "temperature": 0,
+      "seed": 1234
+    }
+  },
+  "measurements": {
+    "qwen108": {
+      "binary": "9db21858224a37a416389b3517528100d48cca19a6de9e42b7fe2b97b1c79159",
+      "model": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+      "gguf": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+      "commit": "86eae9571b436b2f51a1d7fe60be88ca42f1f35037bddc590ba4d1aac3b3a26e",
+      "batch": 512,
+      "ubatch": 256,
+      "requested_flash": -1,
+      "workload": "code",
+      "seed": 1234,
+      "temperature": 0,
+      "budget": 192,
+      "cache": "f16",
+      "cases": [
+        {
+          "requested": 98304,
+          "layers": -1,
+          "runs": [
+            {
+              "fill": 0.25,
+              "warmup": true,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "c1aaa529525dd6cb51d188fc4c29508c91ebcf96316ecf0cc623b289f700e633",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 33359.5196,
+              "metrics": {
+                "prompt_tokens": 24548,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 36,
+                "prefill_tokens_per_second": 755.981371544839,
+                "decode_tokens_per_second": 42.88009391693459,
+                "engine_ttft_ms": 32476.4761,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "fill": 0.25,
+              "warmup": false,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "c1aaa529525dd6cb51d188fc4c29508c91ebcf96316ecf0cc623b289f700e633",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 32066.250699999953,
+              "metrics": {
+                "prompt_tokens": 24548,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 36,
+                "prefill_tokens_per_second": 784.5286150484465,
+                "decode_tokens_per_second": 48.59531856998556,
+                "engine_ttft_ms": 31292.1126,
+                "resource_planning_ms": 0.0
+              }
+            }
+          ],
+          "controls": {
+            "enable_thinking": false
+          },
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 1053 MiB",
+          "plan": {
+            "estimated_fit_context_length": 98304,
+            "allocated_context_length": 98304,
+            "native_context_length": 1048576,
+            "effective": {
+              "cache_type_k": "f16",
+              "cache_type_v": "f16",
+              "flash_attn": -1,
+              "mtp_draft_tokens": 0,
+              "n_batch": 512,
+              "n_ctx": 98304,
+              "n_gpu_layers": 42,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "parallel_slots": 1,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "profile": "auto",
+            "planning_time_ms": 7647.0414,
+            "planning_metrics": {
+              "fit_calls": 2,
+              "fit_ms": 6910.1907,
+              "measure_calls": 2,
+              "measure_ms": 673.7179,
+              "total_ms": 7647.0316
+            },
+            "model_load_time_ms": 6181.5442,
+            "estimated_memory": [
+              {
+                "compute_bytes": 282190336,
+                "context_bytes": 2582740992,
+                "free_bytes": 11571036160,
+                "kind": "device",
+                "model_bytes": 6382338944,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 24612128,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 16516665344,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "allocated_memory": [
+              {
+                "compute_bytes": 282190336,
+                "context_bytes": 2582740992,
+                "free_bytes": 1674616832,
+                "kind": "device",
+                "model_bytes": 6382338944,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 24612128,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 16516665344,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "ram_available_bytes": 22473216000,
+            "observed_device_free_bytes": 10354688000,
+            "allocation_verified": true,
+            "flash_attention_active": null,
+            "swa_full": true,
+            "reserve_bytes_per_device": 1073741824
+          },
+          "summaries": [
+            {
+              "fill": 0.25,
+              "structured": false,
+              "budget": 192,
+              "passes": 1,
+              "latency_ms": {
+                "median": 32066.250699999953,
+                "min": 32066.250699999953,
+                "max": 32066.250699999953,
+                "n": 1
+              },
+              "decode_tokens_per_second": {
+                "median": 48.59531856998556,
+                "min": 48.59531856998556,
+                "max": 48.59531856998556,
+                "n": 1
+              },
+              "prefill_tokens_per_second": {
+                "median": 784.5286150484465,
+                "min": 784.5286150484465,
+                "max": 784.5286150484465,
+                "n": 1
+              },
+              "engine_ttft_ms": {
+                "median": 31292.1126,
+                "min": 31292.1126,
+                "max": 31292.1126,
+                "n": 1
+              }
+            }
+          ]
+        },
+        {
+          "requested": 131072,
+          "layers": -1,
+          "runs": [
+            {
+              "fill": 0.25,
+              "warmup": true,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971617a15975e5c759fb44af285944ff539dafe7e37d40193ad57e454c7a3b19",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 50106.806500000064,
+              "metrics": {
+                "prompt_tokens": 32751,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 36,
+                "prefill_tokens_per_second": 666.4075834484892,
+                "decode_tokens_per_second": 38.71821207900666,
+                "engine_ttft_ms": 49148.6214,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "fill": 0.25,
+              "warmup": false,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971617a15975e5c759fb44af285944ff539dafe7e37d40193ad57e454c7a3b19",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 49942.607500000006,
+              "metrics": {
+                "prompt_tokens": 32751,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 36,
+                "prefill_tokens_per_second": 667.8347974302657,
+                "decode_tokens_per_second": 41.49023233492852,
+                "engine_ttft_ms": 49042.4655,
+                "resource_planning_ms": 0.0
+              }
+            }
+          ],
+          "controls": {
+            "enable_thinking": false
+          },
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 1139 MiB",
+          "plan": {
+            "estimated_fit_context_length": 131072,
+            "allocated_context_length": 131072,
+            "native_context_length": 1048576,
+            "effective": {
+              "cache_type_k": "f16",
+              "cache_type_v": "f16",
+              "flash_attn": -1,
+              "mtp_draft_tokens": 0,
+              "n_batch": 512,
+              "n_ctx": 131072,
+              "n_gpu_layers": 42,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "parallel_slots": 1,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "profile": "auto",
+            "planning_time_ms": 14232.3693,
+            "planning_metrics": {
+              "fit_calls": 4,
+              "fit_ms": 12864.565999999999,
+              "measure_calls": 4,
+              "measure_ms": 1300.9236,
+              "total_ms": 14232.3568
+            },
+            "model_load_time_ms": 5995.8596,
+            "estimated_memory": [
+              {
+                "compute_bytes": 287531520,
+                "context_bytes": 3421601792,
+                "free_bytes": 11571036160,
+                "kind": "device",
+                "model_bytes": 5447992192,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 29297952,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 17451012096,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "allocated_memory": [
+              {
+                "compute_bytes": 287531520,
+                "context_bytes": 3421601792,
+                "free_bytes": 1687748608,
+                "kind": "device",
+                "model_bytes": 5447992192,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 29297952,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 17451012096,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "ram_available_bytes": 22627917824,
+            "observed_device_free_bytes": 10364125184,
+            "allocation_verified": true,
+            "flash_attention_active": null,
+            "swa_full": true,
+            "reserve_bytes_per_device": 1073741824
+          },
+          "summaries": [
+            {
+              "fill": 0.25,
+              "structured": false,
+              "budget": 192,
+              "passes": 1,
+              "latency_ms": {
+                "median": 49942.607500000006,
+                "min": 49942.607500000006,
+                "max": 49942.607500000006,
+                "n": 1
+              },
+              "decode_tokens_per_second": {
+                "median": 41.49023233492852,
+                "min": 41.49023233492852,
+                "max": 41.49023233492852,
+                "n": 1
+              },
+              "prefill_tokens_per_second": {
+                "median": 667.8347974302657,
+                "min": 667.8347974302657,
+                "max": 667.8347974302657,
+                "n": 1
+              },
+              "engine_ttft_ms": {
+                "median": 49042.4655,
+                "min": 49042.4655,
+                "max": 49042.4655,
+                "n": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "gpt108": {
+      "binary": "9db21858224a37a416389b3517528100d48cca19a6de9e42b7fe2b97b1c79159",
+      "model": "gpt-oss-20b-Q4_K_M.gguf",
+      "gguf": "c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f",
+      "commit": "86eae9571b436b2f51a1d7fe60be88ca42f1f35037bddc590ba4d1aac3b3a26e",
+      "batch": 512,
+      "ubatch": 256,
+      "requested_flash": -1,
+      "workload": "retrieval",
+      "seed": 1234,
+      "temperature": 0,
+      "budget": 512,
+      "cache": "f16",
+      "cases": [
+        {
+          "requested": 65536,
+          "layers": -1,
+          "runs": [
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0.95,
+              "warmup": true,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "c7a96af08f23ef7e2b3d137e6efdfb607aa8ed355afbe60d4c1f1cd5abf04c47",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 89733.80199999997,
+              "metrics": {
+                "prompt_tokens": 62247,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 129,
+                "prefill_tokens_per_second": 726.3803575828823,
+                "decode_tokens_per_second": 33.04281103441365,
+                "engine_ttft_ms": 85696.8257,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0.95,
+              "warmup": false,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "c7a96af08f23ef7e2b3d137e6efdfb607aa8ed355afbe60d4c1f1cd5abf04c47",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 5412.254999999959,
+              "metrics": {
+                "prompt_tokens": 62247,
+                "cached_prompt_tokens": 62246,
+                "completion_tokens": 179,
+                "prefill_tokens_per_second": 35.362554590943645,
+                "decode_tokens_per_second": 34.26142886619171,
+                "engine_ttft_ms": 30.5882,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0.95,
+              "warmup": false,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "c7a96af08f23ef7e2b3d137e6efdfb607aa8ed355afbe60d4c1f1cd5abf04c47",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 5352.7085000000625,
+              "metrics": {
+                "prompt_tokens": 62247,
+                "cached_prompt_tokens": 62246,
+                "completion_tokens": 179,
+                "prefill_tokens_per_second": 35.040261260187954,
+                "decode_tokens_per_second": 34.520361275830126,
+                "engine_ttft_ms": 30.9295,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0.95,
+              "warmup": false,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "c7a96af08f23ef7e2b3d137e6efdfb607aa8ed355afbe60d4c1f1cd5abf04c47",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 5474.454100000003,
+              "metrics": {
+                "prompt_tokens": 62247,
+                "cached_prompt_tokens": 62246,
+                "completion_tokens": 179,
+                "prefill_tokens_per_second": 34.710411040687546,
+                "decode_tokens_per_second": 33.827198462226896,
+                "engine_ttft_ms": 31.1029,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"end\":\"LYRA-9651\",\"middle\":\"VEGA-2083\"}",
+              "failure": null,
+              "fill": 0.95,
+              "warmup": true,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": true,
+              "prompt_sha256": "c7a96af08f23ef7e2b3d137e6efdfb607aa8ed355afbe60d4c1f1cd5abf04c47",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 88777.53020000001,
+              "metrics": {
+                "prompt_tokens": 62247,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 129,
+                "prefill_tokens_per_second": 733.7188575835077,
+                "decode_tokens_per_second": 33.920336590711145,
+                "engine_ttft_ms": 84839.5669,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"end\":\"LYRA-9651\",\"middle\":\"VEGA-2083\"}",
+              "failure": null,
+              "fill": 0.95,
+              "warmup": false,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": true,
+              "prompt_sha256": "c7a96af08f23ef7e2b3d137e6efdfb607aa8ed355afbe60d4c1f1cd5abf04c47",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 5570.1546000000235,
+              "metrics": {
+                "prompt_tokens": 62247,
+                "cached_prompt_tokens": 62246,
+                "completion_tokens": 180,
+                "prefill_tokens_per_second": 35.81418169966943,
+                "decode_tokens_per_second": 33.35297267541037,
+                "engine_ttft_ms": 30.2586,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"end\":\"LYRA-9651\",\"middle\":\"VEGA-2083\"}",
+              "failure": null,
+              "fill": 0.95,
+              "warmup": false,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": true,
+              "prompt_sha256": "c7a96af08f23ef7e2b3d137e6efdfb607aa8ed355afbe60d4c1f1cd5abf04c47",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 5601.503800000046,
+              "metrics": {
+                "prompt_tokens": 62247,
+                "cached_prompt_tokens": 62246,
+                "completion_tokens": 180,
+                "prefill_tokens_per_second": 35.39584948268966,
+                "decode_tokens_per_second": 33.15312278104307,
+                "engine_ttft_ms": 30.3257,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"end\":\"LYRA-9651\",\"middle\":\"VEGA-2083\"}",
+              "failure": null,
+              "fill": 0.95,
+              "warmup": false,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": true,
+              "prompt_sha256": "c7a96af08f23ef7e2b3d137e6efdfb607aa8ed355afbe60d4c1f1cd5abf04c47",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 5514.498699999876,
+              "metrics": {
+                "prompt_tokens": 62247,
+                "cached_prompt_tokens": 62246,
+                "completion_tokens": 180,
+                "prefill_tokens_per_second": 35.20531741114178,
+                "decode_tokens_per_second": 33.660903795266904,
+                "engine_ttft_ms": 30.4786,
+                "resource_planning_ms": 0.0
+              }
+            }
+          ],
+          "controls": {},
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 1093 MiB",
+          "plan": {
+            "estimated_fit_context_length": 65536,
+            "allocated_context_length": 65536,
+            "native_context_length": 131072,
+            "effective": {
+              "cache_type_k": "f16",
+              "cache_type_v": "f16",
+              "flash_attn": -1,
+              "mtp_draft_tokens": 0,
+              "n_batch": 512,
+              "n_ctx": 65536,
+              "n_gpu_layers": 25,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "parallel_slots": 1,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "profile": "auto",
+            "planning_time_ms": 7663.6973,
+            "planning_metrics": {
+              "fit_calls": 2,
+              "fit_ms": 6842.8603,
+              "measure_calls": 2,
+              "measure_ms": 757.7692,
+              "total_ms": 7663.6867
+            },
+            "model_load_time_ms": 2918.0637,
+            "estimated_memory": [
+              {
+                "compute_bytes": 284830720,
+                "context_bytes": 3221225472,
+                "free_bytes": 11571036160,
+                "kind": "device",
+                "model_bytes": 5699686400,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 78919680,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 5912087168,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "allocated_memory": [
+              {
+                "compute_bytes": 284830720,
+                "context_bytes": 3221225472,
+                "free_bytes": 1672912896,
+                "kind": "device",
+                "model_bytes": 5699686400,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 78919680,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 5912087168,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "ram_available_bytes": 22509334528,
+            "observed_device_free_bytes": 10356785152,
+            "allocation_verified": true,
+            "flash_attention_active": null,
+            "swa_full": true,
+            "reserve_bytes_per_device": 1073741824
+          },
+          "summaries": [
+            {
+              "fill": 0.95,
+              "structured": false,
+              "budget": 512,
+              "passes": 3,
+              "latency_ms": {
+                "median": 5412.254999999959,
+                "min": 5352.7085000000625,
+                "max": 5474.454100000003,
+                "n": 3
+              },
+              "decode_tokens_per_second": {
+                "median": 34.26142886619171,
+                "min": 33.827198462226896,
+                "max": 34.520361275830126,
+                "n": 3
+              },
+              "prefill_tokens_per_second": {
+                "median": 35.040261260187954,
+                "min": 34.710411040687546,
+                "max": 35.362554590943645,
+                "n": 3
+              },
+              "engine_ttft_ms": {
+                "median": 30.9295,
+                "min": 30.5882,
+                "max": 31.1029,
+                "n": 3
+              }
+            },
+            {
+              "fill": 0.95,
+              "structured": true,
+              "budget": 512,
+              "passes": 3,
+              "latency_ms": {
+                "median": 5570.1546000000235,
+                "min": 5514.498699999876,
+                "max": 5601.503800000046,
+                "n": 3
+              },
+              "decode_tokens_per_second": {
+                "median": 33.35297267541037,
+                "min": 33.15312278104307,
+                "max": 33.660903795266904,
+                "n": 3
+              },
+              "prefill_tokens_per_second": {
+                "median": 35.39584948268966,
+                "min": 35.20531741114178,
+                "max": 35.81418169966943,
+                "n": 3
+              },
+              "engine_ttft_ms": {
+                "median": 30.3257,
+                "min": 30.2586,
+                "max": 30.4786,
+                "n": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "inkq8": {
+      "binary": "9db21858224a37a416389b3517528100d48cca19a6de9e42b7fe2b97b1c79159",
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "gguf": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+      "commit": "86eae9571b436b2f51a1d7fe60be88ca42f1f35037bddc590ba4d1aac3b3a26e",
+      "batch": 512,
+      "ubatch": 256,
+      "requested_flash": -1,
+      "workload": "retrieval",
+      "seed": 1234,
+      "temperature": 0,
+      "budget": 512,
+      "cache": "q8_0",
+      "cases": [
+        {
+          "requested": 16384,
+          "layers": -1,
+          "runs": [
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0,
+              "warmup": true,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971fbef5f5816fd775a12aca92f4c92d42ed6fea81fb7ea5d25725e2248353c6",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 3922.684499999832,
+              "metrics": {
+                "prompt_tokens": 1528,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 218,
+                "prefill_tokens_per_second": 1152.2394051850622,
+                "decode_tokens_per_second": 85.1447920387276,
+                "engine_ttft_ms": 1327.5401,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0,
+              "warmup": false,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971fbef5f5816fd775a12aca92f4c92d42ed6fea81fb7ea5d25725e2248353c6",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 3514.184099999966,
+              "metrics": {
+                "prompt_tokens": 1528,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 218,
+                "prefill_tokens_per_second": 1531.9788554834618,
+                "decode_tokens_per_second": 88.10204868381804,
+                "engine_ttft_ms": 1026.4378,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0,
+              "warmup": false,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971fbef5f5816fd775a12aca92f4c92d42ed6fea81fb7ea5d25725e2248353c6",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 3507.4771000001874,
+              "metrics": {
+                "prompt_tokens": 1528,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 218,
+                "prefill_tokens_per_second": 1534.9334478774072,
+                "decode_tokens_per_second": 88.34795444698416,
+                "engine_ttft_ms": 1028.5412,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0,
+              "warmup": false,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971fbef5f5816fd775a12aca92f4c92d42ed6fea81fb7ea5d25725e2248353c6",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 3576.194500000156,
+              "metrics": {
+                "prompt_tokens": 1528,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 218,
+                "prefill_tokens_per_second": 1504.1093290609278,
+                "decode_tokens_per_second": 85.73246256942313,
+                "engine_ttft_ms": 1047.6611,
+                "resource_planning_ms": 0.0
+              }
+            }
+          ],
+          "controls": {},
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 1900 MiB",
+          "plan": {
+            "estimated_fit_context_length": 16384,
+            "allocated_context_length": 16384,
+            "native_context_length": 1048576,
+            "effective": {
+              "cache_type_k": "q8_0",
+              "cache_type_v": "q8_0",
+              "flash_attn": -1,
+              "mtp_draft_tokens": 0,
+              "n_batch": 512,
+              "n_ctx": 16384,
+              "n_gpu_layers": -1,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "parallel_slots": 1,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "profile": "auto",
+            "planning_time_ms": 760.4422,
+            "planning_metrics": {
+              "fit_calls": 1,
+              "fit_ms": 346.7551,
+              "measure_calls": 1,
+              "measure_ms": 354.4288,
+              "total_ms": 760.4298
+            },
+            "model_load_time_ms": 2929.4985,
+            "estimated_memory": [
+              {
+                "compute_bytes": 415426560,
+                "context_bytes": 404389888,
+                "free_bytes": 11571036160,
+                "kind": "device",
+                "model_bytes": 7506305152,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 31861792,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 246053376,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "allocated_memory": [
+              {
+                "compute_bytes": 415426560,
+                "context_bytes": 404389888,
+                "free_bytes": 2480533504,
+                "kind": "device",
+                "model_bytes": 7506305152,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 31861792,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 246053376,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "ram_available_bytes": 24028803072,
+            "observed_device_free_bytes": 10286530560,
+            "allocation_verified": true,
+            "flash_attention_active": null,
+            "swa_full": false,
+            "reserve_bytes_per_device": 1073741824
+          },
+          "summaries": [
+            {
+              "fill": 0,
+              "structured": false,
+              "budget": 512,
+              "passes": 3,
+              "latency_ms": {
+                "median": 3514.184099999966,
+                "min": 3507.4771000001874,
+                "max": 3576.194500000156,
+                "n": 3
+              },
+              "decode_tokens_per_second": {
+                "median": 88.10204868381804,
+                "min": 85.73246256942313,
+                "max": 88.34795444698416,
+                "n": 3
+              },
+              "prefill_tokens_per_second": {
+                "median": 1531.9788554834618,
+                "min": 1504.1093290609278,
+                "max": 1534.9334478774072,
+                "n": 3
+              },
+              "engine_ttft_ms": {
+                "median": 1028.5412,
+                "min": 1026.4378,
+                "max": 1047.6611,
+                "n": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "inkq4": {
+      "binary": "9db21858224a37a416389b3517528100d48cca19a6de9e42b7fe2b97b1c79159",
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "gguf": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+      "commit": "86eae9571b436b2f51a1d7fe60be88ca42f1f35037bddc590ba4d1aac3b3a26e",
+      "batch": 512,
+      "ubatch": 256,
+      "requested_flash": -1,
+      "workload": "retrieval",
+      "seed": 1234,
+      "temperature": 0,
+      "budget": 512,
+      "cache": "q4_0",
+      "cases": [
+        {
+          "requested": 32768,
+          "layers": -1,
+          "runs": [
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0,
+              "warmup": true,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971fbef5f5816fd775a12aca92f4c92d42ed6fea81fb7ea5d25725e2248353c6",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 4524.856499999942,
+              "metrics": {
+                "prompt_tokens": 1528,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 275,
+                "prefill_tokens_per_second": 1189.2598935254373,
+                "decode_tokens_per_second": 85.34872714011934,
+                "engine_ttft_ms": 1286.5637,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0,
+              "warmup": false,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971fbef5f5816fd775a12aca92f4c92d42ed6fea81fb7ea5d25725e2248353c6",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 4154.876399999921,
+              "metrics": {
+                "prompt_tokens": 1528,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 275,
+                "prefill_tokens_per_second": 1520.7667769786565,
+                "decode_tokens_per_second": 88.35921058660298,
+                "engine_ttft_ms": 1035.1669,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0,
+              "warmup": false,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971fbef5f5816fd775a12aca92f4c92d42ed6fea81fb7ea5d25725e2248353c6",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 4204.416400000127,
+              "metrics": {
+                "prompt_tokens": 1528,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 275,
+                "prefill_tokens_per_second": 1487.6629127193623,
+                "decode_tokens_per_second": 87.68896094193377,
+                "engine_ttft_ms": 1058.7654,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0,
+              "warmup": false,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971fbef5f5816fd775a12aca92f4c92d42ed6fea81fb7ea5d25725e2248353c6",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 4203.451600000108,
+              "metrics": {
+                "prompt_tokens": 1528,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 275,
+                "prefill_tokens_per_second": 1536.1747539531618,
+                "decode_tokens_per_second": 86.93965888165754,
+                "engine_ttft_ms": 1030.7984,
+                "resource_planning_ms": 0.0
+              }
+            }
+          ],
+          "controls": {},
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 1899 MiB",
+          "plan": {
+            "estimated_fit_context_length": 32768,
+            "allocated_context_length": 32768,
+            "native_context_length": 1048576,
+            "effective": {
+              "cache_type_k": "q4_0",
+              "cache_type_v": "q4_0",
+              "flash_attn": -1,
+              "mtp_draft_tokens": 0,
+              "n_batch": 512,
+              "n_ctx": 32768,
+              "n_gpu_layers": -1,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "parallel_slots": 1,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "profile": "auto",
+            "planning_time_ms": 939.3348,
+            "planning_metrics": {
+              "fit_calls": 1,
+              "fit_ms": 403.5128,
+              "measure_calls": 1,
+              "measure_ms": 487.9935,
+              "total_ms": 939.32
+            },
+            "model_load_time_ms": 3050.8981,
+            "estimated_memory": [
+              {
+                "compute_bytes": 413067264,
+                "context_bytes": 368738304,
+                "free_bytes": 11571036160,
+                "kind": "device",
+                "model_bytes": 7506305152,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 57027616,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 246053376,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "allocated_memory": [
+              {
+                "compute_bytes": 413067264,
+                "context_bytes": 368738304,
+                "free_bytes": 2471948288,
+                "kind": "device",
+                "model_bytes": 7506305152,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 57027616,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 246053376,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "ram_available_bytes": 23897366528,
+            "observed_device_free_bytes": 10327425024,
+            "allocation_verified": true,
+            "flash_attention_active": null,
+            "swa_full": false,
+            "reserve_bytes_per_device": 1073741824
+          },
+          "summaries": [
+            {
+              "fill": 0,
+              "structured": false,
+              "budget": 512,
+              "passes": 3,
+              "latency_ms": {
+                "median": 4203.451600000108,
+                "min": 4154.876399999921,
+                "max": 4204.416400000127,
+                "n": 3
+              },
+              "decode_tokens_per_second": {
+                "median": 87.68896094193377,
+                "min": 86.93965888165754,
+                "max": 88.35921058660298,
+                "n": 3
+              },
+              "prefill_tokens_per_second": {
+                "median": 1520.7667769786565,
+                "min": 1487.6629127193623,
+                "max": 1536.1747539531618,
+                "n": 3
+              },
+              "engine_ttft_ms": {
+                "median": 1035.1669,
+                "min": 1030.7984,
+                "max": 1058.7654,
+                "n": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "inkbatch": {
+      "binary": "9db21858224a37a416389b3517528100d48cca19a6de9e42b7fe2b97b1c79159",
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "gguf": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+      "commit": "86eae9571b436b2f51a1d7fe60be88ca42f1f35037bddc590ba4d1aac3b3a26e",
+      "batch": 512,
+      "ubatch": 32,
+      "requested_flash": -1,
+      "workload": "retrieval",
+      "seed": 1234,
+      "temperature": 0,
+      "budget": 512,
+      "cache": "q8_0",
+      "cases": [
+        {
+          "requested": 97536,
+          "layers": -1,
+          "runs": [
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0,
+              "warmup": true,
+              "budget": 512,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971fbef5f5816fd775a12aca92f4c92d42ed6fea81fb7ea5d25725e2248353c6",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 8357.638899999984,
+              "metrics": {
+                "prompt_tokens": 1528,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 169,
+                "prefill_tokens_per_second": 257.08176128733624,
+                "decode_tokens_per_second": 70.65624432711884,
+                "engine_ttft_ms": 5945.588,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0,
+              "warmup": false,
+              "budget": 512,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971fbef5f5816fd775a12aca92f4c92d42ed6fea81fb7ea5d25725e2248353c6",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 7962.943199999927,
+              "metrics": {
+                "prompt_tokens": 1528,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 169,
+                "prefill_tokens_per_second": 280.0460499807056,
+                "decode_tokens_per_second": 67.92728452520798,
+                "engine_ttft_ms": 5458.2021,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0,
+              "warmup": false,
+              "budget": 512,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971fbef5f5816fd775a12aca92f4c92d42ed6fea81fb7ea5d25725e2248353c6",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 8209.90329999995,
+              "metrics": {
+                "prompt_tokens": 1528,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 169,
+                "prefill_tokens_per_second": 261.30190596483163,
+                "decode_tokens_per_second": 72.3805221359552,
+                "engine_ttft_ms": 5849.5754,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0,
+              "warmup": false,
+              "budget": 512,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971fbef5f5816fd775a12aca92f4c92d42ed6fea81fb7ea5d25725e2248353c6",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 8237.578800000165,
+              "metrics": {
+                "prompt_tokens": 1528,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 169,
+                "prefill_tokens_per_second": 269.02392661478,
+                "decode_tokens_per_second": 67.42523648404283,
+                "engine_ttft_ms": 5682.1626,
+                "resource_planning_ms": 0.0
+              }
+            }
+          ],
+          "controls": {},
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 1187 MiB",
+          "plan": {
+            "estimated_fit_context_length": 97536,
+            "allocated_context_length": 97536,
+            "native_context_length": 1048576,
+            "effective": {
+              "cache_type_k": "q8_0",
+              "cache_type_v": "q8_0",
+              "flash_attn": -1,
+              "mtp_draft_tokens": 0,
+              "n_batch": 512,
+              "n_ctx": 97536,
+              "n_gpu_layers": 49,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 32,
+              "offload_kqv": true,
+              "parallel_slots": 1,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "profile": "auto",
+            "planning_time_ms": 12554.5028,
+            "planning_metrics": {
+              "fit_calls": 4,
+              "fit_ms": 10999.170699999999,
+              "measure_calls": 4,
+              "measure_ms": 1506.127,
+              "total_ms": 12554.4865
+            },
+            "model_load_time_ms": 3112.3307,
+            "estimated_memory": [
+              {
+                "compute_bytes": 427921920,
+                "context_bytes": 1817083904,
+                "free_bytes": 11571036160,
+                "kind": "device",
+                "model_bytes": 6848060928,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 19563936,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 904296960,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "allocated_memory": [
+              {
+                "compute_bytes": 427921920,
+                "context_bytes": 1817083904,
+                "free_bytes": 1626968064,
+                "kind": "device",
+                "model_bytes": 6848060928,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 19563936,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 904296960,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "ram_available_bytes": 23913902080,
+            "observed_device_free_bytes": 10330570752,
+            "allocation_verified": true,
+            "flash_attention_active": null,
+            "swa_full": false,
+            "reserve_bytes_per_device": 1073741824
+          },
+          "summaries": [
+            {
+              "fill": 0,
+              "structured": false,
+              "budget": 512,
+              "passes": 3,
+              "latency_ms": {
+                "median": 8209.90329999995,
+                "min": 7962.943199999927,
+                "max": 8237.578800000165,
+                "n": 3
+              },
+              "decode_tokens_per_second": {
+                "median": 67.92728452520798,
+                "min": 67.42523648404283,
+                "max": 72.3805221359552,
+                "n": 3
+              },
+              "prefill_tokens_per_second": {
+                "median": 269.02392661478,
+                "min": 261.30190596483163,
+                "max": 280.0460499807056,
+                "n": 3
+              },
+              "engine_ttft_ms": {
+                "median": 5682.1626,
+                "min": 5458.2021,
+                "max": 5849.5754,
+                "n": 3
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
