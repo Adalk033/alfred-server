@@ -51,6 +51,8 @@ for ctx in args.contexts:
             case['gpu'] = subprocess.check_output(['nvidia-smi','--query-gpu=name,driver_version,memory.free',
                 '--format=csv,noheader'], text=True).strip()
             case['plan'] = s.plan
+            case['hardware_after_load'] = result['hardware']
+            case['capabilities'] = result['capabilities']
             save()
             for fill in args.fill:
                 if fill:
@@ -102,6 +104,13 @@ for ctx in args.contexts:
             case['error'] = s.redact(str(exc))[:300]
             print(ctx,case['error'],flush=True)
         finally:
+            if hasattr(s, 'route'):
+                try:
+                    case['hardware_after_requests'] = s.api('/api/v1/system/resources')
+                    s.api(s.route+'/unload', {})
+                    case['hardware_after_unload'] = s.api('/api/v1/system/resources')
+                except Exception as exc:
+                    case['unload_observation_error'] = s.redact(str(exc))[:180]
             s.stop()
             save()
         if args.fill != [0] and ('error' in case or any(r['quality']['status']!='PASS' for r in case['runs'])):

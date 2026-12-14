@@ -270,6 +270,14 @@ PlannedLoad measure_placement(const LLMConfig& config, uint64_t placement_adjust
         {"n_threads_batch", c.n_threads_batch}, {"cache_type_k", config.cache_type_k},
         {"cache_type_v", config.cache_type_v}, {"flash_attn", config.flash_attn},
         {"offload_kqv", config.offload_kqv}, {"use_mmap", config.use_mmap}, {"use_mlock", config.use_mlock}};
+    // A layer count alone hides partial MoE offload. These are runtime-generated
+    // tensor patterns, never request text, filenames or conversation state.
+    plan.report["tensor_placement_overrides"] = json::array();
+    for (const auto &override : plan.overrides) {
+        if (!override.pattern) break;
+        plan.report["tensor_placement_overrides"].push_back({{"pattern", override.pattern},
+            {"buffer", override.buft ? json(ggml_backend_buft_name(override.buft)) : json(nullptr)}});
+    }
     if (config.n_ctx == 0)
         plan.report["changes"].push_back({{"parameter", "n_ctx"}, {"requested", 0},
             {"effective", estimated}, {"source", "llama.cpp fit"}, {"reason", "auto context bounded by native metadata and device memory"}});

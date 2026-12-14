@@ -94,6 +94,8 @@ int main(int argc, char** argv) {
                 const auto available = std::stoull(amount) * (bytes ? 1ULL : 1048576ULL);
                 if (argc > 6) config.n_ctx = std::stoi(argv[6]);
                 if (argc > 7) config.cache_type_k = config.cache_type_v = argv[7];
+                if (argc > 8) config.n_ubatch = std::stoi(argv[8]);
+                if (argc > 9) config.flash_attn = std::stoi(argv[9]);
                 config.device_free_bytes = [available] { return available; };
             }
         }
@@ -102,6 +104,7 @@ int main(int argc, char** argv) {
         require(plan["status"] == "estimated_fit", "Real model does not fit");
         require(plan["native_context_length"].get<int>() > 0, "Native context missing");
         require(plan["allocated_context_length"].is_null(), "Estimate presented as allocation");
+        require(plan["tensor_placement_overrides"].is_array(), "Partial offload is not observable");
         if (argc > 3) {
             if (config.mtp_draft_tokens)
                 require(plan.contains("estimated_draft_increment"), "Missing MTP memory estimate");
