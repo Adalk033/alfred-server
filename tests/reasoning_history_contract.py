@@ -3,6 +3,7 @@ import argparse
 import json
 import subprocess
 import tempfile
+import urllib.request
 from pathlib import Path
 from advanced_inference_validation import Experiment, sha256
 
@@ -12,6 +13,7 @@ p.add_argument('gguf', type=Path)
 p.add_argument('output', type=Path)
 p.add_argument('--baseline', action='store_true')
 p.add_argument('--backend', default='cuda', choices=['cpu', 'cuda'])
+p.add_argument('--sse', action='store_true', help='Assemble real SSE reasoning and tool deltas before replaying history')
 a = p.parse_args()
 if a.output.exists():
     raise FileExistsError(a.output)
@@ -24,6 +26,42 @@ report = dict(binary=sha256(a.server), weights=sha256(a.gguf), model=a.gguf.name
               commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(), cases={})
 with tempfile.TemporaryDirectory() as root:
     s = Experiment(a, Path(root)/'server', 'history')
+    def chat(body):
+        if not a.sse:
+            return s.api('/v1/chat/completions', body)
+        body = dict(body, stream=True, stream_options=dict(include_usage=True))
+        req = urllib.request.Request(s.base+'/v1/chat/completions', json.dumps(body).encode(),
+            {'Authorization':'Bearer '+s.admin,'Content-Type':'application/json'})
+        message, calls, finish, usage, done = dict(role='assistant', content=''), {}, None, None, False
+        with urllib.request.urlopen(req, timeout=a.timeout) as response:
+            for line in response:
+                if not line.startswith(b'data: '):
+                    continue
+                payload = line[6:].strip()
+                if payload == b'[DONE]':
+                    done = True
+                    continue
+                event = json.loads(payload)
+                assert 'error' not in event, 'SSE error'
+                if event.get('usage'):
+                    usage = event['usage']
+                for choice in event.get('choices', []):
+                    finish = choice.get('finish_reason') or finish
+                    delta = choice.get('delta', {})
+                    for key in ('content','reasoning_content'):
+                        if delta.get(key):
+                            message[key] = message.get(key, '') + delta[key]
+                    for fragment in delta.get('tool_calls', []):
+                        call = calls.setdefault(fragment['index'], dict(id='',type='function',function=dict(name='',arguments='')))
+                        call['id'] += fragment.get('id') or ''
+                        for key in ('name','arguments'):
+                            call['function'][key] += fragment.get('function',{}).get(key) or ''
+        assert done and finish and usage, 'Incomplete SSE response'
+        if calls:
+            message['tool_calls'] = [calls[i] for i in sorted(calls)]
+            if not message['content']:
+                message['content'] = None
+        return dict(choices=[dict(message=message,finish_reason=finish)],usage=usage)
     try:
         if a.baseline:
             s.start(4096, plan_only=True)
@@ -38,10 +76,10 @@ with tempfile.TemporaryDirectory() as root:
             report['capabilities'] = info['capabilities']
             report['plan'] = s.plan
             messages = [dict(role='user', content='What is 25 + 18? Reply only with the number.')]
-            first = s.api('/v1/chat/completions', s.body('', messages=messages))
+            first = chat(s.body('', messages=messages))
             msg = first['choices'][0]['message']
             messages += [msg, dict(role='user', content='Add ten to that result. Reply only with the number.')]
-            second = s.api('/v1/chat/completions', s.body('', messages=messages))
+            second = chat(s.body('', messages=messages))
             report['cases']['reasoning_followup'] = dict(reasoning_present=bool(msg.get('reasoning_content')),
                 finish=second['choices'][0]['finish_reason'], exact=(second['choices'][0]['message'].get('content') or '').strip() == '53',
                 usage=second['usage'], timings=second.get('timings'))
@@ -54,7 +92,7 @@ with tempfile.TemporaryDirectory() as root:
                 definition = dict(type='function', function=dict(name='synthetic_clock', description='Return a synthetic time',
                     parameters=dict(type='object', properties={}, additionalProperties=False)))
                 messages = [dict(role='user', content='Call synthetic_clock once, then report the time returned.')]
-                response = s.api('/v1/chat/completions', s.body('', messages=messages, tools=[definition], tool_choice='required'))
+                response = chat(s.body('', messages=messages, tools=[definition], tool_choice='required'))
                 choice = response['choices'][0]
                 message = choice['message']
                 calls = message.get('tool_calls', [])
@@ -64,20 +102,22 @@ with tempfile.TemporaryDirectory() as root:
                     assert c['function']['name'] == 'synthetic_clock' and isinstance(json.loads(c['function']['arguments']), dict)
                 messages.append(message)
                 messages += [dict(role='tool', tool_call_id=c['id'], content='14:00') for c in calls]
-                final = s.api('/v1/chat/completions', s.body('', messages=messages, tools=[definition], tool_choice='none'))
+                final = chat(s.body('', messages=messages, tools=[definition], tool_choice='none'))
                 msg = final['choices'][0]['message']
                 report['cases']['tool_followup'] = dict(calls=len(calls), reasoning_present=bool(message.get('reasoning_content')),
                     finish=final['choices'][0]['finish_reason'], time_present='14:00' in (msg.get('content') or ''), usage=final['usage'])
                 messages += [msg, dict(role='user', content='Repeat only the time you just received.')]
-                third = s.api('/v1/chat/completions', s.body('', messages=messages, tools=[definition], tool_choice='none'))
+                third = chat(s.body('', messages=messages, tools=[definition], tool_choice='none'))
                 report['cases']['third_turn'] = dict(finish=third['choices'][0]['finish_reason'],
                     time_present='14:00' in (third['choices'][0]['message'].get('content') or ''), usage=third['usage'])
             bad = s.api('/v1/chat/completions', s.body('', messages=[dict(role='user', content='PRIVATE_SENTINEL',
                 reasoning_content='PRIVATE_SENTINEL')]), expected=400)
             assert bad['error']['param'] == 'messages.reasoning_content'
+            s.api('/v1/chat/completions', s.body('PRIVATE_SENTINEL', PRIVATE_FIELD_SENTINEL=True), expected=400)
             s.log.flush()
             logs = (s.state/'server.log').read_text(errors='replace')
-            assert 'PRIVATE_SENTINEL' not in logs
+            assert 'PRIVATE_SENTINEL' not in logs and 'PRIVATE_FIELD_SENTINEL' not in logs
+            assert all(secret not in logs for secret in s.secrets)
             report['diagnostic'] = [json.loads(line[line.index('{'):]) for line in logs.splitlines()
                                     if '"event":"request_rejected"' in line]
             assert report['diagnostic']
@@ -86,6 +126,8 @@ with tempfile.TemporaryDirectory() as root:
     finally:
         s.stop()
         a.output.write_text(json.dumps(report, indent=2)+'\n')
-print(json.dumps(dict(output=str(a.output), cases=report['cases'], error=report.get('error'))))
-if report.get('error'):
+failed = bool(report.get('error')) or any(case.get('exact') is False or case.get('time_present') is False
+                                        for case in report['cases'].values())
+print(json.dumps(dict(output=str(a.output), status='FAIL' if failed else 'PASS', error=report.get('error'))))
+if failed:
     raise SystemExit(1)

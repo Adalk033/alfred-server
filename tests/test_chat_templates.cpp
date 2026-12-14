@@ -37,6 +37,44 @@ int main(int argc, char** argv) {
             }
             if (!marked) throw std::runtime_error(std::string("User text lost its provenance in ") + fixture);
         }
+        // The pinned native adapters own preservation, omission and Harmony conversion.
+        for (const auto &[fixture, preserve_old] : {
+                 std::pair{"Qwen4-35B-A3B.jinja", true},
+                 std::pair{"Qwen3.5-4B.jinja", false},
+                 std::pair{"thinkingmachines-Inkling-2-Small.jinja", true},
+                 std::pair{"openai-gpt-oss-120b.jinja", false},
+                 std::pair{"google-gemma-4-31B-it.jinja", false}}) {
+            std::ifstream stream(directory / fixture, std::ios::binary);
+            if (!stream) throw std::runtime_error("Missing reasoning fixture");
+            const std::string source((std::istreambuf_iterator<char>(stream)), {});
+            auto templates = common_chat_templates_init(nullptr, source, "<s>", "</s>");
+            common_chat_templates_inputs input;
+            input.reasoning_format = COMMON_REASONING_FORMAT_AUTO;
+            common_chat_msg user, assistant, tool;
+            user.role = "user";
+            user.content = "Read synthetic_clock.";
+            assistant.role = "assistant";
+            assistant.content = "Visible answer";
+            assistant.reasoning_content = "SYNTHETIC_REASONING_SENTINEL";
+            input.messages = {user, assistant, user};
+            const auto check_reasoning = [&](bool expected) {
+                const auto rendered = common_chat_templates_apply(templates.get(), input).prompt.str();
+                const auto pos = rendered.find(assistant.reasoning_content);
+                if ((pos != std::string::npos) != expected ||
+                    (pos != std::string::npos && rendered.find(assistant.reasoning_content, pos + 1) != std::string::npos))
+                    throw std::runtime_error(std::string("Reasoning policy/duplication in ") + fixture);
+            };
+            check_reasoning(preserve_old);
+            assistant.content.clear();
+            assistant.tool_calls.push_back({"synthetic_clock", "{}", "call_1"});
+            tool.role = "tool";
+            tool.tool_call_id = "call_1";
+            tool.tool_name = "synthetic_clock";
+            tool.content = "14:00";
+            input.tools.push_back({"synthetic_clock", "Synthetic fixture", "{\"type\":\"object\",\"properties\":{}}"});
+            input.messages = {user, assistant, tool};
+            check_reasoning(true);
+        }
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

@@ -10,9 +10,15 @@
 
 namespace alfred {
 namespace {
+struct RequestDiagnostic {
+    std::string model;
+    std::string credential_id;
+    const char *stage = "authorization";
+};
 // Closed, bounded diagnostic payload: never include exception text or request data.
 void rejected_request(const std::string &id, const RequestError &error,
-                      const char *endpoint, const char *method, const char *stage, double elapsed_ms) {
+                      const char *endpoint, const char *method, const char *stage, double elapsed_ms,
+                      const RequestDiagnostic &diagnostic = {}) {
     auto bounded = [](const std::string &value) {
         std::string out;
         for (unsigned char ch : value.substr(0, 96))
@@ -20,10 +26,29 @@ void rejected_request(const std::string &id, const RequestError &error,
                    (ch >= '0' && ch <= '9') || ch == '_' || ch == '.' || ch == '-' ? char(ch) : '_';
         return out;
     };
-    log_warn(json({{"event", "request_rejected"}, {"request_id", bounded(id)},
+    // Unknown property names may themselves contain private text. Keep only known schema segments.
+    static const std::set<std::string> fields = {"body","model","messages","role","content","reasoning_content",
+        "tool_calls","tool_call_id","name","id","type","function","arguments","tools","description",
+        "parameters","strict","tool_choice","parallel_tool_calls","stream","stream_options","include_usage",
+        "reasoning_effort","enable_thinking","chat_template_kwargs","max_tokens","max_completion_tokens",
+        "temperature","top_p","top_k","min_p","repeat_penalty","repeat_last_n","frequency_penalty",
+        "presence_penalty","seed","stop","n","response_format","json_schema","schema"};
+    std::string parameter;
+    for (size_t begin = 0; begin < error.param.size();) {
+        const auto end = error.param.find('.', begin);
+        const auto part = error.param.substr(begin, end == std::string::npos ? end : end - begin);
+        if (!parameter.empty()) parameter += '.';
+        parameter += fields.contains(part) ? part : "<unknown>";
+        if (end == std::string::npos || parameter.size() >= 96) break;
+        begin = end + 1;
+    }
+    json event = {{"event", "request_rejected"}, {"request_id", bounded(id)},
         {"timestamp", static_cast<int64_t>(std::time(nullptr))}, {"endpoint", endpoint}, {"method", method},
-        {"http_status", error.status}, {"code", bounded(error.code)}, {"param", bounded(error.param)},
-        {"stage", stage}, {"duration_ms", elapsed_ms}}).dump());
+        {"http_status", error.status}, {"code", bounded(error.code)}, {"param", parameter},
+        {"stage", stage}, {"duration_ms", elapsed_ms}};
+    if (!diagnostic.model.empty()) event["model"] = diagnostic.model.substr(0,256);
+    if (!diagnostic.credential_id.empty()) event["credential_id"] = bounded(diagnostic.credential_id);
+    log_warn(event.dump(-1, ' ', false, json::error_handler_t::replace));
 }
 json public_model(const RegisteredModel &model, int output_limit) {
     auto capabilities = model.capabilities;
@@ -616,16 +641,21 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
     auto safe = [](auto handler) {
         return [handler](const httplib::Request &req, httplib::Response &res) {
             const auto began = std::chrono::steady_clock::now();
+            RequestDiagnostic diagnostic;
             try {
-                handler(req, res);
+                handler(req, res, diagnostic);
             } catch (const RequestError &error) {
                 rejected_request(res.get_header_value("X-Request-ID"), error,
                     req.method == "POST" ? "/v1/chat/completions" : "/v1/models",
-                    req.method == "POST" ? "POST" : "GET", "before_response",
-                    std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - began).count());
+                    req.method == "POST" ? "POST" : "GET", diagnostic.stage,
+                    std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - began).count(), diagnostic);
                 res.status = error.status;
                 res.set_content(inference_error(error).dump(), "application/json");
             } catch (...) {
+                rejected_request(res.get_header_value("X-Request-ID"), RequestError("Internal server error", {}, "internal_error", 500),
+                    req.method == "POST" ? "/v1/chat/completions" : "/v1/models",
+                    req.method == "POST" ? "POST" : "GET", diagnostic.stage,
+                    std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - began).count(), diagnostic);
                 res.status = 500;
                 res.set_content(
                     inference_error(RequestError("Internal server error", {}, "internal_error", 500)).dump(),
@@ -633,7 +663,7 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
             }
         };
     };
-    http.Get("/v1/models", safe([&service, authorize](const httplib::Request &req, httplib::Response &res) {
+    http.Get("/v1/models", safe([&service, authorize](const httplib::Request &req, httplib::Response &res, RequestDiagnostic &) {
                  auto principal = authorize(req, "models:read");
                  auto result = service.models();
                  auto rows = json::array();
@@ -646,7 +676,7 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
                  res.set_content(result.dump(), "application/json");
              }));
     http.Get(R"(/v1/models/(.+))",
-             safe([&service, authorize](const httplib::Request &req, httplib::Response &res) {
+             safe([&service, authorize](const httplib::Request &req, httplib::Response &res, RequestDiagnostic &) {
                  auto principal = authorize(req, "models:read");
                  const auto id = service.canonical_id(req.matches[1].str());
                  if (!principal.allows(id))
@@ -655,8 +685,10 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
              }));
     http.Post(
         "/v1/chat/completions",
-        safe([&service, &store, authorize](const httplib::Request &req, httplib::Response &res) {
+        safe([&service, &store, authorize](const httplib::Request &req, httplib::Response &res, RequestDiagnostic &diagnostic) {
             auto principal = authorize(req, "inference:execute");
+            diagnostic.credential_id = principal.id;
+            diagnostic.stage = "body_validation";
             if (req.body.size() > 4 * 1024 * 1024)
                 throw RequestError("Request body too large", {}, "payload_too_large", 413);
             auto body = parse_server_json(req.body);
@@ -670,6 +702,8 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
                 throw RequestError("Model is not permitted for this key", "model", "model_not_allowed", 403);
             body["model"] = model_id;
             service.model(model_id);
+            diagnostic.model = model_id;
+            diagnostic.stage = "preparation";
             auto accounting = std::make_shared<UsageAccounting>(store, principal, id, model_id);
             std::shared_ptr<ProviderExecution> prepared;
             try {
@@ -682,6 +716,7 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
                 throw;
             }
             if (!prepared->request.stream) {
+                diagnostic.stage = "generation";
                 auto result = accounting->run(*prepared, {}, [&req] { return !req.is_connection_closed(); });
                 res.set_content(completion_result(result, prepared->request, id, created).dump(),
                                 "application/json");
@@ -690,7 +725,7 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
             res.set_header("Cache-Control", "no-cache");
             res.set_header("X-Accel-Buffering", "no");
             const auto stream_began = std::chrono::steady_clock::now();
-            res.set_chunked_content_provider("text/event-stream", [prepared, accounting, id, stream_began,
+            res.set_chunked_content_provider("text/event-stream", [prepared, accounting, id, stream_began, diagnostic,
                                                                    created](size_t, httplib::DataSink &sink) {
                 bool connected = true;
                 const auto alive = [&] { return connected && (!sink.is_writable || sink.is_writable()); };
@@ -753,12 +788,15 @@ void register_inference_endpoints(httplib::Server &http, InferenceRouter &servic
                     return true;
                 } catch (const RequestError &error) {
                     rejected_request(id, error, "/v1/chat/completions", "POST", "sse_generation",
-                        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - stream_began).count());
+                        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - stream_began).count(), diagnostic);
                     if (alive())
                         send(inference_error(error));
                     sink.done();
                     return false;
                 } catch (...) {
+                    rejected_request(id, RequestError("Inference failed", {}, "internal_error", 500),
+                        "/v1/chat/completions", "POST", "sse_generation",
+                        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - stream_began).count(), diagnostic);
                     if (alive())
                         send(inference_error(RequestError("Inference failed", {}, "internal_error", 500)));
                     sink.done();
