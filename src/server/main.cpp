@@ -271,6 +271,7 @@ int main(int argc, char **argv) {
                      authorize(req, "system:read");
                      auto value = service.status();
                      value["version"] = ALFRED_VERSION;
+                     value["source_revision"] = ALFRED_SOURCE_REVISION;
                      value["binary_sha256"] = binary_sha256;
                      value["llama_commit"] = llama_commit();
                      value["scheduler"] = service.scheduler_status();

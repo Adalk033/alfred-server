@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 project(AlfredServer
-    VERSION 1.0.10
+    VERSION 1.0.11
     LANGUAGES CXX
     DESCRIPTION "Independent local GGUF inference server"
 )
@@ -230,7 +230,13 @@ if(WIN32)
     target_sources(alfred-server PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/alfred-version.rc")
 endif()
 target_link_libraries(alfred-server PRIVATE alfred_server_system)
-target_compile_definitions(alfred-server PRIVATE ALFRED_VERSION="${PROJECT_VERSION}" ALFRED_CUDA_ENABLED=$<BOOL:${ALFRED_CUDA}>)
+execute_process(COMMAND git -C "${CMAKE_CURRENT_SOURCE_DIR}" rev-parse HEAD
+    OUTPUT_VARIABLE ALFRED_SOURCE_REVISION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+if(NOT ALFRED_SOURCE_REVISION MATCHES "^[0-9a-f]+$")
+    set(ALFRED_SOURCE_REVISION "unknown")
+endif()
+target_compile_definitions(alfred-server PRIVATE ALFRED_VERSION="${PROJECT_VERSION}"
+    ALFRED_SOURCE_REVISION="${ALFRED_SOURCE_REVISION}" ALFRED_CUDA_ENABLED=$<BOOL:${ALFRED_CUDA}>)
 if(MSVC)
     target_compile_options(alfred-server PRIVATE /W4 /permissive- /utf-8)
     target_compile_options(alfred-server PRIVATE $<$<CONFIG:Release>:/GL>)

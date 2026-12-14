@@ -73,6 +73,7 @@ with tempfile.TemporaryDirectory() as root:
             report['cases']['reproduction'] = result
         else:
             info = s.start(8192)
+            report['server_identity'] = s.api('/api/v1/system/status')
             report['capabilities'] = info['capabilities']
             report['plan'] = s.plan
             messages = [dict(role='user', content='What is 25 + 18? Reply only with the number.')]

@@ -890,6 +890,11 @@
                 "tool_call_id": {
                   "type": "string"
                 },
+                "reasoning_content": {
+                  "type": ["string", "null"],
+                  "maxLength": 1048576,
+                  "description": "Assistant history only. Maximum 1 MiB UTF-8 bytes; the native template preserves, converts or omits it. Never concatenated to visible content."
+                },
                 "name": {
                   "type": "string"
                 },
