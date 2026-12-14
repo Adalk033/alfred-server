@@ -257,7 +257,13 @@ int main(int argc, char **argv) {
                   row["alfred"]["context"]["source"] == "calibration" &&
                   row["alfred"]["context"]["effective"].is_null() &&
                   row["alfred"]["context"]["validated_max"].is_null(), "Calibration discovery failed");
+            m.persisted_context = 49152;
+            catalog.register_model(m);
+            check(catalog.model(m.id)["alfred"]["context"]["source"] == "persisted_allocation" &&
+                  catalog.model(m.id)["context_length"] == 49152, "Persisted context not preferred");
             m.previous_context = 32768;
+            catalog.register_model(m);
+            check(catalog.model(m.id)["context_length"] == 32768, "Session history not preferred");
             m.metadata["native_context_length"] = 30000;
             catalog.register_model(m);
             check(catalog.model(m.id)["context_length"] == 30000, "Native clamp failed");

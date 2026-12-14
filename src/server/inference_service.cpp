@@ -73,9 +73,11 @@ json public_model(const RegisteredModel &model, int output_limit) {
         sources[key] = model.resource_preferences.contains(key) ? "model" : "server";
     const bool live = model.effective_context.is_number_integer() && model.effective_context > 0;
     const auto native = model.metadata.value("native_context_length", json(nullptr));
-    const int history = model.previous_context > 0 ? model.previous_context : cfg.calibrated_context;
+    const int history = model.previous_context > 0 ? model.previous_context :
+        model.persisted_context > 0 ? model.persisted_context : cfg.calibrated_context;
     const char *source = live ? "allocated" : cfg.n_ctx ? "configured" :
-        model.previous_context > 0 ? "previous_allocation" : history > 0 ? "calibration" : "auto_floor";
+        model.previous_context > 0 ? "previous_allocation" : model.persisted_context > 0 ? "persisted_allocation" :
+        history > 0 ? "calibration" : "auto_floor";
     int window = live ? model.effective_context.get<int>() : std::min(cfg.context_limit,
         cfg.n_ctx > 0 ? cfg.n_ctx : history > 0 ? history : cfg.fit_min_context);
     if (!live && native.is_number_integer() && native > 0 && native < window) window = native.get<int>();
@@ -85,12 +87,16 @@ json public_model(const RegisteredModel &model, int output_limit) {
     };
     // Unloaded windows are conservative discovery hints, never verified allocations.
     const int output = std::min(output_limit, std::max(1, window - 1));
+    // Clients that reserve output before rendering need room for input too.
+    // Keep the absolute limit separate from the recommended reservation.
+    const int recommended = std::min({output, cfg.max_tokens, std::max(1, window / 2)});
     result["context_length"] = window;
     result["meta"] = {{"n_ctx", window}};
     result["max_output_tokens"] = output;
     result["alfred"]["context"] = {
         {"source", source}, {"advertised", window},
         {"previously_allocated", history > 0 ? json(history) : json(nullptr)},
+        {"recommended_output", recommended}, {"input_with_recommended_output", window - recommended},
         {"max_output", output}, {"default_output", std::min(cfg.max_tokens, output)},
         {"input_with_max_output", std::max(0, window - output)},
         {"configured", cfg.n_ctx ? json(cfg.n_ctx) : json(nullptr)},
@@ -330,7 +336,16 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
         if (current != registry_.end() && current->second.revision == model.revision) {
             current->second.capabilities = model.capabilities;
             current->second.context_plan = engine_.resource_plan();
-            current->second.effective_context = current->second.context_plan.value("effective_context_per_slot", json(nullptr));
+            auto &registered = current->second;
+            registered.effective_context = registered.context_plan.value("effective_context_per_slot", json(nullptr));
+            if (registered.observe_context && registered.effective_context.is_number_integer()) {
+                try {
+                    registered.observe_context(registered.effective_context.get<int>(), registered.context_plan);
+                } catch (const std::exception &) {
+                    // Discovery history is optional. Keep a successful load usable.
+                    registered.context_plan["history_write_failed"] = true;
+                }
+            }
         }
     }
     const auto caps = engine_.chat_capabilities();

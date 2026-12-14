@@ -12,7 +12,7 @@ import urllib.request
 from private_tls_contract import port
 
 
-def exercise(binary, gguf, output, context=1024, baseline=False):
+def exercise(binary, gguf, output, context=1024, baseline=False, backend="cpu"):
     checks = {}
     def passed(name, detail=True):
         checks[name] = detail
@@ -24,11 +24,11 @@ def exercise(binary, gguf, output, context=1024, baseline=False):
         def cli(*args):
             return json.loads(subprocess.check_output([binary, *args, "--data-dir", root], timeout=30))
 
-        cli("config", "init", "--backend", "cpu", "--offline", "--port", str(listen))
+        cli("config", "init", "--backend", backend, "--offline", "--port", str(listen))
         secret = cli("keys", "bootstrap")["key"]
         cfg_path = root / "server.json"
         cfg = json.loads(cfg_path.read_text())
-        cfg["resources"].update(n_ctx=context, n_threads=4, n_gpu_layers=0, fit_min_context=512, load_profile="auto")
+        cfg["resources"].update(n_ctx=context, n_threads=4, n_gpu_layers=0 if backend=="cpu" else 999, fit_min_context=512, load_profile="auto")
         cfg["models"] = [{"id": "local/caltest", "path": str(gguf.resolve(strict=True))}]
         cfg_path.write_text(json.dumps(cfg))
         def api(route, body=None, key=secret, expected=200):
@@ -100,6 +100,10 @@ def exercise(binary, gguf, output, context=1024, baseline=False):
                         passed("cancelled-rerun-keeps-last-verified-record")
                     elif stage == "auto":
                         assert state["state"] == "valid"
+                        if not baseline:
+                            ctx = api("/v1/models")["data"][0]["alfred"]["context"]
+                            assert ctx["source"]=="calibration" and ctx["advertised"]==context, ctx
+                            passed("catalog-selected-calibration",ctx)
                         assert "lowest median" in state["selection_criterion"]
                         record = state["record"]
                         assert record["latency_ms_median"] == sorted(s["latency_ms"] for s in record["samples"])[2]
@@ -150,6 +154,7 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     parser.add_argument("--context", type=int, choices=(1024, 16384), default=1024)
     parser.add_argument("--baseline", action="store_true", help="Verify pre-fix registry early return")
+    parser.add_argument("--backend", choices=("cpu","cuda"), default="cpu")
     args = parser.parse_args()
-    exercise(args.binary.resolve(), args.gguf, args.output, args.context, args.baseline)
+    exercise(args.binary.resolve(), args.gguf, args.output, args.context, args.baseline, args.backend)
 

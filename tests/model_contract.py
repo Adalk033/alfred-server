@@ -76,7 +76,9 @@ try:
         value=next(reversed(records.values()));route='/api/v1/models/'+value['admin_id']+'/settings'
         configured=api(route,{'temperature':0,'seed':0,'max_completion_tokens':128},method='PATCH')
         assert configured['defaults']['seed']==0
-        api(route,{'n_ctx':0},method='PATCH',expected=400)
+        # Zero clears a fixed context under Auto. Positive windows start at 512.
+        assert api(route,{'n_ctx':0},method='PATCH')['resources']['n_ctx']==0
+        api(route,{'n_ctx':511},method='PATCH',expected=400)
         result=api('/v1/chat/completions',{'model':value['id'],'messages':[{'role':'user','content':'Say ready.'}],'temperature':.2,'max_completion_tokens':32})
         assert result['usage']['prompt_tokens']>0
         assert api('/api/v1/models/'+value['admin_id'])['defaults']['temperature']==0

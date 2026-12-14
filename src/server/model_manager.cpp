@@ -519,14 +519,40 @@ void ModelManager::activate(const json &manifest) {
         if (record["state"] == "valid")
             config.calibrated_context = record.at("record").at("allocated_context").get<int>();
     }
-    inference_.register_model({manifest["id"].get<std::string>(), config,
+    RegisteredModel registration{manifest["id"].get<std::string>(), config,
                                manifest.value("capabilities", json(nullptr)),
                                manifest.value("revision", uint64_t{1}), std::move(check),
                                metadata,
                                manifest.value("defaults", json::object()),
                                manifest.value("resources", json::object()),
                                manifest.at("public_id").get<std::string>(),
-                               manifest.at("display_name").get<std::string>()});
+                               manifest.at("display_name").get<std::string>()};
+    // A historical slot is a discovery hint only. Never feed it to the planner.
+    if (!config.n_ctx && inference_.calibration_environment) {
+        const auto id = manifest.at("admin_id").get<std::string>();
+        auto identity = calibration_identity(effective_manifest);
+        identity["revision"] = registration.revision;
+        identity["profile"] = config.load_profile;
+        identity["context_limit"] = config.context_limit;
+        const auto fingerprint = sha256_text(identity.dump());
+        try {
+            const auto saved = store_.document("context-history", id);
+            if (saved.is_object() && saved.contains("identity") && saved.at("identity") == fingerprint &&
+                saved.contains("slot") && saved.at("slot").is_number_integer() &&
+                saved.at("slot") > 0 && saved.at("slot") <= config.context_limit)
+                registration.persisted_context = saved.at("slot").get<int>();
+        } catch (const RequestError &error) {
+            if (error.status != 404) throw;
+        }
+        registration.observe_context = [store = &store_, id, fingerprint](int slot, const json &plan) {
+            if (slot <= 0) return;
+            store->put_document("context-history", id, {
+                {"identity", fingerprint}, {"slot", slot}, {"observed_at", ServerStore::now()},
+                {"effective", plan.value("effective", json(nullptr))},
+                {"placement", plan.value("allocated_memory", json(nullptr))}});
+        };
+    }
+    inference_.register_model(std::move(registration));
 }
 json ModelManager::import_model(const std::filesystem::path &requested, const std::string &id,
                                 const json &source, bool managed, const std::function<void()> &tick,
@@ -761,6 +787,7 @@ void ModelManager::remove(const std::string &id, bool physical) {
             if (std::filesystem::exists(path))
                 std::filesystem::remove(path);
         }
+    store_.erase_document("context-history", id);
     store_.erase_document("calibrations", id);
     store_.erase_document("calibration-runs", id);
     store_.erase_document("models", id);

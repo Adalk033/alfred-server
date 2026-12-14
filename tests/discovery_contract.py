@@ -1,7 +1,11 @@
 """Exercise real plugin discovery on an offline seven-model catalog."""
+import urllib.error
 import hashlib, json, os, socket, subprocess, sys, tarfile, tempfile, time, urllib.request
 from pathlib import Path
 
+cycle = '--cycle' in sys.argv
+if cycle:
+    sys.argv.remove('--cycle')
 cpu = sys.argv[-1] == "--cpu"
 if cpu:
     sys.argv.pop()
@@ -18,11 +22,14 @@ with tempfile.TemporaryDirectory() as scratch:
     env = {k:v for k,v in os.environ.items() if not k.startswith('ALFRED_')}
     env['PATH'] = 'C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.5/bin/x64;' + env['PATH']
     with tarfile.open(plugin) as archive:
-        for name in ['secure.js','discover.js']:
+        for name in ['secure.js','discover.js','model.js']:
             (root/name).write_bytes(archive.extractfile('package/dist/v2/'+name).read())
     (root/'package.json').write_text('{"type":"module"}')
     (root/'check.js').write_text("""
 import {discoverAndEnrich} from './discover.js'
+import {toNativeModel} from './model.js'
+const probe = toNativeModel('test', {reasoning:true,variants:[{id:'high'}]})
+if (probe.capabilities.reasoning || probe.variants) throw Error('plugin conversion changed')
 const network = globalThis.fetch
 globalThis.fetch = (url, options) => {
     if (String(url) === 'https://models.dev/api.json') return new Response('{}')
@@ -40,6 +47,7 @@ console.log(JSON.stringify(await discoverAndEnrich(process.env.URL,{apiKey:proce
         port = sock.getsockname()[1]
     base = f'http://127.0.0.1:{port}'
     config.update(port=port,backend='cpu' if cpu else 'cuda')
+    config['limits']['request_timeout_seconds']=600
     if cpu:
         config['resources']['context_limit'] = 16384
     config['network']['offline'] = True
@@ -50,10 +58,68 @@ console.log(JSON.stringify(await discoverAndEnrich(process.env.URL,{apiKey:proce
     def api(path, patch=None, post=False):
         req = urllib.request.Request(base+path, data=json.dumps(patch).encode() if patch else None,
             method='POST' if post else 'PATCH' if patch else 'GET', headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'})
-        with urllib.request.urlopen(req,timeout=90) as res:
-            return json.load(res)
+        with urllib.request.urlopen(req,timeout=620) as res:
+            if not (patch and patch.get('stream')):
+                return json.load(res)
+            events = [line[6:].strip() for line in res if line.startswith(b'data: ')]
+            assert events.pop()==b'[DONE]'
+            chunks = [json.loads(e) for e in events]
+            assert not chunks[-1]['choices']
+            choices = [event['choices'][0] for event in chunks[:-1]]
+            message = {k:''.join(c['delta'].get(k) or '' for c in choices)
+                       for k in ('content','reasoning_content')}
+            return dict(usage=chunks[-1]['usage'],alfred=chunks[-2]['alfred'],
+                        choices=[dict(message=message,finish_reason=choices[-1]['finish_reason'])])
     report = dict(plugin_sha256=digest, binary_sha256=hashlib.sha256(server.read_bytes()).hexdigest(), states=[])
-    for iteration in range(2):
+    def snapshot(label):
+        start = time.perf_counter()
+        rows = api('/v1/models')['data']
+        ms = (time.perf_counter()-start)*1000
+        admin = {r['id']:r['context'] for r in api('/api/v1/models')['data']}
+        contexts = {r['alfred']['internal_id']:r['alfred']['context'] for r in rows}
+        assert len(contexts)==7 and contexts==admin
+        for r in rows:
+            ctx = r['alfred']['context']
+            assert r['context_length']==ctx['advertised']
+            assert r['max_output_tokens']==ctx['max_output']
+            assert ctx['input_with_recommended_output'] + ctx['recommended_output']==ctx['advertised']
+            assert ctx['input_with_recommended_output'] >= ctx['advertised']//2
+        report.setdefault('timeline',[]).append(dict(label=label,ms=round(ms,3),contexts=contexts))
+        output.write_text(json.dumps(report,indent=2))
+        return contexts
+
+    def audit(name):
+        catalog = api('/v1/models')
+        row = next(r for r in catalog['data'] if r['alfred']['internal_id']==name)
+        overlay = json.loads(subprocess.check_output(
+            [sys.executable, Path(__file__).resolve().parents[1]/'scripts/opencode_models.py','fixture'],
+            input=json.dumps(catalog).encode()))['providers']['fixture']['models'][row['id']]
+        report.setdefault('overlays',{})[name]=overlay
+        probes = [{}] + [dict(v['body'],max_tokens=256,stream=True,stream_options=dict(include_usage=True)) for v in overlay.get('variants',[])]
+        if 'qwen4' in name:
+            probes.extend(dict(max_tokens=n) for n in (512,4096,8192,8193,16384))
+        for fields in probes:
+            body = dict(model=row['id'],messages=[dict(role='user',content='Return only the number 43.')],
+                        temperature=0,seed=42,**fields)
+            result = dict(model=name,requested=fields)
+            try:
+                reply = api('/v1/chat/completions',body,post=True)
+                trace = reply['alfred']['configuration']
+                choice = reply['choices'][0]
+                result.update(status=200,finish=choice['finish_reason'],tokens=reply['usage']['completion_tokens'],
+                              visible_answer=(choice['message'].get('content') or '').strip()=='43',
+                              separate_reasoning=bool(choice['message'].get('reasoning_content')),
+                              parameters={k:{f:trace[k].get(f) for f in ['effective','source']}
+                                          for k in ['max_completion_tokens','temperature','enable_thinking',
+                                                    'reasoning_effort'] if isinstance(trace.get(k),dict)})
+            except urllib.error.HTTPError as exc:
+                result.update(status=exc.code,code=json.load(exc)['error']['code'])
+            report.setdefault('synthetic',[]).append(result)
+
+    for iteration in range(4 if cycle else 2):
+        if iteration==3:
+            config['resources']['context_limit']=8192
+            (state/'server.json').write_text(json.dumps(config))
         proc = subprocess.Popen([server,'serve','--data-dir',state],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         try:
             for _ in range(1800):
@@ -66,6 +132,30 @@ console.log(JSON.stringify(await discoverAndEnrich(process.env.URL,{apiKey:proce
                     time.sleep(.2)
             rows = api('/api/v1/models')['data']
             route = '/api/v1/models/'+next(row['admin_id'] for row in rows if row['id']=='local/llama')+'/settings'
+            routes = {row['id']:'/api/v1/models/'+row['admin_id'] for row in rows}
+            if cycle and iteration==0:
+                assert all(c['source']=='auto_floor' for c in snapshot('cold').values())
+            if iteration==2:
+                restored=snapshot('restart')
+                for name,c in restored.items():
+                    if name not in observed:
+                        assert c['source']=='auto_floor'
+                        continue
+                    assert c['source']=='persisted_allocation' and c['effective'] is None
+                    assert c['advertised']==observed[name] and c['validated_max'] is None
+                continue
+            if iteration==3:
+                assert all(c['source']=='auto_floor' for c in snapshot('lower_limit').values())
+                for path in routes.values():
+                    api(path+'/settings',dict(n_batch=256))
+                assert all(c['previously_allocated'] is None for c in snapshot('preferences').values())
+                for path in routes.values():
+                    api(path+'/settings',dict(load_profile='manual',n_ctx=8192,n_gpu_layers=0))
+                assert all(c['source']=='configured' for c in snapshot('manual').values())
+                for path in routes.values():
+                    api(path+'/settings',dict(load_profile='auto'))
+                assert all(c['source']=='auto_floor' for c in snapshot('reset').values())
+                continue
             for mode in (['default','manual'] if not iteration else ['restart','auto']):
                 if mode=='manual':
                     api(route,dict(load_profile='manual',n_ctx=16384,n_gpu_layers=0 if cpu else 999))
@@ -94,7 +184,27 @@ console.log(JSON.stringify(await discoverAndEnrich(process.env.URL,{apiKey:proce
                     assert resources['n_gpu_layers']==(0 if cpu else 999 if manual else -1)
                     windows[row['id']]=limits
                 report['states'].append(dict(mode=mode,models=windows))
-            if cpu and iteration:
+            if cycle and iteration:
+                observed = {}
+                for index,name in enumerate(list(routes)*2):
+                    print('loading',name,flush=True)
+                    try:
+                        api(routes[name]+'/load',post=True)
+                    except urllib.error.HTTPError as exc:
+                        code=json.load(exc)['error']['code']
+                        report.setdefault('load_errors',[]).append(dict(model=name,status=exc.code,code=code))
+                        print('load error',name,code,flush=True)
+                        continue
+                    active=snapshot('load '+name)
+                    assert sum(c['effective'] is not None for c in active.values())==1
+                    assert active[name]['source']=='allocated'
+                    observed[name]=active[name]['effective']
+                    if index<len(routes):
+                        audit(name)
+                        api(routes[name]+'/unload',post=True)
+                        h=snapshot('unload '+name)[name]
+                        assert h['source']=='previous_allocation' and h['advertised']==observed[name]
+            elif cpu and iteration:
                 base_route = route.removesuffix('/settings')
                 api(base_route+'/load', post=True)
                 def llama_context():
@@ -112,4 +222,8 @@ console.log(JSON.stringify(await discoverAndEnrich(process.env.URL,{apiKey:proce
                 proc.terminate()
             proc.wait(timeout=15)
     output.write_text(json.dumps(report,indent=2)+'\n')
+    if cycle:
+        assert not report.get('load_errors'), report.get('load_errors')
+        assert all(r['status']==200 if r['requested'].get('max_tokens',0)<=8192 else
+                   r['status']==400 and r['code']=='output_limit_exceeded' for r in report['synthetic'])
     print('PASS: four catalog states, seven models, plugin 1.0.0')
