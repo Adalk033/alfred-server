@@ -34,7 +34,7 @@ def exercise_generation(server):
         if name == "thinking":
             valid &= "43" in content
         checks[name] = dict(passed=valid, tokens=count, finish=choice["finish_reason"])
-    for field, value in (("grammar", "root ::= \"a\""), ("response_format", {"type":"json_object"})):
+    for field, value in (("grammar", "root ::= \"a\""), ("response_format", {"type":"unsupported"})):
         response = server.api(route, server.body("Return JSON", **{field:value}), key=key, expected=400)
         checks[field] = dict(supported=False, rejected=bool(response.get("error")))
     cancel = server.cancel("Write a detailed essay about oceans, at least 1500 words.")

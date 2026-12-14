@@ -129,6 +129,8 @@ LLMConfig configured(const json &manifest, LLMConfig config, bool cpu_only) {
         resolve_model_request(parsed, capabilities, metadata, preferences);
     }
     auto resolved = parsed.sampling;
+    const auto arch = metadata.value("architecture", "");
+    resolved.compact_swa = !resolved.mtp_draft_tokens && (arch == "inkling2" || arch == "inkling2_loop");
     for (const char *field : {"n_ctx", "n_gpu_layers", "n_batch", "n_ubatch", "n_threads"})
         if (manifest.contains("resources") && manifest["resources"].contains(field)) {
             const int value = manifest["resources"][field].get<int>();
@@ -152,6 +154,8 @@ LLMConfig configured(const json &manifest, LLMConfig config, bool cpu_only) {
     resolved.cache_type_k = resources.value("cache_type_k", resolved.cache_type_k);
     resolved.cache_type_v = resources.value("cache_type_v", resolved.cache_type_v);
     resolved.load_profile = resources.value("load_profile", resolved.load_profile);
+    if (cpu_only && resolved.n_gpu_layers == -1) resolved.n_gpu_layers = 0;
+    valid(resolved.n_ctx <= resolved.context_limit, "n_ctx", "Context exceeds server policy");
     resolved.fit_margin_bytes = resources.value("fit_margin_bytes", resolved.fit_margin_bytes);
     resolved.fit_min_context = resources.value("fit_min_context", resolved.fit_min_context);
     valid(resolved.load_profile != "manual" || (resolved.n_ctx > 0 && resolved.n_gpu_layers >= 0),
@@ -772,6 +776,12 @@ json ModelManager::settings(const std::string &id, const json &patch) {
     std::lock_guard lock(mutex_);
     valid(patch.is_object(), "body");
     auto manifest = store_.document("models", id);
+    // Selecting an automatic profile clears stale placement constraints. A
+    // caller can still supply either constraint explicitly in the same patch.
+    if (patch.contains("load_profile") && patch["load_profile"] != "manual") {
+        manifest["resources"]["n_ctx"] = 0;
+        manifest["resources"]["n_gpu_layers"] = -1;
+    }
     for (const auto &[name, value] : patch.items()) {
         if (name == "display_name") {
             valid(value.is_string(), "display_name");
@@ -796,7 +806,7 @@ json ModelManager::settings(const std::string &id, const json &patch) {
             name == "n_threads" || name == "n_threads_batch") {
             valid(value.is_number_integer(), name.c_str());
             const auto n = value.get<int64_t>();
-            valid(n >= (name == "n_gpu_layers" ? -1 : 0) && n <= (name == "n_ctx" ? 131072 : 8192) && (name != "n_ctx" || n == 0 || n >= 512) &&
+            valid(n >= (name == "n_gpu_layers" ? -1 : 0) && n <= (name == "n_ctx" ? inference_.defaults.context_limit : 8192) && (name != "n_ctx" || n == 0 || n >= 512) &&
                       (name != "n_batch" || n > 0),
                   name.c_str());
             manifest["resources"][name] = value;
@@ -807,7 +817,7 @@ json ModelManager::settings(const std::string &id, const json &patch) {
             valid(value.is_number_integer() && value.get<double>() >= 0 && value.get<double>() <= 1099511627776.0, name.c_str());
             manifest["resources"][name] = value;
         } else if (name == "fit_min_context") {
-            valid(value.is_number_integer() && value.get<double>() >= 512 && value.get<double>() <= 131072, name.c_str());
+            valid(value.is_number_integer() && value.get<double>() >= 512 && value.get<double>() <= inference_.defaults.context_limit, name.c_str());
             manifest["resources"][name] = value;
         } else if (name == "flash_attn") {
             valid(value.is_number_integer() && value.get<double>() >= -1 && value.get<double>() <= 1, name.c_str());

@@ -9,7 +9,7 @@
 
 namespace alfred {
 namespace {
-json public_model(const RegisteredModel &model) {
+json public_model(const RegisteredModel &model, int output_limit) {
     auto capabilities = model.capabilities;
     auto discovered = model.metadata.value("discovered_controls", json::object());
     const auto publish_defaults = [&](json &controls) {
@@ -64,10 +64,36 @@ json public_model(const RegisteredModel &model) {
                 {"n_batch", model.config.n_batch},
                 {"n_ubatch", model.config.n_ubatch},
                 {"n_gpu_layers", model.config.n_gpu_layers}}}}}};
-    if (model.effective_context.is_number_integer() && model.effective_context > 0) {
-        result["context_length"] = model.effective_context;
-        result["meta"] = {{"n_ctx", model.effective_context}};
-    }
+    const auto &cfg = model.config;
+    auto &resources = result["alfred"]["configured_resources"];
+    resources["load_profile"] = cfg.load_profile;
+    resources["context_limit"] = cfg.context_limit;
+    auto &sources = result["alfred"]["resource_sources"];
+    for (const char *key : {"load_profile", "n_ctx", "n_gpu_layers", "n_batch", "n_ubatch"})
+        sources[key] = model.resource_preferences.contains(key) ? "model" : "server";
+    const bool live = model.effective_context.is_number_integer() && model.effective_context > 0;
+    const auto native = model.metadata.value("native_context_length", json(nullptr));
+    int window = live ? model.effective_context.get<int>() : std::min(cfg.context_limit,
+        cfg.n_ctx > 0 ? cfg.n_ctx : cfg.fit_min_context);
+    if (!live && native.is_number_integer() && native > 0 && native < window) window = native.get<int>();
+    const auto &plan = model.context_plan;
+    const auto field = [&](const char *key) -> json {
+        return plan.is_object() ? plan.value(key, json(nullptr)) : json(nullptr);
+    };
+    // Unloaded windows are conservative discovery hints, never verified allocations.
+    const int output = std::min(output_limit, std::max(1, window - 1));
+    result["context_length"] = window;
+    result["meta"] = {{"n_ctx", window}};
+    result["max_output_tokens"] = output;
+    result["alfred"]["context"] = {
+        {"source", live ? "allocated" : cfg.n_ctx ? "configured" : "auto_floor"},
+        {"configured", cfg.n_ctx ? json(cfg.n_ctx) : json(nullptr)},
+        {"native", native}, {"administrative_limit", cfg.context_limit},
+        {"effective", model.effective_context}, {"recommended", field("recommended_context_length")},
+        {"estimated_max", field("largest_estimated_candidate_length")},
+        {"validated_max", field("validated_max_context_length")},
+        {"input_with_default_output", std::max(0, window - std::min(cfg.max_tokens,output))},
+        {"output_limit", output_limit}};
     return result;
 }
 std::string finish_reason(const ChatResult &result) {
@@ -114,6 +140,7 @@ json tool_calls(const ChatResult &result, const InferenceRequest &request, const
 } // namespace
 void LocalInferenceService::register_model(RegisteredModel model) {
     std::lock_guard lock(registry_mutex_);
+    ++registry_epoch_;
     registry_.insert_or_assign(model.id, std::move(model));
 }
 std::string LocalInferenceService::canonical_id(const std::string &id) const {
@@ -135,7 +162,7 @@ json LocalInferenceService::models() const {
         } catch (...) {
             continue;
         }
-        rows.push_back(public_model(m));
+        rows.push_back(public_model(m, output_limit));
     }
     return {{"object", "list"}, {"data", rows}};
 }
@@ -150,7 +177,7 @@ json LocalInferenceService::model(const std::string &id) const {
     } catch (...) {
         throw RequestError("Registered model files are unavailable", "model", "model_unavailable", 503);
     }
-    return public_model(found->second);
+    return public_model(found->second, output_limit);
 }
 LocalInferenceService::Prepared::Prepared(LocalInferenceService &owner,
                                           std::unique_ptr<InferenceScheduler::Lease> admission,
@@ -296,7 +323,8 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
         auto current = registry_.find(model.id);
         if (current != registry_.end() && current->second.revision == model.revision) {
             current->second.capabilities = model.capabilities;
-            current->second.effective_context = engine_.resource_plan().value("effective_context_per_slot", json(nullptr));
+            current->second.context_plan = engine_.resource_plan();
+            current->second.effective_context = current->second.context_plan.value("effective_context_per_slot", json(nullptr));
         }
     }
     const auto caps = engine_.chat_capabilities();
@@ -314,6 +342,8 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
     }
     request.configuration_trace["max_completion_tokens"]["administrative_constraint"] = {{"maximum", output_limit}};
     request.chat.sampling = request.sampling;
+    if (!request.chat.response_schema.is_null() && caps.value("prompt_format", "") != "gguf_jinja")
+        throw RequestError("A native chat template is required for structured output", "response_format", "unsupported_capability");
     if (!request.chat.tools.empty() && !caps.value("tool_calls", false))
         throw RequestError("Model does not support tools", "tools", "unsupported_capability");
     for (const auto &message : request.chat.turn)
@@ -361,7 +391,10 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
 void LocalInferenceService::clear_loaded_context() {
     std::lock_guard lock(registry_mutex_);
     const auto found = registry_.find(loaded_);
-    if (found != registry_.end()) found->second.effective_context = nullptr;
+    if (found != registry_.end()) {
+        found->second.effective_context = nullptr;
+        found->second.context_plan = nullptr;
+    }
 }
 void LocalInferenceService::unload() {
     std::lock_guard lock(execution_);
@@ -392,6 +425,7 @@ void LocalInferenceService::unload_model(const std::string &id) {
 void LocalInferenceService::unregister_model(const std::string &id) {
     std::lock_guard execution(execution_);
     std::lock_guard registry(registry_mutex_);
+    ++registry_epoch_;
     registry_.erase(id);
     if (loaded_ == id) {
         engine_.unload_model();
@@ -416,6 +450,7 @@ json LocalInferenceService::resource_plan(const std::string &id, std::optional<i
         model = found->second;
     }
     std::unique_lock lease(execution_, std::try_to_lock);
+    uint64_t epoch;
     if (!lease)
         throw RequestError("Resource planning requires an idle engine", {}, "engine_busy", 409);
     {
@@ -424,6 +459,7 @@ json LocalInferenceService::resource_plan(const std::string &id, std::optional<i
         if (found == registry_.end())
             throw RequestError("Model not found", "model", "model_not_found", 404);
         model = found->second;
+        epoch = registry_epoch_;
     }
     if (model.validate) model.validate();
     if (loaded_ == id && loaded_revision_ == model.revision &&
@@ -441,7 +477,19 @@ json LocalInferenceService::resource_plan(const std::string &id, std::optional<i
     if (!loaded_.empty())
         throw RequestError("Unload the current model before estimating available memory", {}, "engine_busy", 409);
     if (context) model.config.n_ctx = *context;
-    auto plan = plan_model_resources(model.config);
+    const auto age = std::chrono::steady_clock::now() - estimated_at_;
+    const bool hit = epoch == estimate_epoch_ && estimate_id_ == id && estimate_context_ == model.config.n_ctx &&
+        age < std::chrono::seconds(15) && recent_estimate_fits(model.config, last_estimate_);
+    auto plan = hit ? last_estimate_ : plan_model_resources(model.config);
+    if (!hit) {
+        estimate_epoch_ = epoch;
+        estimate_context_ = model.config.n_ctx;
+        estimate_id_ = id;
+        last_estimate_ = plan;
+        estimated_at_ = std::chrono::steady_clock::now();
+    }
+    plan["estimate_cache"] = {{"hit",hit},{"age_ms",hit ? std::chrono::duration_cast<std::chrono::milliseconds>(age).count() : 0},
+        {"advisory_only",true}};
     auto preferences = model.resource_preferences;
     if (context) preferences["n_ctx"] = *context;
     plan["configuration"] = describe_load_configuration(model.config, plan, preferences, cpu_only);

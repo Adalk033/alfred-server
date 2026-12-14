@@ -131,6 +131,17 @@ struct PlannedLoad {
         std::vector<llama_model_tensor_buft_override>(llama_max_tensor_buft_overrides());
     json report;
 };
+// Serialized by planning_mutex. Count all probes, including retries.
+struct FitTiming {
+    double fit_ms = 0, measure_ms = 0;
+    int fits = 0, measurements = 0;
+};
+thread_local FitTiming fit_timing;
+struct FitTimer {
+    double &elapsed;
+    std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
+    ~FitTimer() { elapsed += std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count(); }
+};
 PlannedLoad measure_placement(const LLMConfig& config, uint64_t placement_adjustment, std::optional<uint64_t> observed) {
     initialize_backend();
     PlannedLoad plan;
@@ -141,7 +152,7 @@ PlannedLoad measure_placement(const LLMConfig& config, uint64_t placement_adjust
         throw std::invalid_argument("Unknown load_profile");
     const bool automatic = config.load_profile != "manual";
     if (config.n_ctx < 0 || config.n_gpu_layers < -1 || config.n_batch < 1 || config.n_ubatch < 0 ||
-        config.fit_min_context < 512 || config.fit_min_context > 131072 ||
+        config.fit_min_context < 512 || config.fit_min_context > 1048576 || config.n_ctx > config.context_limit ||
         config.flash_attn < -1 || config.flash_attn > 1)
         throw std::invalid_argument("Invalid context, batch, GPU layers or fitting limits");
     if (!automatic && (config.n_ctx == 0 || config.n_gpu_layers < 0))
@@ -158,6 +169,7 @@ PlannedLoad measure_placement(const LLMConfig& config, uint64_t placement_adjust
     m.load_mode = config.use_mmap
         ? (config.use_mlock ? LLAMA_LOAD_MODE_MMAP_MLOCK : LLAMA_LOAD_MODE_MMAP)
         : (config.use_mlock ? LLAMA_LOAD_MODE_MLOCK : LLAMA_LOAD_MODE_NONE);
+    c.swa_full = !config.compact_swa;
     c.n_ctx = static_cast<uint32_t>(config.n_ctx);
     c.n_batch = static_cast<uint32_t>(config.n_batch);
     c.n_ubatch = static_cast<uint32_t>(config.n_ubatch > 0 ? config.n_ubatch : config.n_batch);
@@ -198,6 +210,8 @@ PlannedLoad measure_placement(const LLMConfig& config, uint64_t placement_adjust
         draft.ctx_type = LLAMA_CONTEXT_TYPE_MTP;
         draft.n_rs_seq = 0;
         common_fit_extra_model extra{paths, &m, &draft, true};
+        ++fit_timing.fits;
+        FitTimer timer{fit_timing.fit_ms};
         const auto fit = common_fit_params(paths, &m, &c, plan.split.data(), plan.overrides.data(),
                                            margins.data(), minimum, config.mtp_draft_tokens ? &extra : nullptr,
                                            GGML_LOG_LEVEL_ERROR);
@@ -207,7 +221,11 @@ PlannedLoad measure_placement(const LLMConfig& config, uint64_t placement_adjust
             throw std::runtime_error("Automatic plan would use CPU only; choose CPU explicitly or reduce context");
     }
     uint32_t native = 0, estimated = 0;
-    auto rows = common_fit_measure(paths, &m, &c, &native, &estimated, GGML_LOG_LEVEL_ERROR);
+    auto rows = [&] {
+        ++fit_timing.measurements;
+        FitTimer timer{fit_timing.measure_ms};
+        return common_fit_measure(paths, &m, &c, &native, &estimated, GGML_LOG_LEVEL_ERROR);
+    }();
     if (config.mtp_draft_tokens) {
         // common_fit_params accounts for the draft during automatic placement.
         // Recheck both contexts in the independent final gate, including Manual.
@@ -229,6 +247,17 @@ PlannedLoad measure_placement(const LLMConfig& config, uint64_t placement_adjust
         }
         plan.report["estimated_draft_increment"] = memory_rows(extra);
     }
+    if (estimated > static_cast<uint32_t>(config.context_limit)) {
+        if (config.n_ctx != 0) throw std::runtime_error("Rounded context exceeds server policy");
+        auto bounded = config;
+        bounded.n_ctx = config.context_limit;
+        auto limited = measure_placement(bounded, placement_adjustment, observed);
+        limited.report["requested_context_length"] = 0;
+        limited.report["changes"].push_back({{"parameter","n_ctx"},{"requested",0},
+            {"effective",bounded.n_ctx},{"source","server"},{"reason","Administrative context ceiling"}});
+        return limited;
+    }
+    plan.report["swa_full"] = c.swa_full;
     plan.report["native_context_length"] = native;
     plan.report["estimated_fit_context_length"] = estimated;
     plan.report["estimated_memory"] = memory_rows(rows);
@@ -394,6 +423,7 @@ PlannedLoad search_current_memory(const LLMConfig& config, std::optional<uint64_
         native = static_cast<uint32_t>(llama_model_n_ctx_train(model.get()));
     }
     if (native == 0) throw std::runtime_error("Model does not publish a positive native context length");
+    native = std::min(native, static_cast<uint32_t>(config.context_limit));
     const uint32_t upper = initial
         ? std::min(native, initial->report["estimated_fit_context_length"].get<uint32_t>()) : native;
     // The failed initial candidate counts toward the twelve-candidate budget.
@@ -448,6 +478,8 @@ PlannedLoad search_current_memory(const LLMConfig& config, std::optional<uint64_
     return result;
 }
 PlannedLoad prepare_load_plan(const LLMConfig& config) {
+    const auto started = std::chrono::steady_clock::now();
+    fit_timing = {};
     const auto observed = config.n_gpu_layers != 0 && config.device_free_bytes
         ? config.device_free_bytes() : std::nullopt;
     const bool explicit_context = config.n_ctx != 0;
@@ -487,7 +519,11 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
         comparison["selected"] = selected_record;
     }
     auto& report = plan.report;
+    report["planning_metrics"] = {{"fit_calls", fit_timing.fits}, {"fit_ms", fit_timing.fit_ms},
+        {"measure_calls", fit_timing.measurements}, {"measure_ms", fit_timing.measure_ms},
+        {"total_ms", std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count()}};
     report["calibration_candidate"] = comparison;
+    report["administrative_context_limit"] = config.context_limit;
     report["runtime_max_context_length"] = nullptr;
     report["validated_max_context_length"] = nullptr; // A short calibration does not validate full occupancy.
     const bool fits = report["status"] == "estimated_fit";
@@ -501,6 +537,28 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
     return plan;
 }
 } // namespace
+
+bool recent_estimate_fits(const LLMConfig &config, const json &plan) {
+    const auto ram = available_system_memory();
+    if (!ram || !plan.is_object() || plan.value("status","") != "estimated_fit" ||
+        !plan.contains("estimated_host_memory_bytes")) return false;
+    auto within = [&](uint64_t available, uint64_t required) {
+        return available >= required && available - required >= config.fit_margin_bytes;
+    };
+    if (!within(*ram, plan.at("estimated_host_memory_bytes").get<uint64_t>())) return false;
+    if (!config.n_gpu_layers) return true;
+    if (!config.device_free_bytes || !plan.contains("estimated_memory")) return false;
+    const auto free = config.device_free_bytes();
+    if (!free) return false;
+    int devices = 0;
+    for (const auto &row : plan.at("estimated_memory")) {
+        if (row.at("kind") != "device") continue;
+        ++devices;
+        if (!within(*free, row.at("model_bytes").get<uint64_t>() + row.at("context_bytes").get<uint64_t>() +
+                    row.at("compute_bytes").get<uint64_t>())) return false;
+    }
+    return devices == 1;
+}
 
 json plan_model_resources(const LLMConfig& config) {
     std::lock_guard<std::recursive_mutex> guard(planning_mutex);
@@ -1122,7 +1180,10 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
         if (prefix_to_reuse == 0) {
             clear_checkpoint();
             llama_memory_clear(llama_get_memory(ctx_), true);
-        } else if (!llama_memory_seq_rm(llama_get_memory(ctx_), 0,
+        // A compact sliding cache cannot recreate evicted positions on rewind.
+        // Restore a matching full checkpoint or re-evaluate from the beginning.
+        } else if ((config_.compact_swa && prefix_to_reuse < last_tokens_.size()) ||
+                   !llama_memory_seq_rm(llama_get_memory(ctx_), 0,
                                         static_cast<int32_t>(prefix_to_reuse), -1)) {
             prefix_removal_rejected = true;
             if (!checkpoint_tokens_ || stop_requested()) return false;

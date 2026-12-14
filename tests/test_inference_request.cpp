@@ -85,6 +85,13 @@ int run() {
               "automatic reserve must fit the prompt and the administrative cap");
     }
     body = minimal;
+    body["response_format"] = {{"type","json_object"}};
+    check(parse_inference_request(body, defaults, 4096).chat.response_schema["type"] == "object", "JSON mode lost");
+    body["response_format"] = json::parse(R"({"type":"json_schema","json_schema":{"name":"result","strict":true,
+      "schema":{"type":"object","properties":{"values":{"type":"array","items":{"type":"integer"}}},
+      "required":["values"],"additionalProperties":false}}})");
+    check(!parse_inference_request(body, defaults, 4096).chat.response_schema.is_null(), "Nested schema rejected");
+    body = minimal;
     body["seed"] = 0;
     body["temperature"] = 0;
     body["top_k"] = 0;
@@ -109,7 +116,9 @@ int run() {
              {{"stream", 1}},
              {{"stop", ""}},
              {{"stop", json::array({"a", "b", "c", "d", "e"})}},
-             {{"response_format", {{"type", "json_object"}}}},
+             {{"response_format", {{"type", "json_object"}}},{"stream",true}},
+             {{"response_format", {{"type", "json_schema"}}}},
+             {{"response_format", {{"type", "unknown"}}}},
              {{"messages", json::array()}},
              {{"stream_options", {{"include_usage", true}}}},
              {{"tool_choice", "required"}},

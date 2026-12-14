@@ -23,6 +23,14 @@ int main(int argc, char **argv) {
         std::filesystem::create_directories(root);
         auto config = default_server_config(root);
         check(validate_server_config(config) == config, "default schema");
+        check(config["resources"]["load_profile"] == "auto" && config["resources"]["n_ctx"] == 0,
+              "New server must default to Auto");
+        auto legacy = config;
+        legacy["resources"] = {{"n_ctx",16384},{"n_gpu_layers",999}};
+        check(validate_server_config(legacy)["resources"]["load_profile"] == "manual", "Legacy policy changed");
+        legacy["resources"]["context_limit"] = 262144;
+        legacy["resources"]["n_ctx"] = 196608;
+        check(server_engine_config(validate_server_config(legacy)).n_ctx == 196608, "Administrative override ignored");
         auto network = config;
         auto &tls = network["network"]["https"];
         tls = {{"enabled", true}, {"host", "192.168.50.10"}, {"port", 8443},
@@ -77,7 +85,7 @@ int main(int argc, char **argv) {
                                                    {{"port", "8080"}},
                                                    {{"schema_version", 2}},
                                                    {{"api_key", "not-a-real-key"}},
-                                                   {{"resources", {{"n_ctx", 0}}}},
+                                                   {{"resources", {{"n_ctx", 1}}}},
                                                    {{"resources", {{"n_threads", 257}}}},
                                                    {{"resources", {{"prefix_checkpoint_mib", 257}}}},
                                                    {{"resources", {{"mtp_draft_tokens", 5}}}},

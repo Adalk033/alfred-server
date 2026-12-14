@@ -374,7 +374,7 @@ int main(int argc, char **argv) {
                 }
                 if (body.contains("n_ctx") && !body["n_ctx"].is_null()) {
                     if (!body["n_ctx"].is_number_integer() || body["n_ctx"].get<int64_t>() < 512 ||
-                        body["n_ctx"].get<int64_t>() > 131072)
+                        body["n_ctx"].get<int64_t>() > service.defaults.context_limit)
                         throw alfred::RequestError("Invalid context", "n_ctx");
                     context = body["n_ctx"].get<int>();
                 }

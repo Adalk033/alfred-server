@@ -1,4 +1,5 @@
 #include "alfred/environment.h"
+#include "alfred/response_schema.h"
 #include "alfred/llm_engine.h"
 #include "alfred/stop_sequence.h"
 #include "alfred/string_utils.h"
@@ -141,6 +142,7 @@ std::vector<int32_t> LLMEngine::tokenize_chat_parts(const common_chat_session& s
 common_chat_session LLMEngine::prepare_chat(const ChatRequest& request, size_t begin) {
     auto& state = chat_template();
     common_chat_templates_inputs inputs;
+    if (!request.response_schema.is_null()) inputs.json_schema = request.response_schema.dump();
     inputs.reasoning_format = COMMON_REASONING_FORMAT_AUTO;
     inputs.enable_thinking = request.enable_thinking.value_or(request.thinking_enabled);
     if (!request.reasoning_effort.is_null()) {
@@ -158,7 +160,10 @@ common_chat_session LLMEngine::prepare_chat(const ChatRequest& request, size_t b
     }
     inputs.parallel_tool_calls = request.parallel_tool_calls && request.tools.size() > 1;
     inputs.tool_choice = common_chat_tool_choice_parse_oaicompat(common_json::parse(request.tool_choice.dump()), inputs.tools);
-    return common_chat_session(state.templates.get(), llama_model_get_vocab(model_), inputs);
+    common_chat_session session(state.templates.get(), llama_model_get_vocab(model_), inputs);
+    if (!request.response_schema.is_null() && session.grammar().empty())
+        throw std::invalid_argument("Template does not provide a response grammar");
+    return session;
 }
 
 int LLMEngine::count_chat_tokens(const ChatRequest& request) {
@@ -374,6 +379,14 @@ ChatResult LLMEngine::generate_chat(const ChatRequest& request, const TokenCallb
         }
         const auto& text = session ? sent : raw;
         result.inference.text = request.trim_output ? trim(text) : text;
+    }
+    if (!request.response_schema.is_null() && result.inference.success &&
+        generation_finished(result.inference.termination.end)) {
+        auto value = json::parse(result.inference.text, nullptr, false);
+        if (value.is_discarded() || !response_matches(request.response_schema, value)) {
+            result.inference.success = false;
+            result.inference.error_code = "invalid_structured_output";
+        }
     }
     // Final parsing or delivery can fail after generate_tokens retained the sequence.
     if (!result.inference.success && (!last_tokens_.empty() || checkpoint_tokens_)) {

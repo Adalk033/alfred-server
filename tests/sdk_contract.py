@@ -111,7 +111,7 @@ try:
         record(model_id + '-tools-stream-continuation', tools)
     model_id = next(reversed(names))
     record('unknown-model', lambda: expect_http(lambda: client.chat.completions.create(model='local/missing', messages=[{'role':'user','content':'hello'}]), 404))
-    record('unsupported-parameter', lambda: expect_http(lambda: client.chat.completions.create(model=model_id, messages=[{'role':'user','content':'hello'}], response_format={'type':'json_object'}), 400))
+    record('unsupported-parameter', lambda: expect_http(lambda: client.chat.completions.create(model=model_id, messages=[{'role':'user','content':'hello'}], response_format={'type':'unsupported'}), 400))
     record('context-overflow', lambda: expect_http(lambda: client.chat.completions.create(model=model_id, messages=[{'role':'user','content':'word '*12000}], max_completion_tokens=256), 400))
     record('max-tokens-alias-conflict', lambda: expect_http(lambda: client.chat.completions.create(model=model_id, messages=[{'role':'user','content':'hello'}], max_completion_tokens=1, max_tokens=1), 400))
     def disconnect():

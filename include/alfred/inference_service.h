@@ -20,6 +20,7 @@ struct RegisteredModel {
     std::string public_id;
     std::string display_name;
     json effective_context = nullptr;
+    json context_plan = nullptr;
 };
 class LocalInferenceService {
   public:
@@ -60,6 +61,13 @@ class LocalInferenceService {
   private:
     void clear_loaded_context();
     mutable std::mutex registry_mutex_;
+    uint64_t registry_epoch_ = 0;
+    // One advisory query only. Never used by the engine load path.
+    uint64_t estimate_epoch_ = 0;
+    std::string estimate_id_;
+    int estimate_context_ = -1;
+    std::chrono::steady_clock::time_point estimated_at_{};
+    json last_estimate_ = nullptr;
     std::map<std::string, RegisteredModel> registry_;
     std::timed_mutex execution_;
     InferenceScheduler scheduler_;

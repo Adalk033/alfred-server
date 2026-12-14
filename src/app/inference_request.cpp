@@ -1,4 +1,5 @@
 #include "alfred/inference_request.h"
+#include "alfred/response_schema.h"
 #include <algorithm>
 #include <cmath>
 #include <regex>
@@ -61,7 +62,7 @@ json InferenceRequest::context_advice(const LLMConfig &config, int prompt, int a
     // would discard the current prefix and change future request capacity.
     const int64_t growth = balanced ? std::max<int64_t>(sampling.max_tokens, prompt / 2) : 0;
     const int64_t target = std::max<int64_t>(config.fit_min_context, required + growth);
-    const int64_t aligned = ((target + 255) / 256) * 256;
+    const int64_t aligned = std::min<int64_t>(config.context_limit, ((target + 255) / 256) * 256);
     const int64_t preferred = fixed || config.load_profile == "long_context" ? allocated :
         std::min<int64_t>(aligned, allocated);
     return {{"profile", config.load_profile}, {"required_tokens", required},
@@ -78,7 +79,7 @@ InferenceRequest parse_inference_request(const json &body, const LLMConfig &defa
     fields(body, {"model", "messages", "temperature", "top_p", "top_k", "min_p", "repeat_penalty",
                   "repeat_last_n", "seed", "max_tokens", "max_completion_tokens", "stream", "stream_options",
                   "stop", "tools", "tool_choice", "parallel_tool_calls", "n", "presence_penalty",
-                  "frequency_penalty", "enable_thinking", "reasoning_effort", "chat_template_kwargs"});
+                  "frequency_penalty", "response_format", "enable_thinking", "reasoning_effort", "chat_template_kwargs"});
     InferenceRequest result;
     require(body.contains("model"), "model", "Model is required");
     result.model = text(body.at("model"), "model", 256);
@@ -271,6 +272,35 @@ InferenceRequest parse_inference_request(const json &body, const LLMConfig &defa
         result.chat.turn.push_back(std::move(message));
     }
     require(pending.empty(), "messages", "Tool results are required for pending calls");
+    if (body.contains("response_format") && !body["response_format"].is_null()) {
+        const auto &format = body["response_format"];
+        require(format.is_object() && format.contains("type"), "response_format");
+        const auto &type = format.at("type");
+        if (type == "text" || type == "json_object") {
+            fields(format, {"type"}, "response_format.");
+            if (type == "json_object") result.chat.response_schema = {{"type","object"}};
+        } else {
+            require(type == "json_schema", "response_format.type");
+            fields(format, {"type","json_schema"}, "response_format.");
+            require(format.contains("json_schema") && format["json_schema"].is_object(), "response_format.json_schema");
+            const auto &spec = format["json_schema"];
+            fields(spec, {"name","strict","schema"}, "response_format.json_schema.");
+            require(spec.contains("name") && spec["name"].is_string() && name_ok(spec["name"].get<std::string>()),
+                    "response_format.json_schema.name");
+            require(spec.contains("strict") && spec["strict"] == true && spec.contains("schema"),
+                    "response_format.json_schema", "A strict schema is required");
+            const auto &schema = spec["schema"];
+            require(schema.dump().size() <= 8192, "response_format", "Schema exceeds 8192 bytes");
+            int remaining = 64;
+            validate_response_schema(schema, 0, remaining);
+            require(schema["type"] == "object" || schema["type"] == "array", "response_format",
+                    "Root schema must be an object or array");
+            result.chat.response_schema = schema;
+        }
+        if (!result.chat.response_schema.is_null())
+            require(!result.stream && result.chat.tools.empty() && result.chat.stops.empty(), "response_format",
+                    "Structured output cannot be combined with streaming, tools or custom stops");
+    }
     result.chat.sampling = result.sampling;
     return result;
 }

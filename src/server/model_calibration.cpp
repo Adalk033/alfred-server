@@ -19,7 +19,7 @@ json optional_record(ServerStore &store, const char *kind, const std::string &id
 json ModelManager::calibration_identity(const json &manifest) const {
     auto resources = manifest.value("resources", json::object());
     resources.erase("n_ctx");
-    return {{"schema", 1}, {"policy", 1}, {"model_id", manifest.at("id")},
+    return {{"schema", 2}, {"policy", 2}, {"model_id", manifest.at("id")},
             {"weights_sha256", manifest.at("sha256")}, {"hash_kind", manifest.at("hash_kind")},
             {"architecture", manifest.at("metadata").at("architecture")},
             {"quantization", manifest.at("metadata").value("quantization", json(nullptr))},
@@ -42,7 +42,10 @@ json ModelManager::calibration(const std::string &id) {
         const auto identity = calibration_identity(manifest);
         const auto context = manifest.at("resources").value("n_ctx", inference_.defaults.n_ctx);
         for (const auto &candidate : registry.at("records")) {
-            if (candidate.at("identity") != identity) continue;
+            if (candidate.at("identity") != identity || candidate.value("measurement_schema", 0) != 3 ||
+                candidate.value("verified_repetitions", 0) < 5 ||
+                candidate.value("quality", "") != "exact_match" ||
+                candidate.at("allocated_context").get<int>() > inference_.defaults.context_limit) continue;
             if (context && candidate.at("allocated_context") != context) continue;
             if (candidate.value("objective", "") != "short_text_generation" ||
                 !candidate.contains("latency_ms_median") || !candidate["latency_ms_median"].is_number() ||
@@ -127,6 +130,14 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                     {"latency_ms", r.server_metrics.at("server_latency_ms")}, {"quality", "exact_match"},
                     {"finish_reason", generation_end_name(r.termination.end)}});
             }
+            if (n != 0) {
+                auto &sample = samples.back();
+                sample["prompt_occupancy"] = double(r.tokens_prompt) /
+                    std::max(1, allocation.at("effective_context_per_slot").get<int>());
+                sample["cached_prompt_tokens"] = r.tokens_reused;
+                sample["planning_ms"] = allocation.value("planning_time_ms", json(nullptr));
+                sample["load_ms"] = r.server_metrics.value("model_load_ms", json(nullptr));
+            }
             run["completed"] = n + 1;
             store_.put_document("calibration-runs", id, run);
         }
@@ -145,7 +156,16 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                        {"latency_ms_median", latencies[2]}, {"latency_ms_max", latencies.back()},
                        {"speculative_decoding_mode", allocation.value("speculative_mode_effective", "disabled")},
                        {"draft_tokens", allocation.at("effective").value("mtp_draft_tokens", 0)}};
-        record["measurement_schema"] = 2;
+        record["measurement_schema"] = 3;
+        record["quality"] = "exact_match";
+        record["methodology"] = "short_identifier_v1_cold_prefix";
+        record["validated_max_context_length"] = nullptr;
+        json placement = json::array();
+        for (const auto &row : allocation.value("allocated_memory", json::array()))
+            placement.push_back({{"kind",row.at("kind")},{"name",row.at("name")},
+                {"model_bytes",row.at("model_bytes")},{"context_bytes",row.at("context_bytes")},
+                {"compute_bytes",row.at("compute_bytes")}});
+        record["placement"] = placement;
         record["warmups"] = 1;
         record["verified_repetitions"] = samples.size();
         record["latency_ms_min"] = latencies.front();
@@ -159,6 +179,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
         std::erase_if(records, [&](const json &old) {
             return old.value("objective", "") == record.at("objective").get<std::string>() &&
                 old.at("identity") == identity && old.at("allocated_context") == record.at("allocated_context") &&
+                old.value("placement", json(nullptr)) == placement &&
                 old.at("allocation").at("effective") == allocation.at("effective") &&
                 old.value("speculative_decoding_mode", "disabled") == record.at("speculative_decoding_mode").get<std::string>() &&
                 old.value("draft_tokens", 0) == record.at("draft_tokens").get<int>();

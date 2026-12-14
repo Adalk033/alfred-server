@@ -1,10 +1,17 @@
-# Alfred Server 1.0.7
+# Alfred Server 1.0.8
 
 Alfred Server is a standalone C++20 inference server for GGUF models. It exposes the Chat Completions API under `/v1` and an administration API under `/api/v1`, with persistent Bearer authentication. It runs independently of Desktop, the CLI, PDFium, and client conversation history.
 
 [Connect a Mac and Unsloth Studio over HTTPS](docs/private-network/README.md) · [Troubleshoot connections](docs/private-network/README.md#diagnóstico-rápido)
 
-## What's new in 1.0.7
+## What's new in 1.0.8
+
+- New server profiles use Auto. Existing explicit limits survive upgrades. To remove a fixed context and layer count for one model, send `{"load_profile":"auto"}` to `PATCH /api/v1/models/{admin_id}/settings` with model management permission. This takes effect on the next load. A conventional chat request needs no Alfred parameters.
+- The model catalog includes a discovery window even before loading. Check `alfred.context.source` and `alfred.context.effective` to distinguish an advertised hint from a live allocation. Server administrators can set `resources.context_limit` in server.json. It defaults to 131072 tokens. Increasing it requires separate memory and quality checks.
+- Inkling uses compact sliding-window storage. Planning reports include fit and measurement durations. Repeated idle planning queries can reuse one recent estimate. Loads still perform independent resource checks.
+- Structured responses support a bounded subset of strict object and array schemas on compatible native templates. Streaming, tools, custom stops and arbitrary grammars are excluded in this mode. See [compatibility and verification](docs/CONTINUATION_1213_DISCOVERY.md).
+
+## Previous changes in 1.0.7
 
 - Auto can refit GPU placement for a larger conventional context after an initial successful fit. Qwen4 and GPT-OSS allocated 32,768 tokens on the test RTX 5070. Actual capacity depends on available host and device memory. See the [measurements and limits](docs/CONTINUATION_1213_CONVENTIONAL.md).
 - Server migrates the credential database to schema 4 after verifying a backup. Token budgets cover the request, generation, minute, day and month. Rotation preserves quota charges and concurrency. Read the rollback procedure before downgrading.
@@ -24,7 +31,7 @@ Alfred Server is a standalone C++20 inference server for GGUF models. It exposes
 - Set `resources.prefix_checkpoint_mib` to reserve up to 256 MiB for restoring compatible prefixes. The default is 0. See [validation results and limitations](MASTER_PROGRESS.md).
 - MTP is experimental. Set `resources.mtp_draft_tokens` from 0 to 4. The default is 0 (disabled). With MTP enabled, both the effective batch and microbatch must accommodate the draft depth plus two tokens. DFlash2 is available only in [experimental probes](docs/CONTINUATION_1212_TLS.md).
 
-Automatic fitting is opt-in. Server preserves valid manual settings. See [model profiles and controls](docs/architecture/MODEL_CONFIGURATIONS.md), [memory and context planning](docs/architecture/RESOURCE_PLANNER.md), and [JSON and SSE metrics](docs/architecture/INFERENCE_TELEMETRY.md).
+New configurations enable automatic fitting. Server preserves valid manual settings. See [model profiles and controls](docs/architecture/MODEL_CONFIGURATIONS.md), [memory and context planning](docs/architecture/RESOURCE_PLANNER.md), and [JSON and SSE metrics](docs/architecture/INFERENCE_TELEMETRY.md).
 
 ## Private network access
 
@@ -49,7 +56,7 @@ If a cached engine lacks the Qwen4 template, point `-LlamaSource C:/path/to/llam
 
 ## Windows x64 installer
 
-Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.7-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
+Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.8-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
 
 The per-user installer adds a Windows Apps entry, shortcuts, and an uninstaller. It leaves services and automatic startup unconfigured and excludes GGUF files and credentials. See [installation and first steps](docs/INSTALLATION.md).
 

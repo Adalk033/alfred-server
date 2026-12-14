@@ -44,6 +44,8 @@ struct LLMConfig {
     std::string load_profile = "manual";
     uint64_t fit_margin_bytes = 1024ULL * 1024ULL * 1024ULL;
     int fit_min_context = 4096;
+    int context_limit = 131072;
+    bool compact_swa = false;
     int prefix_checkpoint_mib = 0;
     int mtp_draft_tokens = 0;
     int n_batch         = 128;   // batch logico (tokens por llama_decode)
@@ -168,6 +170,7 @@ struct LLMRuntimeInfo {
 // Estimates use llama.cpp's architecture-aware no_alloc graph. No weights are
 // allocated. Allocation fields remain null until a real load succeeds.
 json plan_model_resources(const LLMConfig& config);
+bool recent_estimate_fits(const LLMConfig &config, const json &plan);
 json engine_capabilities();
 
 struct ChatMessage {
@@ -191,6 +194,7 @@ struct ChatRequest {
     bool trim_output = true;
     bool parallel_tool_calls = true;
     json tool_choice = "auto";
+    json response_schema = nullptr;
     std::vector<std::string> stops;
     std::string cache_scope = "legacy";
     std::optional<LLMConfig> sampling; // ephemeral, restored under engine lock

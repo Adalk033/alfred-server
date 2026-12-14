@@ -309,7 +309,7 @@ json describe_load_configuration(const LLMConfig &config, const json &plan,
         const bool native_gpu_sentinel = key == "n_gpu_layers" &&
             candidate.is_number_integer() && candidate.get<int64_t>() < -1;
         const bool context_exceeds_explicit_range = key == "n_ctx" &&
-            candidate.is_number_integer() && candidate.get<int64_t>() > 131072;
+            candidate.is_number_integer() && candidate.get<int64_t>() > plan.value("administrative_context_limit", 131072);
         const auto recommendation = measured_fit && automatic && key != "flash_attn" &&
             !native_gpu_sentinel && !context_exceeds_explicit_range
             ? candidate : json(nullptr);

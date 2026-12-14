@@ -291,6 +291,11 @@ int main(int argc, char **argv) {
             rejected([&] { manager.settings(admin_id, {{"n_gpu_layers", 1}}); });
             check(!manager.model(admin_id)["resources"].contains("n_gpu_layers"),
                   "Rejected GPU override changed persistent CPU policy");
+            manager.settings(admin_id, {{"load_profile","manual"},{"n_ctx",16384},{"n_gpu_layers",0}});
+            const auto reset = manager.settings(admin_id, {{"load_profile","auto"}});
+            check(reset["resources"]["n_ctx"] == 0 && reset["resources"]["n_gpu_layers"] == -1,
+                  "Profile reset left old manual constraints");
+            rejected([&] { manager.settings(admin_id, {{"n_ctx",196608}}); });
             const auto template_text = [&](const char *filename) {
                 std::ifstream file(std::filesystem::path(argv[2]) / filename, std::ios::binary);
                 check(static_cast<bool>(file), "Missing native template fixture");
@@ -490,8 +495,8 @@ int main(int argc, char **argv) {
                   "Legacy ID did not gain a readable public identity");
             const auto row = inference.model(legacy_id);
             check(row["id"] == catalog_id && row["display_name"] == "Example-Q4" &&
-                  row["alfred"]["aliases"] == json::array({legacy_id}) && !row.contains("meta") &&
-                  !row.contains("context_length"), "Unloaded catalog identity or context is incorrect");
+                  row["alfred"]["aliases"] == json::array({legacy_id}) && row["meta"]["n_ctx"] == row["context_length"] &&
+                  row["alfred"]["context"]["effective"].is_null() && row["context_length"] > 0, "Unloaded catalog identity or context is incorrect");
             auto key = store.create_key({{"name", "Scoped"}, {"scopes", json::array({"models:read"})},
                 {"allowed_models", json::array({catalog_id})}}, "fixture", true);
             const auto principal = store.authenticate("Bearer " + key.at("key").get<std::string>());

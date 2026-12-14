@@ -42,6 +42,16 @@ void overlay(json &target, const json &input) {
             target[key] = value;
     }
 }
+// Preserve pre-profile files, including partially specified legacy resources.
+void overlay_file(json &config, const json &stored) {
+    if (stored.contains("resources") && stored["resources"].is_object()) {
+        const auto &r = stored["resources"];
+        if (!r.contains("load_profile") && (r.contains("n_ctx") || r.contains("n_gpu_layers"))) {
+            config["resources"].update({{"load_profile", "manual"}, {"n_ctx", 4096}, {"n_gpu_layers", 99}});
+        }
+    }
+    overlay(config, stored);
+}
 void valid(bool ok, const std::string &name, const char *message = "Invalid server configuration") {
     if (!ok)
         throw RequestError(message, name, "invalid_configuration");
@@ -79,8 +89,10 @@ json default_server_config(const std::filesystem::path &directory) {
             {"import_roots", json::array()},
             {"models", json::array()},
             {"resources",
-             {{"n_ctx", 4096},
-              {"n_gpu_layers", 99},
+             {{"n_ctx", 0},
+              {"n_gpu_layers", -1},
+              {"load_profile", "auto"},
+              {"context_limit", 131072},
               {"n_batch", 512},
               {"n_ubatch", 256},
               {"n_threads", 0},
@@ -116,7 +128,7 @@ json validate_server_config(const json &input) {
               std::filesystem::path(input["data_dir"].get<std::string>()).is_absolute(),
           "data_dir");
     auto config = default_server_config(input["data_dir"].get<std::string>());
-    overlay(config, input);
+    overlay_file(config, input);
     valid(config["host"].is_string() && (config["host"] == "127.0.0.1" || config["host"] == "::1"), "host",
           "Remote access requires a trusted TLS terminator with a loopback listener");
     number(config, "port", 1, 65535, "");
@@ -136,13 +148,14 @@ json validate_server_config(const json &input) {
     }
     const auto &r = config["resources"];
     unknown(r,
-            {"n_ctx", "n_gpu_layers", "n_batch", "n_ubatch", "n_threads", "n_threads_batch", "cache_type_k",
+            {"context_limit", "n_ctx", "n_gpu_layers", "n_batch", "n_ubatch", "n_threads", "n_threads_batch", "cache_type_k",
              "cache_type_v", "flash_attn", "offload_kqv", "load_profile", "fit_margin_bytes", "fit_min_context",
              "use_mmap", "use_mlock", "prefix_checkpoint_mib", "mtp_draft_tokens"},
             "resources.");
     const auto profile = r.value("load_profile", json("manual"));
     valid(profile == "manual" || profile == "auto" || profile == "performance" || profile == "long_context", "resources.load_profile");
-    const int context = number(r, "n_ctx", 0, 131072, "resources.");
+    const int ceiling = number(r, "context_limit", 512, 1048576, "resources.");
+    const int context = number(r, "n_ctx", 0, ceiling, "resources.");
     valid(context >= 512 || (context == 0 && profile != "manual"), "resources.n_ctx", "Auto context requires an automatic load_profile");
     const int layers = number(r, "n_gpu_layers", -1, 8192, "resources.");
     valid(layers >= 0 || profile != "manual", "resources.n_gpu_layers", "Auto GPU placement requires an automatic load_profile");
@@ -150,7 +163,7 @@ json validate_server_config(const json &input) {
         valid(r["fit_margin_bytes"].is_number_integer() && r["fit_margin_bytes"].get<double>() >= 0 &&
               r["fit_margin_bytes"].get<double>() <= 1099511627776.0, "resources.fit_margin_bytes");
     if (r.contains("fit_min_context"))
-        number(r, "fit_min_context", 512, 131072, "resources.");
+        number(r, "fit_min_context", 512, ceiling, "resources.");
     if (r.contains("prefix_checkpoint_mib"))
         number(r, "prefix_checkpoint_mib", 0, 256, "resources.");
     if (r.contains("mtp_draft_tokens"))
@@ -315,7 +328,7 @@ ServerOptions resolve_server_options(const std::vector<std::string> &argv,
         auto stored = parse_server_json(text);
         valid(stored.is_object() && stored.contains("schema_version") && stored["schema_version"] == 1,
               "schema_version");
-        overlay(config, stored);
+        overlay_file(config, stored);
     } else if ((options.arguments.contains("--config") || config_env) && options.command != "config init")
         throw RequestError("Configuration file does not exist", {}, "configuration_unavailable");
     if (options.arguments.contains("--data-dir") || root_env)
@@ -408,6 +421,7 @@ LLMConfig server_engine_config(const json &config) {
         parse_inference_request(body, initial, config["limits"]["max_output_tokens"].get<int>()).sampling;
     const auto &resources = config["resources"];
     result.n_ctx = resources["n_ctx"];
+    result.context_limit = resources.value("context_limit", 131072);
     result.n_gpu_layers = config["backend"] == "cpu" ? 0 : resources["n_gpu_layers"].get<int>();
     result.configured_gpu_layers = result.n_gpu_layers;
     result.load_profile = resources.value("load_profile", std::string("manual"));
