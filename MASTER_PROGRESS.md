@@ -6,6 +6,8 @@ Estado PARTIAL. Prevalece el [informe de continuidad](docs/CONTINUATION_1213_DIS
 
 Se actualizaron src/app/llm_engine.cpp, inference_request.cpp, chat_inference.cpp, src/server/{server_config,model_manager,inference_service,model_calibration}.cpp, include/alfred/response_schema.h y ModelsPage en Desktop. Ver tests/context_series.py, tests/discovery_contract.py y tests/structured_contract.py. Los binarios y pruebas vigentes están en out/final-local-cpu y out/final-server-cuda. El empaquetador ahora respeta el destino de CMake. No usar los ejecutables antiguos de Release.
 
+Las regresiones y la matriz del SDK se documentan en el informe enlazado. Ver tests/capability_matrix.py y tests/context_series.py. GPT-OSS devolvió texto adicional antes del objeto al 75 % con topes de 192, 512 y 1024, incluso sin reutilizar prefijo. Preservar la respuesta completa en las pruebas de formato. Inkling F16 a 97536 con microlote 32 mejoró la generación a 58,6 tokens/s pero elevó el tiempo al primer token a 10,79 s.
+
 El plugin 1.0.0 pasó cuatro estados en siete modelos. CTest 13/13, seguridad 18/18 y TLS 35/35 por backend. Qwen4 asignó 98304 y 131072 y extrajo correctamente tres constantes de código dos veces por ventana al 25 %. Estas mediciones no validan la ocupación máxima. Inkling llegó a 97536 pero su grafo de cómputo sigue limitando los pesos en GPU. Siguiente prueba prioritaria, escalar la ocupación de Qwen4 sin mezclar resultados de colocaciones distintas y conservar los fallos en frío.
 
 ## 13 de diciembre · Server 1.0.7 y Desktop 1.0.8

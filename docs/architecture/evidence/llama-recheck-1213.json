@@ -1,0 +1,52 @@
+{
+  "binary": "9db21858224a37a416389b3517528100d48cca19a6de9e42b7fe2b97b1c79159",
+  "sdk": "3.63.0",
+  "cases": {
+    "local/llama": {
+      "stream": {
+        "status": "PASS",
+        "tokens": 1
+      },
+      "reported": {
+        "architecture": "llama",
+        "prompt_format": "gguf_jinja",
+        "tool_calls": true,
+        "reasoning": "unavailable",
+        "reasoning_effort_levels": [],
+        "default_reasoning_effort": null,
+        "eos_token": 128009,
+        "eot_token": 128009
+      },
+      "context": {
+        "administrative_limit": 131072,
+        "configured": null,
+        "effective": 63232,
+        "estimated_max": 63232,
+        "input_with_default_output": 62720,
+        "native": 131072,
+        "output_limit": 8192,
+        "recommended": 63232,
+        "source": "allocated",
+        "validated_max": null
+      },
+      "json_object": {
+        "status": "PASS",
+        "tokens": 6
+      },
+      "json_schema": {
+        "status": "PASS",
+        "tokens": 6
+      },
+      "tool_and_followup": {
+        "status": "FAIL",
+        "error": "AssertionError",
+        "check": "follow-up"
+      },
+      "nested_unicode": {
+        "status": "FAIL",
+        "label_matches": false,
+        "stats_match": true
+      }
+    }
+  }
+}

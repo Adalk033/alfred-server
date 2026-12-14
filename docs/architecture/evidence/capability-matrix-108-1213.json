@@ -1,0 +1,411 @@
+{
+  "binary": "9db21858224a37a416389b3517528100d48cca19a6de9e42b7fe2b97b1c79159",
+  "sdk": "3.63.0",
+  "cases": {
+    "local/gemma": {
+      "stream": {
+        "status": "PASS",
+        "tokens": 1
+      },
+      "reported": {
+        "architecture": "gemma4",
+        "prompt_format": "gguf_jinja",
+        "tool_calls": true,
+        "reasoning": "toggle",
+        "reasoning_effort_levels": [],
+        "default_reasoning_effort": null,
+        "eos_token": 1,
+        "eot_token": -1
+      },
+      "context": {
+        "administrative_limit": 131072,
+        "configured": null,
+        "effective": 109056,
+        "estimated_max": 109056,
+        "input_with_default_output": 108544,
+        "native": 131072,
+        "output_limit": 8192,
+        "recommended": 109056,
+        "source": "allocated",
+        "validated_max": null
+      },
+      "thinking_False": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 2
+      },
+      "thinking_True": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 2
+      },
+      "json_object": {
+        "status": "PASS",
+        "tokens": 12
+      },
+      "json_schema": {
+        "status": "PASS",
+        "tokens": 12
+      },
+      "tool_and_followup": {
+        "status": "PASS"
+      },
+      "nested_unicode": {
+        "status": "PASS"
+      }
+    },
+    "local/gpt-oss": {
+      "stream": {
+        "status": "PASS",
+        "tokens": 18
+      },
+      "reported": {
+        "architecture": "gpt-oss",
+        "prompt_format": "gguf_jinja",
+        "tool_calls": true,
+        "reasoning": "effort",
+        "reasoning_effort_levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "default_reasoning_effort": "low",
+        "eos_token": 200002,
+        "eot_token": 199999
+      },
+      "context": {
+        "administrative_limit": 131072,
+        "configured": null,
+        "effective": 32768,
+        "estimated_max": 32768,
+        "input_with_default_output": 32256,
+        "native": 131072,
+        "output_limit": 8192,
+        "recommended": 32768,
+        "source": "allocated",
+        "validated_max": null
+      },
+      "effort_low": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 18
+      },
+      "effort_medium": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 46
+      },
+      "effort_high": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 53
+      },
+      "json_object": {
+        "status": "PASS",
+        "tokens": 20
+      },
+      "json_schema": {
+        "status": "PASS",
+        "tokens": 20
+      },
+      "tool_and_followup": {
+        "status": "PASS"
+      },
+      "nested_unicode": {
+        "status": "PASS"
+      }
+    },
+    "local/inkling": {
+      "stream": {
+        "status": "PASS",
+        "tokens": 44
+      },
+      "reported": {
+        "architecture": "inkling2_loop",
+        "prompt_format": "gguf_jinja",
+        "tool_calls": true,
+        "reasoning": "effort",
+        "reasoning_effort_levels": [
+          "none",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "max",
+          "xhigh"
+        ],
+        "default_reasoning_effort": "none",
+        "eos_token": 200006,
+        "eot_token": 200006
+      },
+      "context": {
+        "administrative_limit": 131072,
+        "configured": null,
+        "effective": 34560,
+        "estimated_max": 34560,
+        "input_with_default_output": 34048,
+        "native": 1048576,
+        "output_limit": 8192,
+        "recommended": 34560,
+        "source": "allocated",
+        "validated_max": null
+      },
+      "effort_minimal": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 26
+      },
+      "effort_low": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 26
+      },
+      "effort_medium": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 32
+      },
+      "effort_high": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 32
+      },
+      "effort_max": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 33
+      },
+      "effort_xhigh": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 33
+      },
+      "json_object": {
+        "status": "PASS",
+        "tokens": 60
+      },
+      "json_schema": {
+        "status": "PASS",
+        "tokens": 60
+      },
+      "tool_and_followup": {
+        "status": "PASS"
+      },
+      "nested_unicode": {
+        "status": "PASS"
+      }
+    },
+    "local/llama": {
+      "stream": {
+        "status": "PASS",
+        "tokens": 1
+      },
+      "reported": {
+        "architecture": "llama",
+        "prompt_format": "gguf_jinja",
+        "tool_calls": true,
+        "reasoning": "unavailable",
+        "reasoning_effort_levels": [],
+        "default_reasoning_effort": null,
+        "eos_token": 128009,
+        "eot_token": 128009
+      },
+      "context": {
+        "administrative_limit": 131072,
+        "configured": null,
+        "effective": 62720,
+        "estimated_max": 62720,
+        "input_with_default_output": 62208,
+        "native": 131072,
+        "output_limit": 8192,
+        "recommended": 62720,
+        "source": "allocated",
+        "validated_max": null
+      },
+      "json_object": {
+        "status": "PASS",
+        "tokens": 6
+      },
+      "json_schema": {
+        "status": "PASS",
+        "tokens": 6
+      },
+      "tool_and_followup": {
+        "status": "FAIL",
+        "error": "AssertionError"
+      },
+      "nested_unicode": {
+        "status": "FAIL",
+        "error": "AssertionError"
+      }
+    },
+    "local/mistral": {
+      "stream": {
+        "status": "PASS",
+        "tokens": 10
+      },
+      "reported": {
+        "architecture": "llama",
+        "prompt_format": "gguf_jinja",
+        "tool_calls": false,
+        "reasoning": "unavailable",
+        "reasoning_effort_levels": [],
+        "default_reasoning_effort": null,
+        "eos_token": 2,
+        "eot_token": -1
+      },
+      "context": {
+        "administrative_limit": 131072,
+        "configured": null,
+        "effective": 32768,
+        "estimated_max": 32768,
+        "input_with_default_output": 32256,
+        "native": 32768,
+        "output_limit": 8192,
+        "recommended": 32768,
+        "source": "allocated",
+        "validated_max": null
+      },
+      "json_object": {
+        "status": "PASS",
+        "tokens": 7
+      },
+      "json_schema": {
+        "status": "PASS",
+        "tokens": 7
+      },
+      "tool_and_followup": {
+        "status": "REJECTED",
+        "http": 400,
+        "code": "unsupported_capability"
+      },
+      "nested_unicode": {
+        "status": "PASS"
+      }
+    },
+    "local/qwen3.5": {
+      "stream": {
+        "status": "PASS",
+        "tokens": 1
+      },
+      "reported": {
+        "architecture": "qwen35",
+        "prompt_format": "gguf_jinja",
+        "tool_calls": true,
+        "reasoning": "toggle",
+        "reasoning_effort_levels": [],
+        "default_reasoning_effort": null,
+        "eos_token": 248046,
+        "eot_token": 248046
+      },
+      "context": {
+        "administrative_limit": 131072,
+        "configured": null,
+        "effective": 96256,
+        "estimated_max": 96256,
+        "input_with_default_output": 95744,
+        "native": 262144,
+        "output_limit": 8192,
+        "recommended": 96256,
+        "source": "allocated",
+        "validated_max": null
+      },
+      "thinking_False": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 2
+      },
+      "thinking_True": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 227
+      },
+      "json_object": {
+        "status": "PASS",
+        "tokens": 7
+      },
+      "json_schema": {
+        "status": "PASS",
+        "tokens": 7
+      },
+      "tool_and_followup": {
+        "status": "PASS"
+      },
+      "nested_unicode": {
+        "status": "PASS"
+      }
+    },
+    "local/qwen4": {
+      "stream": {
+        "status": "PASS",
+        "tokens": 2
+      },
+      "reported": {
+        "architecture": "qwen4exp",
+        "prompt_format": "gguf_jinja",
+        "tool_calls": true,
+        "reasoning": "effort",
+        "reasoning_effort_levels": [
+          "low",
+          "high",
+          "xhigh",
+          "off"
+        ],
+        "default_reasoning_effort": "off",
+        "eos_token": 248046,
+        "eot_token": 248046
+      },
+      "context": {
+        "administrative_limit": 131072,
+        "configured": null,
+        "effective": 32768,
+        "estimated_max": 32768,
+        "input_with_default_output": 32256,
+        "native": 1048576,
+        "output_limit": 8192,
+        "recommended": 32768,
+        "source": "allocated",
+        "validated_max": null
+      },
+      "thinking_False": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 2
+      },
+      "thinking_True": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 14
+      },
+      "effort_low": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 22
+      },
+      "effort_high": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 14
+      },
+      "effort_xhigh": {
+        "status": "PASS",
+        "finish": "stop",
+        "completion_tokens": 14
+      },
+      "json_object": {
+        "status": "PASS",
+        "tokens": 7
+      },
+      "json_schema": {
+        "status": "PASS",
+        "tokens": 7
+      },
+      "tool_and_followup": {
+        "status": "PASS"
+      },
+      "nested_unicode": {
+        "status": "PASS"
+      }
+    }
+  }
+}

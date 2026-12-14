@@ -1616,6 +1616,1649 @@
           ]
         }
       ]
+    },
+    "qwreg108": {
+      "binary": "9db21858224a37a416389b3517528100d48cca19a6de9e42b7fe2b97b1c79159",
+      "model": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+      "gguf": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+      "commit": "86eae9571b436b2f51a1d7fe60be88ca42f1f35037bddc590ba4d1aac3b3a26e",
+      "batch": 512,
+      "ubatch": 256,
+      "requested_flash": -1,
+      "workload": "retrieval",
+      "seed": 1234,
+      "temperature": 0,
+      "budget": 192,
+      "cache": "f16",
+      "cases": [
+        {
+          "requested": 65536,
+          "layers": -1,
+          "runs": [
+            {
+              "content": "{\"begin\": \"ORION-7146\", \"middle\": \"VEGA-2083\", \"end\": \"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0.95,
+              "warmup": true,
+              "budget": 192,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "cff3b8a96045e22211497c5a3db7d63f44e1c67750b4944724c256150ed8b43a",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 86713.42049999998,
+              "metrics": {
+                "prompt_tokens": 62248,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 36,
+                "prefill_tokens_per_second": 725.45482686272,
+                "decode_tokens_per_second": 42.74250136241723,
+                "engine_ttft_ms": 85811.5427,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\": \"ORION-7146\", \"middle\": \"VEGA-2083\", \"end\": \"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0.95,
+              "warmup": false,
+              "budget": 192,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "cff3b8a96045e22211497c5a3db7d63f44e1c67750b4944724c256150ed8b43a",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 77425.55789999983,
+              "metrics": {
+                "prompt_tokens": 62248,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 36,
+                "prefill_tokens_per_second": 811.7538684340033,
+                "decode_tokens_per_second": 52.132056291035894,
+                "engine_ttft_ms": 76685.2045,
+                "resource_planning_ms": 0.0
+              }
+            }
+          ],
+          "controls": {
+            "enable_thinking": false
+          },
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 1044 MiB",
+          "plan": {
+            "estimated_fit_context_length": 65536,
+            "allocated_context_length": 65536,
+            "native_context_length": 1048576,
+            "effective": {
+              "cache_type_k": "f16",
+              "cache_type_v": "f16",
+              "flash_attn": -1,
+              "mtp_draft_tokens": 0,
+              "n_batch": 512,
+              "n_ctx": 65536,
+              "n_gpu_layers": 42,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "parallel_slots": 1,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "profile": "auto",
+            "planning_time_ms": 11988.5334,
+            "planning_metrics": {
+              "fit_calls": 3,
+              "fit_ms": 10937.7946,
+              "measure_calls": 3,
+              "measure_ms": 991.8611000000001,
+              "total_ms": 11988.5212
+            },
+            "model_load_time_ms": 5279.2382,
+            "estimated_memory": [
+              {
+                "compute_bytes": 276849152,
+                "context_bytes": 1743880192,
+                "free_bytes": 11571036160,
+                "kind": "device",
+                "model_bytes": 7201211264,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 19926304,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 15697793024,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "allocated_memory": [
+              {
+                "compute_bytes": 276849152,
+                "context_bytes": 1743880192,
+                "free_bytes": 1365733376,
+                "kind": "device",
+                "model_bytes": 7201211264,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 19926304,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 15697793024,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "ram_available_bytes": 23520604160,
+            "observed_device_free_bytes": 10310647808,
+            "allocation_verified": true,
+            "flash_attention_active": null,
+            "swa_full": true,
+            "reserve_bytes_per_device": 1073741824
+          },
+          "summaries": [
+            {
+              "fill": 0.95,
+              "structured": false,
+              "budget": 192,
+              "passes": 1,
+              "latency_ms": {
+                "median": 77425.55789999983,
+                "min": 77425.55789999983,
+                "max": 77425.55789999983,
+                "n": 1
+              },
+              "decode_tokens_per_second": {
+                "median": 52.132056291035894,
+                "min": 52.132056291035894,
+                "max": 52.132056291035894,
+                "n": 1
+              },
+              "prefill_tokens_per_second": {
+                "median": 811.7538684340033,
+                "min": 811.7538684340033,
+                "max": 811.7538684340033,
+                "n": 1
+              },
+              "engine_ttft_ms": {
+                "median": 76685.2045,
+                "min": 76685.2045,
+                "max": 76685.2045,
+                "n": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "q35reg108": {
+      "binary": "9db21858224a37a416389b3517528100d48cca19a6de9e42b7fe2b97b1c79159",
+      "model": "Qwen3.5-9B-Q5_K_M.gguf",
+      "gguf": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c",
+      "commit": "d4d2ce76338696a99c04e9f3473a02b266e8ca87b2c95cb99e09f2412783e7f7",
+      "batch": 512,
+      "ubatch": 256,
+      "requested_flash": -1,
+      "workload": "retrieval",
+      "seed": 1234,
+      "temperature": 0,
+      "budget": 192,
+      "cache": "f16",
+      "cases": [
+        {
+          "requested": 128000,
+          "layers": -1,
+          "runs": [
+            {
+              "content": "{\n  \"begin\": \"ORION-7146\",\n  \"middle\": \"VEGA-2083\",\n  \"end\": \"LYRA-9651\"\n}",
+              "failure": null,
+              "fill": 0.95,
+              "warmup": true,
+              "budget": 192,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "60fe782f5a0692a76dbac8ee22e882cd84ca962e0b7a0fcedcb0a3aef4904dcc",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 101936.78010000008,
+              "metrics": {
+                "prompt_tokens": 121578,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 45,
+                "prefill_tokens_per_second": 1275.2934432086952,
+                "decode_tokens_per_second": 6.9744473761749255,
+                "engine_ttft_ms": 95336.2628,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\n  \"begin\": \"ORION-7146\",\n  \"middle\": \"VEGA-2083\",\n  \"end\": \"LYRA-9651\"\n}",
+              "failure": null,
+              "fill": 0.95,
+              "warmup": false,
+              "budget": 192,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "60fe782f5a0692a76dbac8ee22e882cd84ca962e0b7a0fcedcb0a3aef4904dcc",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 103061.5573,
+              "metrics": {
+                "prompt_tokens": 121578,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 45,
+                "prefill_tokens_per_second": 1264.6779193591021,
+                "decode_tokens_per_second": 6.615275288065837,
+                "engine_ttft_ms": 96229.156,
+                "resource_planning_ms": 0.0
+              }
+            }
+          ],
+          "controls": {
+            "enable_thinking": false
+          },
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 1088 MiB",
+          "plan": {
+            "estimated_fit_context_length": 128000,
+            "allocated_context_length": 128000,
+            "native_context_length": 262144,
+            "effective": {
+              "cache_type_k": "f16",
+              "cache_type_v": "f16",
+              "flash_attn": -1,
+              "mtp_draft_tokens": 0,
+              "n_batch": 512,
+              "n_ctx": 128000,
+              "n_gpu_layers": 28,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "parallel_slots": 1,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "profile": "auto",
+            "planning_time_ms": 2488.9473,
+            "planning_metrics": {
+              "fit_calls": 2,
+              "fit_ms": 1800.9325,
+              "measure_calls": 2,
+              "measure_ms": 614.187,
+              "total_ms": 2488.9361
+            },
+            "model_load_time_ms": 2288.6418,
+            "estimated_memory": [
+              {
+                "compute_bytes": 638060544,
+                "context_bytes": 3713925120,
+                "free_bytes": 11571036160,
+                "kind": "device",
+                "model_bytes": 5067797504,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 82423840,
+                "context_bytes": 533069824,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 1499075584,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "allocated_memory": [
+              {
+                "compute_bytes": 638060544,
+                "context_bytes": 3713925120,
+                "free_bytes": 1454784512,
+                "kind": "device",
+                "model_bytes": 5067797504,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 82423840,
+                "context_bytes": 533069824,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 1499075584,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "ram_available_bytes": 23743664128,
+            "observed_device_free_bytes": 10545528832,
+            "allocation_verified": true,
+            "flash_attention_active": null,
+            "swa_full": true,
+            "reserve_bytes_per_device": 1073741824
+          },
+          "summaries": [
+            {
+              "fill": 0.95,
+              "structured": false,
+              "budget": 192,
+              "passes": 1,
+              "latency_ms": {
+                "median": 103061.5573,
+                "min": 103061.5573,
+                "max": 103061.5573,
+                "n": 1
+              },
+              "decode_tokens_per_second": {
+                "median": 6.615275288065837,
+                "min": 6.615275288065837,
+                "max": 6.615275288065837,
+                "n": 1
+              },
+              "prefill_tokens_per_second": {
+                "median": 1264.6779193591021,
+                "min": 1264.6779193591021,
+                "max": 1264.6779193591021,
+                "n": 1
+              },
+              "engine_ttft_ms": {
+                "median": 96229.156,
+                "min": 96229.156,
+                "max": 96229.156,
+                "n": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "gptbudget": {
+      "binary": "9db21858224a37a416389b3517528100d48cca19a6de9e42b7fe2b97b1c79159",
+      "model": "gpt-oss-20b-Q4_K_M.gguf",
+      "gguf": "c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f",
+      "commit": "d4d2ce76338696a99c04e9f3473a02b266e8ca87b2c95cb99e09f2412783e7f7",
+      "batch": 512,
+      "ubatch": 256,
+      "requested_flash": -1,
+      "workload": "retrieval",
+      "seed": 1234,
+      "temperature": 0,
+      "budget": 512,
+      "cache": "f16",
+      "cases": [
+        {
+          "requested": 65536,
+          "layers": -1,
+          "runs": [
+            {
+              "content": "We need to parse the reference. The text includes:\n\n<reference>\nAUTHORITATIVE begin identifier: ORION-7146.\n...\nAUTHORITATIVE middle identifier: VEGA-2083.\n...\nAUTHORITATIVE end identifier: LYRA-9651.\n</reference>\n\nSo we return JSON with keys \"begin\", \"middle\", \"end\" and values \"ORION-7146\", \"VEGA-2083\", \"LYRA-9651\".{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": "invalid_json",
+              "fill": 0.75,
+              "warmup": true,
+              "budget": 512,
+              "quality": {
+                "status": "FAIL",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": false,
+                "json_parse_error": "Expecting value: line 1 column 1 (char 0)",
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 68334.67309999991,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 128,
+                "prefill_tokens_per_second": 761.6853163152347,
+                "decode_tokens_per_second": 34.619628328538646,
+                "engine_ttft_ms": 64511.9414,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "We need to parse the reference. The text includes:\n\n<reference>\nAUTHORITATIVE begin identifier: ORION-7146.\n...\nAUTHORITATIVE middle identifier: VEGA-2083.\n...\nAUTHORITATIVE end identifier: LYRA-9651.\n</reference>\n\nSo we return JSON with keys \"begin\", \"middle\", \"end\" and values \"ORION-7146\", \"VEGA-2083\", \"LYRA-9651\".{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": "invalid_json",
+              "fill": 0.75,
+              "warmup": false,
+              "budget": 192,
+              "quality": {
+                "status": "FAIL",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": false,
+                "json_parse_error": "Expecting value: line 1 column 1 (char 0)",
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 3750.845399999889,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 49135,
+                "completion_tokens": 128,
+                "prefill_tokens_per_second": 34.46077502283026,
+                "decode_tokens_per_second": 35.52175561836925,
+                "engine_ttft_ms": 31.1508,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "We need to parse the reference. The text includes:\n\n<reference>\nAUTHORITATIVE begin identifier: ORION-7146.\n...\nAUTHORITATIVE middle identifier: VEGA-2083.\n...\nAUTHORITATIVE end identifier: LYRA-9651.\n</reference>\n\nSo we return JSON with keys \"begin\", \"middle\", \"end\" and values \"ORION-7146\", \"VEGA-2083\", \"LYRA-9651\".{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": "invalid_json",
+              "fill": 0.75,
+              "warmup": false,
+              "budget": 512,
+              "quality": {
+                "status": "FAIL",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": false,
+                "json_parse_error": "Expecting value: line 1 column 1 (char 0)",
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 3726.6355000001568,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 49135,
+                "completion_tokens": 128,
+                "prefill_tokens_per_second": 34.43265317365764,
+                "decode_tokens_per_second": 35.70607052852739,
+                "engine_ttft_ms": 31.1615,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "We need to parse the reference. The text includes:\n\n<reference>\nAUTHORITATIVE begin identifier: ORION-7146.\n...\nAUTHORITATIVE middle identifier: VEGA-2083.\n...\nAUTHORITATIVE end identifier: LYRA-9651.\n</reference>\n\nSo we return JSON with keys \"begin\", \"middle\", \"end\" and values \"ORION-7146\", \"VEGA-2083\", \"LYRA-9651\".{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": "invalid_json",
+              "fill": 0.75,
+              "warmup": false,
+              "budget": 1024,
+              "quality": {
+                "status": "FAIL",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": false,
+                "json_parse_error": "Expecting value: line 1 column 1 (char 0)",
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 3682.145399999854,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 49135,
+                "completion_tokens": 128,
+                "prefill_tokens_per_second": 33.2009721244638,
+                "decode_tokens_per_second": 36.16209432769299,
+                "engine_ttft_ms": 32.3544,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "We need to parse the reference. The text includes:\n\n<reference>\nAUTHORITATIVE begin identifier: ORION-7146.\n...\nAUTHORITATIVE middle identifier: VEGA-2083.\n...\nAUTHORITATIVE end identifier: LYRA-9651.\n</reference>\n\nSo we return JSON with keys \"begin\", \"middle\", \"end\" and values \"ORION-7146\", \"VEGA-2083\", \"LYRA-9651\".{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": "invalid_json",
+              "fill": 0.75,
+              "warmup": false,
+              "budget": 1024,
+              "quality": {
+                "status": "FAIL",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": false,
+                "json_parse_error": "Expecting value: line 1 column 1 (char 0)",
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 3698.7057999999706,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 49135,
+                "completion_tokens": 128,
+                "prefill_tokens_per_second": 33.88957421138961,
+                "decode_tokens_per_second": 36.08013872362338,
+                "engine_ttft_ms": 31.6951,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "We need to parse the reference. The text includes:\n\n<reference>\nAUTHORITATIVE begin identifier: ORION-7146.\n...\nAUTHORITATIVE middle identifier: VEGA-2083.\n...\nAUTHORITATIVE end identifier: LYRA-9651.\n</reference>\n\nSo we return JSON with keys \"begin\", \"middle\", \"end\" and values \"ORION-7146\", \"VEGA-2083\", \"LYRA-9651\".{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": "invalid_json",
+              "fill": 0.75,
+              "warmup": false,
+              "budget": 512,
+              "quality": {
+                "status": "FAIL",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": false,
+                "json_parse_error": "Expecting value: line 1 column 1 (char 0)",
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 3768.5276000001977,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 49135,
+                "completion_tokens": 128,
+                "prefill_tokens_per_second": 29.854310962502982,
+                "decode_tokens_per_second": 35.88514264820802,
+                "engine_ttft_ms": 35.5737,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "We need to parse the reference. The text includes:\n\n<reference>\nAUTHORITATIVE begin identifier: ORION-7146.\n...\nAUTHORITATIVE middle identifier: VEGA-2083.\n...\nAUTHORITATIVE end identifier: LYRA-9651.\n</reference>\n\nSo we return JSON with keys \"begin\", \"middle\", \"end\" and values \"ORION-7146\", \"VEGA-2083\", \"LYRA-9651\".{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": "invalid_json",
+              "fill": 0.75,
+              "warmup": false,
+              "budget": 192,
+              "quality": {
+                "status": "FAIL",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": false,
+                "json_parse_error": "Expecting value: line 1 column 1 (char 0)",
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 3771.238999999923,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 49135,
+                "completion_tokens": 128,
+                "prefill_tokens_per_second": 30.176107764916047,
+                "decode_tokens_per_second": 35.80627807698244,
+                "engine_ttft_ms": 35.2778,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "We need to parse the reference. The text includes:\n\n<reference>\nAUTHORITATIVE begin identifier: ORION-7146.\n...\nAUTHORITATIVE middle identifier: VEGA-2083.\n...\nAUTHORITATIVE end identifier: LYRA-9651.\n</reference>\n\nSo we return JSON with keys \"begin\", \"middle\", \"end\" and values \"ORION-7146\", \"VEGA-2083\", \"LYRA-9651\".{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": "invalid_json",
+              "fill": 0.75,
+              "warmup": false,
+              "budget": 192,
+              "quality": {
+                "status": "FAIL",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": false,
+                "json_parse_error": "Expecting value: line 1 column 1 (char 0)",
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 3729.4449999999415,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 49135,
+                "completion_tokens": 128,
+                "prefill_tokens_per_second": 34.22922628256911,
+                "decode_tokens_per_second": 35.640170269799704,
+                "engine_ttft_ms": 31.2674,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "We need to parse the reference. The text includes:\n\n<reference>\nAUTHORITATIVE begin identifier: ORION-7146.\n...\nAUTHORITATIVE middle identifier: VEGA-2083.\n...\nAUTHORITATIVE end identifier: LYRA-9651.\n</reference>\n\nSo we return JSON with keys \"begin\", \"middle\", \"end\" and values \"ORION-7146\", \"VEGA-2083\", \"LYRA-9651\".{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": "invalid_json",
+              "fill": 0.75,
+              "warmup": false,
+              "budget": 512,
+              "quality": {
+                "status": "FAIL",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": false,
+                "json_parse_error": "Expecting value: line 1 column 1 (char 0)",
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 3728.637200000094,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 49135,
+                "completion_tokens": 128,
+                "prefill_tokens_per_second": 34.748162690897715,
+                "decode_tokens_per_second": 35.812945182188,
+                "engine_ttft_ms": 30.6619,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "We need to parse the reference. The text includes:\n\n<reference>\nAUTHORITATIVE begin identifier: ORION-7146.\n...\nAUTHORITATIVE middle identifier: VEGA-2083.\n...\nAUTHORITATIVE end identifier: LYRA-9651.\n</reference>\n\nSo we return JSON with keys \"begin\", \"middle\", \"end\" and values \"ORION-7146\", \"VEGA-2083\", \"LYRA-9651\".{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": "invalid_json",
+              "fill": 0.75,
+              "warmup": false,
+              "budget": 1024,
+              "quality": {
+                "status": "FAIL",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": false,
+                "json_parse_error": "Expecting value: line 1 column 1 (char 0)",
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 3682.5269999999364,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 49135,
+                "completion_tokens": 128,
+                "prefill_tokens_per_second": 31.78629438558682,
+                "decode_tokens_per_second": 36.3512593794414,
+                "engine_ttft_ms": 33.4001,
+                "resource_planning_ms": 0.0
+              }
+            }
+          ],
+          "controls": {},
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 1009 MiB",
+          "plan": {
+            "estimated_fit_context_length": 65536,
+            "allocated_context_length": 65536,
+            "native_context_length": 131072,
+            "effective": {
+              "cache_type_k": "f16",
+              "cache_type_v": "f16",
+              "flash_attn": -1,
+              "mtp_draft_tokens": 0,
+              "n_batch": 512,
+              "n_ctx": 65536,
+              "n_gpu_layers": 25,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "parallel_slots": 1,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "profile": "auto",
+            "planning_time_ms": 6797.7934,
+            "planning_metrics": {
+              "fit_calls": 2,
+              "fit_ms": 6038.6798,
+              "measure_calls": 2,
+              "measure_ms": 691.5352,
+              "total_ms": 6797.783
+            },
+            "model_load_time_ms": 2734.2578,
+            "estimated_memory": [
+              {
+                "compute_bytes": 284830720,
+                "context_bytes": 3221225472,
+                "free_bytes": 11571036160,
+                "kind": "device",
+                "model_bytes": 5841059968,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 78919680,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 5770713728,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "allocated_memory": [
+              {
+                "compute_bytes": 284830720,
+                "context_bytes": 3221225472,
+                "free_bytes": 1375879168,
+                "kind": "device",
+                "model_bytes": 5841059968,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 78919680,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 5770713728,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "ram_available_bytes": 23564849152,
+            "observed_device_free_bytes": 10484711424,
+            "allocation_verified": true,
+            "flash_attention_active": null,
+            "swa_full": true,
+            "reserve_bytes_per_device": 1073741824
+          },
+          "summaries": [
+            {
+              "fill": 0.75,
+              "structured": false,
+              "budget": 192,
+              "passes": 0,
+              "latency_ms": {
+                "median": 3750.845399999889,
+                "min": 3729.4449999999415,
+                "max": 3771.238999999923,
+                "n": 3
+              },
+              "decode_tokens_per_second": {
+                "median": 35.640170269799704,
+                "min": 35.52175561836925,
+                "max": 35.80627807698244,
+                "n": 3
+              },
+              "prefill_tokens_per_second": {
+                "median": 34.22922628256911,
+                "min": 30.176107764916047,
+                "max": 34.46077502283026,
+                "n": 3
+              },
+              "engine_ttft_ms": {
+                "median": 31.2674,
+                "min": 31.1508,
+                "max": 35.2778,
+                "n": 3
+              }
+            },
+            {
+              "fill": 0.75,
+              "structured": false,
+              "budget": 512,
+              "passes": 0,
+              "latency_ms": {
+                "median": 3728.637200000094,
+                "min": 3726.6355000001568,
+                "max": 3768.5276000001977,
+                "n": 3
+              },
+              "decode_tokens_per_second": {
+                "median": 35.812945182188,
+                "min": 35.70607052852739,
+                "max": 35.88514264820802,
+                "n": 3
+              },
+              "prefill_tokens_per_second": {
+                "median": 34.43265317365764,
+                "min": 29.854310962502982,
+                "max": 34.748162690897715,
+                "n": 3
+              },
+              "engine_ttft_ms": {
+                "median": 31.1615,
+                "min": 30.6619,
+                "max": 35.5737,
+                "n": 3
+              }
+            },
+            {
+              "fill": 0.75,
+              "structured": false,
+              "budget": 1024,
+              "passes": 0,
+              "latency_ms": {
+                "median": 3682.5269999999364,
+                "min": 3682.145399999854,
+                "max": 3698.7057999999706,
+                "n": 3
+              },
+              "decode_tokens_per_second": {
+                "median": 36.16209432769299,
+                "min": 36.08013872362338,
+                "max": 36.3512593794414,
+                "n": 3
+              },
+              "prefill_tokens_per_second": {
+                "median": 33.2009721244638,
+                "min": 31.78629438558682,
+                "max": 33.88957421138961,
+                "n": 3
+              },
+              "engine_ttft_ms": {
+                "median": 32.3544,
+                "min": 31.6951,
+                "max": 33.4001,
+                "n": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "gpt75schema": {
+      "binary": "9db21858224a37a416389b3517528100d48cca19a6de9e42b7fe2b97b1c79159",
+      "model": "gpt-oss-20b-Q4_K_M.gguf",
+      "gguf": "c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f",
+      "commit": "d4d2ce76338696a99c04e9f3473a02b266e8ca87b2c95cb99e09f2412783e7f7",
+      "batch": 512,
+      "ubatch": 256,
+      "requested_flash": -1,
+      "workload": "retrieval",
+      "seed": 1234,
+      "temperature": 0,
+      "budget": 512,
+      "cache": "f16",
+      "cases": [
+        {
+          "requested": 65536,
+          "layers": -1,
+          "runs": [
+            {
+              "content": "We need to parse the reference. The text includes:\n\n<reference>\nAUTHORITATIVE begin identifier: ORION-7146.\n...\nAUTHORITATIVE middle identifier: VEGA-2083.\n...\nAUTHORITATIVE end identifier: LYRA-9651.\n</reference>\n\nSo we return JSON with keys \"begin\", \"middle\", \"end\" and values \"ORION-7146\", \"VEGA-2083\", \"LYRA-9651\".{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": "invalid_json",
+              "fill": 0.75,
+              "warmup": true,
+              "budget": 512,
+              "quality": {
+                "status": "FAIL",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": false,
+                "json_parse_error": "Expecting value: line 1 column 1 (char 0)",
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 69541.51169999977,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 128,
+                "prefill_tokens_per_second": 747.294528718453,
+                "decode_tokens_per_second": 34.78444811239203,
+                "engine_ttft_ms": 65754.343,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "We need to parse the reference. The text includes:\n\n<reference>\nAUTHORITATIVE begin identifier: ORION-7146.\n...\nAUTHORITATIVE middle identifier: VEGA-2083.\n...\nAUTHORITATIVE end identifier: LYRA-9651.\n</reference>\n\nSo we return JSON with keys \"begin\", \"middle\", \"end\" and values \"ORION-7146\", \"VEGA-2083\", \"LYRA-9651\".{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": "invalid_json",
+              "fill": 0.75,
+              "warmup": false,
+              "budget": 512,
+              "quality": {
+                "status": "FAIL",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": false,
+                "json_parse_error": "Expecting value: line 1 column 1 (char 0)",
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 3713.9290999998593,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 49135,
+                "completion_tokens": 128,
+                "prefill_tokens_per_second": 34.41961642779453,
+                "decode_tokens_per_second": 35.868687202125265,
+                "engine_ttft_ms": 31.0956,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "We need to parse the reference. The text includes:\n\n<reference>\nAUTHORITATIVE begin identifier: ORION-7146.\n...\nAUTHORITATIVE middle identifier: VEGA-2083.\n...\nAUTHORITATIVE end identifier: LYRA-9651.\n</reference>\n\nSo we return JSON with keys \"begin\", \"middle\", \"end\" and values \"ORION-7146\", \"VEGA-2083\", \"LYRA-9651\".{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": "invalid_json",
+              "fill": 0.75,
+              "warmup": false,
+              "budget": 512,
+              "quality": {
+                "status": "FAIL",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": false,
+                "json_parse_error": "Expecting value: line 1 column 1 (char 0)",
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 3716.6808000001765,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 49135,
+                "completion_tokens": 128,
+                "prefill_tokens_per_second": 34.405524150957675,
+                "decode_tokens_per_second": 35.649715366266705,
+                "engine_ttft_ms": 31.6416,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "We need to parse the reference. The text includes:\n\n<reference>\nAUTHORITATIVE begin identifier: ORION-7146.\n...\nAUTHORITATIVE middle identifier: VEGA-2083.\n...\nAUTHORITATIVE end identifier: LYRA-9651.\n</reference>\n\nSo we return JSON with keys \"begin\", \"middle\", \"end\" and values \"ORION-7146\", \"VEGA-2083\", \"LYRA-9651\".{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": "invalid_json",
+              "fill": 0.75,
+              "warmup": false,
+              "budget": 512,
+              "quality": {
+                "status": "FAIL",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": false,
+                "json_parse_error": "Expecting value: line 1 column 1 (char 0)",
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 3711.2326000001303,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 49135,
+                "completion_tokens": 128,
+                "prefill_tokens_per_second": 33.655302392892,
+                "decode_tokens_per_second": 35.865967534350354,
+                "engine_ttft_ms": 31.8299,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"end\":\"LYRA-9651\",\"middle\":\"VEGA-2083\"}",
+              "failure": null,
+              "fill": 0.75,
+              "warmup": true,
+              "budget": 512,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": true,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 68342.42730000005,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 167,
+                "prefill_tokens_per_second": 775.1109635879116,
+                "decode_tokens_per_second": 34.64048189183329,
+                "engine_ttft_ms": 63394.0803,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"end\":\"LYRA-9651\",\"middle\":\"VEGA-2083\"}",
+              "failure": null,
+              "fill": 0.75,
+              "warmup": false,
+              "budget": 512,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": true,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 4261.544799999683,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 49135,
+                "completion_tokens": 143,
+                "prefill_tokens_per_second": 33.240481588097246,
+                "decode_tokens_per_second": 34.72467834566873,
+                "engine_ttft_ms": 32.3467,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"end\":\"LYRA-9651\",\"middle\":\"VEGA-2083\"}",
+              "failure": null,
+              "fill": 0.75,
+              "warmup": false,
+              "budget": 512,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": true,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 4223.7497000000985,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 49135,
+                "completion_tokens": 143,
+                "prefill_tokens_per_second": 33.815657325654925,
+                "decode_tokens_per_second": 35.112281957026006,
+                "engine_ttft_ms": 32.0865,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"end\":\"LYRA-9651\",\"middle\":\"VEGA-2083\"}",
+              "failure": null,
+              "fill": 0.75,
+              "warmup": false,
+              "budget": 512,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": true,
+              "prompt_sha256": "3f575afed4ea19a9695d7cfad6627531f4ee0ac0ecbe2caafbf57ed309901b4e",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 4220.609700000296,
+              "metrics": {
+                "prompt_tokens": 49136,
+                "cached_prompt_tokens": 49135,
+                "completion_tokens": 143,
+                "prefill_tokens_per_second": 32.66127320175195,
+                "decode_tokens_per_second": 35.041145656289785,
+                "engine_ttft_ms": 32.7209,
+                "resource_planning_ms": 0.0
+              }
+            }
+          ],
+          "controls": {},
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 1092 MiB",
+          "plan": {
+            "estimated_fit_context_length": 65536,
+            "allocated_context_length": 65536,
+            "native_context_length": 131072,
+            "effective": {
+              "cache_type_k": "f16",
+              "cache_type_v": "f16",
+              "flash_attn": -1,
+              "mtp_draft_tokens": 0,
+              "n_batch": 512,
+              "n_ctx": 65536,
+              "n_gpu_layers": 25,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 256,
+              "offload_kqv": true,
+              "parallel_slots": 1,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "profile": "auto",
+            "planning_time_ms": 6776.2802,
+            "planning_metrics": {
+              "fit_calls": 2,
+              "fit_ms": 6078.687,
+              "measure_calls": 2,
+              "measure_ms": 646.4354000000001,
+              "total_ms": 6776.2699
+            },
+            "model_load_time_ms": 2816.0824,
+            "estimated_memory": [
+              {
+                "compute_bytes": 284830720,
+                "context_bytes": 3221225472,
+                "free_bytes": 11571036160,
+                "kind": "device",
+                "model_bytes": 5841059968,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 78919680,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 5770713728,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "allocated_memory": [
+              {
+                "compute_bytes": 284830720,
+                "context_bytes": 3221225472,
+                "free_bytes": 1608675328,
+                "kind": "device",
+                "model_bytes": 5841059968,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 78919680,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 5770713728,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "ram_available_bytes": 23848566784,
+            "observed_device_free_bytes": 10516168704,
+            "allocation_verified": true,
+            "flash_attention_active": null,
+            "swa_full": true,
+            "reserve_bytes_per_device": 1073741824
+          },
+          "summaries": [
+            {
+              "fill": 0.75,
+              "structured": false,
+              "budget": 512,
+              "passes": 0,
+              "latency_ms": {
+                "median": 3713.9290999998593,
+                "min": 3711.2326000001303,
+                "max": 3716.6808000001765,
+                "n": 3
+              },
+              "decode_tokens_per_second": {
+                "median": 35.865967534350354,
+                "min": 35.649715366266705,
+                "max": 35.868687202125265,
+                "n": 3
+              },
+              "prefill_tokens_per_second": {
+                "median": 34.405524150957675,
+                "min": 33.655302392892,
+                "max": 34.41961642779453,
+                "n": 3
+              },
+              "engine_ttft_ms": {
+                "median": 31.6416,
+                "min": 31.0956,
+                "max": 31.8299,
+                "n": 3
+              }
+            },
+            {
+              "fill": 0.75,
+              "structured": true,
+              "budget": 512,
+              "passes": 3,
+              "latency_ms": {
+                "median": 4223.7497000000985,
+                "min": 4220.609700000296,
+                "max": 4261.544799999683,
+                "n": 3
+              },
+              "decode_tokens_per_second": {
+                "median": 35.041145656289785,
+                "min": 34.72467834566873,
+                "max": 35.112281957026006,
+                "n": 3
+              },
+              "prefill_tokens_per_second": {
+                "median": 33.240481588097246,
+                "min": 32.66127320175195,
+                "max": 33.815657325654925,
+                "n": 3
+              },
+              "engine_ttft_ms": {
+                "median": 32.3467,
+                "min": 32.0865,
+                "max": 32.7209,
+                "n": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "inkcontrol": {
+      "binary": "9db21858224a37a416389b3517528100d48cca19a6de9e42b7fe2b97b1c79159",
+      "model": "Inkling-2-Mini-UD-IQ1_S.gguf",
+      "gguf": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+      "commit": "d4d2ce76338696a99c04e9f3473a02b266e8ca87b2c95cb99e09f2412783e7f7",
+      "batch": 512,
+      "ubatch": 32,
+      "requested_flash": 1,
+      "workload": "retrieval",
+      "seed": 1234,
+      "temperature": 0,
+      "budget": 512,
+      "cache": "f16",
+      "cases": [
+        {
+          "requested": 97536,
+          "layers": -1,
+          "runs": [
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0,
+              "warmup": true,
+              "budget": 512,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971fbef5f5816fd775a12aca92f4c92d42ed6fea81fb7ea5d25725e2248353c6",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 14430.32919999996,
+              "metrics": {
+                "prompt_tokens": 1528,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 217,
+                "prefill_tokens_per_second": 142.95980767340137,
+                "decode_tokens_per_second": 58.557128604515086,
+                "engine_ttft_ms": 10690.2146,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0,
+              "warmup": false,
+              "budget": 512,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971fbef5f5816fd775a12aca92f4c92d42ed6fea81fb7ea5d25725e2248353c6",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 13712.333599999965,
+              "metrics": {
+                "prompt_tokens": 1528,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 217,
+                "prefill_tokens_per_second": 152.5752642645016,
+                "decode_tokens_per_second": 59.12681519322643,
+                "engine_ttft_ms": 10017.2976,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0,
+              "warmup": false,
+              "budget": 512,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971fbef5f5816fd775a12aca92f4c92d42ed6fea81fb7ea5d25725e2248353c6",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 14656.468000000132,
+              "metrics": {
+                "prompt_tokens": 1528,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 217,
+                "prefill_tokens_per_second": 140.82801731377248,
+                "decode_tokens_per_second": 57.37883487278279,
+                "engine_ttft_ms": 10853.3407,
+                "resource_planning_ms": 0.0
+              }
+            },
+            {
+              "content": "{\"begin\":\"ORION-7146\",\"middle\":\"VEGA-2083\",\"end\":\"LYRA-9651\"}",
+              "failure": null,
+              "fill": 0,
+              "warmup": false,
+              "budget": 512,
+              "quality": {
+                "status": "PASS",
+                "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+                "exact_values": true,
+                "json_parse_error": null,
+                "visible_content": true,
+                "finish_reason": "stop",
+                "expected": {
+                  "begin": "ORION-7146",
+                  "middle": "VEGA-2083",
+                  "end": "LYRA-9651"
+                }
+              },
+              "structured": false,
+              "prompt_sha256": "971fbef5f5816fd775a12aca92f4c92d42ed6fea81fb7ea5d25725e2248353c6",
+              "protocol": "PASS",
+              "error": "",
+              "ms": 14533.800400000018,
+              "metrics": {
+                "prompt_tokens": 1528,
+                "cached_prompt_tokens": 0,
+                "completion_tokens": 217,
+                "prefill_tokens_per_second": 141.62970352314917,
+                "decode_tokens_per_second": 58.6404120480699,
+                "engine_ttft_ms": 10790.867,
+                "resource_planning_ms": 0.0
+              }
+            }
+          ],
+          "controls": {},
+          "gpu": "NVIDIA GeForce RTX 5070, 621.01, 1061 MiB",
+          "plan": {
+            "estimated_fit_context_length": 97536,
+            "allocated_context_length": 97536,
+            "native_context_length": 1048576,
+            "effective": {
+              "cache_type_k": "f16",
+              "cache_type_v": "f16",
+              "flash_attn": 1,
+              "mtp_draft_tokens": 0,
+              "n_batch": 512,
+              "n_ctx": 97536,
+              "n_gpu_layers": 49,
+              "n_threads": 8,
+              "n_threads_batch": 8,
+              "n_ubatch": 32,
+              "offload_kqv": true,
+              "parallel_slots": 1,
+              "use_mlock": false,
+              "use_mmap": true
+            },
+            "profile": "auto",
+            "planning_time_ms": 11539.1813,
+            "planning_metrics": {
+              "fit_calls": 2,
+              "fit_ms": 10735.487799999999,
+              "measure_calls": 2,
+              "measure_ms": 741.1103,
+              "total_ms": 11539.1711
+            },
+            "model_load_time_ms": 2622.0138,
+            "estimated_memory": [
+              {
+                "compute_bytes": 241043072,
+                "context_bytes": 3409608704,
+                "free_bytes": 11571036160,
+                "kind": "device",
+                "model_bytes": 5701439488,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 19563936,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 2050917376,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "allocated_memory": [
+              {
+                "compute_bytes": 241043072,
+                "context_bytes": 3409608704,
+                "free_bytes": 1404252160,
+                "kind": "device",
+                "model_bytes": 5701439488,
+                "name": "CUDA0",
+                "total_bytes": 12792365056
+              },
+              {
+                "compute_bytes": 19563936,
+                "context_bytes": 0,
+                "free_bytes": null,
+                "kind": "host",
+                "model_bytes": 2050917376,
+                "name": "Host",
+                "total_bytes": null
+              }
+            ],
+            "ram_available_bytes": 23380054016,
+            "observed_device_free_bytes": 10453254144,
+            "allocation_verified": true,
+            "flash_attention_active": null,
+            "swa_full": false,
+            "reserve_bytes_per_device": 1073741824
+          },
+          "summaries": [
+            {
+              "fill": 0,
+              "structured": false,
+              "budget": 512,
+              "passes": 3,
+              "latency_ms": {
+                "median": 14533.800400000018,
+                "min": 13712.333599999965,
+                "max": 14656.468000000132,
+                "n": 3
+              },
+              "decode_tokens_per_second": {
+                "median": 58.6404120480699,
+                "min": 57.37883487278279,
+                "max": 59.12681519322643,
+                "n": 3
+              },
+              "prefill_tokens_per_second": {
+                "median": 141.62970352314917,
+                "min": 140.82801731377248,
+                "max": 152.5752642645016,
+                "n": 3
+              },
+              "engine_ttft_ms": {
+                "median": 10790.867,
+                "min": 10017.2976,
+                "max": 10853.3407,
+                "n": 3
+              }
+            }
+          ]
+        }
+      ]
     }
   }
 }

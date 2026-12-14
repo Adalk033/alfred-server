@@ -97,10 +97,103 @@ Serie del ejecutable final de CUDA en la RTX 5070 con driver 621.01, una secuenc
 
 Qwen4, con salida máxima 192, obtuvo 42,9 y 48,6 tokens/s a 96K y 38,7 y 41,5 a 128K. Cada par incluye el calentamiento y una medición al 25 %. Es evidencia de carga y ejecución. La máxima ocupación fiable de estas ventanas sigue sin determinarse.
 
-GPT-OSS usó la misma carga, semilla, tokenización y texto. Dos credenciales efímeras con el mismo alcance separaron los estados de caché. El primer intento de cada modalidad reutilizó cero tokens y los tres siguientes reutilizaron 62246. Con un presupuesto de 512, la salida libre consumió 129 tokens en frío y 179 con prefijo. En modo estricto consumió 129 y 180. La latencia de generación libre pasó de 89,73 a 5,41 segundos de mediana en las repeticiones, la estricta de 88,78 a 5,57. Las ocho respuestas visibles fueron correctas. No se reprodujo el fallo previo y no se puede atribuir una corrección al esquema o al presupuesto. Quedan por aislar 192 y 1024, esfuerzos de razonamiento, edición parcial y recuperación después de cancelación. No se capturaron trazas internas de razonamiento.
+GPT-OSS usó la misma carga, semilla, tokenización y texto. Dos credenciales efímeras con el mismo alcance separaron los estados de caché. El primer intento de cada modalidad reutilizó cero tokens y los tres siguientes reutilizaron 62246. Con un presupuesto de 512, la salida libre consumió 129 tokens en frío y 179 con prefijo. En modo estricto consumió 129 y 180. La latencia de generación libre pasó de 89,73 a 5,41 segundos de mediana en las repeticiones, la estricta de 88,78 a 5,57. Las ocho respuestas visibles fueron correctas. Al 95 % no se reprodujo el fallo previo y no se puede atribuir una corrección al esquema o al presupuesto. Quedan por aislar esfuerzos de razonamiento, edición parcial y recuperación después de cancelación. No se capturaron trazas internas de razonamiento.
 
 La referencia local de Studio contempla rutas de reserva diferentes para el sesgo denso y la atención por bandas de Inkling en _inkling2_reserve_bytes y _inkling2_banded_pos_reserve_bytes. La reserva depende del microlote, número de secuencias, arquitectura, layout y tipo de KV. La diferencia entre binarios impide identificar de forma concluyente un único cambio de runtime. No se sustituyó llama.cpp ni se introdujo código del árbol instalado.
 
 [Comparación de Inkling](architecture/evidence/inkling-compact-1213.json) · [Catálogo, clientes, hashes y regresiones](architecture/evidence/discovery-contracts-1213.json)
 
 En las pruebas de Llama el comando models del CLI 0.5.0 consultó el servidor y el cliente de Desktop pasó sesión, catálogo, valores de inferencia, historial, SSE, consumo y cierre sin apagar Server. curl y OpenAI SDK 3.63.0 realizaron solicitudes sin extensiones de colocación. No se probó la interfaz WinUI de perfiles en una sesión interactiva ni cada cliente con los siete GGUF.
+
+## Regresiones ejecutadas con el binario final
+
+| Caso | Entrada real | Generaciones correctas | Observación |
+|---|---:|---:|---|
+| Qwen4 F16, 65536 | 62248 | 2/2 | Sin reutilización, 42,7 y 52,1 tokens/s |
+| Qwen3.5 F16, 128000 | 121578 | 2/2 | Sin reutilización, TTFT interno de 95,3 y 96,2 s y decode de 7,0 y 6,6 tokens/s |
+| Inkling Q8_0, 16384 | 1528 | 4/4 | 7159 MiB de pesos GPU y 386 MiB de contexto GPU |
+| Inkling Q4_0, 32768 | 1528 | 4/4 | 7159 MiB de pesos GPU y 352 MiB de contexto GPU |
+
+Se incluye la ejecución de calentamiento. Las dos regresiones de Inkling verifican las ventanas asignadas con el texto corto. Los tokens/s de Qwen3.5 siguen limitando la experiencia con esta distribución. El resultado de recuperación no certifica rendimiento interactivo.
+
+~~~powershell
+$q35 = (Get-ChildItem $m -Recurse -Filter 'Qwen3.5*.gguf').FullName
+python tests/context_series.py $s $i out/again-8.json --contexts 16384 --cache q8_0
+python tests/context_series.py $s $i out/again-4.json --contexts 32768 --cache q4_0
+python tests/context_series.py $s $i out/again-batch.json --contexts 97536 --cache q8_0 --ubatch 32
+python tests/context_series.py $s $q out/again-q4.json --contexts 65536 --fill 0.95 --budget 192 --samples 1
+python tests/context_series.py $s $q35 out/again-q35.json --contexts 128000 --fill 0.95 --budget 192 --samples 1
+python tests/structured_contract.py $s $l out/again-clients.json --cli ../alfred-cli/src/cli.js --desktop ../alfred-desktop/tests/ClientContract/bin/Release/net11.0-windows10.0.19041.0/ClientContract.dll
+~~~
+
+## Inkling con microlotes pequeños
+
+Con 97536 de contexto, una entrada de 1528 tokens y lote 512, las tres configuraciones acertaron las cuatro respuestas. Cada mediana excluye el calentamiento. Las cifras de memoria corresponden a asignaciones en GPU en MiB.
+
+| Caché y microlote | Pesos | Contexto | Cómputo | Entrada t/s | Salida t/s | Primer token interno |
+|---|---:|---:|---:|---:|---:|---:|
+| F16, 256 | 2019 | 3252 | 3480 | 380,8 | 22,0 | 4,02 s |
+| F16, 32 | 5437 | 3252 | 230 | 141,6 | 58,6 | 10,79 s |
+| Q8_0, 32 | 6531 | 1733 | 408 | 269,0 | 67,9 | 5,68 s |
+
+Ambas pruebas F16 solicitan Flash Attention. Reducir el microlote deja espacio para más pesos y acelera la generación, con un coste alto en la lectura inicial. Q8_0 usa Flash en Auto, por lo que su diferencia no se atribuye únicamente a la cuantización. Falta medir la precisión con entradas largas.
+
+~~~powershell
+python tests/context_series.py $s $i out/again-control.json --contexts 97536 --cache f16 --ubatch 32 --flash 1
+python tests/context_series.py $s $g out/again-budget.json --contexts 65536 --fill 0.75 --warm-budgets 192 512 1024
+python tests/capability_matrix.py $s $m out/again-matrix.json
+~~~
+
+## GPT-OSS con 49136 tokens de entrada
+
+En la ventana de 65536, el calentamiento y las nueve mediciones devolvieron exactamente la misma cadena visible. Los tres identificadores aparecieron correctamente al final, precedidos de una explicación. La respuesta completa es JSON inválido. Se conserva el fallo sin recortar la salida. Las llamadas terminaron con stop después de 128 tokens y la primera no reutilizó prefijo. Las otras reutilizaron 49135 tokens. Se alternó el orden de los presupuestos 192, 512 y 1024, con 0/3 aciertos en cada uno. En este caso aumentar el límite no corrige el formato. El texto de entrada difiere del ensayo al 95 %, así que la ocupación por sí sola no explica la diferencia.
+
+Al repetir al 75 % con límite de 512, la salida libre falló 4/4 y el esquema estricto acertó 4/4. Cada modalidad empezó sin reutilización y luego reutilizó 49135 tokens tres veces. El esquema consumió 167 tokens en frío y 143 después. Este resultado respalda usar json_schema para esta tarea. No establece una garantía para otras plantillas ni identifica la causa interna del texto adicional.
+
+## Seguimiento convencional por fase
+
+| Fase | Estado | Evidencia y criterio abierto |
+|---|---|---|
+| 1 Auditoría | PARTIAL | Identificados binarios y preferencias. Falta confirmar el origen histórico de las escrituras manuales. |
+| 2 GGUF dividido | PARTIAL | Carga de Qwen4 desde el primer fragmento. Falta interrumpir la publicación de fragmentos. |
+| 3 Compatibilidad | PARTIAL | Catálogo de siete familias. Restan variantes y plantillas. |
+| 4 Ciclo de vida | PARTIAL | Reinicio y descarga aislados. Queda el estrés prolongado con cambios de familia. |
+| 5 Calibración | PARTIAL | Registro con mediciones a 1024 y 2048. Faltan cargas representativas por objetivo. |
+| 6 Selección | PARTIAL | Auto persistente y estimación reutilizable. Falta clasificar perfiles por varias métricas de carga real. |
+| 7 Contextos | PARTIAL | Qwen4 a 65536 y Qwen3.5 a 128000 con ocupación del 95 %. Faltan curvas completas por tarea. |
+| 8 Prefijos | PARTIAL | Comparación en frío y con prefijo. Pendientes edición y cancelación. |
+| 9 Razonamiento | PARTIAL | Controles por plantilla. Pendiente separar presupuestos y verificar canales en GPT-OSS. |
+| 10 Memoria | PARTIAL | SWA compacta y microlotes medidos. Faltan picos físicos sincronizados. |
+| 11 Diagnóstico | PARTIAL | Procedencia en catálogo y tiempos en el plan. Falta contrastar estimaciones en todas las familias. |
+| 12 Catálogo Desktop | PARTIAL | Perfil por modelo compilado. Falta validación interactiva de WinUI. |
+| 13 Diagnóstico Desktop | PARTIAL | Cliente probado con Server. Falta verificar visualmente los estados. |
+| 14 Permisos | PARTIAL | Seguridad 18/18 por backend. Pendientes combinaciones por rol. |
+| 15 Acceso privado | PARTIAL | TLS 35/35 por backend. Falta repetir desde Studio remoto. |
+| 16 Benchmarks | PARTIAL | Series reproducibles y control de microlote. Pendientes más tareas y ocupaciones. |
+| 17 Interoperabilidad | PARTIAL | SDK, curl, CLI, cliente Desktop y plugin. Pendientes OpenCode completo y pruebas prolongadas. |
+| 18 Cierre | PARTIAL | Versiones, instaladores y documentación locales. Quedan los criterios convencionales indicados. |
+
+MTP y DFlash2 permanecen DEFERRED_BY_USER y se excluyen de los criterios abiertos. Para listar los cambios del producto y los bancos iniciales, ejecutar git diff --name-status b3ce41e d4d2ce7 en Server y git diff --name-status 9dfe371 69083dd en Desktop.
+
+## Contratos con siete modelos
+
+[Resultados del SDK y capacidades anunciadas](architecture/evidence/capability-matrix-108-1213.json). OpenAI 3.63.0, una instancia temporal sin red externa, Auto, semilla 1234, temperatura cero y salida máxima de 512. Pasaron 50 de 53 comprobaciones. Los siete pasaron SSE con consumo, json_object y json_schema simple. Las ventanas son asignaciones observadas en esta ejecución con entradas cortas. No son máximos validados.
+
+| Modelo | Contexto | Herramienta y segunda vuelta | Objeto anidado Unicode | Controles con salida exacta 43 |
+|---|---:|---|---|---|
+| Gemma | 109056 | PASS | PASS | Activado y desactivado |
+| GPT-OSS | 32768 | PASS | PASS | low, medium, high |
+| Inkling | 34560 | PASS | PASS | minimal, low, medium, high, max, xhigh |
+| Llama | 62720 | FAIL | FAIL | Sin controles anunciados en la prueba |
+| Mistral | 32768 | REJECTED | PASS | Sin controles anunciados en la prueba |
+| Qwen3.5 | 96256 | PASS | PASS | Activado y desactivado |
+| Qwen4 | 32768 | PASS | PASS | Activado y desactivado, low, high, xhigh |
+
+La herramienta exige una llamada a local_clock con argumentos vacíos, ID, finalización tool_calls y una segunda respuesta con 14:00. Mistral declaró la función incompatible y devolvió HTTP 400 con unsupported_capability. Llama la anunció pero falló una aserción del flujo. La segunda aserción fallida corresponde al objeto anidado con comillas y ñ. En la [repetición aislada](architecture/evidence/llama-recheck-1213.json), los metadatos y argumentos pasaron. Falló la comprobación de la segunda respuesta. En el objeto anidado coincidió stats y divergió label. Un resultado correcto en aritmética confirma la aceptación del control y la respuesta visible de esa muestra. No demuestra cómo se consumió el presupuesto interno. El conjunto tiene una medición por combinación y deja pendientes herramientas paralelas, recuperación de argumentos erróneos y conversaciones prolongadas.
+
+~~~powershell
+python tests/context_series.py $s $g out/repeat75.json --contexts 65536 --fill 0.75 --compare-schema --budget 512
+python tests/capability_matrix.py $s $m out/repeat-llama.json --llama-only
+~~~
+
+Siguiente prueba de contexto recomendada, repetir Qwen4 a 98304 con la misma tarea de código al 50 %, 75 %, 90 % y 95 %, detener la serie ante el primer fallo y repetir después a 131072. Separar calentamiento, reutilización y carga física antes de proponer un límite validado.

@@ -9,6 +9,8 @@ Alfred Server is a standalone C++20 inference server for GGUF models. It exposes
 - New server profiles use Auto. Existing explicit limits survive upgrades. To remove a fixed context and layer count for one model, send `{"load_profile":"auto"}` to `PATCH /api/v1/models/{admin_id}/settings` with model management permission. This takes effect on the next load. A conventional chat request needs no Alfred parameters.
 - The model catalog includes a discovery window even before loading. Check `alfred.context.source` and `alfred.context.effective` to distinguish an advertised hint from a live allocation. Server administrators can set `resources.context_limit` in server.json. It defaults to 131072 tokens. Increasing it requires separate memory and quality checks.
 - Inkling uses compact sliding-window storage. Planning reports include fit and measurement durations. Repeated idle planning queries can reuse one recent estimate. Loads still perform independent resource checks.
+- On the test RTX 5070, Inkling at 97536 context with F16 and a 1528-token prompt decoded at 58.6 tokens/s with microbatch 32 versus 22.0 with 256. Median time to first token increased from 4.0 to 10.8 seconds. Measure both before changing this setting.
+- For exact JSON extraction with GPT-OSS, use a supported strict schema. At 49136 input tokens the free-form prompt produced extra prose in all four trials. All four schema responses matched the expected values.
 - Structured responses support a bounded subset of strict object and array schemas on compatible native templates. Streaming, tools, custom stops and arbitrary grammars are excluded in this mode. See [compatibility and verification](docs/CONTINUATION_1213_DISCOVERY.md).
 
 ## Previous changes in 1.0.7
