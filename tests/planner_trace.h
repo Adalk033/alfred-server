@@ -38,13 +38,15 @@ class PlannerTrace {
             const double scale = match[5] == "G" ? 1073741824. : match[5] == "M" ? 1048576. : 1024.;
             const double bytes = std::stod(match[4]) * scale;
             alfred::json sources = alfred::json::array();
-            static const std::regex source(R"(([A-Za-z0-9_.()/-]+) \(\s*([0-9.]+)([KMG])\) \[\s*([A-Za-z0-9_]+))");
+            // Source names use a fixed 20-character display field and may
+            // contain spaces/parentheses (views) or '#' (backend copies).
+            static const std::regex source(R"( ([A-Za-z0-9_ .()/#-]{20}) \(\s*([0-9.]+)([KMG])\) \[\s*([A-Za-z0-9_]+))");
             const auto tail = text.substr(match.position() + match.length());
             for (std::sregex_iterator it(tail.begin(), tail.end(), source), end; it != end; ++it) {
                 const auto& item = *it;
                 const double factor = item[3] == "G" ? 1073741824. : item[3] == "M" ? 1048576. : 1024.;
                 const double size = std::stod(item[2]) * factor;
-                if (size >= 128 * 1048576.) sources.push_back({{"name", item[1].str()},
+                if (size >= 128 * 1048576.) sources.push_back({{"name_display", item[1].str()},
                     {"backend", item[4].str()}, {"approximate_bytes", size}});
             }
             if (bytes < 128 * 1048576. && sources.empty()) return;

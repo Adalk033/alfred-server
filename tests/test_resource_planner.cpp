@@ -148,6 +148,26 @@ int main(int argc, char** argv) {
         auto changed = plan_model_resources(config);
         require(changed["placement_cache"]["hit"] == false, "Changed microbatch reused an incompatible plan");
         config.n_ubatch = 256;
+        if (config.n_gpu_layers != 0) {
+            uint64_t required = config.fit_margin_bytes;
+            for (const auto& row : repeated["estimated_memory"])
+                if (row["kind"] == "device") required += row["model_bytes"].get<uint64_t>() +
+                    row["context_bytes"].get<uint64_t>() + row["compute_bytes"].get<uint64_t>();
+            // A tiny driver-snapshot change inside one identity bucket must
+            // still pass the admission gate. No physical pressure is applied.
+            if ((required - 1) / (64 * 1048576ULL) == (required + 1) / (64 * 1048576ULL)) {
+                auto original = config.device_free_bytes;
+                auto available = required + 1;
+                config.device_free_bytes = [&available] { return available; };
+                auto boundary = plan_model_resources(config);
+                require(boundary["status"] == "estimated_fit", "Boundary candidate did not fit");
+                available = required - 1;
+                auto rejected = plan_model_resources(config);
+                require(rejected["status"] == "does_not_fit" && rejected["placement_cache"]["candidate_found"] == true &&
+                    rejected["placement_cache"]["hit"] == false, "Cached candidate bypassed current memory admission");
+                config.device_free_bytes = original;
+            }
+        }
         LLMEngine engine;
         require(engine.load_model(config), engine.last_error().c_str());
         auto allocated = engine.resource_plan();

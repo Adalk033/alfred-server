@@ -1275,6 +1275,31 @@
         "type": "object",
         "description": "Model-architecture-aware llama-common no_alloc estimate, followed by actual allocation verification. Estimated memory rows include recurrent state, KV and compute; these are not process RSS or global GPU usage. Single inference slot.",
         "properties": {
+          "placement_cache": {
+            "type": "object",
+            "description": "Process-local placement candidate, distinct from the advisory estimate_cache. A hit rebuilds the no_alloc graph and passes current RAM/VRAM admission before real allocation. Explicit contexts in automatic profiles only; no persistent state or quality certification.",
+            "properties": {
+              "hit": {"type": "boolean"},
+              "candidate_found": {"type": "boolean"},
+              "eligible": {"type": "boolean"},
+              "revalidated": {"type": "boolean"},
+              "capacity": {"type": "integer", "const": 8},
+              "ttl_seconds": {"type": "integer", "const": 60},
+              "persistent": {"type": "boolean", "const": false},
+              "scope": {"type": "string"}
+            }
+          },
+          "planning_metrics": {
+            "type": "object",
+            "description": "All probes in this planning call, including rejected cached candidates and fresh fitting fallback. A revalidated placement hit avoids fit but retains an independent measurement.",
+            "properties": {
+              "fit_calls": {"type": "integer", "minimum": 0},
+              "measure_calls": {"type": "integer", "minimum": 0},
+              "fit_ms": {"type": "number", "minimum": 0},
+              "measure_ms": {"type": "number", "minimum": 0},
+              "total_ms": {"type": "number", "minimum": 0}
+            }
+          },
           "configuration": {
             "type": "object",
             "description": "Load-control resolutions attached by the administrative plan endpoint. Estimated candidates keep effective=null until a compatible allocation is verified.",
