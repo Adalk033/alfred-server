@@ -1,0 +1,77 @@
+{
+  "commit": "829086a",
+  "binary_sha256": "cb5aace45a655ccd7c71b510211d8f20df6bd71422684f8b3fbc8ff50c345c78",
+  "ctest": [
+    "      Start  1: usage_store",
+    " 1/14 Test  #1: usage_store ......................   Passed    0.12 sec",
+    "      Start  2: inference_provider",
+    " 2/14 Test  #2: inference_provider ...............   Passed    0.07 sec",
+    "      Start  3: server_config",
+    " 3/14 Test  #3: server_config ....................   Passed    0.06 sec",
+    "      Start  4: draft_contract",
+    " 4/14 Test  #4: draft_contract ...................   Passed    0.14 sec",
+    "      Start  5: model_manager",
+    " 5/14 Test  #5: model_manager ....................   Passed    7.48 sec",
+    "      Start  6: model_manager_junction",
+    " 6/14 Test  #6: model_manager_junction ...........   Passed    0.34 sec",
+    "      Start  7: server_security",
+    " 7/14 Test  #7: server_security ..................   Passed    0.11 sec",
+    "      Start  8: inference_request",
+    " 8/14 Test  #8: inference_request ................   Passed    0.04 sec",
+    "      Start  9: model_profiles",
+    " 9/14 Test  #9: model_profiles ...................   Passed    0.10 sec",
+    "      Start 10: resource_planner",
+    "10/14 Test #10: resource_planner .................   Passed    0.05 sec",
+    "      Start 11: chat_templates",
+    "11/14 Test #11: chat_templates ...................   Passed    0.11 sec",
+    "      Start 12: tool_protocol",
+    "12/14 Test #12: tool_protocol ....................   Passed    0.03 sec",
+    "      Start 13: model_fit",
+    "13/14 Test #13: model_fit ........................   Passed    0.03 sec",
+    "      Start 14: stream_text",
+    "14/14 Test #14: stream_text ......................   Passed    0.03 sec",
+    "",
+    "100% tests passed, 0 tests failed out of 14",
+    "",
+    "Total Test time (real) =   9.11 sec"
+  ],
+  "summary": {
+    "binary_sha256": "cb5aace45a655ccd7c71b510211d8f20df6bd71422684f8b3fbc8ff50c345c78",
+    "backend": "cpu",
+    "model": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "cases": {
+      "original": {
+        "input": 301,
+        "cached": 0,
+        "finish": "stop"
+      },
+      "repeat": {
+        "input": 301,
+        "cached": 300,
+        "finish": "stop"
+      },
+      "summary": {
+        "input": 65,
+        "cached": 30,
+        "finish": "stop"
+      },
+      "other_scope": {
+        "input": 65,
+        "cached": 0,
+        "finish": "stop"
+      },
+      "trimmed": {
+        "input": 45,
+        "cached": 30,
+        "finish": "stop"
+      },
+      "overflow": "context_length_exceeded",
+      "recovery": {
+        "input": 65,
+        "cached": 0,
+        "finish": "stop"
+      }
+    },
+    "matches_fresh_scope": true
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "binary_sha256": "6a69b647ad0d5cf2a0140e8f096ff9859221fe2ed04378960ee5952bd15dcda4",
+  "ctest": [
+    "      Start  1: usage_store",
+    " 1/14 Test  #1: usage_store ......................   Passed    0.11 sec",
+    "      Start  2: inference_provider",
+    " 2/14 Test  #2: inference_provider ...............   Passed    0.50 sec",
+    "      Start  3: server_config",
+    " 3/14 Test  #3: server_config ....................   Passed    0.05 sec",
+    "      Start  4: draft_contract",
+    " 4/14 Test  #4: draft_contract ...................   Passed    0.52 sec",
+    "      Start  5: model_manager",
+    " 5/14 Test  #5: model_manager ....................   Passed    7.63 sec",
+    "      Start  6: model_manager_junction",
+    " 6/14 Test  #6: model_manager_junction ...........   Passed    0.36 sec",
+    "      Start  7: server_security",
+    " 7/14 Test  #7: server_security ..................   Passed    0.10 sec",
+    "      Start  8: inference_request",
+    " 8/14 Test  #8: inference_request ................   Passed    0.04 sec",
+    "      Start  9: model_profiles",
+    " 9/14 Test  #9: model_profiles ...................   Passed    0.42 sec",
+    "      Start 10: resource_planner",
+    "10/14 Test #10: resource_planner .................   Passed    0.56 sec",
+    "      Start 11: chat_templates",
+    "11/14 Test #11: chat_templates ...................   Passed    0.40 sec",
+    "      Start 12: tool_protocol",
+    "12/14 Test #12: tool_protocol ....................   Passed    0.03 sec",
+    "      Start 13: model_fit",
+    "13/14 Test #13: model_fit ........................   Passed    0.03 sec",
+    "      Start 14: stream_text",
+    "14/14 Test #14: stream_text ......................   Passed    0.04 sec",
+    "",
+    "100% tests passed, 0 tests failed out of 14",
+    "",
+    "Total Test time (real) =  12.95 sec"
+  ],
+  "admin": {
+    "register-both-originals-offline-without-copying": "PASS",
+    "load-and-unload-both-by-api": "PASS",
+    "cannot-delete-imported-originals": "PASS",
+    "model-defaults-and-request-overrides-isolated": "PASS",
+    "path-ssrf-and-administration-denials": "PASS",
+    "restart-preserves-models-roots-and-keys": "PASS",
+    "originals-intact-no-duplicate-weights": "PASS"
+  },
+  "security": {
+    "health-public-ready-protected": "PASS",
+    "invalid-token": "PASS",
+    "model-visibility-and-access": "PASS",
+    "readonly-cannot-infer": "PASS",
+    "client-cannot-administer": "PASS",
+    "management-revision-suspension-acl-audit": "PASS",
+    "key-list-never-reveals-secrets": "PASS",
+    "rotation-revocation-isolated": "PASS",
+    "per-key-rpm": "PASS",
+    "expiry": "PASS",
+    "bootstrap-only-on-empty-store": "PASS",
+    "offline-recovery-cancel": "PASS",
+    "offline-recovery-confirmed": "PASS",
+    "recovered-manager": "PASS",
+    "restart-preserves-key-and-scopes": "PASS",
+    "restart-preserves-edits": "PASS",
+    "database-and-logs-contain-no-secrets": "PASS",
+    "remote-cleartext-bind-rejected": "PASS"
+  },
+  "tls": [
+    {
+      "case": "missing-key",
+      "passed": true
+    },
+    {
+      "case": "key-mismatch",
+      "passed": true
+    },
+    {
+      "case": "missing-cert",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-wrong-san",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-expired",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-not-yet-valid",
+      "passed": true
+    },
+    {
+      "case": "server-rejects-untrusted-chain",
+      "passed": true
+    },
+    {
+      "case": "occupied-port",
+      "passed": true
+    },
+    {
+      "case": "trusted-leaf-and-host",
+      "passed": true
+    },
+    {
+      "case": "tls13",
+      "passed": true
+    },
+    {
+      "case": "reject-tls10",
+      "passed": true
+    },
+    {
+      "case": "reject-tls11",
+      "passed": true
+    },
+    {
+      "case": "reject-tls12",
+      "passed": true
+    },
+    {
+      "case": "deny-peer",
+      "passed": true
+    },
+    {
+      "case": "no-plaintext",
+      "passed": true
+    },
+    {
+      "case": "untrusted-ca",
+      "passed": true
+    },
+    {
+      "case": "wrong-san",
+      "passed": true
+    },
+    {
+      "case": "unauthenticated",
+      "passed": true
+    },
+    {
+      "case": "bearer-models",
+      "passed": true
+    },
+    {
+      "case": "admin-scope-enforced",
+      "passed": true
+    },
+    {
+      "case": "tls-key-create",
+      "passed": true
+    },
+    {
+      "case": "tls-keys-denied",
+      "passed": true
+    },
+    {
+      "case": "tls-key-suspend",
+      "passed": true
+    },
+    {
+      "case": "tls-key-resume",
+      "passed": true
+    },
+    {
+      "case": "tls-key-rotate",
+      "passed": true
+    },
+    {
+      "case": "tls-key-revoke",
+      "passed": true
+    },
+    {
+      "case": "tls-key-audit",
+      "passed": true
+    },
+    {
+      "case": "active-certificate",
+      "passed": true
+    },
+    {
+      "case": "policy-scope",
+      "passed": true
+    },
+    {
+      "case": "disable-next-start",
+      "passed": true
+    },
+    {
+      "case": "pending-preserves-session",
+      "passed": true
+    },
+    {
+      "case": "graceful-stop",
+      "passed": true
+    },
+    {
+      "case": "disabled-on-disk",
+      "passed": true
+    },
+    {
+      "case": "local-only-after-restart",
+      "passed": true
+    },
+    {
+      "case": "restart-stop",
+      "passed": true
+    }
+  ],
+  "cal": {
+    "reader-cannot-calibrate": true,
+    "measured": {
+      "context": 16384,
+      "decode_tps_median": 122.36008124709394
+    },
+    "persisted-across-restart": true,
+    "cancelled-rerun-keeps-last-verified-record": true,
+    "catalog-selected-calibration": {
+      "administrative_limit": 131072,
+      "advertised": 16384,
+      "configured": null,
+      "default_output": 512,
+      "effective": null,
+      "estimated_max": null,
+      "input_with_default_output": 15872,
+      "input_with_max_output": 8192,
+      "input_with_recommended_output": 15872,
+      "max_output": 8192,
+      "native": 131072,
+      "output_limit": 8192,
+      "previously_allocated": 16384,
+      "recommended": null,
+      "recommended_output": 512,
+      "source": "calibration",
+      "validated_max": null
+    },
+    "automatic-planner-exceeds-short-calibration": true,
+    "explicit-context-wins": true,
+    "distinct-contexts-retained": [
+      2048,
+      16384
+    ],
+    "changed-cpu-thread-count-invalidates": true
+  },
+  "stream": {
+    "binary_sha256": "6a69b647ad0d5cf2a0140e8f096ff9859221fe2ed04378960ee5952bd15dcda4",
+    "backend": "cuda",
+    "model": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "concurrent_edits": [
+      200,
+      409
+    ],
+    "active_before_suspend": 2,
+    "new_request_rejected": true,
+    "stream_finished": true,
+    "second_finished": true,
+    "removed_scope_denied": true,
+    "empty_acl": true,
+    "max_generation_tokens": true,
+    "tokens_per_request": true,
+    "tokens_per_minute": true,
+    "tokens_per_month": true,
+    "tokens_per_day": true,
+    "rotation_kept_charges": true
+  },
+  "usage": {
+    "actual-tokenizer-json-and-metrics": "PASS",
+    "sse-settles-once-with-real-token-counts": "PASS",
+    "daily-reserve-rejects-before-generation": "PASS",
+    "same-key-concurrency-and-disconnect-release": "PASS",
+    "usage-ownership-admin-and-filter-validation": "PASS",
+    "usage-contains-neither-content-nor-key-secrets": "PASS",
+    "restart-preserves-accounting": "PASS"
+  }
+}

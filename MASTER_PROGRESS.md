@@ -1,5 +1,9 @@
 # Alfred · ejecución del plan maestro y ampliación de Qwen 4
 
+## 14 de diciembre · Server 1.0.10 · PARTIAL
+
+[Informe, pruebas, configuración para Mac y rollback](docs/CONTINUATION_1214_INTEROP.md). Código inicial 8451880 y corrección 829086a. CTest CPU y CUDA 14/14 por backend, historial de Auto restaurado e invalidado con los siete modelos. El nuevo instalador de prueba no se instaló. Desktop permanece en 1.0.9. Se corrigió el 503 de Qwen4 y GPT-OSS con techo 16384. Pasaron 14 cargas. Pendientes clientes remotos, revisión de Mistral y Gemma y continuación de Inkling. MTP y DFlash2 siguen aplazados.
+
 ## 13 de diciembre de 2026 · Server 1.0.9 · PARTIAL
 
 [Continuación y evidencia](docs/CONTINUATION_1213_CATALOG.md) de 3f45b6a. CPU Release 14/14 y plugin 1.0.0 con siete modelos. Llama conserva 16384 como referencia tras descargar. Falta repetir con CUDA y capturar solicitudes sintéticas de clientes antes de avanzar a Inkling. Desktop sigue en 1.0.9. Sin despliegue.

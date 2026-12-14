@@ -1,0 +1,111 @@
+{
+  "binary_sha256": "001e215d40352392c509187fc5ecbbf750207ae53c311b5ed932bdf78f7ef98f",
+  "ctest": [
+    "      Start  1: usage_store",
+    " 1/14 Test  #1: usage_store ......................   Passed    0.11 sec",
+    "      Start  2: inference_provider",
+    " 2/14 Test  #2: inference_provider ...............   Passed    0.08 sec",
+    "      Start  3: server_config",
+    " 3/14 Test  #3: server_config ....................   Passed    0.05 sec",
+    "      Start  4: draft_contract",
+    " 4/14 Test  #4: draft_contract ...................   Passed    0.11 sec",
+    "      Start  5: model_manager",
+    " 5/14 Test  #5: model_manager ....................   Passed    7.24 sec",
+    "      Start  6: model_manager_junction",
+    " 6/14 Test  #6: model_manager_junction ...........   Passed    0.34 sec",
+    "      Start  7: server_security",
+    " 7/14 Test  #7: server_security ..................   Passed    0.11 sec",
+    "      Start  8: inference_request",
+    " 8/14 Test  #8: inference_request ................   Passed    0.05 sec",
+    "      Start  9: model_profiles",
+    " 9/14 Test  #9: model_profiles ...................   Passed    0.08 sec",
+    "      Start 10: resource_planner",
+    "10/14 Test #10: resource_planner .................   Passed    0.04 sec",
+    "      Start 11: chat_templates",
+    "11/14 Test #11: chat_templates ...................   Passed    0.09 sec",
+    "      Start 12: tool_protocol",
+    "12/14 Test #12: tool_protocol ....................   Passed    0.04 sec",
+    "      Start 13: model_fit",
+    "13/14 Test #13: model_fit ........................   Passed    0.04 sec",
+    "      Start 14: stream_text",
+    "14/14 Test #14: stream_text ......................   Passed    0.05 sec",
+    "",
+    "100% tests passed, 0 tests failed out of 14",
+    "",
+    "Total Test time (real) =   9.03 sec"
+  ],
+  "cal": {
+    "reader-cannot-calibrate": true,
+    "measured": {
+      "context": 16384,
+      "decode_tps_median": 11.542896674529944
+    },
+    "persisted-across-restart": true,
+    "cancelled-rerun-keeps-last-verified-record": true,
+    "catalog-selected-calibration": {
+      "administrative_limit": 131072,
+      "advertised": 16384,
+      "configured": null,
+      "default_output": 512,
+      "effective": null,
+      "estimated_max": null,
+      "input_with_default_output": 15872,
+      "input_with_max_output": 8192,
+      "input_with_recommended_output": 15872,
+      "max_output": 8192,
+      "native": 131072,
+      "output_limit": 8192,
+      "previously_allocated": 16384,
+      "recommended": null,
+      "recommended_output": 512,
+      "source": "calibration",
+      "validated_max": null
+    },
+    "automatic-planner-exceeds-short-calibration": true,
+    "explicit-context-wins": true,
+    "distinct-contexts-retained": [
+      2048,
+      16384
+    ],
+    "changed-cpu-thread-count-invalidates": true
+  },
+  "summary": {
+    "binary_sha256": "001e215d40352392c509187fc5ecbbf750207ae53c311b5ed932bdf78f7ef98f",
+    "backend": "cpu",
+    "model": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "cases": {
+      "original": {
+        "input": 301,
+        "cached": 0,
+        "finish": "stop"
+      },
+      "repeat": {
+        "input": 301,
+        "cached": 300,
+        "finish": "stop"
+      },
+      "summary": {
+        "input": 65,
+        "cached": 30,
+        "finish": "stop"
+      },
+      "other_scope": {
+        "input": 65,
+        "cached": 0,
+        "finish": "stop"
+      },
+      "trimmed": {
+        "input": 45,
+        "cached": 30,
+        "finish": "stop"
+      },
+      "overflow": "context_length_exceeded",
+      "recovery": {
+        "input": 65,
+        "cached": 0,
+        "finish": "stop"
+      }
+    },
+    "matches_fresh_scope": true
+  }
+}

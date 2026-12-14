@@ -1,0 +1,26 @@
+{
+  "binary_sha256": "6a69b647ad0d5cf2a0140e8f096ff9859221fe2ed04378960ee5952bd15dcda4",
+  "initial_ceiling": 16384,
+  "load_errors": [
+    {
+      "model": "local/qwen4",
+      "status": 503,
+      "code": "model_load_failed"
+    },
+    {
+      "model": "local/gpt-oss",
+      "status": 503,
+      "code": "model_load_failed"
+    },
+    {
+      "model": "local/qwen4",
+      "status": 503,
+      "code": "model_load_failed"
+    },
+    {
+      "model": "local/gpt-oss",
+      "status": 503,
+      "code": "model_load_failed"
+    }
+  ]
+}

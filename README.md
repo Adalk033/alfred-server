@@ -1,15 +1,23 @@
-# Alfred Server 1.0.9
+# Alfred Server 1.0.10
 
 Alfred Server is a standalone C++20 inference server for GGUF models. It exposes the Chat Completions API under `/v1` and an administration API under `/api/v1`, with persistent Bearer authentication. It runs independently of Desktop, the CLI, PDFium, and client conversation history.
 
 [Connect a Mac and Unsloth Studio over HTTPS](docs/private-network/README.md) · [Troubleshoot connections](docs/private-network/README.md#diagnóstico-rápido)
 
-## What's new in 1.0.9
+## What's new in 1.0.10
+
+An automatic load now saves one historical slot size per model in the existing local store. After restart, `alfred.context.source=persisted_allocation` identifies an earlier observation. The active slot and session history take priority. Matching checks include the registered revision, weights, runtime binary, hardware and resource policy. The loader still checks available memory. Auto skips fixed probes above the administrative ceiling, including the 32768-token probe when a server allows only 16384. Historical capacity is neither a quality measurement nor a reservation.
+
+Clients that reserve space before rendering can use `recommended_output` and `input_with_recommended_output` inside `alfred.context`. The recommendation leaves at least half the window for input. It does not change the hard output limit, the server default or explicit request validation.
+
+[OpenCode V2 and Studio validation](docs/CONTINUATION_1214_INTEROP.md) covers deriving a local model configuration, refreshing discovery and testing synthetic request serialization.
+
+## Changes introduced in 1.0.9
 
 The public catalog exposes `alfred.context`. The administrative list exposes the same fields under `context` for available models. Check `source` before sizing a request.
 
 - `allocated` reports the live slot. Otherwise an explicit context takes precedence over a previous allocation for the current registration, a compatible calibration selected at registration, and the conservative Auto floor, in that order.
-- `previous_allocation` expires on re-registration or restart. A calibration may survive restart. Neither guarantees that memory is still available or that a long prompt has passed quality checks.
+- `previous_allocation` expires on re-registration or restart. A matching persisted observation or calibration may survive restart. Neither guarantees that memory is still available or that a long prompt has passed quality checks.
 - `max_output` is bounded by the advertised window and the administrative output limit (8192 by default). `input_with_default_output` and `input_with_max_output` include template overhead in the input budget. Refresh discovery after loading and check actual prompt size. Requests above the administrative cap still fail with `output_limit_exceeded`.
 
 ## Changes introduced in 1.0.8
@@ -66,7 +74,7 @@ If a cached engine lacks the Qwen4 template, point `-LlamaSource C:/path/to/llam
 
 ## Windows x64 installer
 
-Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.9-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
+Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.10-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
 
 The per-user installer adds a Windows Apps entry, shortcuts, and an uninstaller. It leaves services and automatic startup unconfigured and excludes GGUF files and credentials. See [installation and first steps](docs/INSTALLATION.md).
 

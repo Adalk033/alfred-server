@@ -1,0 +1,19 @@
+{
+  "server": "8451880",
+  "backend": "cpu",
+  "cli": "90ff163",
+  "desktop": "69083dd",
+  "sdk": "3.63.0",
+  "cases": {
+    "local/inkling-cross-external-official-sdk": "PASS",
+    "local/inkling-cross-official-cli-standard-transport": "PASS",
+    "local/inkling-cross-desktop-production-services": "PASS",
+    "local/qwen-cross-external-official-sdk": "PASS",
+    "local/qwen-cross-official-cli-standard-transport": "PASS",
+    "local/qwen-cross-desktop-production-services": "PASS",
+    "client-parameters-and-identities-remain-isolated": "PASS",
+    "all-three-clients-own-usage-and-no-server-stop-permission": "PASS",
+    "administration-estimates-idle-policy-and-honest-token-meter": "PASS",
+    "restart-preserves-all-clients-and-policy": "PASS"
+  }
+}

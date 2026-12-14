@@ -1,0 +1,175 @@
+{
+  "wire": {
+    "sdk_version": "3.63.0",
+    "sdk": {
+      "model": "local/qwen4",
+      "max_tokens": "omitted",
+      "max_completion_tokens": 512,
+      "enable_thinking": "omitted",
+      "reasoning_effort": "high",
+      "reasoning_budget": "omitted",
+      "chat_template_kwargs": {
+        "enable_thinking": true,
+        "reasoning_effort": "omitted",
+        "reasoning_budget": "omitted"
+      },
+      "temperature": null,
+      "top_p": "omitted",
+      "top_k": "omitted",
+      "min_p": "omitted",
+      "repeat_penalty": "omitted",
+      "frequency_penalty": "omitted",
+      "presence_penalty": "omitted",
+      "stream": true,
+      "stream_options": "omitted",
+      "tools": "omitted",
+      "tool_choice": "omitted",
+      "response_format": "omitted"
+    },
+    "curl": {
+      "model": "local/qwen4",
+      "max_tokens": 4096,
+      "max_completion_tokens": "omitted",
+      "enable_thinking": "omitted",
+      "reasoning_effort": "omitted",
+      "reasoning_budget": "omitted",
+      "chat_template_kwargs": "omitted",
+      "temperature": "omitted",
+      "top_p": "omitted",
+      "top_k": "omitted",
+      "min_p": "omitted",
+      "repeat_penalty": "omitted",
+      "frequency_penalty": "omitted",
+      "presence_penalty": "omitted",
+      "stream": "omitted",
+      "stream_options": "omitted",
+      "tools": {
+        "count": 1
+      },
+      "tool_choice": "redacted",
+      "response_format": {
+        "type": "json_object"
+      }
+    }
+  },
+  "selectors": {
+    "cases": [
+      {
+        "label": "empty connection limit",
+        "id": "local/qwen4",
+        "cap": null,
+        "requested": 512,
+        "body": {
+          "max_tokens": 512
+        }
+      },
+      {
+        "label": "empty connection limit",
+        "id": "local/qwen4",
+        "cap": null,
+        "requested": 4096,
+        "body": {
+          "max_tokens": 4096
+        }
+      },
+      {
+        "label": "empty connection limit",
+        "id": "local/qwen4",
+        "cap": null,
+        "requested": 8192,
+        "body": {
+          "max_tokens": 8192
+        }
+      },
+      {
+        "label": "empty connection limit",
+        "id": "local/qwen4",
+        "cap": null,
+        "requested": 8193,
+        "body": {
+          "max_tokens": 8193
+        }
+      },
+      {
+        "label": "empty connection limit",
+        "id": "local/qwen4",
+        "cap": null,
+        "requested": 16384,
+        "body": {
+          "max_tokens": 16384
+        }
+      },
+      {
+        "label": "empty connection limit",
+        "id": "local/qwen4",
+        "cap": null,
+        "requested": 32768,
+        "body": {}
+      },
+      {
+        "label": "connection limit",
+        "id": "local/qwen4",
+        "cap": 8192,
+        "requested": 16384,
+        "body": {
+          "max_tokens": 8192
+        }
+      },
+      {
+        "label": "refreshed",
+        "id": "local/qwen4",
+        "cap": null,
+        "requested": 4096,
+        "body": {}
+      },
+      {
+        "label": "other model",
+        "id": "local/other",
+        "cap": null,
+        "requested": 4096,
+        "body": {
+          "max_tokens": 4096
+        }
+      }
+    ],
+    "custom": {
+      "supportsReasoning": false,
+      "reasoningStyle": "enable_thinking",
+      "reasoningAlwaysOn": false,
+      "supportsReasoningOff": false,
+      "reasoningEffortLevels": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "enabled": {
+      "supportsReasoning": true,
+      "reasoningStyle": "reasoning_effort",
+      "reasoningAlwaysOn": false,
+      "supportsReasoningOff": true,
+      "reasoningEffortLevels": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "changed": {
+      "temperature": 0.2,
+      "maxTokens": 16384
+    },
+    "replay": {
+      "temperature": 0.2,
+      "maxTokens": 8192
+    },
+    "sampling": {
+      "temperature": true,
+      "topP": true,
+      "topK": false,
+      "minP": false,
+      "repetitionPenalty": false,
+      "presencePenalty": true
+    }
+  }
+}

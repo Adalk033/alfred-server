@@ -1,0 +1,5028 @@
+{
+  "initial_ceiling": 16384,
+  "plugin_sha256": "2564790ff16dba32c9905914ac0ef840d329d7cbd0d5d3a8f3eb70f3820af4d7",
+  "binary_sha256": "e717b6b50c89c39bf94f1c098d8f5e31387cc70b378569f7c76b5138758b6fe8",
+  "states": [
+    {
+      "mode": "default",
+      "models": {
+        "local/gemma": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/gpt-oss": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/inkling": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/llama": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/mistral": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/qwen3.5": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/qwen4": {
+          "context": 4096,
+          "output": 4095
+        }
+      }
+    },
+    {
+      "mode": "manual",
+      "models": {
+        "local/gemma": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/gpt-oss": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/inkling": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/llama": {
+          "context": 16384,
+          "output": 8192
+        },
+        "local/mistral": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/qwen3.5": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/qwen4": {
+          "context": 4096,
+          "output": 4095
+        }
+      }
+    },
+    {
+      "mode": "restart",
+      "models": {
+        "local/gemma": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/gpt-oss": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/inkling": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/llama": {
+          "context": 16384,
+          "output": 8192
+        },
+        "local/mistral": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/qwen3.5": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/qwen4": {
+          "context": 4096,
+          "output": 4095
+        }
+      }
+    },
+    {
+      "mode": "auto",
+      "models": {
+        "local/gemma": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/gpt-oss": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/inkling": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/llama": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/mistral": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/qwen3.5": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/qwen4": {
+          "context": 4096,
+          "output": 4095
+        }
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "label": "cold",
+      "ms": 16.743,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "load local/inkling",
+      "ms": 7.291,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": 16384,
+          "estimated_max": 16384,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": 16384,
+          "recommended_output": 512,
+          "source": "allocated",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "unload local/inkling",
+      "ms": 25.896,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "load local/qwen3.5",
+      "ms": 8.076,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": 16384,
+          "estimated_max": 16384,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": 16384,
+          "recommended_output": 512,
+          "source": "allocated",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "unload local/qwen3.5",
+      "ms": 12.243,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "load local/gemma",
+      "ms": 6.785,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": 16384,
+          "estimated_max": 16384,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": 16384,
+          "recommended_output": 512,
+          "source": "allocated",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "unload local/gemma",
+      "ms": 31.251,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "load local/llama",
+      "ms": 18.871,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": 16384,
+          "estimated_max": 16384,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": 16384,
+          "recommended_output": 512,
+          "source": "allocated",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "unload local/llama",
+      "ms": 7.891,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "load local/gpt-oss",
+      "ms": 7.57,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": 16384,
+          "estimated_max": 16384,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": 16384,
+          "recommended_output": 512,
+          "source": "allocated",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "unload local/gpt-oss",
+      "ms": 7.443,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "load local/qwen4",
+      "ms": 23.883,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": 16384,
+          "estimated_max": 16384,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": 16384,
+          "recommended_output": 512,
+          "source": "allocated",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "unload local/qwen4",
+      "ms": 20.515,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "load local/mistral",
+      "ms": 21.485,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": 16384,
+          "estimated_max": 16384,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": 16384,
+          "recommended_output": 512,
+          "source": "allocated",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "unload local/mistral",
+      "ms": 10.869,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "load local/inkling",
+      "ms": 8.072,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": 16384,
+          "estimated_max": 16384,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": 16384,
+          "recommended_output": 512,
+          "source": "allocated",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "load local/qwen3.5",
+      "ms": 15.722,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": 16384,
+          "estimated_max": 16384,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": 16384,
+          "recommended_output": 512,
+          "source": "allocated",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "load local/gemma",
+      "ms": 14.081,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": 16384,
+          "estimated_max": 16384,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": 16384,
+          "recommended_output": 512,
+          "source": "allocated",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "load local/llama",
+      "ms": 14.043,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": 16384,
+          "estimated_max": 16384,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": 16384,
+          "recommended_output": 512,
+          "source": "allocated",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "load local/gpt-oss",
+      "ms": 14.95,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": 16384,
+          "estimated_max": 16384,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": 16384,
+          "recommended_output": 512,
+          "source": "allocated",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "load local/qwen4",
+      "ms": 8.277,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": 16384,
+          "estimated_max": 16384,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": 16384,
+          "recommended_output": 512,
+          "source": "allocated",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "load local/mistral",
+      "ms": 11.983,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": 16384,
+          "estimated_max": 16384,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": 16384,
+          "recommended_output": 512,
+          "source": "allocated",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "previous_allocation",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "restart",
+      "ms": 15.713,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "persisted_allocation",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "persisted_allocation",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "persisted_allocation",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "persisted_allocation",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "persisted_allocation",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "persisted_allocation",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 16384,
+          "advertised": 16384,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 15872,
+          "input_with_max_output": 8192,
+          "input_with_recommended_output": 15872,
+          "max_output": 8192,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": 16384,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "persisted_allocation",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "lower_limit",
+      "ms": 15.548,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "preferences",
+      "ms": 27.119,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "manual",
+      "ms": 28.793,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 8192,
+          "advertised": 8192,
+          "configured": 8192,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 7680,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 7680,
+          "max_output": 8191,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "configured",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 8192,
+          "advertised": 8192,
+          "configured": 8192,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 7680,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 7680,
+          "max_output": 8191,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "configured",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 8192,
+          "advertised": 8192,
+          "configured": 8192,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 7680,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 7680,
+          "max_output": 8191,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "configured",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 8192,
+          "advertised": 8192,
+          "configured": 8192,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 7680,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 7680,
+          "max_output": 8191,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "configured",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 8192,
+          "advertised": 8192,
+          "configured": 8192,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 7680,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 7680,
+          "max_output": 8191,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "configured",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 8192,
+          "advertised": 8192,
+          "configured": 8192,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 7680,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 7680,
+          "max_output": 8191,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "configured",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 8192,
+          "advertised": 8192,
+          "configured": 8192,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 7680,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 7680,
+          "max_output": 8191,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "configured",
+          "validated_max": null
+        }
+      }
+    },
+    {
+      "label": "reset",
+      "ms": 7.056,
+      "contexts": {
+        "local/gemma": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/gpt-oss": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/inkling": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/llama": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 131072,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/mistral": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 32768,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen3.5": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 262144,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        },
+        "local/qwen4": {
+          "administrative_limit": 8192,
+          "advertised": 4096,
+          "configured": null,
+          "default_output": 512,
+          "effective": null,
+          "estimated_max": null,
+          "input_with_default_output": 3584,
+          "input_with_max_output": 1,
+          "input_with_recommended_output": 3584,
+          "max_output": 4095,
+          "native": 1048576,
+          "output_limit": 8192,
+          "previously_allocated": null,
+          "recommended": null,
+          "recommended_output": 512,
+          "source": "auto_floor",
+          "validated_max": null
+        }
+      }
+    }
+  ],
+  "overlays": {
+    "local/inkling": {
+      "limit": {
+        "context": 16384,
+        "output": 8192
+      },
+      "variants": [
+        {
+          "id": "none",
+          "body": {
+            "reasoning_effort": "none"
+          }
+        },
+        {
+          "id": "minimal",
+          "body": {
+            "reasoning_effort": "minimal"
+          }
+        },
+        {
+          "id": "low",
+          "body": {
+            "reasoning_effort": "low"
+          }
+        },
+        {
+          "id": "medium",
+          "body": {
+            "reasoning_effort": "medium"
+          }
+        },
+        {
+          "id": "high",
+          "body": {
+            "reasoning_effort": "high"
+          }
+        },
+        {
+          "id": "max",
+          "body": {
+            "reasoning_effort": "max"
+          }
+        },
+        {
+          "id": "xhigh",
+          "body": {
+            "reasoning_effort": "xhigh"
+          }
+        }
+      ],
+      "compatibility": {
+        "reasoningField": "reasoning_content",
+        "requireReasoning": false
+      }
+    },
+    "local/qwen3.5": {
+      "limit": {
+        "context": 16384,
+        "output": 8192
+      },
+      "variants": [
+        {
+          "id": "off",
+          "body": {
+            "enable_thinking": false
+          }
+        },
+        {
+          "id": "on",
+          "body": {
+            "enable_thinking": true
+          }
+        }
+      ],
+      "compatibility": {
+        "reasoningField": "reasoning_content",
+        "requireReasoning": false
+      }
+    },
+    "local/gemma": {
+      "limit": {
+        "context": 16384,
+        "output": 8192
+      },
+      "variants": [
+        {
+          "id": "off",
+          "body": {
+            "enable_thinking": false
+          }
+        },
+        {
+          "id": "on",
+          "body": {
+            "enable_thinking": true
+          }
+        }
+      ],
+      "compatibility": {
+        "reasoningField": "reasoning_content",
+        "requireReasoning": false
+      }
+    },
+    "local/llama": {
+      "limit": {
+        "context": 16384,
+        "output": 8192
+      }
+    },
+    "local/gpt-oss": {
+      "limit": {
+        "context": 16384,
+        "output": 8192
+      },
+      "variants": [
+        {
+          "id": "low",
+          "body": {
+            "reasoning_effort": "low"
+          }
+        },
+        {
+          "id": "medium",
+          "body": {
+            "reasoning_effort": "medium"
+          }
+        },
+        {
+          "id": "high",
+          "body": {
+            "reasoning_effort": "high"
+          }
+        }
+      ],
+      "compatibility": {
+        "reasoningField": "reasoning_content",
+        "requireReasoning": false
+      }
+    },
+    "local/qwen4": {
+      "limit": {
+        "context": 16384,
+        "output": 8192
+      },
+      "variants": [
+        {
+          "id": "off",
+          "body": {
+            "enable_thinking": false
+          }
+        },
+        {
+          "id": "on",
+          "body": {
+            "enable_thinking": true
+          }
+        },
+        {
+          "id": "low",
+          "body": {
+            "reasoning_effort": "low",
+            "enable_thinking": true
+          }
+        },
+        {
+          "id": "high",
+          "body": {
+            "reasoning_effort": "high",
+            "enable_thinking": true
+          }
+        },
+        {
+          "id": "xhigh",
+          "body": {
+            "reasoning_effort": "xhigh",
+            "enable_thinking": true
+          }
+        }
+      ],
+      "compatibility": {
+        "reasoningField": "reasoning_content",
+        "requireReasoning": false
+      }
+    },
+    "local/mistral": {
+      "limit": {
+        "context": 16384,
+        "output": 8192
+      }
+    }
+  },
+  "synthetic": [
+    {
+      "model": "local/inkling",
+      "requested": {},
+      "status": 200,
+      "finish": "stop",
+      "tokens": 39,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 512,
+          "source": "server_defaults"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": null,
+          "source": "unavailable"
+        },
+        "reasoning_effort": {
+          "effective": "none",
+          "source": "legacy_default"
+        }
+      }
+    },
+    {
+      "model": "local/inkling",
+      "requested": {
+        "reasoning_effort": "none",
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 39,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": null,
+          "source": "unavailable"
+        },
+        "reasoning_effort": {
+          "effective": "none",
+          "source": "request"
+        }
+      }
+    },
+    {
+      "model": "local/inkling",
+      "requested": {
+        "reasoning_effort": "minimal",
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 39,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": null,
+          "source": "unavailable"
+        },
+        "reasoning_effort": {
+          "effective": "minimal",
+          "source": "request"
+        }
+      }
+    },
+    {
+      "model": "local/inkling",
+      "requested": {
+        "reasoning_effort": "low",
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 39,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": null,
+          "source": "unavailable"
+        },
+        "reasoning_effort": {
+          "effective": "low",
+          "source": "request"
+        }
+      }
+    },
+    {
+      "model": "local/inkling",
+      "requested": {
+        "reasoning_effort": "medium",
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 36,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": null,
+          "source": "unavailable"
+        },
+        "reasoning_effort": {
+          "effective": "medium",
+          "source": "request"
+        }
+      }
+    },
+    {
+      "model": "local/inkling",
+      "requested": {
+        "reasoning_effort": "high",
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 36,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": null,
+          "source": "unavailable"
+        },
+        "reasoning_effort": {
+          "effective": "high",
+          "source": "request"
+        }
+      }
+    },
+    {
+      "model": "local/inkling",
+      "requested": {
+        "reasoning_effort": "max",
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 44,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": null,
+          "source": "unavailable"
+        },
+        "reasoning_effort": {
+          "effective": "max",
+          "source": "request"
+        }
+      }
+    },
+    {
+      "model": "local/inkling",
+      "requested": {
+        "reasoning_effort": "xhigh",
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 44,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": null,
+          "source": "unavailable"
+        },
+        "reasoning_effort": {
+          "effective": "xhigh",
+          "source": "request"
+        }
+      }
+    },
+    {
+      "model": "local/qwen3.5",
+      "requested": {},
+      "status": 200,
+      "finish": "stop",
+      "tokens": 2,
+      "visible_answer": true,
+      "separate_reasoning": false,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 512,
+          "source": "server_defaults"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": false,
+          "source": "legacy_default"
+        },
+        "reasoning_effort": {
+          "effective": null,
+          "source": "legacy_default"
+        }
+      }
+    },
+    {
+      "model": "local/qwen3.5",
+      "requested": {
+        "enable_thinking": false,
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 2,
+      "visible_answer": true,
+      "separate_reasoning": false,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": false,
+          "source": "request"
+        },
+        "reasoning_effort": {
+          "effective": null,
+          "source": "legacy_default"
+        }
+      }
+    },
+    {
+      "model": "local/qwen3.5",
+      "requested": {
+        "enable_thinking": true,
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 138,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": true,
+          "source": "request"
+        },
+        "reasoning_effort": {
+          "effective": null,
+          "source": "legacy_default"
+        }
+      }
+    },
+    {
+      "model": "local/gemma",
+      "requested": {},
+      "status": 200,
+      "finish": "stop",
+      "tokens": 2,
+      "visible_answer": true,
+      "separate_reasoning": false,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 512,
+          "source": "server_defaults"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": false,
+          "source": "legacy_default"
+        },
+        "reasoning_effort": {
+          "effective": null,
+          "source": "legacy_default"
+        }
+      }
+    },
+    {
+      "model": "local/gemma",
+      "requested": {
+        "enable_thinking": false,
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 2,
+      "visible_answer": true,
+      "separate_reasoning": false,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": false,
+          "source": "request"
+        },
+        "reasoning_effort": {
+          "effective": null,
+          "source": "legacy_default"
+        }
+      }
+    },
+    {
+      "model": "local/gemma",
+      "requested": {
+        "enable_thinking": true,
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 2,
+      "visible_answer": true,
+      "separate_reasoning": false,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": true,
+          "source": "request"
+        },
+        "reasoning_effort": {
+          "effective": null,
+          "source": "legacy_default"
+        }
+      }
+    },
+    {
+      "model": "local/llama",
+      "requested": {},
+      "status": 200,
+      "finish": "stop",
+      "tokens": 1,
+      "visible_answer": true,
+      "separate_reasoning": false,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 512,
+          "source": "server_defaults"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": null,
+          "source": "unavailable"
+        },
+        "reasoning_effort": {
+          "effective": null,
+          "source": "legacy_default"
+        }
+      }
+    },
+    {
+      "model": "local/gpt-oss",
+      "requested": {},
+      "status": 200,
+      "finish": "stop",
+      "tokens": 17,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 512,
+          "source": "server_defaults"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": null,
+          "source": "unavailable"
+        },
+        "reasoning_effort": {
+          "effective": "low",
+          "source": "legacy_default"
+        }
+      }
+    },
+    {
+      "model": "local/gpt-oss",
+      "requested": {
+        "reasoning_effort": "low",
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 17,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": null,
+          "source": "unavailable"
+        },
+        "reasoning_effort": {
+          "effective": "low",
+          "source": "request"
+        }
+      }
+    },
+    {
+      "model": "local/gpt-oss",
+      "requested": {
+        "reasoning_effort": "medium",
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 34,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": null,
+          "source": "unavailable"
+        },
+        "reasoning_effort": {
+          "effective": "medium",
+          "source": "request"
+        }
+      }
+    },
+    {
+      "model": "local/gpt-oss",
+      "requested": {
+        "reasoning_effort": "high",
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 49,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": null,
+          "source": "unavailable"
+        },
+        "reasoning_effort": {
+          "effective": "high",
+          "source": "request"
+        }
+      }
+    },
+    {
+      "model": "local/qwen4",
+      "requested": {},
+      "status": 200,
+      "finish": "stop",
+      "tokens": 2,
+      "visible_answer": true,
+      "separate_reasoning": false,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 512,
+          "source": "server_defaults"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": false,
+          "source": "legacy_default"
+        },
+        "reasoning_effort": {
+          "effective": "off",
+          "source": "legacy_default"
+        }
+      }
+    },
+    {
+      "model": "local/qwen4",
+      "requested": {
+        "enable_thinking": false,
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 2,
+      "visible_answer": true,
+      "separate_reasoning": false,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": false,
+          "source": "request"
+        },
+        "reasoning_effort": {
+          "effective": "off",
+          "source": "legacy_default"
+        }
+      }
+    },
+    {
+      "model": "local/qwen4",
+      "requested": {
+        "enable_thinking": true,
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 13,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": true,
+          "source": "request"
+        },
+        "reasoning_effort": {
+          "effective": "high",
+          "source": "legacy_default"
+        }
+      }
+    },
+    {
+      "model": "local/qwen4",
+      "requested": {
+        "reasoning_effort": "low",
+        "enable_thinking": true,
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 13,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": true,
+          "source": "request"
+        },
+        "reasoning_effort": {
+          "effective": "low",
+          "source": "request"
+        }
+      }
+    },
+    {
+      "model": "local/qwen4",
+      "requested": {
+        "reasoning_effort": "high",
+        "enable_thinking": true,
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 13,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": true,
+          "source": "request"
+        },
+        "reasoning_effort": {
+          "effective": "high",
+          "source": "request"
+        }
+      }
+    },
+    {
+      "model": "local/qwen4",
+      "requested": {
+        "reasoning_effort": "xhigh",
+        "enable_thinking": true,
+        "max_tokens": 256,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 13,
+      "visible_answer": true,
+      "separate_reasoning": true,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 256,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": true,
+          "source": "request"
+        },
+        "reasoning_effort": {
+          "effective": "xhigh",
+          "source": "request"
+        }
+      }
+    },
+    {
+      "model": "local/qwen4",
+      "requested": {
+        "max_tokens": 512
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 2,
+      "visible_answer": true,
+      "separate_reasoning": false,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 512,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": false,
+          "source": "legacy_default"
+        },
+        "reasoning_effort": {
+          "effective": "off",
+          "source": "legacy_default"
+        }
+      }
+    },
+    {
+      "model": "local/qwen4",
+      "requested": {
+        "max_tokens": 4096
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 2,
+      "visible_answer": true,
+      "separate_reasoning": false,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 4096,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": false,
+          "source": "legacy_default"
+        },
+        "reasoning_effort": {
+          "effective": "off",
+          "source": "legacy_default"
+        }
+      }
+    },
+    {
+      "model": "local/qwen4",
+      "requested": {
+        "max_tokens": 8192
+      },
+      "status": 200,
+      "finish": "stop",
+      "tokens": 2,
+      "visible_answer": true,
+      "separate_reasoning": false,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 8192,
+          "source": "request"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": false,
+          "source": "legacy_default"
+        },
+        "reasoning_effort": {
+          "effective": "off",
+          "source": "legacy_default"
+        }
+      }
+    },
+    {
+      "model": "local/qwen4",
+      "requested": {
+        "max_tokens": 8193
+      },
+      "status": 400,
+      "code": "output_limit_exceeded"
+    },
+    {
+      "model": "local/qwen4",
+      "requested": {
+        "max_tokens": 16384
+      },
+      "status": 400,
+      "code": "output_limit_exceeded"
+    },
+    {
+      "model": "local/mistral",
+      "requested": {},
+      "status": 200,
+      "finish": "stop",
+      "tokens": 47,
+      "visible_answer": false,
+      "separate_reasoning": false,
+      "parameters": {
+        "max_completion_tokens": {
+          "effective": 512,
+          "source": "server_defaults"
+        },
+        "temperature": {
+          "effective": 0.0,
+          "source": "request"
+        },
+        "enable_thinking": {
+          "effective": null,
+          "source": "unavailable"
+        },
+        "reasoning_effort": {
+          "effective": null,
+          "source": "legacy_default"
+        }
+      }
+    }
+  ]
+}
