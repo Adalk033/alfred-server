@@ -24,6 +24,8 @@
 #include <mutex>
 #include <limits>
 #include <stdexcept>
+#include <deque>
+#include <cstdlib>
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -130,7 +132,50 @@ struct PlannedLoad {
     std::vector<llama_model_tensor_buft_override> overrides =
         std::vector<llama_model_tensor_buft_override>(llama_max_tensor_buft_overrides());
     json report;
+    // Own replayed patterns independently of the cache entry's lifetime.
+    std::shared_ptr<std::vector<std::string>> replay_patterns;
 };
+struct PlacementSeed {
+    int layers;
+    std::vector<float> split;
+    std::vector<std::pair<std::string, ggml_backend_buffer_type_t>> overrides;
+};
+struct PlacementCacheEntry {
+    std::string identity;
+    PlacementSeed seed;
+    std::chrono::steady_clock::time_point saved;
+};
+// Process-local candidates only: no weights, conversation state or disk cache.
+// planning_mutex covers lookup, measurement, eviction and actual loading.
+std::deque<PlacementCacheEntry> placement_cache;
+std::string placement_identity(const LLMConfig& c, std::optional<uint64_t> free) {
+    if (c.n_ctx <= 0 || c.load_profile == "manual" || c.mtp_draft_tokens ||
+        (c.n_gpu_layers != 0 && !free)) return {};
+    try {
+        const auto path = std::filesystem::canonical(c.model_path);
+        std::vector<std::string> files;
+        // Include all sibling GGUF parts. This is a short-lived stat identity,
+        // not a replacement for registration's weight integrity validation.
+        for (const auto& file : std::filesystem::directory_iterator(path.parent_path())) {
+            if (file.path().extension() != ".gguf" || !file.is_regular_file()) continue;
+            files.push_back(file.path().filename().string() + ":" + std::to_string(file.file_size()) + ":" +
+                std::to_string(file.last_write_time().time_since_epoch().count()));
+        }
+        std::sort(files.begin(), files.end());
+        const auto ram = available_system_memory();
+        if (!ram) return {};
+        json key = {path.string(), files, c.n_ctx, c.n_gpu_layers, c.configured_gpu_layers,
+            c.calibrated_context, c.load_profile, c.fit_margin_bytes, c.fit_min_context, c.context_limit,
+            c.compact_swa, c.prefix_checkpoint_mib, c.n_batch, c.n_ubatch, c.n_threads, c.n_threads_batch,
+            c.flash_attn, c.offload_kqv, c.use_mmap, c.use_mlock, c.cache_type_k, c.cache_type_v,
+            *ram / (256 * 1048576ULL), free ? json(*free / (64 * 1048576ULL)) : json(nullptr)};
+        for (const auto* name : {"GGML_OP_OFFLOAD_MIN_BATCH", "GGML_CUDA_CUBLAS_COMPUTE_TYPE"}) {
+            const auto* value = std::getenv(name);
+            key.push_back(value ? json(value) : json(nullptr));
+        }
+        return key.dump(); // Internal only; never exposed in reports/logs.
+    } catch (const std::filesystem::filesystem_error&) { return {}; }
+}
 // Serialized by planning_mutex. Count all probes, including retries.
 struct FitTiming {
     double fit_ms = 0, measure_ms = 0;
@@ -142,7 +187,8 @@ struct FitTimer {
     std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
     ~FitTimer() { elapsed += std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count(); }
 };
-PlannedLoad measure_placement(const LLMConfig& config, uint64_t placement_adjustment, std::optional<uint64_t> observed) {
+PlannedLoad measure_placement(const LLMConfig& config, uint64_t placement_adjustment, std::optional<uint64_t> observed,
+        const PlacementSeed* seed = nullptr) {
     initialize_backend();
     PlannedLoad plan;
     auto& m = plan.model;
@@ -202,7 +248,16 @@ PlannedLoad measure_placement(const LLMConfig& config, uint64_t placement_adjust
                    {"gpu_layers_requested", config.n_gpu_layers},
                    {"reserve_bytes_per_device", config.fit_margin_bytes},
                    {"allocation_verified", false}, {"changes", json::array()}};
-    if (automatic) {
+    if (seed) {
+        m.n_gpu_layers = seed->layers;
+        plan.split = seed->split;
+        m.tensor_split = plan.split.data();
+        plan.replay_patterns = std::make_shared<std::vector<std::string>>();
+        for (const auto& item : seed->overrides) plan.replay_patterns->push_back(item.first);
+        for (size_t i = 0; i < seed->overrides.size(); ++i)
+            plan.overrides[i] = {(*plan.replay_patterns)[i].c_str(), seed->overrides[i].second};
+        m.tensor_buft_overrides = plan.overrides.data();
+    } else if (automatic) {
         std::vector<size_t> margins(llama_max_devices(), static_cast<size_t>(config.fit_margin_bytes + placement_adjustment));
         const uint32_t minimum = config.load_profile == "long_context" && config.n_ctx == 0
             ? std::numeric_limits<uint32_t>::max() : static_cast<uint32_t>(config.fit_min_context);
@@ -494,8 +549,37 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
     const auto observed = config.n_gpu_layers != 0 && config.device_free_bytes
         ? config.device_free_bytes() : std::nullopt;
     const bool explicit_context = config.n_ctx != 0;
-    auto plan = explicit_context || config.load_profile == "manual"
+    const auto identity = placement_identity(config, observed);
+    const auto now = std::chrono::steady_clock::now();
+    while (!placement_cache.empty() && now - placement_cache.front().saved > std::chrono::seconds(60))
+        placement_cache.pop_front();
+    std::optional<PlannedLoad> replay;
+    bool candidate_found = false;
+    for (const auto& entry : placement_cache) {
+        if (identity.empty() || entry.identity != identity) continue;
+        candidate_found = true;
+        try {
+            auto checked = measure_placement(config, 0, observed, &entry.seed);
+            if (checked.report["status"] == "estimated_fit" && checked.report.value("host_memory_verified", false))
+                replay.emplace(std::move(checked));
+        } catch (const std::runtime_error&) { /* Fresh fitting remains the fallback. */ }
+        break;
+    }
+    const bool cache_hit = replay.has_value();
+    auto plan = replay ? std::move(*replay) : explicit_context || config.load_profile == "manual"
         ? prepare_load_candidate(config, observed) : search_current_memory(config, observed);
+    if (!cache_hit && !identity.empty() && plan.report["status"] == "estimated_fit" &&
+            plan.report.value("host_memory_verified", false)) {
+        PlacementSeed seed{plan.model.n_gpu_layers, plan.split, {}};
+        for (const auto& item : plan.overrides) {
+            if (!item.pattern) break;
+            seed.overrides.emplace_back(item.pattern, item.buft);
+        }
+        placement_cache.erase(std::remove_if(placement_cache.begin(), placement_cache.end(),
+            [&](const auto& entry) { return entry.identity == identity; }), placement_cache.end());
+        if (placement_cache.size() >= 8) placement_cache.pop_front();
+        placement_cache.push_back({identity, std::move(seed), now});
+    }
     const bool measured = !explicit_context && config.calibrated_context >= config.fit_min_context &&
         (config.load_profile == "auto" || config.load_profile == "performance");
     json comparison = nullptr;
@@ -530,6 +614,9 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
         comparison["selected"] = selected_record;
     }
     auto& report = plan.report;
+    report["placement_cache"] = {{"hit", cache_hit}, {"candidate_found", candidate_found},
+        {"eligible", !identity.empty()}, {"revalidated", cache_hit}, {"capacity", 8}, {"ttl_seconds", 60},
+        {"persistent", false}, {"scope", "explicit_context_placement; no_alloc gate before allocation"}};
     report["planning_metrics"] = {{"fit_calls", fit_timing.fits}, {"fit_ms", fit_timing.fit_ms},
         {"measure_calls", fit_timing.measurements}, {"measure_ms", fit_timing.measure_ms},
         {"total_ms", std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count()}};
