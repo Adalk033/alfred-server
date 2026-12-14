@@ -1,6 +1,7 @@
 """Isolated CUDA context probes. Never start a second benchmark concurrently."""
 import argparse
 import hashlib
+import os
 import json
 import subprocess
 import tempfile
@@ -38,6 +39,7 @@ args.cache_k = args.cache_v = args.cache
 report = dict(binary=sha256(args.server), model=args.gguf.name, gguf=sha256(args.gguf),
               commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
               batch=args.batch, ubatch=args.ubatch, requested_flash=args.flash_attn, workload=args.kind, seed=1234, temperature=0, budget=args.budget, cache=args.cache, cases=[])
+report['runtime_environment'] = {k:os.environ.get(k) for k in ('GGML_OP_OFFLOAD_MIN_BATCH','GGML_CUDA_CUBLAS_COMPUTE_TYPE')}
 def save():
     args.output.write_text(json.dumps(report, indent=2)+'\n')
 for ctx in args.contexts:

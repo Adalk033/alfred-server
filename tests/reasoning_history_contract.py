@@ -76,6 +76,7 @@ with tempfile.TemporaryDirectory() as root:
             report['server_identity'] = s.api('/api/v1/system/status')
             report['capabilities'] = info['capabilities']
             report['plan'] = s.plan
+            report['hardware_after_load'] = info['hardware']
             messages = [dict(role='user', content='What is 25 + 18? Reply only with the number.')]
             first = chat(s.body('', messages=messages))
             msg = first['choices'][0]['message']
@@ -122,6 +123,14 @@ with tempfile.TemporaryDirectory() as root:
             report['diagnostic'] = [json.loads(line[line.index('{'):]) for line in logs.splitlines()
                                     if '"event":"request_rejected"' in line]
             assert report['diagnostic']
+            s.api(s.route+'/unload', {})
+            after = s.api('/api/v1/system/resources')
+            loaded_gpu = info['hardware'].get('gpu',{})
+            unloaded_gpu = after.get('gpu',{})
+            report['memory_refresh'] = dict(loaded_free_mib=loaded_gpu.get('vram_free_mb'),
+                unloaded_free_mib=unloaded_gpu.get('vram_free_mb'), backend=a.backend)
+            if a.backend == 'cuda' and loaded_gpu.get('vram_known') and unloaded_gpu.get('vram_known'):
+                assert unloaded_gpu['vram_free_mb'] > loaded_gpu['vram_free_mb'] + 128, 'VRAM snapshot did not refresh after unload'
     except Exception as exc:
         report['error'] = s.redact(str(exc))[:500]
     finally:

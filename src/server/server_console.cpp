@@ -155,7 +155,9 @@ json server_http_request(const std::string &base, const std::string &token, cons
 }
 json server_hardware() {
     auto &gpu = GPUManager::instance();
-    gpu.detect();
+    // detect() caches availability and memory together. Resource queries must
+    // not advertise the pre-load VRAM snapshot after allocation or unload.
+    gpu.refresh();
     const auto memory = gpu.memory_snapshot();
     return {{"logical_processors", std::thread::hardware_concurrency()},
             {"engine", engine_capabilities()},

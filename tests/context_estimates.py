@@ -35,7 +35,8 @@ def main():
     args.threads = args.threads_batch = 0
     args.timeout = 180
     report = {"binary_sha256": sha256(args.server), "commit": subprocess.check_output(
-        ['git','rev-parse','HEAD'], text=True).strip(), "estimates": []}
+        ['git','rev-parse','HEAD'], text=True).strip(), "estimates": [],
+        'runtime_environment': {k:os.environ.get(k) for k in ('GGML_OP_OFFLOAD_MIN_BATCH','GGML_CUDA_CUBLAS_COMPUTE_TYPE')}}
     if args.planner:
         args.planner = args.planner.resolve(strict=True)
         report.update(planner_sha256=sha256(args.planner), replayed_driver_free_bytes=args.free_bytes,
@@ -70,7 +71,7 @@ def main():
                                 env = dict(os.environ)
                                 env['PATH'] = 'C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.5/bin/x64;' + env['PATH']
                                 result = subprocess.run([str(args.planner),str(args.gguf),'cuda','0','-1',
-                                    str(args.free_bytes)+'B',str(context),kv,str(ubatch),str(args.flash)],
+                                    str(args.free_bytes)+'B',str(context),kv,str(ubatch),str(args.flash),'1'],
                                     env=env,capture_output=True,text=True,timeout=args.timeout)
                                 row['returncode'] = result.returncode
                                 row['plan'] = next(json.loads(line) for line in reversed(result.stdout.splitlines()) if line.startswith('{'))

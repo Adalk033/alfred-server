@@ -96,6 +96,7 @@ int main(int argc, char** argv) {
                 if (argc > 7) config.cache_type_k = config.cache_type_v = argv[7];
                 if (argc > 8) config.n_ubatch = std::stoi(argv[8]);
                 if (argc > 9) config.flash_attn = std::stoi(argv[9]);
+                if (argc > 10) config.compact_swa = std::stoi(argv[10]) != 0;
                 config.device_free_bytes = [available] { return available; };
             }
         }
