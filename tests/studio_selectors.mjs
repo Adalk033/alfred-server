@@ -56,4 +56,7 @@ assert.deepEqual(replay,{temperature:0.2,maxTokens:8192});
 assert.deepEqual(memory.getReplayedParams(true,restored,current,"other",true),current);
 assert.deepEqual(memory.getReplayedParams(false,restored,current,checkpoint,true),current);
 assert.deepEqual(memory.getReplayedParams(true,restored,current,checkpoint,true,32768),changed);
-console.log(JSON.stringify({cases,custom,enabled,changed,replay},null,2));
+const sampling = studio.getProviderCapabilities("custom","chat_completions",model);
+assert.deepEqual(sampling,{temperature:true,topP:true,topK:false,minP:false,
+  repetitionPenalty:false,presencePenalty:true});
+console.log(JSON.stringify({cases,custom,enabled,changed,replay,sampling},null,2));

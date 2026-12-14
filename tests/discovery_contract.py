@@ -3,6 +3,9 @@ import urllib.error
 import hashlib, json, os, socket, subprocess, sys, tarfile, tempfile, time, urllib.request
 from pathlib import Path
 
+limited = '--ceiling-16k' in sys.argv
+if limited:
+    sys.argv.remove('--ceiling-16k')
 cycle = '--cycle' in sys.argv
 if cycle:
     sys.argv.remove('--cycle')
@@ -48,7 +51,7 @@ console.log(JSON.stringify(await discoverAndEnrich(process.env.URL,{apiKey:proce
     base = f'http://127.0.0.1:{port}'
     config.update(port=port,backend='cpu' if cpu else 'cuda')
     config['limits']['request_timeout_seconds']=600
-    if cpu:
+    if cpu or limited:
         config['resources']['context_limit'] = 16384
     config['network']['offline'] = True
     for pattern in ['Llama','Mistral','Inkling','Qwen3.5','Qwen4*00001','gpt-oss','gemma']:
@@ -70,7 +73,7 @@ console.log(JSON.stringify(await discoverAndEnrich(process.env.URL,{apiKey:proce
                        for k in ('content','reasoning_content')}
             return dict(usage=chunks[-1]['usage'],alfred=chunks[-2]['alfred'],
                         choices=[dict(message=message,finish_reason=choices[-1]['finish_reason'])])
-    report = dict(plugin_sha256=digest, binary_sha256=hashlib.sha256(server.read_bytes()).hexdigest(), states=[])
+    report = dict(initial_ceiling=config['resources']['context_limit'],plugin_sha256=digest, binary_sha256=hashlib.sha256(server.read_bytes()).hexdigest(), states=[])
     def snapshot(label):
         start = time.perf_counter()
         rows = api('/v1/models')['data']
@@ -198,6 +201,7 @@ console.log(JSON.stringify(await discoverAndEnrich(process.env.URL,{apiKey:proce
                     active=snapshot('load '+name)
                     assert sum(c['effective'] is not None for c in active.values())==1
                     assert active[name]['source']=='allocated'
+                    assert 0 < active[name]['effective'] <= config['resources']['context_limit']
                     observed[name]=active[name]['effective']
                     if index<len(routes):
                         audit(name)

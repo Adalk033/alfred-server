@@ -370,9 +370,12 @@ PlannedLoad search_current_memory(const LLMConfig& config, std::optional<uint64_
             // placement with a fixed window, keeping the last safe fallback.
             if (config.load_profile == "auto" && config.n_gpu_layers == -1 && !config.mtp_draft_tokens &&
                 initial->report.at("estimated_fit_context_length") == config.fit_min_context) {
-                const auto native = initial->report.at("native_context_length").get<uint32_t>();
+                // A probe above policy is invalid configuration, not a failed fit.
+                // Skip it before validation so the safe floor remains available.
+                const auto ceiling = std::min(initial->report.at("native_context_length").get<uint32_t>(),
+                                              static_cast<uint32_t>(config.context_limit));
                 for (uint32_t target : {32768u, 16384u, 8192u}) {
-                    if (target > native || target <= initial->report.at("estimated_fit_context_length").get<uint32_t>())
+                    if (target > ceiling || target <= initial->report.at("estimated_fit_context_length").get<uint32_t>())
                         continue;
                     auto probe = config;
                     probe.n_ctx = static_cast<int>(target);
