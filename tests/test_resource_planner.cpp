@@ -2,6 +2,8 @@
 #include "alfred/llm_engine.h"
 #include <cstdlib>
 #include <iostream>
+#include "planner_trace.h"
+#include "ggml-backend.h"
 using namespace alfred;
 namespace alfred::detail {
 uint64_t placement_retry_bytes(uint64_t, bool);
@@ -9,9 +11,19 @@ std::optional<uint32_t> bounded_fit_context_search(uint32_t minimum, uint32_t ma
     size_t budget, const std::function<bool(uint32_t)>& fits);
 }
 static void require(bool value, const char* message) {
-    if (!value) { std::cerr << message << '\n'; std::exit(1); }
+    if (!value) { std::cerr << message << std::endl; std::exit(1); }
 }
 int main(int argc, char** argv) {
+    PlannerTrace trace;
+    const bool tracing = argc > 11 && std::string(argv[11]) == "trace";
+    if (tracing) {
+#ifdef _WIN32
+        _putenv_s("GGML_SCHED_DEBUG", "2");
+#else
+        setenv("GGML_SCHED_DEBUG", "2", 1);
+#endif
+        llama_log_set(PlannerTrace::log, &trace);
+    }
     {
         constexpr uint64_t mib = 1024 * 1024;
         require(detail::placement_retry_bytes(0, true) == 0, "No retry on fit");
@@ -101,7 +113,8 @@ int main(int argc, char** argv) {
             }
         }
         auto plan = plan_model_resources(config);
-        std::cout << plan.dump() << '\n';
+        if (tracing) plan["graph_trace"] = trace.report(config.model_path);
+        std::cout << plan.dump() << std::endl;
         require(plan["status"] == "estimated_fit", "Real model does not fit");
         require(plan["native_context_length"].get<int>() > 0, "Native context missing");
         require(plan["allocated_context_length"].is_null(), "Estimate presented as allocation");
@@ -111,12 +124,37 @@ int main(int argc, char** argv) {
                 require(plan.contains("estimated_draft_increment"), "Missing MTP memory estimate");
             return 0;
         }
+        config.load_profile = "auto";
+        if (config.n_gpu_layers != 0) config.device_free_bytes = []() -> std::optional<uint64_t> {
+            for (size_t i = 0; i < ggml_backend_dev_count(); ++i) {
+                auto device = ggml_backend_dev_get(i);
+                if (ggml_backend_dev_type(device) != GGML_BACKEND_DEVICE_TYPE_GPU) continue;
+                size_t free = 0, total = 0;
+                ggml_backend_dev_memory(device, &free, &total);
+                return free;
+            }
+            return {};
+        };
+        auto initial = plan_model_resources(config);
+        auto repeated = plan_model_resources(config);
+        std::cout << json{{"placement_replay_comparison", {{"fresh", initial}, {"repeated", repeated}}}}.dump() << std::endl;
+        require(repeated["placement_cache"]["hit"] == true, "Repeated placement was not revalidated");
+        require(repeated["planning_metrics"]["fit_calls"] == 0 &&
+                repeated["planning_metrics"]["measure_calls"] == 1, "Replay reran the fitter or skipped measurement");
+        require(initial["effective"] == repeated["effective"] &&
+                initial["tensor_placement_overrides"] == repeated["tensor_placement_overrides"],
+                "Replay changed explicit controls or placement");
+        config.n_ubatch = 64;
+        auto changed = plan_model_resources(config);
+        require(changed["placement_cache"]["hit"] == false, "Changed microbatch reused an incompatible plan");
+        config.n_ubatch = 256;
         LLMEngine engine;
         require(engine.load_model(config), engine.last_error().c_str());
         auto allocated = engine.resource_plan();
         require(allocated["allocation_verified"] == true && allocated["allocated_context_length"] == engine.context_length(), "Actual allocation missing");
         require(allocated["allocated_memory"].is_array(), "Actual buffer breakdown missing");
-        std::cout << allocated.dump() << '\n';
+        require(allocated["placement_cache"]["hit"] == true, "Actual load did not reuse the measured candidate");
+        std::cout << allocated.dump() << std::endl;
         engine.unload_model();
         require(engine.resource_plan()["allocated_context_length"].is_null() && !engine.resource_plan()["allocation_verified"].get<bool>(), "Stale allocation after unload");
     }

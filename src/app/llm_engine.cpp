@@ -578,7 +578,7 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
         placement_cache.erase(std::remove_if(placement_cache.begin(), placement_cache.end(),
             [&](const auto& entry) { return entry.identity == identity; }), placement_cache.end());
         if (placement_cache.size() >= 8) placement_cache.pop_front();
-        placement_cache.push_back({identity, std::move(seed), now});
+        placement_cache.push_back({identity, std::move(seed), std::chrono::steady_clock::now()});
     }
     const bool measured = !explicit_context && config.calibrated_context >= config.fit_min_context &&
         (config.load_profile == "auto" || config.load_profile == "performance");
