@@ -93,6 +93,7 @@ for ctx in args.contexts:
                                    'markdown' if visible.lstrip().startswith('```') else
                                    'invalid_json' if sample['quality'].get('json_parse_error') else 'wrong_values')
                     case['runs'].append(dict(content=visible, failure=failure, fill=fill, warmup=warmup, budget=cap, quality=sample['quality'],
+                        configuration=sample.get('response',{}).get('alfred',{}).get('configuration'),
                         structured=bool(extra), prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),
                         protocol=sample['protocol_status'], error=sample.get('error','')[:180],
                         ms=sample['client_http_ms'], metrics={k:metrics.get(k) for k in

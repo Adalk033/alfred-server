@@ -14,13 +14,14 @@ p.add_argument('output', type=Path)
 p.add_argument('--baseline', action='store_true')
 p.add_argument('--backend', default='cuda', choices=['cpu', 'cuda'])
 p.add_argument('--sse', action='store_true', help='Assemble real SSE reasoning and tool deltas before replaying history')
+p.add_argument('--reasoning-effort', help='Explicit model-native effort for the entire multi-turn cycle')
 a = p.parse_args()
 if a.output.exists():
     raise FileExistsError(a.output)
 a.server, a.gguf = a.server.resolve(strict=True), a.gguf.resolve(strict=True)
 a.profile, a.gpu_layers, a.flash_attn = 'auto', -1 if a.backend == 'cuda' else 0, -1
 a.batch, a.ubatch, a.threads, a.threads_batch = 512, 256, 0, 0
-a.timeout, a.max_tokens, a.thinking, a.reasoning_effort = 300, 1024, 'on', None
+a.timeout, a.max_tokens, a.thinking = 300, 1024, 'on'
 a.cache_k = a.cache_v = 'f16'
 report = dict(binary=sha256(a.server), weights=sha256(a.gguf), model=a.gguf.name,
               commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(), cases={})
@@ -33,6 +34,7 @@ with tempfile.TemporaryDirectory() as root:
         req = urllib.request.Request(s.base+'/v1/chat/completions', json.dumps(body).encode(),
             {'Authorization':'Bearer '+s.admin,'Content-Type':'application/json'})
         message, calls, finish, usage, done = dict(role='assistant', content=''), {}, None, None, False
+        metadata = {}
         with urllib.request.urlopen(req, timeout=a.timeout) as response:
             for line in response:
                 if not line.startswith(b'data: '):
@@ -43,6 +45,8 @@ with tempfile.TemporaryDirectory() as root:
                     continue
                 event = json.loads(payload)
                 assert 'error' not in event, 'SSE error'
+                if 'alfred' in event:
+                    metadata = event['alfred']
                 if event.get('usage'):
                     usage = event['usage']
                 for choice in event.get('choices', []):
@@ -61,7 +65,7 @@ with tempfile.TemporaryDirectory() as root:
             message['tool_calls'] = [calls[i] for i in sorted(calls)]
             if not message['content']:
                 message['content'] = None
-        return dict(choices=[dict(message=message,finish_reason=finish)],usage=usage)
+        return dict(choices=[dict(message=message,finish_reason=finish)],usage=usage,alfred=metadata)
     try:
         if a.baseline:
             s.start(4096, plan_only=True)
@@ -73,12 +77,16 @@ with tempfile.TemporaryDirectory() as root:
             report['cases']['reproduction'] = result
         else:
             info = s.start(8192)
+            if a.reasoning_effort is not None:
+                s.native_options['reasoning_effort'] = a.reasoning_effort
+            report['requested_controls'] = s.native_options
             report['server_identity'] = s.api('/api/v1/system/status')
             report['capabilities'] = info['capabilities']
             report['plan'] = s.plan
             report['hardware_after_load'] = info['hardware']
             messages = [dict(role='user', content='What is 25 + 18? Reply only with the number.')]
             first = chat(s.body('', messages=messages))
+            report['configuration'] = first.get('alfred',{}).get('configuration')
             msg = first['choices'][0]['message']
             messages += [msg, dict(role='user', content='Add ten to that result. Reply only with the number.')]
             second = chat(s.body('', messages=messages))
