@@ -1,5 +1,9 @@
 # Alfred · ejecución del plan maestro y ampliación de Qwen 4
 
+## 14 de diciembre · Server 1.0.11 · PARTIAL
+
+[Continuación del motor, QA, comparación de memoria y estado de las 18 fases](docs/CONTINUATION_1214_ENGINE_OPTIMIZATION.md). Se corrige el historial assistant con reasoning_content mediante las plantillas nativas, se prueban cinco familias con herramientas de varias vueltas y se añaden diagnósticos de rechazo sin contenido. Inkling reproduce una discontinuidad no monótona del cómputo; el experimento de presupuesto fijo identifica la contribución del offload de operaciones sobre pesos host. Las mediciones reales conservan el intercambio entre prefill, decode y TTFT; no se promociona una política automática por una estimación. Todas las fases siguen PARTIAL y los criterios especulativos DEFERRED_BY_USER. Desktop permanece en 1.0.9. Sin push, instalación ni cambios en pesos, credenciales o red habituales.
+
 ## 14 de diciembre · Server 1.0.10 · PARTIAL
 
 [Informe, pruebas, configuración para Mac y rollback](docs/CONTINUATION_1214_INTEROP.md). Código inicial 8451880 y corrección 829086a. CTest CPU y CUDA 14/14 por backend, historial de Auto restaurado e invalidado con los siete modelos. El nuevo instalador de prueba no se instaló. Desktop permanece en 1.0.9. Se corrigió el 503 de Qwen4 y GPT-OSS con techo 16384. Pasaron 14 cargas. Pendientes clientes remotos, revisión de Mistral y Gemma y continuación de Inkling. MTP y DFlash2 siguen aplazados.

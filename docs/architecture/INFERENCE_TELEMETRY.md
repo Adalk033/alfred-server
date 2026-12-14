@@ -36,6 +36,10 @@ Trabajo evaluado y estado retenido son medidas distintas. Una cancelación puede
 Para comparar configuraciones deben mantenerse el fixture, modelo/hash, sampler efectivo, contexto y presupuesto, registrar calentamientos y fallos y separar éxito de protocolo de evaluación de calidad. Los resultados son artefactos locales, ajenos al contrato del servidor.
 ## Consumo por clientes externos
 
+El historial `reasoning_content` de entrada atraviesa el mismo render y tokenización que el resto de la conversación. No se cobra su longitud textual si la plantilla lo omite; sí sus tokens efectivos si lo conserva o convierte. La coincidencia de prefijo continúa basada en tokens efectivos dentro del ámbito de credencial. Aceptar el campo no cambia los checkpoints ni su máximo de 256 MiB. Ver el [contrato HTTP](API.md) para el diagnóstico sin contenido de rechazos y la distinción de etapas SSE.
+
+La entrega final 1.0.11 refresca la detección al consultar recursos. Las lecturas VRAM del API anteriores podían conservar el snapshot previo a cargar/descargar; no usarlas como medición física de esas operaciones. Los buffers nativos del runtime y los contadores OS de RAM son fuentes independientes. El refresco consulta el driver y su coste pertenece al endpoint administrativo, no a prefill/decode. Un snapshot no certifica un pico de VRAM.
+
 `usage` cuenta el prompt renderizado y los tokens generados que informa el motor. Se incluye en JSON y en un chunk SSE de agregado cuando el cliente solicita `stream_options.include_usage`. `timings` viaja con JSON y con el chunk de cierre normal. Los clientes pueden calcular sus propias tasas o medir el tiempo de red, por lo que sus cifras pueden diferir de las del motor.
 
 El identificador de chat coincide con `X-Request-ID` y con la fila de contabilidad cuando se registra una ejecución. Los aliases conservan el mismo identificador de modelo en las filas de uso.

@@ -1,5 +1,11 @@
 # Alfred · Continuidad del motor · 2026-12-13
 
+## 14 de diciembre · Server 1.0.11 · PARTIAL
+
+Prevalece el [informe del motor](docs/CONTINUATION_1214_ENGINE_OPTIMIZATION.md) para esta intervención. Fuente de producción final `bbd6ea1`, precedida por `bb1c86a`, `8073f33`, `93e51df` y `9c3e146`; seguir sus hashes y anexos al comparar binarios. Salidas finales: `out/engine111-final-cpu` y `out/engine111-final-cuda`. `out/engine111-{cpu,cuda}` conserva la serie de rendimiento de 9c3e146 con snapshots VRAM obsoletos; está sustituida como entrega. No usar los ejecutables preliminares 1.0.10 como entrega nueva. El parser conserva reasoning_content para assistant y la plantilla nativa decide preservación/omisión/conversión. Los logs de rechazo no guardan contenido ni nombres de propiedades desconocidas. La API publica colocación parcial de tensores y revisión de fuente; las consultas de recursos refrescan VRAM.
+
+Inkling: repetir primero el presupuesto fijo y contrastar GGML_OP_OFFLOAD_MIN_BATCH sin aplicarlo globalmente. Con 256, elevarlo a 1024 redujo el cómputo estimado a 394 MiB en 97536/98304; la prueba real mejora decode pero empeora prefill/TTFT. No es una política automática validada. Ver `tests/context_estimates.py`, `context_series.py`, `reasoning_history_contract.py` y las evidencias enlazadas. Completar trazas del tensor/split y calidad ocupada antes de Plan Cache/Calibration/selección conjunta. Después Qwen4 96/128K, Qwen3.5 y GPT-OSS. Conservar los fallos y no confundir asignación con calidad. OpenCode/macOS real y la compactación histórica siguen pendientes; el simulador no los acredita. Desktop 1.0.9, CLI y Unsloth intactos. Las 18 fases siguen PARTIAL; MTP/DFlash2 DEFERRED_BY_USER. Un solo agente, sin push ni despliegue.
+
 ## 14 de diciembre · Server 1.0.10 · PARTIAL
 
 [Informe, pruebas, configuración para Mac y rollback](docs/CONTINUATION_1214_INTEROP.md). Código inicial 8451880 y corrección 829086a. CTest CPU y CUDA 14/14 por backend, historial de Auto restaurado e invalidado con los siete modelos. El nuevo instalador de prueba no se instaló. Desktop permanece en 1.0.9. Se corrigió el 503 de Qwen4 y GPT-OSS con techo 16384. Pasaron 14 cargas. Pendientes clientes remotos, revisión de Mistral y Gemma y continuación de Inkling. MTP y DFlash2 siguen aplazados.

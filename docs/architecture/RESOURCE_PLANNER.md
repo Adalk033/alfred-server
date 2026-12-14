@@ -12,6 +12,10 @@ La carga realiza primero su propio plan con los recursos presentes, una única a
 
 ## Perfiles y parámetros
 
+Desde 1.0.11, `tensor_placement_overrides` enumera patrones de tensores y buffers elegidos por el fitter nativo. Un `n_gpu_layers` de 49 puede coexistir con expertos en CPU; no significa que todos los pesos estén en GPU. La lista es diagnóstica, no una preferencia adicional ni contenido de solicitudes. Los bytes estimados y asignados siguen separados.
+
+`tests/context_estimates.py` permite barridas dirigidas de contexto/microlote/KV/Flash Attention. `--reuse-process` usa un registro aislado y PATCH de preferencias antes de volver a planificar. `--planner ... --free-bytes ...` reproduce un snapshot del controlador con la sonda nativa, SWA compacto y sin asignar pesos: no representa presión física ni prueba de carga. Conservar parámetros, hash de la sonda, hash del ejecutable y resultados no monótonos. Ninguna de estas sondas promociona calibraciones ni cambia defaults del usuario.
+
 `load_profile` es `manual` por defecto, preservando la configuración existente. `n_ctx: 0` y `n_gpu_layers: -1` son valores auto que requieren un perfil automático. Un contexto positivo y capas GPU no negativas son restricciones del usuario en todos los perfiles. `n_gpu_layers: 0` selecciona CPU explícitamente.
 
 | Perfil | Política cuando los parámetros son auto |

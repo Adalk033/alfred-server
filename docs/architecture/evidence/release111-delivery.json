@@ -1,0 +1,35 @@
+{
+  "version": "1.0.11",
+  "source_commit": "bbd6ea16ac577397fa8b25c0393bd4be200b57a8c15f72f7770b1d37a4280580",
+  "metadata": {
+    "cuda_architecture": "120a",
+    "backend": "cuda",
+    "weights_included": false,
+    "packager_sha256": "1702aab3172bda26b4a61edc21bde21e023dab3efd86f5498d3a6d5196b6c592"
+  },
+  "binary": "H:\\Projects\\Alfreds\\alfred-server\\out\\engine111-final-cuda\\alfred-server.exe",
+  "binary_sha256": "d2298a21dbba8beea0e04059f20037d568e2bfe0701bd58cd482835eff1068f4",
+  "payload_binary_sha256": "d2298a21dbba8beea0e04059f20037d568e2bfe0701bd58cd482835eff1068f4",
+  "setup": "H:\\Projects\\Alfreds\\alfred-server\\out\\installers\\20261214-125746-005461\\Alfred-Server-v1.0.11-win-x64-cuda-sm120a-setup.exe",
+  "setup_sha256": "894c37b079017c4a18b8c9518e602bd2f98e52696a24c7e78ef28f5423ce4bf3",
+  "manifest_files_verified": 43,
+  "openssl_license_included": true,
+  "cuda_dlls": [
+    {
+      "version": "6,14,11,13100",
+      "sha256": "db5a1d5a0ed0ef126e005fc7449d3584353aaeb8739a18d716fe74be1254a3da",
+      "name": "cublas64_13.dll"
+    },
+    {
+      "version": "6,14,11,13100",
+      "sha256": "ca478e1ea932f883ef4fc284f8f33d910079df4e77f9a2ec38d9b4387795f96f",
+      "name": "cublasLt64_13.dll"
+    },
+    {
+      "version": "6,14,11,13050",
+      "sha256": "16ab35d8150b6105b7e49da264d360db4ece090157ad48d226c1dc7254136008",
+      "name": "cudart64_13.dll"
+    }
+  ],
+  "installed": false
+}

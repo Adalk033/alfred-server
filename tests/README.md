@@ -29,6 +29,10 @@ Para comprobar el motor sin HTTP, `test_engine_contract <modelo.gguf> cpu|cuda` 
 
 ## Validación avanzada opt-in
 
+`reasoning_history_contract.py <exe> <GGUF> <salida.json>` carga un único modelo aislado a 8192, reenvía el mensaje assistant completo con razonamiento, genera una llamada a `synthetic_clock`, adjunta resultados sintéticos y realiza otras dos vueltas. No ejecuta herramientas ni guarda razonamiento. `--sse` ensambla los deltas reales antes de reenviarlos; `--baseline` reproduce el rechazo con un binario previo. Conserva fallos semánticos por separado de aceptación de protocolo. `capture_contract.py` verifica la fragmentación de argumentos del simulador usando el SDK oficial; no acredita OpenCode real. Para la captura local opcional usar `python3 tests/client_capture.py --tool-cycle` con herramientas sintéticas: el servidor solo solicita `synthetic_clock`, nunca herramientas reales de un proyecto. Solo registra tipos/presencia en una lista cerrada, y el número de propiedades desconocidas.
+
+`context_estimates.py <exe> <directorio-modelos> <salida.json> --pattern 'Inkling*' --contexts 65536 98304 --ubatches 32 128 256 --reuse-process` planifica sin asignar pesos. Para controlar el presupuesto del driver añadir `--planner <test_resource_planner.exe> --free-bytes <snapshot>`; la sonda usa SWA compacto. No es una prueba de presión física. La API y la sonda nativa deben usar el mismo runtime, caché y Flash Attention. `context_series.py` conserva además recursos tras cargar, generar y descargar; el pico OS es del proceso completo, no de una solicitud ni de VRAM.
+
 ```powershell
 python -m unittest discover -s tests -p test_advanced_inference_validation.py -v
 python tests/advanced_inference_validation.py --server <CUDAexe> --model-dir <pesos-existentes> --output out/context-f16.json --contexts 4096,8192 --occupancies .25,.5,.75,.925 --max-tokens 512 --repetitions 3

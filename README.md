@@ -1,10 +1,18 @@
-# Alfred Server 1.0.10
+# Alfred Server 1.0.11
 
 Alfred Server is a standalone C++20 inference server for GGUF models. It exposes the Chat Completions API under `/v1` and an administration API under `/api/v1`, with persistent Bearer authentication. It runs independently of Desktop, the CLI, PDFium, and client conversation history.
 
 [Connect a Mac and Unsloth Studio over HTTPS](docs/private-network/README.md) · [Troubleshoot connections](docs/private-network/README.md#diagnóstico-rápido)
 
-## What's new in 1.0.10
+## What's new in 1.0.11
+
+Assistant history accepts nullable `reasoning_content` with strict role, type and size checks. The native template preserves, converts or omits prior reasoning; it is never appended to visible content. Token budgeting and prefix matching use the effective rendered history. Synthetic multi-turn reasoning and tool continuations passed with Qwen4, Qwen3.5, Inkling, GPT-OSS and Gemma. This does not certify a remote OpenCode session.
+
+Rejected inference requests now produce bounded, structured diagnostics without conversation content or authentication secrets. Administrative status adds the configured source revision, resource queries refresh VRAM after model lifecycle changes, and resource plans expose partial tensor placement so a GPU layer count cannot hide CPU experts.
+
+The [engine optimization report](docs/CONTINUATION_1214_ENGINE_OPTIMIZATION.md) records the Inkling compute-memory discontinuity, controlled scheduler experiments, regression evidence, installers and remaining work. Automatic policies have not been promoted from planning estimates. Desktop remains at 1.0.9; MTP and DFlash2 remain deferred.
+
+## Changes introduced in 1.0.10
 
 An automatic load now saves one historical slot size per model in the existing local store. After restart, `alfred.context.source=persisted_allocation` identifies an earlier observation. The active slot and session history take priority. Matching checks include the registered revision, weights, runtime binary, hardware and resource policy. The loader still checks available memory. Auto skips fixed probes above the administrative ceiling, including the 32768-token probe when a server allows only 16384. Historical capacity is neither a quality measurement nor a reservation.
 
@@ -74,7 +82,7 @@ If a cached engine lacks the Qwen4 template, point `-LlamaSource C:/path/to/llam
 
 ## Windows x64 installer
 
-Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.10-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
+Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.11-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
 
 The per-user installer adds a Windows Apps entry, shortcuts, and an uninstaller. It leaves services and automatic startup unconfigured and excludes GGUF files and credentials. See [installation and first steps](docs/INSTALLATION.md).
 
