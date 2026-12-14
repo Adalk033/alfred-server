@@ -1,5 +1,9 @@
 # Alfred · Continuidad del motor · 2026-12-13
 
+## 13 de diciembre de 2026 · Server 1.0.9 · PARTIAL
+
+[Continuación y evidencia](docs/CONTINUATION_1213_CATALOG.md) de 3f45b6a. CPU Release 14/14 y plugin 1.0.0 con siete modelos. Llama conserva 16384 como referencia tras descargar. Falta repetir con CUDA y capturar solicitudes sintéticas de clientes antes de avanzar a Inkling. Desktop sigue en 1.0.9. Sin despliegue.
+
 ## 13 de diciembre · Descubrimiento y planificación · Server 1.0.8 y Desktop 1.0.9
 
 Estado PARTIAL. Prevalece el [informe de continuidad](docs/CONTINUATION_1213_DISCOVERY.md) sobre resultados anteriores para estos binarios. Server 86eae95 y Desktop 69083dd en main. Sin push, sin modificar instalación, modelos ni credenciales. Conservar las 18 fases. MTP y DFlash2 siguen DEFERRED_BY_USER.

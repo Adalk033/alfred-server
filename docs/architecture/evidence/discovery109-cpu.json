@@ -1,0 +1,174 @@
+{
+  "plugin_sha256": "2564790ff16dba32c9905914ac0ef840d329d7cbd0d5d3a8f3eb70f3820af4d7",
+  "binary_sha256": "0c5754f3bea410f175983268e20a7dd4d943b01177446001a159d2622d697d6e",
+  "states": [
+    {
+      "mode": "default",
+      "models": {
+        "local/gemma": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/gpt-oss": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/inkling": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/llama": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/mistral": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/qwen3.5": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/qwen4": {
+          "context": 4096,
+          "output": 4095
+        }
+      }
+    },
+    {
+      "mode": "manual",
+      "models": {
+        "local/gemma": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/gpt-oss": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/inkling": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/llama": {
+          "context": 16384,
+          "output": 8192
+        },
+        "local/mistral": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/qwen3.5": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/qwen4": {
+          "context": 4096,
+          "output": 4095
+        }
+      }
+    },
+    {
+      "mode": "restart",
+      "models": {
+        "local/gemma": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/gpt-oss": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/inkling": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/llama": {
+          "context": 16384,
+          "output": 8192
+        },
+        "local/mistral": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/qwen3.5": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/qwen4": {
+          "context": 4096,
+          "output": 4095
+        }
+      }
+    },
+    {
+      "mode": "auto",
+      "models": {
+        "local/gemma": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/gpt-oss": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/inkling": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/llama": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/mistral": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/qwen3.5": {
+          "context": 4096,
+          "output": 4095
+        },
+        "local/qwen4": {
+          "context": 4096,
+          "output": 4095
+        }
+      }
+    }
+  ],
+  "cycle": {
+    "active": {
+      "administrative_limit": 16384,
+      "advertised": 16384,
+      "configured": null,
+      "default_output": 512,
+      "effective": 16384,
+      "estimated_max": 16384,
+      "input_with_default_output": 15872,
+      "input_with_max_output": 8192,
+      "max_output": 8192,
+      "native": 131072,
+      "output_limit": 8192,
+      "previously_allocated": null,
+      "recommended": 16384,
+      "source": "allocated",
+      "validated_max": null
+    },
+    "history": {
+      "administrative_limit": 16384,
+      "advertised": 16384,
+      "configured": null,
+      "default_output": 512,
+      "effective": null,
+      "estimated_max": null,
+      "input_with_default_output": 15872,
+      "input_with_max_output": 8192,
+      "max_output": 8192,
+      "native": 131072,
+      "output_limit": 8192,
+      "previously_allocated": 16384,
+      "recommended": null,
+      "source": "previous_allocation",
+      "validated_max": null
+    }
+  }
+}
