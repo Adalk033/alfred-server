@@ -120,6 +120,13 @@ with tempfile.TemporaryDirectory(prefix='alfred-joint-calibration-') as root:
      if time.monotonic()>until:raise TimeoutError('Restart')
      time.sleep(.1)
    assert len(persisted['records'])==count and persisted['state']=='valid'
+   assert persisted['record']['resource_inputs']==winner
+   api(s.route+'/load',{})
+   restarted_plan=api(s.route+'/plan')
+   assert restarted_plan['allocation_verified']
+   assert restarted_plan['calibration_evidence']['selected_resources']==winner
+   report['restart_selected_resources']=restarted_plan['calibration_evidence']['selected_resources']
+   api(s.route+'/unload',{})
    report['restart']='PASS'
    patch(dict(n_threads=3))
    assert api(s.route+'/calibration')['state']=='stale'
