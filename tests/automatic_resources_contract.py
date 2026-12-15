@@ -126,8 +126,12 @@ with tempfile.TemporaryDirectory(prefix='alfred-auto-resources-') as root:
             restart();load_case('administrative_limit_changed',False)
         if args.rollback:
             restart(args.rollback.resolve(strict=True))
-            plan=load_case('rollback_112')
-            assert plan['placement_cache']['persistent'] is False
+            plan=load_case('rollback')
+            # 1.0.13 also persists candidates; capability is not evidence that
+            # it reused a candidate produced by a different binary/identity.
+            assert not plan['placement_cache']['hit']
+            report['rollback_binary_sha256']=sha256(args.rollback)
+            report['rollback_status']=s.api('/api/v1/system/status')
         report['status']='PASS'
     finally:
         save(); s.stop()
