@@ -1,0 +1,22 @@
+{
+  "version": "1.0.13",
+  "compiled_source_revision": "8122a094c38749ac4c9ed709328c3eb304d76b34d139500ae144d479b85e5ac8",
+  "packaging_head": "556152eb40b337936ba56242b891d62b0cc3379f776298d50d3249586c680418",
+  "backend": "cuda",
+  "cuda_architecture": "120a",
+  "cuda_binary_sha256": "370d0e5497e053be7b3457bd4d3e4777a71b99f894b354f59bf1fe7ee33e0e79",
+  "cpu_binary_sha256": "08646e9cd4ec8edd2039d978b9e6b93a220fdd6272ec6d48b3bd798b207debb3",
+  "installer": "out\\installers\\20261214-203522-f3ec5e\\Alfred-Server-v1.0.13-win-x64-cuda-sm120a-setup.exe",
+  "installer_sha256": "637c2dea2180fda8214a37c44d7106e90fee674776ce967bf1f48505a134b44b",
+  "manifest_files_verified": 43,
+  "packaged_binary_matches_tested": true,
+  "packager_sha256": "1702aab3172bda26b4a61edc21bde21e023dab3efd86f5498d3a6d5196b6c592",
+  "installed": false,
+  "weights_included": false,
+  "database_schema_migration": false,
+  "placement_document_schema": 2,
+  "calibration_measurement_schema": 4,
+  "long_stability": "DEFERRED_BY_USER",
+  "payload_real_inference": "PASS",
+  "payload_restart_inference": "PASS"
+}

@@ -1,4 +1,4 @@
-# Alfred Server 1.0.12
+# Alfred Server 1.0.13
 
 Alfred Server is a standalone C++20 inference server for GGUF models. It exposes the Chat Completions API under `/v1` and an administration API under `/api/v1`, with persistent Bearer authentication. It runs independently of Desktop, the CLI, PDFium, and client conversation history.
 
@@ -6,7 +6,15 @@ Alfred Server is a standalone C++20 inference server for GGUF models. It exposes
 
 Extended stability runs of 8 and 24 hours are `DEFERRED_BY_USER` until final consolidation. Existing harnesses remain available; short stability and CPU/CUDA regressions continue. This deferral does not validate prolonged stability or block test installers. See the [resource continuation](docs/CONTINUATION_1214_RESOURCE_OPTIMIZATION.md).
 
-## What's new in 1.0.12
+## What's new in 1.0.13
+
+Automatic-context loads can reuse a reconstructed placement candidate after unloading, switching models or restarting Server. Registered models persist versioned metadata and a checksum; each hit rebuilds the native no-allocation graph and checks current RAM/VRAM and reserves. Periodic reconsideration, resource growth, changed identity or failed allocation trigger invalidation or full fitting. This stores no conversations or checkpoints.
+
+Calibration now distinguishes short chat, synthetic document retrieval, code-literal retrieval and structured output. Five cold-prefix measurements and a separate held-out fixture must pass exact quality checks before a record is eligible. Task selection uses relevant latency, TTFT or decode measurements and preserves explicit resource settings. Joint tuning of KV, batch and threads remains pending evidence; a short fixture does not validate a full context window.
+
+See the [automatic resources report](docs/CONTINUATION_1214_AUTOMATIC_RESOURCES.md) for real-load/restart measurements, quality rejections, rollback and remaining work. Desktop remains at 1.0.9.
+
+## Changes introduced in 1.0.12
 
 Actual loads can reuse a bounded, process-local placement candidate for an explicit context in an automatic profile. Every hit rebuilds the no-allocation graph and checks current RAM/VRAM with the existing reserve before allocating; a rejected candidate returns to full fitting. `placement_cache` and `planning_metrics` expose this distinction. The cache is not persistent, does not cover automatic context selection, and does not certify long-context quality.
 
@@ -90,7 +98,7 @@ If a cached engine lacks the Qwen4 template, point `-LlamaSource C:/path/to/llam
 
 ## Windows x64 installer
 
-Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.11-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
+Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.13-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
 
 The per-user installer adds a Windows Apps entry, shortcuts, and an uninstaller. It leaves services and automatic startup unconfigured and excludes GGUF files and credentials. See [installation and first steps](docs/INSTALLATION.md).
 
