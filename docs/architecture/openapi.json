@@ -799,9 +799,23 @@
                       "short_chat",
                       "document_retrieval",
                       "code",
-                      "structured_output"
+                      "structured_output",
+                      "long_chat",
+                      "long_document_retrieval",
+                      "code_analysis",
+                      "reasoning"
                     ],
                     "default": "short_chat"
+                  },
+                  "max_completion_tokens": {
+                    "type": "integer",
+                    "enum": [
+                      96,
+                      192,
+                      256,
+                      512
+                    ],
+                    "default": 96
                   }
                 }
               }
@@ -810,7 +824,7 @@
         },
         "responses": {
           "200": {
-            "description": "One warmup, five measured samples and one held-out validation passed; measurement_schema=4. Not full-window validation."
+            "description": "One warmup, five cold-prefix measured samples and a held-out validation passed; measurement_schema=5 with configured resource inputs and versioned fixture/budget. Not full-window validation."
           },
           "403": {
             "description": "Requires calibration:manage, system:read, models:manage, inference:execute and model ACL."
@@ -1224,7 +1238,8 @@
             "description": "Selected precedence source, such as request, model_preferences, gguf_metadata, family_profile, server_defaults, administrator_limit, runtime_constraint or administrative_plan_query."
           },
           "selection_source": {
-            "type": "string"
+            "type": "string",
+            "description": "Includes measured_calibration for a quality-gated record and configured_fallback when opt-in has no eligible record."
           },
           "administrative_constraint": {
             "type": [
@@ -1273,6 +1288,13 @@
               "request",
               "load"
             ]
+          },
+          "automatic_requested": {
+            "type": "boolean",
+            "description": "Explicit measured-selection opt-in; Manual still retains configured values."
+          },
+          "fallback": {
+            "description": "Configured fallback before measured resource selection."
           }
         }
       },
@@ -1553,7 +1575,7 @@
               "object",
               "null"
             ],
-            "description": "Fingerprint, workload and fixture of the compatible measured context candidate; does not override explicit resource choices or validate full-window quality."
+            "description": "Compatible measured record fingerprint, workload, fixture, quality scope, automatic fields, selected resources and numeric fallbacks. Only explicitly automatic batch/microbatch/KV fields may change; explicit context/resources remain constraints. Not full-window quality validation."
           },
           "model_weights_load_ms": {
             "type": "number",

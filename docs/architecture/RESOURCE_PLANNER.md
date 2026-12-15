@@ -10,6 +10,10 @@ La medición se repite para la configuración final. Alfred verifica memoria lib
 
 La carga realiza primero su propio plan con los recursos presentes, una única asignación de pesos y contexto, y ninguna secuencia ilimitada de recuperación. Si no cabe, devuelve error con alternativas explícitas. No reduce un contexto positivo ni cambia una selección GPU a CPU total. Al finalizar una carga real se consultan `llama_n_ctx`, `llama_n_ctx_seq`, `llama_n_batch`, `llama_n_ubatch`, `llama_n_threads`, `llama_n_threads_batch`, `llama_n_seq_max` y el desglose de buffers del contexto real. Solo entonces el estado pasa a `allocated` y `allocation_verified: true`. Descargar el modelo invalida esos campos. Un plan consultado mientras existe otro modelo en memoria es conservador: esa ocupación continúa incluida en la memoria disponible.
 
+## Joint selection (1.0.14)
+
+[Current selection contract](JOINT_PROFILE_SELECTION.md): explicit opt-in for batch, microbatch and KV; quality-gated same-task/budget/fixture Pareto candidates, measured provenance, numeric fallbacks and Manual precedence. Schema 5 adds configured resource inputs and versioned generation budgets. New long-chat/document/code-analysis/reasoning fixtures are implemented; tool and high-occupancy calibration remain pending. The sections below describe the historical 1.0.13 behavior. Plan Cache keeps its existing namespace, bounds, reserves and native revalidation.
+
 ## Candidatos Auto y persistencia (1.0.13)
 
 La caché admite `n_ctx=0` y contexto explícito con perfiles automáticos. Conserva ocho colocaciones en memoria y un candidato de metadatos por modelo registrado en `placement-candidates-v2`, dentro de la tabla genérica de documentos existente. No cambia el esquema SQLite. Cada upsert es atómico; se conserva la integridad/transaccionalidad de SQLite y un checksum del JSON. No serializa punteros, handles, buffers, tokens ni checkpoints. Guarda contexto elegido, capas (incluidos sentinelas nativos -1/-2 de offload completo), proporciones, patrones de tensores y nombres de tipos de buffer. Estos nombres se resuelven en el backend del proceso nuevo; tipos no reconstruibles fuerzan el fitter.

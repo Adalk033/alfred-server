@@ -1,4 +1,15 @@
-# Alfred · Continuidad del motor · 2026-12-13
+# Alfred · Continuidad del motor · 2026-12-15
+
+## 15 de diciembre de 2026 · Server 1.0.14 · Selección conjunta · PARTIAL
+
+Prevalece el [informe de selección conjunta](docs/CONTINUATION_1215_JOINT_PROFILE_SELECTION.md). Fuente compilada `80e479c991cfaf7a77af3c670a19e76a233d6de36cb955f57273f804fb8c94e2`, binarios `out/joint114-release-{cpu,cuda}`. Opt-in explícito para batch, microbatch y KV, comparación Pareto entre tareas/fixtures/presupuestos compatibles, fallback numérico y precedencia Manual. Búsqueda administrativa acotada a cuatro candidatos; ninguna calibración durante conversaciones normales. Plan Cache mantiene namespace, reservas y umbrales, e incorpora los valores/huella seleccionados a su identidad.
+
+Pasaron los diez bancos principales: selección real en Llama CPU/CUDA, Inkling y Qwen4 Auto/offload parcial; cuatro candidatos verificados por búsqueda; reinicio, invalidez y preferencias explícitas. Ocho tareas implementadas con fixtures efectivos; las de herramientas y ocupación progresiva siguen pendientes. Se conservan 27 calibraciones completas aceptadas y 11 intentos rechazados en estos bancos, sin reinterpretar los fallos como éxitos. Inkling structured_output valida 256/512 tras agotar 96/192; reasoning valida 512 tras agotar 256. Llama code sigue rechazado con 96/192/256/512. Las tareas nuevas tienen cobertura y límites por familia en el informe.
+
+CTest CPU/CUDA **15/15** cada uno; diez bancos principales y dieciséis QA finales aprobados. Seguridad **18/18** y TLS **36/36** por backend. Estabilidad corta **31/31 en 300.406 s**, sin reutilización entre credenciales; se conserva la pequeña tendencia de memoria para seguimiento. Contratos nativos CPU/CUDA, aplicación medida después de restart y actualización/rollback con registros 1.0.13/esquema4 y 1.0.14/esquema5 en una misma base temporal aprobados, sin restaurar credenciales. Evidencia en el informe; un fallo inicial del banco diagnóstico fue corregido y queda registrado como intento fallido. Instalador CUDA sm120a generado y **no instalado**: `out/installers/20261215-113811-1c6518/Alfred-Server-v1.0.14-win-x64-cuda-sm120a-setup.exe`; SHA `d7aa8caf5362c93e5608758beb9176510a11d5c5ac0856f861366e1ea406a4b8`. Manifiesto de 43 archivos y ejecutable idéntico al probado; inferencia/restart desde payload con PATH limitado a paquete+Windows aprobados. Fuente compilada 80e479c, empaquetado d7fd47d (solo pruebas posteriores).
+
+Desktop 1.0.9 y CLI intactos; Unsloth solo lectura, pin observado `c7e65d0455`. MTP/DFlash2/auxiliares y 8/24 h `DEFERRED_BY_USER`; no bloquean instaladores ni significan estabilidad prolongada validada. Conservar las 18 fases y los pendientes originales: hilos/FA/colocación conjunta, Low Memory, alta ocupación, Inkling/prefill, Qwen4 96K/128K, Qwen3.5/GPT-OSS largos, checkpoints adaptativos, UI y clientes restantes. Sin push, instalación ni cambios en datos habituales.
+
 
 ## 14 de diciembre de 2026 · Server 1.0.13 · Recursos automáticos · PARTIAL
 

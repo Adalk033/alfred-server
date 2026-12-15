@@ -57,6 +57,10 @@ El nombre visible puede personalizarse mediante `display_name` en settings del m
 
 Los controles nativos conservan sus defaults de servidor y overrides persistentes. Una solicitud HTTP puede establecer `reasoning_effort` para Inkling o `enable_thinking` para Qwen. La aceptación depende de la plantilla de la variante activa. `none` es un valor de esfuerzo y su efecto depende de la plantilla.
 
+## Joint selection (1.0.14)
+
+[Current selection contract](JOINT_PROFILE_SELECTION.md): explicit opt-in for batch, microbatch and KV; quality-gated same-task/budget/fixture Pareto candidates, measured provenance, numeric fallbacks and Manual precedence. Schema 5 adds configured resource inputs and versioned generation budgets. New long-chat/document/code-analysis/reasoning fixtures are implemented; tool and high-occupancy calibration remain pending. The sections below describe the historical 1.0.13 behavior. Plan Cache keeps its existing namespace, bounds, reserves and native revalidation.
+
 ## Task-specific calibration and selection (1.0.13)
 
 `POST /api/v1/models/{id}/calibration/run` accepts an optional `workload`: `short_chat` (default), `document_retrieval`, `code`, or `structured_output`. Fixtures are public and bounded. Code measures retrieval of a string literal from a C++ snippet, not compilation or general coding ability. Documents use 32 synthetic archive lines, not a high-occupancy certification. Structured output uses a strict flat JSON schema. Unimplemented long-chat/reasoning/tool/high-occupancy calibration categories are not advertised as supported tasks.

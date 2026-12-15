@@ -93,3 +93,8 @@ La consulta administrativa de plan incluye estas mismas trazas en `configuration
 JSON y el chunk final SSE añaden `alfred.telemetry`: tiempos de cola, carga, planificación, conteo previo, preparación, generación, latencia hasta terminar la generación y primer contenido desde admisión; también el plan de recursos utilizado. Los mismos campos se conservan en las métricas de uso administrativo. Las fronteras y campos desconocidos se detallan en [telemetría](INFERENCE_TELEMETRY.md). Estos tiempos no incluyen transporte completo ni certifican latencia de otro equipo. Los clientes estándar pueden ignorar toda la extensión.
 
 En settings de sampling, `null` elimina el valor persistido y su procedencia explícita para volver a heredar recomendaciones/defaults. Se conservan el resto de preferencias y los ceros válidos. Esto sigue la semántica de eliminación de las preferencias nativas; en solicitudes de inferencia, `null` continúa significando usar el default sin modificar la persistencia.
+
+
+## Joint measured resource selection (1.0.14)
+
+Model settings accept `automatic_parameters`, a unique array drawn from `n_batch`, `n_ubatch`, `cache_type_k`, `cache_type_v`, and `calibration_budget` (96/192/256/512). Opt-in preserves numeric fallbacks; explicit changes disable that field's automatic selection. Manual retains configured values. `null` clears a stored preference for one of these four fields. Calibration/run accepts optional `workload` and `max_completion_tokens` from the same budget enum. Workloads additionally include `long_chat`, `long_document_retrieval`, `code_analysis` and `reasoning`. No new public inference permission or background search is introduced. See [selection, precedence, limits and quality scope](JOINT_PROFILE_SELECTION.md).

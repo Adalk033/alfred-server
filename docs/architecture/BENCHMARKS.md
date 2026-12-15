@@ -1,5 +1,8 @@
 # Baseline y protocolo de comparación
 
+La [continuación 1.0.14](../CONTINUATION_1215_JOINT_PROFILE_SELECTION.md) incorpora candidatos conjuntos medidos, min/max/medianas, ocupación real, buffers host/device separados y calidad con held-out. No comparar tiempos entre tareas, presupuestos o fixtures distintos ni atribuir a una variable todo el cambio de una configuración. Los bancos largos se conservan y permanecen DEFERRED_BY_USER.
+
+
 ## Baseline 2026-12-03 (antes de cambios de inferencia)
 
 Fuente cruda: `evidence/baseline-inference.json`; harness `scripts/architecture-baseline.mjs`; fixtures y configuración quedan serializados en el resultado. 3 repeticiones de 6 casos por GGUF, contexto 4096, salida máxima 128, seed 1234, temperatura .2, GPU layers 99, batch 512 / microbatch 256. SHA-256 de ambos GGUF en `evidence/model-hashes.json`; no comparar IQ1_S con IQ1_M histórico.
