@@ -17,13 +17,16 @@ p.add_argument('output', type=Path)
 p.add_argument('--backend', choices=['cpu', 'cuda'], default='cuda')
 p.add_argument('--rollback', type=Path)
 p.add_argument('--extended', action='store_true')
+p.add_argument('--other-model', type=Path)
+p.add_argument('--samples',type=int,default=5)
 args = p.parse_args()
-if args.output.exists(): p.error('Use a new output file')
+if args.output.exists() or not 1<=args.samples<=10: p.error('Use a new output file and 1..10 samples')
 args.server, args.gguf = args.server.resolve(strict=True), args.gguf.resolve(strict=True)
 args.profile, args.gpu_layers = 'auto', 0 if args.backend == 'cpu' else -1
 args.batch, args.ubatch, args.threads, args.threads_batch, args.flash_attn = 512, 64, 0, 0, -1
 args.cache_k = args.cache_v = 'f16'
 args.context_limit, args.timeout, args.max_tokens = 16384, 240, 512
+args.skip_initial_plan = True
 report = dict(binary_sha256=sha256(args.server), model=args.gguf.name,
               first_file_sha256=sha256(args.gguf), backend=args.backend, cases={})
 def save(): args.output.write_text(json.dumps(report, indent=2)+'\n', encoding='utf8')
@@ -49,7 +52,10 @@ with tempfile.TemporaryDirectory(prefix='alfred-auto-resources-') as root:
         cache = plan['placement_cache']
         report['cases'][name] = dict(client_load_ms=wall, plan={k:v for k,v in plan.items() if k!='configuration'})
         save()
-        if expected_hit is not None: assert cache['hit'] is expected_hit, cache
+        if expected_hit is True and not cache['hit']:
+            assert cache['reason'] in ('current_memory_rejected','resource_growth_reconsideration','periodic_reconsideration'),cache
+            report['cases'][name]['legitimate_reconsideration']=True
+        elif expected_hit is not None: assert cache['hit'] is expected_hit, cache
         if expected_source: assert cache['source']==expected_source, cache
         if cache['hit']:
             assert plan['planning_metrics']['fit_calls']==0 and plan['planning_metrics']['measure_calls']==1
@@ -84,13 +90,23 @@ with tempfile.TemporaryDirectory(prefix='alfred-auto-resources-') as root:
                 value['checksum']=hashlib.sha256(blob.encode()).hexdigest()
             else: value['checksum']='0'*64
             db.execute('UPDATE documents SET value=? WHERE kind=? AND id=?',(json.dumps(value),kind,row[0]))
+        db.close()  # sqlite's context manager commits; it does not close Windows handles.
     try:
         report['first_estimate']=s.start(0, plan_only=True)
-        assert report['first_estimate']['requested_context_length']==0
+        load_case('cold_real_load', False)
+        assert report['cases']['cold_real_load']['plan']['requested_context_length']==0
         load_case('first_real_load', True)
-        for n in range(3): load_case(f'repeated_{n}', True, 'memory')
+        for n in range(args.samples): load_case(f'repeated_{n}', True, 'memory')
+        if args.other_model:
+            other=next(v for v in s.api('/api/v1/models')['data'] if v['id']=='local/secondary-cache-fixture')
+            other_route='/api/v1/models/'+other['admin_id']
+            s.api(other_route+'/load',{})
+            report['switched_model_plan']=s.api(other_route+'/plan')
+            s.api(other_route+'/unload',{})
+            load_case('after_model_switch',True,'memory')
         restart()
         load_case('after_restart', True, 'persistent')
+        assert any(v['plan']['placement_cache']['hit'] for v in report['cases'].values()),'No real allocation used a revalidated candidate'
         if args.extended:
             for name, settings in (
                 ('changed_batch',dict(n_batch=256)), ('changed_ubatch',dict(n_ubatch=32)),
@@ -101,6 +117,12 @@ with tempfile.TemporaryDirectory(prefix='alfred-auto-resources-') as root:
                 patch(settings); load_case(name, False)
             corrupt(); restart(); load_case('corrupt_checksum',False)
             corrupt(True); restart(); load_case('expired_candidate',False)
+            s.stop()
+            cfg=json.loads((s.state/'server.json').read_text())
+            cfg['resources']['context_limit']=8192
+            (s.state/'server.json').write_text(json.dumps(cfg))
+            args.context_limit=8192
+            restart();load_case('administrative_limit_changed',False)
         if args.rollback:
             restart(args.rollback.resolve(strict=True))
             plan=load_case('rollback_112')

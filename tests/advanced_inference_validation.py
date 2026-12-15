@@ -232,6 +232,8 @@ class Experiment:
                                                    env=self.env, text=True))
         config.update({"backend": self.args.backend, "port": self.port,
                        "models": [{"id": self.model_id, "path": str(self.args.gguf or self.args.model_dir / MODELS[self.model])}]})
+        if getattr(self.args, "other_model", None):
+            config["models"].append({"id": "local/secondary-cache-fixture", "path": str(self.args.other_model.resolve(strict=True))})
         config["network"]["offline"] = True
         if getattr(self.args, "prefix_checkpoint_mib", 0):
             config["resources"]["prefix_checkpoint_mib"] = self.args.prefix_checkpoint_mib
@@ -265,7 +267,7 @@ class Experiment:
         records = self.api("/api/v1/models")["data"]
         record = next(item for item in records if item["id"] == self.model_id)
         self.route = "/api/v1/models/" + record["admin_id"]
-        estimated = self.api(self.route + "/plan")
+        estimated = {} if getattr(self.args, "skip_initial_plan", False) else self.api(self.route + "/plan")
         self.observations.update({"estimated_plan": estimated, "model_metadata": record.get("metadata", {})})
         if plan_only:
             return estimated

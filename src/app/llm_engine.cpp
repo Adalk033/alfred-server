@@ -625,6 +625,7 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
     std::string cache_source = "none", cache_reason = "no_candidate";
     int64_t cache_age = 0;
     bool candidate_found = false;
+    const auto lookup_start = std::chrono::steady_clock::now();
     if (!identity.empty()) {
         for (const auto& entry : placement_cache) if (entry.identity == identity) {
             cached = entry;
@@ -644,6 +645,7 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
     }
     std::optional<PlannedLoad> replay;
     const auto validation_start = std::chrono::steady_clock::now();
+    const double lookup_ms = std::chrono::duration<double,std::milli>(validation_start - lookup_start).count();
     if (cached) {
         candidate_found = true;
         cache_age = placement_now() - cached->created;
@@ -731,7 +733,8 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
     report["placement_cache"] = {{"hit", cache_hit}, {"candidate_found", candidate_found},
         {"eligible", !identity.empty()}, {"revalidated", cache_hit}, {"capacity", 8}, {"ttl_seconds", 900},
         {"persistent", bool(config.read_placement_candidate)}, {"source", cache_source},
-        {"age_seconds", cache_age}, {"validation_ms", validation_ms}, {"reason", cache_reason},
+        {"age_seconds", cached ? json(cache_age) : json(nullptr)}, {"lookup_ms", lookup_ms},
+        {"validation_ms", validation_ms}, {"reason", cache_reason},
         {"rejected", candidate_found && !cache_hit}, {"persistence_status", persistence_status},
         {"scope", "auto_or_explicit_placement; no_alloc gate before allocation"}};
     report["planning_metrics"] = {{"fit_calls", fit_timing.fits}, {"fit_ms", fit_timing.fit_ms},
@@ -1024,6 +1027,8 @@ bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* can
     auto start = std::chrono::steady_clock::now();
 
     model_ = llama_model_load_from_file(config.model_path.c_str(), model_params);
+    resource_plan_["model_weights_load_ms"] = std::chrono::duration<double,std::milli>(
+        std::chrono::steady_clock::now() - start).count();
     if (!model_) {
         resource_plan_["status"] = "load_failed";
         if (cancel && cancel->load()) { last_error_ = "Carga cancelada"; return false; }
@@ -1064,7 +1069,10 @@ bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* can
     log_info("  n_ubatch: " + std::to_string(ctx_params.n_ubatch));
     log_info("  n_threads_batch: " + std::to_string(threads_batch));
 
+    const auto context_allocation_start = std::chrono::steady_clock::now();
     ctx_ = llama_init_from_model(model_, ctx_params);
+    resource_plan_["context_allocation_ms"] = std::chrono::duration<double,std::milli>(
+        std::chrono::steady_clock::now() - context_allocation_start).count();
     if (!ctx_) {
         resource_plan_["status"] = "context_allocation_failed";
         last_error_ = "Error creando contexto LLM (n_ctx=" + std::to_string(config.n_ctx) +

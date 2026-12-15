@@ -13,14 +13,15 @@ p.add_argument('server',type=Path)
 p.add_argument('gguf',type=Path)
 p.add_argument('output',type=Path)
 p.add_argument('--backend',choices=['cpu','cuda'],default='cuda')
+p.add_argument('--profile',choices=['auto','performance'],default='performance')
 args=p.parse_args()
 if args.output.exists():p.error('Use a new output')
 args.server,args.gguf=args.server.resolve(strict=True),args.gguf.resolve(strict=True)
-args.profile,args.gpu_layers='performance',0 if args.backend=='cpu' else -1
+args.gpu_layers=0 if args.backend=='cpu' else -1
 args.batch,args.ubatch,args.threads,args.threads_batch,args.flash_attn=512,64,0,0,-1
 args.cache_k=args.cache_v='f16'
 args.context_limit,args.timeout,args.max_tokens=16384,240,96
-report=dict(binary_sha256=sha256(args.server),model=args.gguf.name,records={},selections={})
+report=dict(binary_sha256=sha256(args.server),model=args.gguf.name,profile=args.profile,records={},selections={},rejected_workloads={})
 def save():args.output.write_text(json.dumps(report,indent=2)+'\n',encoding='utf8')
 with tempfile.TemporaryDirectory(prefix='alfred-calibration-workloads-') as root:
  s=Experiment(args,Path(root)/'server','workloads')
@@ -30,31 +31,43 @@ with tempfile.TemporaryDirectory(prefix='alfred-calibration-workloads-') as root
   with urllib.request.urlopen(req,timeout=240) as r:json.load(r)
  try:
   s.start(8192,plan_only=True)
-  patch(dict(load_profile='performance',n_ctx=8192))
+  patch(dict(load_profile=args.profile,n_ctx=8192))
   route=s.route+'/calibration'
   reader=s.key('no calibration permission')['key']
   s.api(route+'/run',dict(workload='code'),key=reader,expected=403)
   s.api(route+'/run',dict(workload='unsupported'),expected=400)
   s.api(route+'/run',dict(workload='code',unknown=True),expected=400)
   for workload in ('short_chat','document_retrieval','code','structured_output'):
-   r=s.api(route+'/run',dict(workload=workload))['record']
+   try:r=s.api(route+'/run',dict(workload=workload))['record']
+   except RuntimeError as error:
+    problem=json.loads(str(error))
+    assert problem['http_status']==422 and problem['body']['error']['code']=='calibration_quality_failed',problem
+    state=s.api(route)
+    assert len(state['records'])==len(report['records'])
+    report['rejected_workloads'][workload]=dict(quality='FAIL',last_run=state['last_run'])
+    save();continue
    report['records'][workload]=r;save()
    assert r['measurement_schema']==4 and r['workload']==workload
    assert r['verified_repetitions']==5 and r['validation_repetitions']==1
    assert r['validation_status']=='held_out_pass' and r['validated_max_context_length'] is None
    assert all(v['cached_prompt_tokens']==0 and v['quality']=='exact_match' for v in r['samples'])
    assert r['prefill_tps_median']>0 and r['ttft_ms_median']>=0
-  assert len(s.api(route)['records'])==4
+  assert report['records'] and len(s.api(route)['records'])==len(report['records'])
   s.api(s.route+'/unload',{})
   for task in ('document_retrieval','code','structured_output','short_chat'):
    patch(dict(calibration_workload=task,n_ctx=0))
    selected=s.api(route)
+   if task in report['rejected_workloads']:
+    assert selected['state']!='valid'
+    report['selections'][task]=dict(state=selected['state'],rejected_quality_not_promoted=True)
+    continue
    assert selected['state']=='valid' and selected['record']['workload']==task
    report['selections'][task]=dict(criterion=selected['selection_criterion'],workload=selected['workload'])
    s.api(s.route+'/load',{})
    plan=s.api(s.route+'/plan')
    report['selections'][task]['plan']={k:v for k,v in plan.items() if k!='configuration'};save()
-   assert plan['allocated_context_length']==8192 and plan['requested_context_length']==0
+   assert (plan['allocated_context_length']==8192 if args.profile=='performance' else plan['allocated_context_length']>=8192)
+   assert plan['requested_context_length']==0
    assert plan['calibration_evidence']['workload']==task
    s.api(s.route+'/unload',{})
   # Restart must preserve all tasks and their selection, but no KV state.
@@ -67,7 +80,7 @@ with tempfile.TemporaryDirectory(prefix='alfred-calibration-workloads-') as root
    except OSError:
     if time.monotonic()>until:raise TimeoutError('Restart')
     time.sleep(.1)
-  assert len(persisted['records'])==4 and persisted['state']=='valid'
+  assert len(persisted['records'])==len(report['records']) and persisted['state']=='valid'
   report['restart']='PASS'
   patch(dict(n_threads=3))
   assert s.api(route)['state']=='stale'

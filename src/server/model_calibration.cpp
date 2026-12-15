@@ -163,10 +163,17 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
             const auto begin = r.text.find_first_not_of(" \t\r\n"), end = r.text.find_last_not_of(" \t\r\n");
             const auto visible = begin == std::string::npos ? std::string() : r.text.substr(begin, end - begin + 1);
             bool correct = visible == answer;
+            bool format_valid = true;
             if (workload == "structured_output") {
                 try { correct = json::parse(visible) == json::parse(answer); }
-                catch (const json::exception&) { correct = false; }
+                catch (const json::exception&) { correct = false; format_valid = false; }
             }
+            run["quality_checks"] = {{"inference_success", r.success},
+                {"normal_termination", generation_finished(r.termination.end)}, {"exact_match", correct},
+                {"format_valid", format_valid}, {"expected_identifier_present", visible.find(identifier) != std::string::npos},
+                {"cold_prefix", r.tokens_reused == 0},
+                {"allocation_verified", r.resource_metrics.value("allocation_verified", false)},
+                {"timings_verified", r.prefill_time_ms > 0 && r.first_token_time_ms >= 0 && r.decode_tokens_per_second > 0}};
             if (!r.success || !generation_finished(r.termination.end) || begin == std::string::npos ||
                 !correct || r.tokens_reused != 0 ||
                 !(r.prefill_time_ms > 0) || r.first_token_time_ms < 0 ||

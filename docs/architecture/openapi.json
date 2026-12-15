@@ -751,6 +751,78 @@
           }
         }
       }
+    },
+    "/api/v1/models/{admin_id}/calibration": {
+      "get": {
+        "summary": "Read task-specific calibration selection and bounded records",
+        "parameters": [
+          {
+            "name": "admin_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Selected workload, selection criterion, measurements, held-out quality scope and records. Requires model read access."
+          }
+        }
+      }
+    },
+    "/api/v1/models/{admin_id}/calibration/run": {
+      "post": {
+        "summary": "Run a bounded public-fixture calibration with held-out validation",
+        "parameters": [
+          {
+            "name": "admin_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "workload": {
+                    "type": "string",
+                    "enum": [
+                      "short_chat",
+                      "document_retrieval",
+                      "code",
+                      "structured_output"
+                    ],
+                    "default": "short_chat"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One warmup, five measured samples and one held-out validation passed; measurement_schema=4. Not full-window validation."
+          },
+          "403": {
+            "description": "Requires calibration:manage, system:read, models:manage, inference:execute and model ACL."
+          },
+          "409": {
+            "description": "Busy, cancelled or stale conditions."
+          },
+          "422": {
+            "description": "Output, termination or measurement quality failed; previous verified records retained."
+          }
+        }
+      }
     }
   },
   "components": {
@@ -891,7 +963,10 @@
                   "type": "string"
                 },
                 "reasoning_content": {
-                  "type": ["string", "null"],
+                  "type": [
+                    "string",
+                    "null"
+                  ],
                   "maxLength": 1048576,
                   "description": "Assistant history only. Maximum 1 MiB UTF-8 bytes; the native template preserves, converts or omits it. Never concatenated to visible content."
                 },
@@ -1102,7 +1177,21 @@
       },
       "ConfigurationResolution": {
         "type": "object",
-        "required": ["requested", "recommended", "effective", "source", "administrative_constraint", "reason", "modification_reason", "supported", "runtime_supported", "verification", "reload_required", "context_recreation_required", "lifecycle"],
+        "required": [
+          "requested",
+          "recommended",
+          "effective",
+          "source",
+          "administrative_constraint",
+          "reason",
+          "modification_reason",
+          "supported",
+          "runtime_supported",
+          "verification",
+          "reload_required",
+          "context_recreation_required",
+          "lifecycle"
+        ],
         "description": "One supported parameter's resolution. Null means unavailable or not explicitly selected; explicit zero, false and automatic sentinels retain their meanings. Load parameters use canonical resource names (n_ctx, n_gpu_layers, n_batch, n_ubatch, n_threads, n_threads_batch, flash_attn, cache_type_k, cache_type_v, parallel_slots, use_mmap, use_mlock, offload_kqv, load_profile, fit_margin_bytes, fit_min_context). A planned/runtime input is not proof of an active kernel or OS memory residency.",
         "properties": {
           "requested": {
@@ -1116,7 +1205,7 @@
             "description": "Resolved load configuration before planner/runtime normalization; preserves zero/false/sentinels."
           },
           "recommended": {
-              "description": "GGUF/family recommendation for sampling; public-settings-compatible runtime-policy candidate for automatic load controls. Null when unavailable or a native result cannot be copied to public settings (GPU -2 or auto context above 131072); planned/effective remain exact and reason explains the public automatic configuration. Not a benchmark-certified optimum."
+            "description": "GGUF/family recommendation for sampling; public-settings-compatible runtime-policy candidate for automatic load controls. Null when unavailable or a native result cannot be copied to public settings (GPU -2 or auto context above 131072); planned/effective remain exact and reason explains the public automatic configuration. Not a benchmark-certified optimum."
           },
           "recommendation_source": {
             "type": "string"
@@ -1138,23 +1227,35 @@
             "type": "string"
           },
           "administrative_constraint": {
-            "type": ["object", "null"],
+            "type": [
+              "object",
+              "null"
+            ],
             "description": "Applicable limit/policy, or null."
           },
           "reason": {
             "type": "string"
           },
           "modification_reason": {
-            "type": ["string", "null"]
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "rejection_reason": {
             "description": "Planner rejection reason when no compatible allocation was verified."
           },
           "supported": {
-            "type": ["boolean", "null"]
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "runtime_supported": {
-            "type": ["boolean", "null"],
+            "type": [
+              "boolean",
+              "null"
+            ],
             "description": "Compatibility at the reported verification level; null when not established."
           },
           "verification": {
@@ -1168,7 +1269,10 @@
             "type": "boolean"
           },
           "lifecycle": {
-            "enum": ["request", "load"]
+            "enum": [
+              "request",
+              "load"
+            ]
           }
         }
       },
@@ -1185,7 +1289,10 @@
         }
       },
       "MeasuredMilliseconds": {
-        "type": ["number", "null"],
+        "type": [
+          "number",
+          "null"
+        ],
         "minimum": 0,
         "description": "Measured monotonic milliseconds; null when unavailable."
       },
@@ -1231,7 +1338,14 @@
       },
       "Completion": {
         "type": "object",
-        "required": ["id", "object", "created", "model", "choices", "usage"],
+        "required": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "choices",
+          "usage"
+        ],
         "properties": {
           "id": {
             "type": "string"
@@ -1277,27 +1391,93 @@
         "properties": {
           "placement_cache": {
             "type": "object",
-            "description": "Process-local placement candidate, distinct from the advisory estimate_cache. A hit rebuilds the no_alloc graph and passes current RAM/VRAM admission before real allocation. Explicit contexts in automatic profiles only; no persistent state or quality certification.",
+            "description": "Reconstructible placement candidate for automatic or explicit context. Registered models can persist metadata in a separate versioned document namespace. Every hit rebuilds the no_alloc graph and checks current RAM/VRAM; no quality certification or private state.",
             "properties": {
-              "hit": {"type": "boolean"},
-              "candidate_found": {"type": "boolean"},
-              "eligible": {"type": "boolean"},
-              "revalidated": {"type": "boolean"},
-              "capacity": {"type": "integer", "const": 8},
-              "ttl_seconds": {"type": "integer", "const": 60},
-              "persistent": {"type": "boolean", "const": false},
-              "scope": {"type": "string"}
+              "hit": {
+                "type": "boolean"
+              },
+              "candidate_found": {
+                "type": "boolean"
+              },
+              "eligible": {
+                "type": "boolean"
+              },
+              "revalidated": {
+                "type": "boolean"
+              },
+              "capacity": {
+                "type": "integer",
+                "const": 8
+              },
+              "ttl_seconds": {
+                "type": "integer",
+                "const": 900
+              },
+              "persistent": {
+                "type": "boolean",
+                "description": "Registry metadata storage is configured, not proof of a successful write."
+              },
+              "scope": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "memory",
+                  "persistent"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "rejected": {
+                "type": "boolean"
+              },
+              "age_seconds": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Null when candidate metadata could not be decoded."
+              },
+              "validation_ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "persistence_status": {
+                "type": "string"
+              },
+              "lookup_ms": {
+                "type": "number",
+                "minimum": 0
+              }
             }
           },
           "planning_metrics": {
             "type": "object",
             "description": "All probes in this planning call, including rejected cached candidates and fresh fitting fallback. A revalidated placement hit avoids fit but retains an independent measurement.",
             "properties": {
-              "fit_calls": {"type": "integer", "minimum": 0},
-              "measure_calls": {"type": "integer", "minimum": 0},
-              "fit_ms": {"type": "number", "minimum": 0},
-              "measure_ms": {"type": "number", "minimum": 0},
-              "total_ms": {"type": "number", "minimum": 0}
+              "fit_calls": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "measure_calls": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "fit_ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "measure_ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "total_ms": {
+                "type": "number",
+                "minimum": 0
+              }
             }
           },
           "configuration": {
@@ -1367,6 +1547,23 @@
             "items": {
               "type": "object"
             }
+          },
+          "calibration_evidence": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Fingerprint, workload and fixture of the compatible measured context candidate; does not override explicit resource choices or validate full-window quality."
+          },
+          "model_weights_load_ms": {
+            "type": "number",
+            "minimum": 0,
+            "description": "llama_model_load_from_file elapsed time; mmap is not proof of physical residency."
+          },
+          "context_allocation_ms": {
+            "type": "number",
+            "minimum": 0,
+            "description": "llama_init_from_model elapsed time, including native graph and context allocation."
           }
         }
       },
@@ -1382,7 +1579,10 @@
             "minimum": 0
           },
           "prompt_eval_work_n": {
-            "type": ["integer", "null"],
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 0,
             "description": "Successful evaluated prompt work across attempts, including discarded prefix retries; null if any aborted batch has unknown partial work."
           },
@@ -1390,7 +1590,10 @@
             "type": "boolean"
           },
           "prompt_n_method": {
-            "enum": ["successful_llama_decode_batches_last_attempt", "unknown_partial_runtime_evaluation"]
+            "enum": [
+              "successful_llama_decode_batches_last_attempt",
+              "unknown_partial_runtime_evaluation"
+            ]
           },
           "cached_n": {
             "type": "integer",
@@ -1406,7 +1609,16 @@
             "minimum": 0
           },
           "prefix_cache_status": {
-            "enum": ["not_evaluated", "empty_state", "no_common_prefix", "below_reuse_threshold", "reuse_attempted", "runtime_rejected", "prefix_prefill_failed", "reused"]
+            "enum": [
+              "not_evaluated",
+              "empty_state",
+              "no_common_prefix",
+              "below_reuse_threshold",
+              "reuse_attempted",
+              "runtime_rejected",
+              "prefix_prefill_failed",
+              "reused"
+            ]
           },
           "prefix_cache_scope_changed": {
             "type": "boolean",
