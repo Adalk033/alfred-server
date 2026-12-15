@@ -1,5 +1,14 @@
 # Alfred · ejecución del plan maestro y ampliación de Qwen 4
 
+## 14 de diciembre de 2026 · Server 1.0.12 · Recursos · PARTIAL
+
+Server 1.0.12 introduce candidatos de colocación reutilizables entre plan y carga real (8/60 s, contexto explícito, perfiles automáticos), con grafo no_alloc y memoria actual revalidados. Fuente de producción `f3dee7a`; salidas `out/resource112-final-{cpu,cuda}`. Installer CUDA `out/installers/20261214-142929-dc8d4b`, no instalado. CTest CPU/CUDA 14/14, matriz local y estabilidad corta aprobadas. Inkling 96/64 F16 experimental: decode mediano 60.22 tokens/s, TTFT 6.768 s, 6/6 correctas; no cambiar el default global. Planificación repetida real: mediana 404 ms tras calentamiento frente a estimación inicial 15.757 s, con misses conservados. Qwen4 98K y 128K al 50 % pasó 2/2 por ventana; Inkling 96/64 al 25 % pasó 2/2. Ver informe para ampliaciones posteriores, límites y evidencia. Desktop 1.0.9, CLI y Unsloth limpios. No push/despliegue.
+
+Prevalece la política de esta intervención: las pruebas de estabilidad de 8 y 24 horas quedan `DEFERRED_BY_USER` hasta la consolidación final. Se conservan los bancos y comandos; no bloquean fases ni instaladores de prueba, y no constituyen estabilidad prolongada validada. Continúan las pruebas cortas, carga/descarga, liberación de recursos y regresiones CPU/CUDA.
+
+El usuario reporta una sesión real de OpenCode en macOS con Qwen4 xhigh satisfactoria: descubrimiento, variantes, historial de razonamiento, lecturas/herramientas, compactación y continuación. La ruta original de `reasoning_content` se considera validada por ese reporte, no por una ejecución remota nuestra. No se verificaron independientemente los cambios del proyecto. Las tasas mostradas por el cliente no son métricas de decode del servidor. No repetir esta validación sin un cambio relevante. Véase [continuación de recursos](docs/CONTINUATION_1214_RESOURCE_OPTIMIZATION.md).
+
+
 ## 14 de diciembre · Server 1.0.11 · PARTIAL
 
 [Continuación del motor, QA, comparación de memoria y estado de las 18 fases](docs/CONTINUATION_1214_ENGINE_OPTIMIZATION.md). Se corrige el historial assistant con reasoning_content mediante las plantillas nativas, se prueban cinco familias con herramientas de varias vueltas y se añaden diagnósticos de rechazo sin contenido. Inkling reproduce una discontinuidad no monótona del cómputo; el experimento de presupuesto fijo identifica la contribución del offload de operaciones sobre pesos host. Las mediciones reales conservan el intercambio entre prefill, decode y TTFT; no se promociona una política automática por una estimación. Todas las fases siguen PARTIAL y los criterios especulativos DEFERRED_BY_USER. Desktop permanece en 1.0.9. Sin push, instalación ni cambios en pesos, credenciales o red habituales.

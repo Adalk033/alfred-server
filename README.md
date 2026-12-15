@@ -1,12 +1,20 @@
-# Alfred Server 1.0.11
+# Alfred Server 1.0.12
 
 Alfred Server is a standalone C++20 inference server for GGUF models. It exposes the Chat Completions API under `/v1` and an administration API under `/api/v1`, with persistent Bearer authentication. It runs independently of Desktop, the CLI, PDFium, and client conversation history.
 
 [Connect a Mac and Unsloth Studio over HTTPS](docs/private-network/README.md) · [Troubleshoot connections](docs/private-network/README.md#diagnóstico-rápido)
 
-## What's new in 1.0.11
+Extended stability runs of 8 and 24 hours are `DEFERRED_BY_USER` until final consolidation. Existing harnesses remain available; short stability and CPU/CUDA regressions continue. This deferral does not validate prolonged stability or block test installers. See the [resource continuation](docs/CONTINUATION_1214_RESOURCE_OPTIMIZATION.md).
 
-Assistant history accepts nullable `reasoning_content` with strict role, type and size checks. The native template preserves, converts or omits prior reasoning; it is never appended to visible content. Token budgeting and prefix matching use the effective rendered history. Synthetic multi-turn reasoning and tool continuations passed with Qwen4, Qwen3.5, Inkling, GPT-OSS and Gemma. This does not certify a remote OpenCode session.
+## What's new in 1.0.12
+
+Actual loads can reuse a bounded, process-local placement candidate for an explicit context in an automatic profile. Every hit rebuilds the no-allocation graph and checks current RAM/VRAM with the existing reserve before allocating; a rejected candidate returns to full fitting. `placement_cache` and `planning_metrics` expose this distinction. The cache is not persistent, does not cover automatic context selection, and does not certify long-context quality.
+
+The optional native planner trace identifies large scheduler inputs and reads exact tensor sizes/shapes from GGUF metadata without recording tensor values or conversations. See the [resource optimization report](docs/CONTINUATION_1214_RESOURCE_OPTIMIZATION.md) for evidence, commands and unfinished work. Experimental offload thresholds remain isolated to diagnostic processes.
+
+## Changes introduced in 1.0.11
+
+Assistant history accepts nullable `reasoning_content` with strict role, type and size checks. The native template preserves, converts or omits prior reasoning; it is never appended to visible content. Token budgeting and prefix matching use the effective rendered history. Synthetic multi-turn reasoning and tool continuations passed with Qwen4, Qwen3.5, Inkling, GPT-OSS and Gemma. A subsequent user-reported OpenCode session on macOS with Qwen4 xhigh passed reasoning history, tools, compaction and continuation; this is user-reported evidence, not an automated remote test.
 
 Rejected inference requests now produce bounded, structured diagnostics without conversation content or authentication secrets. Administrative status adds the configured source revision, resource queries refresh VRAM after model lifecycle changes, and resource plans expose partial tensor placement so a GPU layer count cannot hide CPU experts.
 

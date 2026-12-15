@@ -1,5 +1,14 @@
 # Alfred · Continuidad del motor · 2026-12-13
 
+## 14 de diciembre de 2026 · Server 1.0.12 · Recursos · PARTIAL
+
+Server 1.0.12 introduce candidatos de colocación reutilizables entre plan y carga real (8/60 s, contexto explícito, perfiles automáticos), con grafo no_alloc y memoria actual revalidados. Fuente de producción `f3dee7a`; salidas `out/resource112-final-{cpu,cuda}`. Installer CUDA `out/installers/20261214-142929-dc8d4b`, no instalado. CTest CPU/CUDA 14/14, matriz local y estabilidad corta aprobadas. Inkling 96/64 F16 experimental: decode mediano 60.22 tokens/s, TTFT 6.768 s, 6/6 correctas; no cambiar el default global. Planificación repetida real: mediana 404 ms tras calentamiento frente a estimación inicial 15.757 s, con misses conservados. Qwen4 98K y 128K al 50 % pasó 2/2 por ventana; Inkling 96/64 al 25 % pasó 2/2. Ver informe para ampliaciones posteriores, límites y evidencia. Desktop 1.0.9, CLI y Unsloth limpios. No push/despliegue.
+
+Prevalece la política de esta intervención: las pruebas de estabilidad de 8 y 24 horas quedan `DEFERRED_BY_USER` hasta la consolidación final. Se conservan los bancos y comandos; no bloquean fases ni instaladores de prueba, y no constituyen estabilidad prolongada validada. Continúan las pruebas cortas, carga/descarga, liberación de recursos y regresiones CPU/CUDA.
+
+El usuario reporta una sesión real de OpenCode en macOS con Qwen4 xhigh satisfactoria: descubrimiento, variantes, historial de razonamiento, lecturas/herramientas, compactación y continuación. La ruta original de `reasoning_content` se considera validada por ese reporte, no por una ejecución remota nuestra. No se verificaron independientemente los cambios del proyecto. Las tasas mostradas por el cliente no son métricas de decode del servidor. No repetir esta validación sin un cambio relevante. Véase [continuación de recursos](docs/CONTINUATION_1214_RESOURCE_OPTIMIZATION.md).
+
+
 ## 14 de diciembre · Server 1.0.11 · PARTIAL
 
 Prevalece el [informe del motor](docs/CONTINUATION_1214_ENGINE_OPTIMIZATION.md) para esta intervención. Fuente de producción final `bbd6ea1`, precedida por `bb1c86a`, `8073f33`, `93e51df` y `9c3e146`; seguir sus hashes y anexos al comparar binarios. Salidas finales: `out/engine111-final-cpu` y `out/engine111-final-cuda`. `out/engine111-{cpu,cuda}` conserva la serie de rendimiento de 9c3e146 con snapshots VRAM obsoletos; está sustituida como entrega. No usar los ejecutables preliminares 1.0.10 como entrega nueva. El parser conserva reasoning_content para assistant y la plantilla nativa decide preservación/omisión/conversión. Los logs de rechazo no guardan contenido ni nombres de propiedades desconocidas. La API publica colocación parcial de tensores y revisión de fuente; las consultas de recursos refrescan VRAM.

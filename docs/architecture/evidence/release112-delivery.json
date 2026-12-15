@@ -1,0 +1,14 @@
+{
+  "version": "1.0.12",
+  "source_revision": "f3dee7abd9310d2117b790e7c29dd264e212c5735fe2b3ba77174f1b0ddc1614",
+  "manifest_files_verified": 43,
+  "packaged_exe_matches_tested": true,
+  "installer": "out\\installers\\20261214-142929-dc8d4b\\Alfred-Server-v1.0.12-win-x64-cuda-sm120a-setup.exe",
+  "installer_sha256": "4f4c2d535355464d640b3ae2043ebc4cc07a34ab9177d6431bd65e043de43698",
+  "cuda_binary_sha256": "c5759b8646466e326660d31e7014a1ddaf962f0e8bca837b791fc65c50be25f7",
+  "cpu_binary_sha256": "93145cc09efa3b7aab58e800ff6c839a1d228c84398af58e59eb1ed7140c8a36",
+  "packager_sha256": "1702aab3172bda26b4a61edc21bde21e023dab3efd86f5498d3a6d5196b6c592",
+  "installed": false,
+  "weights_included": false,
+  "long_stability": "DEFERRED_BY_USER"
+}
