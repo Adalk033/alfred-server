@@ -26,6 +26,7 @@
 #include <stdexcept>
 #include <deque>
 #include <cstdlib>
+#include <cmath>
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -137,6 +138,7 @@ struct PlannedLoad {
 };
 struct PlacementSeed {
     int layers;
+    int context;
     std::vector<float> split;
     std::vector<std::pair<std::string, ggml_backend_buffer_type_t>> overrides;
 };
@@ -144,12 +146,15 @@ struct PlacementCacheEntry {
     std::string identity;
     PlacementSeed seed;
     std::chrono::steady_clock::time_point saved;
+    int64_t created;
+    std::optional<uint64_t> device_free;
+    uint64_t ram_free;
 };
-// Process-local candidates only: no weights, conversation state or disk cache.
+// Runtime handles stay process-local; registry persistence uses metadata only.
 // planning_mutex covers lookup, measurement, eviction and actual loading.
 std::deque<PlacementCacheEntry> placement_cache;
 std::string placement_identity(const LLMConfig& c, std::optional<uint64_t> free) {
-    if (c.n_ctx <= 0 || c.load_profile == "manual" || c.mtp_draft_tokens ||
+    if (c.n_ctx < 0 || c.load_profile == "manual" || c.mtp_draft_tokens ||
         (c.n_gpu_layers != 0 && !free)) return {};
     try {
         const auto path = std::filesystem::canonical(c.model_path);
@@ -168,7 +173,7 @@ std::string placement_identity(const LLMConfig& c, std::optional<uint64_t> free)
             c.calibrated_context, c.load_profile, c.fit_margin_bytes, c.fit_min_context, c.context_limit,
             c.compact_swa, c.prefix_checkpoint_mib, c.n_batch, c.n_ubatch, c.n_threads, c.n_threads_batch,
             c.flash_attn, c.offload_kqv, c.use_mmap, c.use_mlock, c.cache_type_k, c.cache_type_v,
-            *ram / (256 * 1048576ULL), free ? json(*free / (64 * 1048576ULL)) : json(nullptr)};
+            c.placement_identity, c.calibration_evidence, 2};
         for (const auto* name : {"GGML_OP_OFFLOAD_MIN_BATCH", "GGML_CUDA_CUBLAS_COMPUTE_TYPE"}) {
             const auto* value = std::getenv(name);
             key.push_back(value ? json(value) : json(nullptr));
@@ -176,6 +181,70 @@ std::string placement_identity(const LLMConfig& c, std::optional<uint64_t> free)
         return key.dump(); // Internal only; never exposed in reports/logs.
     } catch (const std::filesystem::filesystem_error&) { return {}; }
 }
+int64_t placement_now() {
+    return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+}
+json encode_placement(const PlacementCacheEntry& entry) {
+    json overrides = json::array();
+    for (const auto& [pattern, buffer] : entry.seed.overrides)
+        overrides.push_back({{"pattern", pattern}, {"buffer", ggml_backend_buft_name(buffer)}});
+    return {{"schema_version", 2}, {"identity", entry.identity}, {"created", entry.created}, {"context", entry.seed.context},
+        {"layers", entry.seed.layers}, {"split", entry.seed.split}, {"overrides", overrides},
+        {"device_free", entry.device_free ? json(*entry.device_free) : json(nullptr)},
+        {"ram_free", entry.ram_free}, {"quality", "unvalidated_candidate"}};
+}
+PlacementCacheEntry decode_placement(const json& value, const std::string& identity, const LLMConfig& config) {
+    if (!value.is_object() || value.dump().size() > 131072 || value.at("schema_version") != 2 || value.at("identity") != identity)
+        throw std::runtime_error("candidate_schema");
+    const auto age = placement_now() - value.at("created").get<int64_t>();
+    const int context = value.at("context").get<int>(), layers = value.at("layers").get<int>();
+    if (age < 0 || age >= 900 || context < 1 || context > config.context_limit ||
+        (config.n_ctx && context < config.n_ctx) || (!config.n_ctx && context < config.fit_min_context) ||
+        layers < 0 || layers > 4096 || (config.n_gpu_layers > 0 && config.n_gpu_layers != layers) ||
+        (config.n_gpu_layers == 0 && layers != 0) || (config.n_gpu_layers == -1 && layers == 0))
+        throw std::runtime_error("candidate_policy");
+    const auto& split_value = value.at("split");
+    if (!split_value.is_array() || split_value.size() != size_t(llama_max_devices()))
+        throw std::runtime_error("candidate_split");
+    auto split = split_value.get<std::vector<float>>();
+    for (float weight : split) if (!std::isfinite(weight) || weight < 0 || weight > 4096)
+        throw std::runtime_error("candidate_split");
+    PlacementSeed seed{layers, context, std::move(split), {}};
+    const auto& overrides = value.at("overrides");
+    if (!overrides.is_array() || overrides.size() >= size_t(llama_max_tensor_buft_overrides()))
+        throw std::runtime_error("candidate_overrides");
+    for (const auto& row : overrides) {
+        auto pattern = row.at("pattern").get<std::string>();
+        const auto name = row.at("buffer").get<std::string>();
+        if (pattern.empty() || pattern.size() > 512 || pattern.find('\0') != std::string::npos)
+            throw std::runtime_error("candidate_pattern");
+        ggml_backend_buffer_type_t found = nullptr;
+        // Resolve named default types in this process. Never deserialize handles.
+        for (size_t i = 0; i < ggml_backend_dev_count(); ++i) {
+            auto type = ggml_backend_dev_buffer_type(ggml_backend_dev_get(i));
+            if (name == ggml_backend_buft_name(type)) found = type;
+        }
+        if (!found) throw std::runtime_error("candidate_buffer");
+        seed.overrides.emplace_back(std::move(pattern), found);
+    }
+    std::optional<uint64_t> free;
+    if (!value.at("device_free").is_null()) free = value.at("device_free").get<uint64_t>();
+    return {identity, std::move(seed), std::chrono::steady_clock::now(), value.at("created").get<int64_t>(),
+            free, value.at("ram_free").get<uint64_t>()};
+}
+struct PlacementAllocationGuard {
+    const LLMConfig& config;
+    bool allocated = false;
+    ~PlacementAllocationGuard() {
+        if (allocated) return;
+        try {
+            const auto key = placement_identity(config, config.device_free_bytes ? config.device_free_bytes() : std::nullopt);
+            placement_cache.erase(std::remove_if(placement_cache.begin(), placement_cache.end(),
+                [&](const auto& entry) { return entry.identity == key; }), placement_cache.end());
+            if (config.write_placement_candidate) config.write_placement_candidate(nullptr);
+        } catch (...) { /* Failed loads must not throw from cleanup. */ }
+    }
+};
 // Serialized by planning_mutex. Count all probes, including retries.
 struct FitTiming {
     double fit_ms = 0, measure_ms = 0;
@@ -550,43 +619,68 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
         ? config.device_free_bytes() : std::nullopt;
     const bool explicit_context = config.n_ctx != 0;
     const auto identity = placement_identity(config, observed);
-    const auto now = std::chrono::steady_clock::now();
-    while (!placement_cache.empty() && now - placement_cache.front().saved > std::chrono::seconds(60))
-        placement_cache.pop_front();
-    std::optional<PlannedLoad> replay;
+    initialize_backend();
+    const auto ram = available_system_memory();
+    std::optional<PlacementCacheEntry> cached;
+    std::string cache_source = "none", cache_reason = "no_candidate";
+    int64_t cache_age = 0;
     bool candidate_found = false;
-    for (const auto& entry : placement_cache) {
-        if (identity.empty() || entry.identity != identity) continue;
-        candidate_found = true;
-        try {
-            auto checked = measure_placement(config, 0, observed, &entry.seed);
-            if (checked.report["status"] == "estimated_fit" && checked.report.value("host_memory_verified", false))
-                replay.emplace(std::move(checked));
-        } catch (const std::runtime_error&) { /* Fresh fitting remains the fallback. */ }
-        break;
+    if (!identity.empty()) {
+        for (const auto& entry : placement_cache) if (entry.identity == identity) {
+            cached = entry;
+            cache_source = "memory";
+            break;
+        }
+        if (!cached && config.read_placement_candidate) {
+            try {
+                auto value = config.read_placement_candidate();
+                if (!value.is_null()) {
+                    candidate_found = true;
+                    cache_source = "persistent";
+                    cached = decode_placement(value, identity, config);
+                }
+            } catch (const std::exception&) { cache_reason = "invalid_or_incompatible_metadata"; }
+        }
     }
+    std::optional<PlannedLoad> replay;
+    const auto validation_start = std::chrono::steady_clock::now();
+    if (cached) {
+        candidate_found = true;
+        cache_age = placement_now() - cached->created;
+        const bool expired = cache_age < 0 || cache_age >= 900;
+        const bool more_gpu = observed && cached->device_free && *observed > *cached->device_free &&
+            *observed - *cached->device_free >= 256 * 1048576ULL;
+        const bool more_ram = ram && *ram > cached->ram_free && *ram - cached->ram_free >= 1024 * 1048576ULL;
+        if (expired || (!explicit_context && (more_gpu || more_ram))) {
+            cache_reason = expired ? "periodic_reconsideration" : "resource_growth_reconsideration";
+        } else {
+            try {
+                auto probe = config;
+                if (!explicit_context) probe.n_ctx = cached->seed.context;
+                auto checked = measure_placement(probe, 0, observed, &cached->seed);
+                if (checked.report["status"] == "estimated_fit" && checked.report.value("host_memory_verified", false)) {
+                    checked.report["requested_context_length"] = config.n_ctx;
+                    if (!explicit_context) checked.report["changes"].push_back({{"parameter", "n_ctx"}, {"requested", 0},
+                        {"effective", checked.context.n_ctx}, {"source", "revalidated_placement_candidate"},
+                        {"reason", "Compatible candidate measured against current resources; not quality certification"}});
+                    replay.emplace(std::move(checked));
+                    cache_reason = "revalidated";
+                } else cache_reason = "current_memory_rejected";
+            } catch (const std::exception&) { cache_reason = "graph_revalidation_failed"; }
+        }
+    }
+    const double validation_ms = std::chrono::duration<double,std::milli>(
+        std::chrono::steady_clock::now() - validation_start).count();
     const bool cache_hit = replay.has_value();
     auto plan = replay ? std::move(*replay) : explicit_context || config.load_profile == "manual"
         ? prepare_load_candidate(config, observed) : search_current_memory(config, observed);
-    if (!cache_hit && !identity.empty() && plan.report["status"] == "estimated_fit" &&
-            plan.report.value("host_memory_verified", false)) {
-        PlacementSeed seed{plan.model.n_gpu_layers, plan.split, {}};
-        for (const auto& item : plan.overrides) {
-            if (!item.pattern) break;
-            seed.overrides.emplace_back(item.pattern, item.buft);
-        }
-        placement_cache.erase(std::remove_if(placement_cache.begin(), placement_cache.end(),
-            [&](const auto& entry) { return entry.identity == identity; }), placement_cache.end());
-        if (placement_cache.size() >= 8) placement_cache.pop_front();
-        placement_cache.push_back({identity, std::move(seed), std::chrono::steady_clock::now()});
-    }
     const bool measured = !explicit_context && config.calibrated_context >= config.fit_min_context &&
         (config.load_profile == "auto" || config.load_profile == "performance");
     json comparison = nullptr;
     bool selected_record = false;
     const bool feasible = plan.report["status"] == "estimated_fit";
     const int fresh = feasible ? plan.report.at("estimated_fit_context_length").get<int>() : 0;
-    if (measured) {
+    if (measured && !cache_hit) {
         comparison = {{"allocated_context_length", config.calibrated_context},
                       {"status", "smaller_than_current_estimate"}};
         if (config.calibrated_context >= fresh || config.load_profile == "performance") {
@@ -614,13 +708,37 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
         comparison["selected"] = selected_record;
     }
     auto& report = plan.report;
+    if (cache_hit && measured) comparison = {{"allocated_context_length", config.calibrated_context},
+        {"status", "compatible_cached_selection"}, {"selected", plan.context.n_ctx == unsigned(config.calibrated_context)}};
+    std::string persistence_status = config.write_placement_candidate ? "available" : "unavailable";
+    if (!identity.empty() && report["status"] == "estimated_fit" && report.value("host_memory_verified", false)) {
+        PlacementCacheEntry entry = cache_hit ? *cached : PlacementCacheEntry{
+            identity, {plan.model.n_gpu_layers, static_cast<int>(plan.context.n_ctx), plan.split, {}},
+            std::chrono::steady_clock::now(), placement_now(), observed, ram.value_or(0)};
+        if (!cache_hit) for (const auto& item : plan.overrides) {
+            if (!item.pattern) break;
+            entry.seed.overrides.emplace_back(item.pattern, item.buft);
+        }
+        placement_cache.erase(std::remove_if(placement_cache.begin(), placement_cache.end(),
+            [&](const auto& old) { return old.identity == identity; }), placement_cache.end());
+        if (placement_cache.size() >= 8) placement_cache.pop_front();
+        placement_cache.push_back(entry);
+        if (!cache_hit && config.write_placement_candidate) {
+            try { config.write_placement_candidate(encode_placement(entry)); persistence_status = "saved_candidate"; }
+            catch (const std::exception&) { persistence_status = "write_failed_nonfatal"; }
+        }
+    }
     report["placement_cache"] = {{"hit", cache_hit}, {"candidate_found", candidate_found},
-        {"eligible", !identity.empty()}, {"revalidated", cache_hit}, {"capacity", 8}, {"ttl_seconds", 60},
-        {"persistent", false}, {"scope", "explicit_context_placement; no_alloc gate before allocation"}};
+        {"eligible", !identity.empty()}, {"revalidated", cache_hit}, {"capacity", 8}, {"ttl_seconds", 900},
+        {"persistent", bool(config.read_placement_candidate)}, {"source", cache_source},
+        {"age_seconds", cache_age}, {"validation_ms", validation_ms}, {"reason", cache_reason},
+        {"rejected", candidate_found && !cache_hit}, {"persistence_status", persistence_status},
+        {"scope", "auto_or_explicit_placement; no_alloc gate before allocation"}};
     report["planning_metrics"] = {{"fit_calls", fit_timing.fits}, {"fit_ms", fit_timing.fit_ms},
         {"measure_calls", fit_timing.measurements}, {"measure_ms", fit_timing.measure_ms},
         {"total_ms", std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count()}};
     report["calibration_candidate"] = comparison;
+    report["calibration_evidence"] = config.calibration_evidence;
     report["administrative_context_limit"] = config.context_limit;
     report["runtime_max_context_length"] = nullptr;
     report["validated_max_context_length"] = nullptr; // A short calibration does not validate full occupancy.
@@ -628,7 +746,7 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
     const int chosen = fits ? report.at("estimated_fit_context_length").get<int>() : 0;
     report["recommended_context_length"] = fits && !explicit_context ? json(chosen) : json(nullptr);
     report["largest_estimated_candidate_length"] = fits && !explicit_context ? json(std::max(chosen, fresh)) : json(nullptr);
-    report["context_selection_reason"] = !fits ? "no_fit" : explicit_context ? "explicit_request" :
+    report["context_selection_reason"] = !fits ? "no_fit" : explicit_context ? "explicit_request" : cache_hit ? "revalidated_candidate" :
         selected_record ? "measured_profile_fit" :
         measured && fresh > config.calibrated_context ? "larger_current_fit" :
         chosen == report["native_context_length"] ? "native_fit" : "memory_and_placement";
@@ -876,6 +994,7 @@ bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* can
     }
 
     const auto planning_start = std::chrono::steady_clock::now();
+    PlacementAllocationGuard candidate_guard{config};
     std::optional<PlannedLoad> planned;
     try {
         planned.emplace(prepare_load_plan(config));
@@ -1014,6 +1133,7 @@ bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* can
     model_name_ = std::filesystem::path(config.model_path).filename().string();
 
     log_info("Modelo LLM cargado en " + std::to_string(static_cast<int>(ms)) + "ms: " + model_name_);
+    candidate_guard.allocated = true;
     return true;
 }
 

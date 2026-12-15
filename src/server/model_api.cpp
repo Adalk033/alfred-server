@@ -109,10 +109,14 @@ void register_model_endpoints(httplib::Server &http, ModelManager &manager, cons
                       return user;
                   };
                   auto user = access();
-                  if (!req.body.empty() && parse_server_json(req.body) != json::object())
-                      throw RequestError("Calibration takes no parameters", "body");
+                  auto options = req.body.empty() ? json::object() : parse_server_json(req.body);
+                  if (!options.is_object() || options.size() > 1 ||
+                      (!options.empty() && (!options.contains("workload") || !options["workload"].is_string())) ||
+                      (req.matches[2] == "cancel" && !options.empty()))
+                      throw RequestError("Expected an optional calibration workload", "body");
                   const auto result = req.matches[2] == "cancel" ? manager.cancel_calibration(id) :
-                      manager.calibrate(id, user, [&] { return !req.is_connection_closed(); }, [&] { access(); });
+                      manager.calibrate(id, user, [&] { return !req.is_connection_closed(); }, [&] { access(); },
+                          options.value("workload", std::string("short_chat")));
                   res.set_content(result.dump(), "application/json");
               }));
     http.Post(R"(/api/v1/models/(mdl_[a-f0-9]{16})/load)",

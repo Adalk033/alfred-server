@@ -28,7 +28,8 @@ class ModelManager {
     json plan(const std::string &admin_id);
     json calibration(const std::string &admin_id);
     json calibrate(const std::string &admin_id, const Principal &user,
-                   const std::function<bool()> &connected, const std::function<void()> &reauthorize);
+                   const std::function<bool()> &connected, const std::function<void()> &reauthorize,
+                   const std::string &workload = "short_chat");
     json cancel_calibration(const std::string &admin_id);
     json settings(const std::string &admin_id, const json &patch);
     json search(const std::string &query);

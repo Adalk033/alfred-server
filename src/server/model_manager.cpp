@@ -514,10 +514,47 @@ void ModelManager::activate(const json &manifest) {
     auto effective_manifest = manifest;
     effective_manifest["metadata"] = metadata;
     auto config = configured(effective_manifest, inference_.defaults, inference_.cpu_only);
+    json selected_calibration = nullptr;
     if (!config.n_ctx && (config.load_profile == "auto" || config.load_profile == "performance")) {
         auto record = calibration(manifest.at("admin_id").get<std::string>());
-        if (record["state"] == "valid")
+        if (record["state"] == "valid") {
             config.calibrated_context = record.at("record").at("allocated_context").get<int>();
+            selected_calibration = record.at("record").value("created_at", json(nullptr));
+            const auto& measured = record.at("record");
+            config.calibration_evidence = {{"record_fingerprint", sha256_text(measured.dump())},
+                {"workload", measured.value("workload", std::string("short_chat"))},
+                {"fixture_version", measured.value("fixture_version", std::string("legacy_short_identifier_v1"))},
+                {"quality_scope", "verified fixture only; not full-window validation"}};
+        }
+    }
+    if (inference_.calibration_environment) {
+        const auto id = manifest.at("admin_id").get<std::string>();
+        auto identity = calibration_identity(effective_manifest);
+        identity["revision"] = manifest.value("revision", uint64_t{1});
+        identity["requested_context"] = config.n_ctx;
+        identity["calibration_created_at"] = selected_calibration;
+        identity["planning_policy"] = 2;
+        config.placement_identity = sha256_text(identity.dump());
+        const auto fingerprint = config.placement_identity;
+        config.read_placement_candidate = [store = &store_, id, fingerprint]() -> json {
+            try {
+                const auto saved = store->document("placement-candidates-v2", id);
+                if (saved.is_null()) return nullptr;
+                if (!saved.is_object() || saved.value("schema_version", 0) != 2 ||
+                    saved.value("identity", "") != fingerprint || !saved.contains("candidate") ||
+                    saved.value("checksum", "") != sha256_text(saved.at("candidate").dump()))
+                    return {{"invalid", true}};
+                return saved.at("candidate");
+            } catch (const RequestError& error) {
+                if (error.status == 404) return nullptr;
+                return {{"invalid", true}};
+            } catch (const std::exception&) { return {{"invalid", true}}; }
+        };
+        config.write_placement_candidate = [store = &store_, id, fingerprint](const json& candidate) {
+            if (candidate.is_null()) { store->erase_document("placement-candidates-v2", id); return; }
+            store->put_document("placement-candidates-v2", id, {{"schema_version", 2},
+                {"identity", fingerprint}, {"candidate", candidate}, {"checksum", sha256_text(candidate.dump())}});
+        };
     }
     RegisteredModel registration{manifest["id"].get<std::string>(), config,
                                manifest.value("capabilities", json(nullptr)),
@@ -788,6 +825,7 @@ void ModelManager::remove(const std::string &id, bool physical) {
                 std::filesystem::remove(path);
         }
     store_.erase_document("context-history", id);
+    store_.erase_document("placement-candidates-v2", id);
     store_.erase_document("calibrations", id);
     store_.erase_document("calibration-runs", id);
     store_.erase_document("models", id);
@@ -847,6 +885,10 @@ json ModelManager::settings(const std::string &id, const json &patch) {
             manifest["resources"][name] = value;
         } else if (name == "load_profile") {
             valid(value == "manual" || value == "auto" || value == "performance" || value == "long_context", name.c_str());
+            manifest["resources"][name] = value;
+        } else if (name == "calibration_workload") {
+            valid(value == "short_chat" || value == "document_retrieval" || value == "code" ||
+                value == "structured_output", name.c_str());
             manifest["resources"][name] = value;
         } else if (name == "fit_margin_bytes") {
             valid(value.is_number_integer() && value.get<double>() >= 0 && value.get<double>() <= 1099511627776.0, name.c_str());

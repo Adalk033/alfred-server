@@ -37,8 +37,14 @@ struct LLMConfig {
     int n_gpu_layers    = 20;
     int configured_gpu_layers = -1;
     int calibrated_context = 0;
+    json calibration_evidence = nullptr;
     // Optional independent snapshot for a single CUDA device. Never serialized.
     std::function<std::optional<uint64_t>()> device_free_bytes;
+    // Optional registry-owned metadata persistence. Never serializes runtime
+    // pointers, buffers, tokens, prompts or checkpoints.
+    std::string placement_identity;
+    std::function<json()> read_placement_candidate;
+    std::function<void(const json&)> write_placement_candidate;
     // Automatic fitting is opt-in. Zero context and -1 GPU layers are auto only
     // for non-manual profiles; explicit positive values are never reduced.
     std::string load_profile = "manual";
