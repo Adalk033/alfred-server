@@ -252,7 +252,7 @@ históricas no se reutilizan como validación nueva. Quedan pendientes controles
 opt-in de seis campos, tarea/presupuesto, búsqueda de candidatos y cobertura
 visual/roles/segundo host más amplia. No se duplica el planificador en Desktop.
 
-Evidencia de Desktop: `alfred-desktop/docs/installer-evidence/desktop-1.0.10-delivery.json`.
+Evidencia de Desktop: [desktop-1.0.10-delivery.json](../../alfred-desktop/docs/installer-evidence/desktop-1.0.10-delivery.json).
 
 ## QA y limitaciones
 
@@ -322,6 +322,7 @@ CLI y Unsloth se conservan sin modificaciones. Sin push ni instalación.
 | Server `34339c2` | Aislamiento de candidatos y versión 1.0.15; fuente de referencia larga |
 | Server `25a3ccc` | Hilos, identidad nativa y costes; fuente compilada final |
 | Server `9a1567e` | Contratos dirigidos, rollback activo y reanudación de held-out; sin recompilar motor |
+| Server `10158f3` | Informe, README, arquitectura, relevo, OpenAPI y evidencia; HEAD de empaquetado |
 | Desktop `296fced` | API de calibración, estado ocupado, alcance y versión 1.0.10 |
 | Desktop `5787d2b` | Comprobación de capacidades y contrato nativo aislado |
 | Desktop `22d73c9` | Separación de presupuesto del job/selección y contador correcto |
@@ -330,7 +331,48 @@ CLI y Unsloth se conservan sin modificaciones. Sin push ni instalación.
 
 Los commits de documentación/entrega posteriores conservan evidencia y no recompilan los ejecutables.
 
-<!-- DELIVERY -->
+| Artefacto | Ruta / identidad |
+|---|---|
+| Fuente compilada Server | `25a3ccc388534a6ad2a539006fb1a7b24ed2dbabd32ea082294ae1b89d3f6842` |
+| HEAD de empaquetado Server | `10158f3712ee114b5cefa03147b4b69ae923a791137f29c16d6fadf0179f14b5` (documentación/pruebas posteriores; sin recompilar) |
+| CPU 1.0.15 | `out/consolidation115-final-cpu/alfred-server.exe` |
+| SHA CPU | `e39fa1303bf9ccd4024f0018f74e89abd00715145d261d7712c7432d851ec181` |
+| CUDA 1.0.15 | `out/consolidation115-final-cuda/alfred-server.exe` |
+| SHA CUDA | `41998e2e3b1ef3313d9c8b0eebb651ba522b9b0ec9332c234c45823cdfe7e6ae` |
+| Instalador Server CUDA 120a | [Alfred-Server-v1.0.15-win-x64-cuda-sm120a-setup.exe](../out/installers/20261215-151451-04c56a/Alfred-Server-v1.0.15-win-x64-cuda-sm120a-setup.exe) |
+| SHA instalador Server | `682a809fd45c1daa5ca9181d9e5b1c5a61d23194c90a3f0d9901326d9377aab5` |
+| Fuente compilada Desktop 1.0.10 | `14e89303182150cf7595a440324dacb4bf9e48fb5174f42580a259a202a11bd0` |
+| SHA DLL Desktop | `89649057a8cedaccd9691dd670e3f28355acd7d7c541f14b3834e0e182e9a277` |
+| SHA apphost Desktop | `426d478385b9dd363c176eb737a1451bcce529e89dfec52494c7199d300132d1` |
+| Instalador Desktop | [Alfred-Desktop-v1.0.10-win-x64-setup.exe](../../alfred-desktop/out/installers/20261215-150312-9c50aa/Alfred-Desktop-v1.0.10-win-x64-setup.exe) |
+| SHA instalador Desktop | `2be633514743c238d97112426dc7d294df839e59adc7251973640d0b6c28bb61` |
+
+Server: **43 archivos** verificados por tamaño/SHA y sin extras, dependencias
+CUDA/VC y licencias (incluido OpenSSL) presentes, sin GGUF ni perfil. El ejecutable
+empaquetado es idéntico al probado. **Inferencia real desde payload y tras
+reiniciar aprobadas**: cuatro casos de carga/caché y dos respuestas correctas,
+con asignación GPU verificada en todos los casos. PATH limitado a paquete+Windows,
+sin depender del toolkit CUDA en PATH. Versión, backend, pin, fuente y SHA
+consultados en ejecución coinciden.
+
+Desktop: **599 archivos** íntegros; DLL y apphost coinciden con el build, fuente
+embebida/contrato/manifiesto `14e8930`, componentes
+nativos x64, .NET/WinUI/PDFium/VC y licencias presentes, sin backend ni pesos.
+No se ejecutó el instalador ni se lanzó la UI habitual. Su QA visual permanece
+pendiente; el contrato HTTP utiliza los servicios de producción en perfil temporal.
+
+Manifiestos curados: [Server](architecture/evidence/release115-delivery.json) y
+[Desktop](../../alfred-desktop/docs/installer-evidence/desktop-1.0.10-delivery.json).
+Ambos instaladores **no instalados**. Sin push ni despliegue.
+
+Rollback Server: conservar `out/joint114-release-cuda/alfred-server.exe` SHA
+`db4a4d00520a6c532e82e26d793baa978ec3259951fe271283cbdb189a274564` y CPU
+`db731eb1f14d0e397549824bf86ceb8c2485a37f0b40340f5cb6a8549635f691`.
+Upgrade/rollback y recuperación de jobs ya se probaron con la misma base temporal
+y clave: **no restaurar bases antiguas de credenciales** para revertir recursos.
+Los registros incompatibles se conservan stale y deben volver a medirse para
+otra identidad. La entrega no declara estabilidad prolongada ni cierre de fases.
+
 
 ## Continuación concreta
 

@@ -1,0 +1,38 @@
+{
+  "version": "1.0.15",
+  "compiled_source_revision": "25a3ccc388534a6ad2a539006fb1a7b24ed2dbabd32ea082294ae1b89d3f6842",
+  "packaging_head": "10158f3712ee114b5cefa03147b4b69ae923a791137f29c16d6fadf0179f14b5",
+  "backend": "cuda",
+  "cuda_architecture": "120a",
+  "cuda_binary_sha256": "41998e2e3b1ef3313d9c8b0eebb651ba522b9b0ec9332c234c45823cdfe7e6ae",
+  "cpu_binary_sha256": "e39fa1303bf9ccd4024f0018f74e89abd00715145d261d7712c7432d851ec181",
+  "installer": "out/installers/20261215-151451-04c56a/Alfred-Server-v1.0.15-win-x64-cuda-sm120a-setup.exe",
+  "installer_sha256": "682a809fd45c1daa5ca9181d9e5b1c5a61d23194c90a3f0d9901326d9377aab5",
+  "manifest_files_verified": 43,
+  "packaged_binary_matches_tested": true,
+  "packager_sha256": "1702aab3172bda26b4a61edc21bde21e023dab3efd86f5498d3a6d5196b6c592",
+  "installed": false,
+  "weights_included": false,
+  "database_schema_migration": false,
+  "placement_document_schema": 2,
+  "calibration_measurement_schema": 6,
+  "long_stability": "DEFERRED_BY_USER",
+  "payload_real_inference": "PASS",
+  "payload_restart_inference": "PASS",
+  "payload_dependency_path": "payload + Windows only; no CUDA toolkit PATH",
+  "payload_cases": 4,
+  "payload_runtime_identity": [
+    {
+      "version": "1.0.15",
+      "source_revision": "25a3ccc388534a6ad2a539006fb1a7b24ed2dbabd32ea082294ae1b89d3f6842",
+      "binary_sha256": "41998e2e3b1ef3313d9c8b0eebb651ba522b9b0ec9332c234c45823cdfe7e6ae",
+      "backend": "cuda",
+      "calibration_api": 3,
+      "llama_commit": "1579b0254"
+    }
+  ],
+  "dependencies_and_licenses_verified": true,
+  "payload_gpu_allocation_verified": true,
+  "no_user_profile_or_gguf_in_payload": true,
+  "payload_quality_responses": 2
+}
