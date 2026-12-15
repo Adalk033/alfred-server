@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory(prefix='alfred-calibration-workloads-') as root
     report['rejected_workloads'][workload]=dict(quality='FAIL',last_run=state['last_run'])
     save();continue
    report['records'][workload]=r;save()
-   assert r['measurement_schema']==4 and r['workload']==workload
+   assert r['measurement_schema']==5 and r['workload']==workload
    assert r['verified_repetitions']==5 and r['validation_repetitions']==1
    assert r['validation_status']=='held_out_pass' and r['validated_max_context_length'] is None
    assert all(v['cached_prompt_tokens']==0 and v['quality']=='exact_match' for v in r['samples'])
