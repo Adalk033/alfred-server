@@ -457,7 +457,7 @@ ModelManager::ModelManager(ServerStore &store, LocalInferenceService &inference,
             store_.put_document("downloads", job["id"].get<std::string>(), job);
         }
     for (auto run : store_.documents("calibration-runs")) {
-        if (run.value("state", "") == "calibrating") {
+        if (run.value("state", "") == "calibrating" || run.value("state", "") == "finalizing") {
             run["state"] = "failed";
             run["reason"] = "interrupted_restart";
             store_.put_document("calibration-runs", run.at("admin_id").get<std::string>(), run);
@@ -612,6 +612,7 @@ json ModelManager::import_model(const std::filesystem::path &requested, const st
                                 const json &source, bool managed, const std::function<void()> &tick,
                                 const json &expected_files) {
     std::lock_guard lock(mutex_);
+    require_no_calibration();
     valid(safe_model_path(requested, roots_), "path",
           "Import path is outside approved roots or traverses a link");
     const auto path = std::filesystem::canonical(requested);
@@ -808,11 +809,13 @@ json ModelManager::model(const std::string &id) {
 }
 json ModelManager::plan(const std::string &id) {
     std::lock_guard lock(mutex_);
+    require_no_calibration();
     const auto manifest = store_.document("models", id);
     return inference_.resource_plan(manifest.at("id").get<std::string>());
 }
 void ModelManager::remove(const std::string &id, bool physical) {
     std::lock_guard lock(mutex_);
+    require_no_calibration();
     const auto manifest = store_.document("models", id);
     if (physical && !manifest.value("managed", false))
         throw RequestError("Imported originals cannot be deleted through this API", {}, "unmanaged_model",
@@ -849,6 +852,7 @@ void ModelManager::remove(const std::string &id, bool physical) {
 }
 void ModelManager::load(const std::string &id) {
     std::lock_guard lock(mutex_);
+    require_no_calibration();
     auto manifest = store_.document("models", id);
     auto prepared = inference_.prepare({{"model", manifest["id"]},
                                         {"messages", json::array({{{"role", "user"}, {"content", ""}}})},
@@ -859,13 +863,20 @@ void ModelManager::load(const std::string &id) {
 }
 void ModelManager::unload(const std::string &id) {
     std::lock_guard lock(mutex_);
+    require_no_calibration();
     auto manifest = store_.document("models", id);
     inference_.unload_model(manifest["id"].get<std::string>());
 }
 json ModelManager::settings(const std::string &id, const json &patch) {
     std::lock_guard lock(mutex_);
+    require_no_calibration();
     valid(patch.is_object(), "body");
     auto manifest = store_.document("models", id);
+    if (patch.contains("if_revision")) {
+        valid(patch["if_revision"].is_number_unsigned() || (patch["if_revision"].is_number_integer() && patch["if_revision"].get<int64_t>() >= 0), "if_revision");
+        if (patch["if_revision"] != manifest.at("revision"))
+            throw RequestError("Model preferences changed", "if_revision", "configuration_conflict", 409);
+    }
     // Selecting an automatic profile clears stale placement constraints. A
     // caller can still supply either constraint explicitly in the same patch.
     if (patch.contains("load_profile") && patch["load_profile"] != "manual") {
@@ -895,6 +906,7 @@ json ModelManager::settings(const std::string &id, const json &patch) {
             }
             if (value.is_null()) { manifest["resources"].erase(name); continue; }
         }
+        if (name == "if_revision") continue;
         if (name == "automatic_parameters") {
             continue;
         } else if (name == "calibration_budget") {

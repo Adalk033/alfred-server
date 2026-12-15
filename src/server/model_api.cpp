@@ -110,13 +110,17 @@ void register_model_endpoints(httplib::Server &http, ModelManager &manager, cons
                   };
                   auto user = access();
                   auto options = req.body.empty() ? json::object() : parse_server_json(req.body);
-                  if (!options.is_object() || options.size() > 2 ||
+                  if (!options.is_object() || options.size() > 5 ||
                       (options.contains("workload") && !options["workload"].is_string()) ||
                       (options.contains("max_completion_tokens") && !options["max_completion_tokens"].is_number_integer()) ||
+                      (options.contains("timeout_seconds") && (!options["timeout_seconds"].is_number_integer() || options["timeout_seconds"] < 1 || options["timeout_seconds"] > 180)) ||
+                      (options.contains("resources") && !options["resources"].is_object()) ||
+                      (options.contains("expected_revision") && !(options["expected_revision"].is_number_unsigned() ||
+                        (options["expected_revision"].is_number_integer() && options["expected_revision"] >= 0))) ||
                       (req.matches[2] == "cancel" && !options.empty()))
                       throw RequestError("Expected optional workload and max_completion_tokens", "body");
                   for (const auto& item : options.items())
-                      if (item.key() != "workload" && item.key() != "max_completion_tokens")
+                      if (item.key() != "workload" && item.key() != "max_completion_tokens" && item.key() != "resources" && item.key() != "expected_revision" && item.key() != "timeout_seconds")
                           throw RequestError("Unknown calibration option", "body");
                   if (options.contains("max_completion_tokens")) {
                       const auto& budget = options["max_completion_tokens"];
@@ -125,7 +129,8 @@ void register_model_endpoints(httplib::Server &http, ModelManager &manager, cons
                   }
                   const auto result = req.matches[2] == "cancel" ? manager.cancel_calibration(id) :
                       manager.calibrate(id, user, [&] { return !req.is_connection_closed(); }, [&] { access(); },
-                          options.value("workload", std::string("short_chat")), options.value("max_completion_tokens", 96));
+                          options.value("workload", std::string("short_chat")), options.value("max_completion_tokens", 96), options.value("resources", json::object()),
+                          options.contains("expected_revision") ? std::optional<uint64_t>(options["expected_revision"].get<uint64_t>()) : std::nullopt, options.value("timeout_seconds", 180));
                   res.set_content(result.dump(), "application/json");
               }));
     http.Post(R"(/api/v1/models/(mdl_[a-f0-9]{16})/load)",

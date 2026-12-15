@@ -275,7 +275,7 @@ int main(int argc, char **argv) {
                      value["binary_sha256"] = binary_sha256;
                      value["llama_commit"] = llama_commit();
                      value["scheduler"] = service.scheduler_status();
-                     value["calibration_api"] = 1;
+                     value["calibration_api"] = 2;
                      value["backend"] = config["backend"];
                      value["https_enabled"] = bool(secure);
 #ifdef ALFRED_NATIVE_TLS

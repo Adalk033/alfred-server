@@ -138,29 +138,58 @@ json ModelManager::cancel_calibration(const std::string &id) {
 }
 
 json ModelManager::calibrate(const std::string &id, const Principal &user, const std::function<bool()> &connected,
-                             const std::function<void()> &reauthorize, const std::string& workload, int budget) {
+                             const std::function<void()> &reauthorize, const std::string& workload, int budget,
+                             const json& candidate, std::optional<uint64_t> expected_revision, int timeout_seconds) {
     if (!calibration_policy::contains(calibration_policy::workloads, workload))
         throw RequestError("Unsupported calibration workload", "workload");
     if (budget != 96 && budget != 192 && budget != 256 && budget != 512)
         throw RequestError("Unsupported calibration budget", "max_completion_tokens");
+    if (timeout_seconds < 1 || timeout_seconds > 180)
+        throw RequestError("Calibration deadline must be 1..180 seconds", "timeout_seconds");
+    if (!candidate.is_object() || candidate.size() > 4)
+        throw RequestError("Expected bounded calibration resources", "resources");
+    for (const auto& [field,value] : candidate.items()) {
+        if (!calibration_policy::contains(calibration_policy::resource_fields, field))
+            throw RequestError("Unsupported calibration resource", "resources");
+        const bool numeric = field == "n_batch" || field == "n_ubatch";
+        if (numeric ? (!value.is_number_integer() || value < (field == "n_batch" ? 1 : 0) || value > 8192) :
+            (!value.is_string() || (value != "f16" && value != "q8_0" && value != "q4_0")))
+            throw RequestError("Invalid calibration resource", "resources");
+    }
     json manifest, identity;
+    std::unique_ptr<LocalInferenceService::CalibrationLease> reservation;
     json run = {{"state", "calibrating"}, {"admin_id", id}, {"completed", 0},
                 {"warmups", 1}, {"repetitions", 5}, {"workload", workload},
-                {"measurement_schema", 5}, {"generation_budget", budget}, {"started_at", ServerStore::now()}};
+                {"measurement_schema", 5}, {"generation_budget", budget}, {"started_at", ServerStore::now()},
+                {"timeout_seconds", timeout_seconds}, {"job_id", "caljob_" + secure_random_hex(16)}, {"isolation", "ephemeral_resources"}, {"candidate", candidate}};
     {
         std::lock_guard lock(mutex_);
         if (!calibrating_model_.empty())
             throw RequestError("A calibration is running", "model", "calibration_busy", 409);
+        for (const auto& download : store_.documents("downloads"))
+            if (download.value("state", "") == "queued" || download.value("state", "") == "downloading")
+                throw RequestError("Wait for model publication before calibrating", {}, "engine_busy", 409);
         manifest = store_.document("models", id);
+        if (expected_revision && manifest.at("revision") != *expected_revision)
+            throw RequestError("Model preferences changed", "expected_revision", "configuration_conflict", 409);
         identity = calibration_identity(manifest);
         if (identity["environment"].is_null())
             throw RequestError("Calibration environment unavailable", "model", "calibration_unavailable", 503);
+        auto config = baseline_configuration(manifest);
+        calibration_policy::apply(config, candidate);
+        config.calibrated_context = 0;
+        config.calibration_evidence = nullptr;
+        config.read_placement_candidate = {};
+        config.write_placement_candidate = {};
+        config.placement_identity = run.at("job_id").get<std::string>();
+        reservation = inference_.begin_calibration(std::move(config));
+        run["initial_revision"] = manifest.at("revision");
         store_.put_document("calibration-runs", id, run);
         cancel_calibration_ = false;
         calibrating_model_ = id;
     }
 
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::minutes(3);
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(timeout_seconds);
     auto alive = [&] { return !stopping_ && !cancel_calibration_ && connected() &&
                               std::chrono::steady_clock::now() < deadline; };
     try {
@@ -420,13 +449,17 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
             }
         }
         records.push_back(record);
-        run["state"] = "completed";
+        run["state"] = "finalizing";
         store_.finish_calibration(id, registry, run);
-        calibrating_model_.clear();
         activate(current);
+        reservation.reset();
+        run["state"] = "completed";
+        store_.put_document("calibration-runs", id, run);
+        calibrating_model_.clear();
         return {{"state", "valid"}, {"record", record}, {"last_run", run}};
     } catch (...) {
         std::lock_guard lock(mutex_);
+        reservation.reset();
         calibrating_model_.clear();
         if (cancel_calibration_) {
             run["state"] = "cancelled";
@@ -438,6 +471,9 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
         try { throw; }
         catch (const RequestError &error) { run["reason"] = error.code; }
         catch (...) { run["reason"] = "calibration_failed"; }
+        if (stopping_) run["reason"] = "server_stopping";
+        else if (!connected()) run["reason"] = "client_disconnected";
+        else if (std::chrono::steady_clock::now() >= deadline) run["reason"] = "calibration_timeout";
         store_.put_document("calibration-runs", id, run);
         throw;
     }

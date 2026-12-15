@@ -134,6 +134,27 @@ int main() {
         waiter.get();
         check(validations.load() == 1);
     }
+    {
+        LocalInferenceService service;
+        auto lease = service.begin_calibration(LLMConfig{});
+        check(service.status()["state"] == "calibrating");
+        auto other = std::async(std::launch::async, [&] {
+            rejects([&] { service.unload(); }, 409);
+            rejects([&] { service.unload_model("missing"); }, 409);
+            rejects([&] { service.register_model(RegisteredModel{}); }, 409);
+            rejects([&] { service.unregister_model("missing"); }, 409);
+            rejects([&] { service.resource_plan("missing"); }, 409);
+            rejects([&] { service.token_budget(json::object()); }, 409);
+            rejects([&] { service.begin_calibration(LLMConfig{}); }, 409);
+            rejects([&] { service.prepare({{"model","local/test"}, {"messages",json::array({
+                {{"role","user"},{"content","public fixture"}}})}}, "external"); }, 409);
+        });
+        other.get();
+        lease.reset();
+        auto released = std::async(std::launch::async, [&] { service.unload(); });
+        released.get();
+        check(service.status()["state"] == "idle");
+    }
     std::cout << "Provider routing, streaming, tools, cancellation, bounded FIFO: PASS\n";
     return 0;
 }

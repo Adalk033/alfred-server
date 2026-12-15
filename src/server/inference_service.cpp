@@ -9,6 +9,28 @@
 #include <thread>
 
 namespace alfred {
+std::shared_lock<std::shared_mutex> LocalInferenceService::ordinary_access() {
+    if (calibration_owner_ == this) return {};
+    std::shared_lock lock(administrative_, std::try_to_lock);
+    if (!lock) throw RequestError("Administrative calibration owns the engine", {}, "calibration_busy", 409);
+    return lock;
+}
+LocalInferenceService::CalibrationLease::CalibrationLease(LocalInferenceService& service, LLMConfig config)
+    : service_(service), lock_(service.administrative_, std::try_to_lock) {
+    if (!lock_.owns_lock()) throw RequestError("Calibration requires an idle engine and queue", {}, "engine_busy", 409);
+    calibration_owner_ = &service_;
+    try {
+        service_.unload();
+        service_.calibration_config_ = std::move(config);
+        service_.calibrating_ = true;
+    } catch (...) { calibration_owner_ = nullptr; throw; }
+}
+LocalInferenceService::CalibrationLease::~CalibrationLease() {
+    try { service_.unload(); } catch (...) { service_.request_stop(); }
+    service_.calibration_config_.reset();
+    service_.calibrating_ = false;
+    calibration_owner_ = nullptr;
+}
 namespace {
 struct RequestDiagnostic {
     std::string model;
@@ -192,6 +214,7 @@ json tool_calls(const ChatResult &result, const InferenceRequest &request, const
 }
 } // namespace
 void LocalInferenceService::register_model(RegisteredModel model) {
+    auto administrative = ordinary_access();
     std::lock_guard lock(registry_mutex_);
     ++registry_epoch_;
     registry_.insert_or_assign(model.id, std::move(model));
@@ -280,6 +303,7 @@ LocalInferenceService::prepare(const json &body, const std::string &scope,
 std::shared_ptr<LocalInferenceService::Prepared>
 LocalInferenceService::prepare_request(InferenceRequest request, const std::string &scope,
                                        const std::function<bool()> &alive) {
+    auto administrative = ordinary_access();
     const auto began = std::chrono::steady_clock::now();
     if (stopping_.load())
         throw RequestError("Server is stopping", {}, "server_stopping", 503);
@@ -314,6 +338,12 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
         if (found == registry_.end())
             throw RequestError("Model not found", "model", "model_not_found", 404);
         model = found->second;
+    }
+    if (calibration_owner_ == this && calibration_config_) {
+        model.config = *calibration_config_;
+        model.revision = UINT64_MAX; // Never publish experimental allocation/history into the registry.
+        model.observe_context = {};
+        model.resource_preferences["automatic_parameters"] = json::array();
     }
     // Preserve explicit request values and fill omitted sampling only after
     // taking the current registered revision under exclusive execution.
@@ -448,6 +478,7 @@ LocalInferenceService::prepare_request(InferenceRequest request, const std::stri
         {"token_budget_ms", std::chrono::duration<double, std::milli>(budget_ended - budget_started).count()},
         {"preparation_ms",
          std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - admitted).count()}};
+    prepared->administrative_slot = std::move(administrative);
     return prepared;
 }
 void LocalInferenceService::clear_loaded_context() {
@@ -462,12 +493,15 @@ void LocalInferenceService::clear_loaded_context() {
     }
 }
 void LocalInferenceService::unload() {
+    auto administrative = ordinary_access();
     std::lock_guard lock(execution_);
     clear_loaded_context();
     engine_.unload_model();
     loaded_.clear();
 }
 void LocalInferenceService::unload_if_idle(int seconds) {
+    std::shared_lock administrative(administrative_, std::try_to_lock);
+    if (!administrative) return;
     std::unique_lock lock(execution_, std::try_to_lock);
     if (!lock || loaded_.empty()) return;
     const auto idle = std::chrono::steady_clock::now() - last_activity_;
@@ -480,6 +514,7 @@ void LocalInferenceService::unload_if_idle(int seconds) {
     }
 }
 void LocalInferenceService::unload_model(const std::string &id) {
+    auto administrative = ordinary_access();
     std::lock_guard lock(execution_);
     if (loaded_ == id) {
         clear_loaded_context();
@@ -488,6 +523,7 @@ void LocalInferenceService::unload_model(const std::string &id) {
     }
 }
 void LocalInferenceService::unregister_model(const std::string &id) {
+    auto administrative = ordinary_access();
     std::lock_guard execution(execution_);
     std::lock_guard registry(registry_mutex_);
     ++registry_epoch_;
@@ -498,6 +534,7 @@ void LocalInferenceService::unregister_model(const std::string &id) {
     }
 }
 json LocalInferenceService::status() {
+    if (calibrating_) return {{"state", "calibrating"}, {"loaded_model", nullptr}};
     std::unique_lock lock(execution_, std::try_to_lock);
     if (!lock)
         return {{"state", "processing"}, {"loaded_model", nullptr}};
@@ -506,6 +543,7 @@ json LocalInferenceService::status() {
             {"resource_plan", engine_.resource_plan()}};
 }
 json LocalInferenceService::resource_plan(const std::string &id, std::optional<int> context) {
+    auto administrative = ordinary_access();
     RegisteredModel model;
     {
         std::lock_guard registry(registry_mutex_);
@@ -565,6 +603,7 @@ json LocalInferenceService::resource_plan(const std::string &id, std::optional<i
     return plan;
 }
 json LocalInferenceService::token_budget(const json &body) {
+    auto administrative = ordinary_access();
     auto request = parse_inference_request(body, defaults, output_limit);
     RegisteredModel model;
     {

@@ -6,6 +6,7 @@
 #include <chrono>
 #include <httplib.h>
 #include <map>
+#include <shared_mutex>
 
 namespace alfred {
 struct RegisteredModel {
@@ -29,6 +30,7 @@ class LocalInferenceService {
   public:
     struct Prepared : ProviderExecution {
         LocalInferenceService &service;
+        std::shared_lock<std::shared_mutex> administrative_slot;
         std::unique_ptr<InferenceScheduler::Lease> slot;
         std::unique_lock<std::timed_mutex> lock;
         std::chrono::steady_clock::time_point started;
@@ -37,6 +39,17 @@ class LocalInferenceService {
                  std::chrono::steady_clock::time_point began);
         ChatResult run(const TokenCallback &callback = {}, const std::function<bool()> &alive = {}) override;
     };
+    class CalibrationLease {
+        LocalInferenceService& service_;
+        std::unique_lock<std::shared_mutex> lock_;
+      public:
+        CalibrationLease(LocalInferenceService& service, LLMConfig config);
+        ~CalibrationLease();
+        CalibrationLease(const CalibrationLease&) = delete;
+    };
+    std::unique_ptr<CalibrationLease> begin_calibration(LLMConfig config) {
+        return std::make_unique<CalibrationLease>(*this, std::move(config));
+    }
     void register_model(RegisteredModel model);
     std::string canonical_id(const std::string &id) const;
     json models() const;
@@ -62,6 +75,11 @@ class LocalInferenceService {
     int timeout_seconds = 120;
 
   private:
+    std::shared_lock<std::shared_mutex> ordinary_access();
+    std::shared_mutex administrative_;
+    std::atomic<bool> calibrating_{false};
+    inline static thread_local LocalInferenceService* calibration_owner_ = nullptr;
+    std::optional<LLMConfig> calibration_config_;
     void clear_loaded_context();
     mutable std::mutex registry_mutex_;
     uint64_t registry_epoch_ = 0;

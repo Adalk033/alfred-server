@@ -29,7 +29,8 @@ class ModelManager {
     json calibration(const std::string &admin_id);
     json calibrate(const std::string &admin_id, const Principal &user,
                    const std::function<bool()> &connected, const std::function<void()> &reauthorize,
-                   const std::string &workload = "short_chat", int budget = 96);
+                   const std::string &workload = "short_chat", int budget = 96, const json& candidate = json::object(),
+                   std::optional<uint64_t> expected_revision = {}, int timeout_seconds = 180);
     json cancel_calibration(const std::string &admin_id);
     json settings(const std::string &admin_id, const json &patch);
     json search(const std::string &query);
@@ -54,6 +55,10 @@ class ModelManager {
     std::atomic<bool> cancel_calibration_{false};
     json calibration_identity(const json &manifest) const;
     LLMConfig baseline_configuration(const json &manifest) const;
+    void require_no_calibration() const {
+        if (!calibrating_model_.empty())
+            throw RequestError("Administrative calibration is active", {}, "calibration_busy", 409);
+    }
     void activate(const json &manifest);
     void worker();
     void transfer(json job);

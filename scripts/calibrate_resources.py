@@ -1,7 +1,7 @@
 """Bounded administrative calibration. Run only on an idle server you administer.
 
 Uses public fixtures in the server; never submits user conversations. Preferences
-are temporarily changed and restored. No search runs in normal completions.
+are never changed to evaluate candidates. Activation is explicit and revision-checked.
 Credentials come from ALFRED_ADMIN_KEY, never from command-line arguments.
 """
 import argparse
@@ -36,77 +36,46 @@ def candidates(baseline, fields, limit=4):
 
 def search(api, route, fields, workload, budget=96, limit=4, seconds=600,
            activate=False, save=lambda value: None):
+    if api('/api/v1/system/status').get('calibration_api', 0) < 2:
+        raise RuntimeError('Server does not support isolated calibration candidates; upgrade before searching')
     started = time.monotonic()
     deadline = started + seconds
-    original = api(route)['resources']
-    report = dict(schema=1, workload=workload, generation_budget=budget,
-                  automatic_parameters=fields, candidate_limit=limit,
-                  time_limit_seconds=seconds, candidates=[], restored=False,
-                  original_preferences={name: original.get(name) for name in (*FIELDS, 'automatic_parameters')})
+    model = api(route)
+    original = model['resources']
+    revision = model['revision']
+    plan = api(route + '/plan')
+    baseline = {name: plan['configuration'][name]['configured'] for name in FIELDS}
+    report = dict(schema=2, workload=workload, generation_budget=budget,
+        automatic_parameters=fields, candidate_limit=limit, time_limit_seconds=seconds,
+        candidates=[], restored=True, preferences_modified=False, initial_revision=revision,
+        isolation='server_ephemeral_resources')
     save(report)
-    # Changing preferences invalidates other sessions' placement: administrative,
-    # sequential operation only. Hold all non-search preferences fixed.
-    try:
-        api(route + '/settings', {'automatic_parameters': []}, method='PATCH')
-        api(route + '/unload', {})
-        plan = api(route + '/plan')
-        baseline = {name: plan['configuration'][name]['configured'] for name in FIELDS}
-        for row in candidates(baseline, fields, limit):
-            if deadline - time.monotonic() < 30:
-                report['stopped'] = 'time_limit'
-                break
-            entry = dict(resources=row)
-            report['candidates'].append(entry)
-            api(route + '/unload', {})
-            api(route + '/settings', row, method='PATCH')
-            preflight = api(route + '/plan')
-            entry['preflight_status'] = preflight.get('status')
-            if preflight.get('status') not in ('estimated_fit', 'loaded'):
-                entry['status'] = 'infeasible'
-                save(report)
-                continue
-            try:
-                measured = api(route + '/calibration/run',
-                    dict(workload=workload, max_completion_tokens=budget),
-                    timeout=min(185, max(1, deadline-time.monotonic())))
-                entry.update(status='verified', record=measured['record'])
+    for row in candidates(baseline, fields, limit):
+        if deadline - time.monotonic() < 30:
+            report['stopped']='time_limit';break
+        entry=dict(resources=row);report['candidates'].append(entry)
+        try:
+            measured=api(route+'/calibration/run',dict(workload=workload,
+                max_completion_tokens=budget,resources=row,expected_revision=revision,
+                timeout_seconds=min(180,max(1,int(deadline-time.monotonic())))),
+                timeout=min(185,max(1,deadline-time.monotonic())))
+            entry.update(status='verified',record=measured['record'])
+        except urllib.error.HTTPError as error:
+            if error.code!=422:
+                entry.update(status='conflict' if error.code==409 else 'request_failed',http_status=error.code)
+                save(report);raise
+            entry.update(status='quality_failed',last_run=api(route+'/calibration')['last_run'])
+        except (TimeoutError,socket.timeout):
+            try:api(route+'/calibration/cancel',{})
             except urllib.error.HTTPError as error:
-                if error.code == 409:
-                    run = api(route+'/calibration')['last_run']
-                    if run and run.get('reason') == 'calibration_interrupted':
-                        entry.update(status='interrupted',last_run=run)
-                        report['stopped'] = 'calibration_deadline'
-                        break
-                if error.code != 422:
-                    raise
-                entry.update(status='quality_failed',
-                             last_run=api(route+'/calibration')['last_run'])
-            except (TimeoutError, socket.timeout):
-                try:
-                    api(route+'/calibration/cancel', {})
-                except urllib.error.HTTPError as error:
-                    if error.code != 409:
-                        raise
-                # A bounded grace period lets the worker release its resources.
-                until = time.monotonic()+15
-                while api(route+'/calibration')['last_run']['state'] == 'calibrating':
-                    if time.monotonic() > until:
-                        raise TimeoutError('Calibration cancellation still pending')
-                    time.sleep(.1)
-                entry['status'] = 'time_limit'
-                break
-            save(report)
-    finally:
-        api(route + '/unload', {})
-        api(route + '/settings', {name: original.get(name) for name in FIELDS}, method='PATCH')
-        api(route + '/settings', {'automatic_parameters': original.get('automatic_parameters', [])}, method='PATCH')
-        report['restored'] = True
-        report['elapsed_seconds'] = time.monotonic()-started
+                if error.code!=409:raise
+            entry['status']='time_limit';save(report);break
+        report['elapsed_seconds']=time.monotonic()-started
         save(report)
     if activate:
-        api(route + '/settings', dict(automatic_parameters=fields,
-            calibration_workload=workload, calibration_budget=budget), method='PATCH')
-    report['selection'] = api(route + '/calibration')
+        api(route+'/settings',dict(automatic_parameters=fields,calibration_workload=workload,
+            calibration_budget=budget,if_revision=revision),method='PATCH')
+    report['selection']=api(route+'/calibration')
     save(report)
     return report
 
@@ -141,7 +110,7 @@ def main():
         args.output.write_text(json.dumps(value,indent=2)+'\n',encoding='utf8')
     search(api, '/api/v1/models/'+args.model, args.fields, args.workload,
            args.budget, args.candidates, args.seconds, args.activate, save)
-    print('Calibration complete; preferences restored; evidence: '+str(args.output))
+    print('Calibration complete; isolated candidates finished; evidence: '+str(args.output))
 
 
 if __name__ == '__main__':

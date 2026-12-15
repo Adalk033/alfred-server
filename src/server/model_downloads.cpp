@@ -91,6 +91,7 @@ json ModelManager::download(const json &input, const std::string &owner) {
         file["downloaded"] = 0;
     }
     std::lock_guard lock(mutex_);
+    require_no_calibration();
     for (const auto &m : store_.documents("models"))
         if (m["id"] == model_id)
             throw RequestError("Model is already installed", "id", "model_conflict", 409);
@@ -163,6 +164,7 @@ json ModelManager::download_job(const std::string &id) {
 }
 json ModelManager::control(const std::string &id, const std::string &action) {
     std::lock_guard lock(mutex_);
+    require_no_calibration();
     auto job = store_.document("downloads", id);
     require(action == "pause" || action == "resume" || action == "cancel", "action");
     const auto state = job["state"].get<std::string>();
@@ -211,6 +213,10 @@ void ModelManager::worker() {
             std::unique_lock lock(mutex_);
             if (stopping_)
                 return;
+            if (!calibrating_model_.empty()) {
+                changed_.wait_for(lock, std::chrono::milliseconds(500));
+                continue;
+            }
             for (const auto &candidate : store_.documents("downloads"))
                 if (candidate["state"] == "queued") {
                     job = candidate;
