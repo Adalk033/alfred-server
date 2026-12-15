@@ -81,7 +81,8 @@ with tempfile.TemporaryDirectory(prefix='alfred-auto-resources-') as root:
         assert len(databases)==1, [f.name for f in databases]
         with sqlite3.connect(databases[0]) as db:
             kind='placement-candidates-v2'
-            row=db.execute('SELECT id,value FROM documents WHERE kind=?',(kind,)).fetchone()
+            row=db.execute('SELECT id,value FROM documents WHERE kind=? AND id=?',
+                (kind,s.route.rsplit('/',1)[-1])).fetchone()
             assert row
             value=json.loads(row[1])
             if expired:
