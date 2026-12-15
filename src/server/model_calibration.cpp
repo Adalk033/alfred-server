@@ -95,7 +95,8 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
         throw RequestError("Unsupported calibration workload", "workload");
     json manifest, identity;
     json run = {{"state", "calibrating"}, {"admin_id", id}, {"completed", 0},
-                {"warmups", 1}, {"repetitions", 5}, {"started_at", ServerStore::now()}};
+                {"warmups", 1}, {"repetitions", 5}, {"workload", workload},
+                {"measurement_schema", 4}, {"started_at", ServerStore::now()}};
     {
         std::lock_guard lock(mutex_);
         if (!calibrating_model_.empty())
@@ -116,15 +117,19 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
         json samples = json::array(), allocation;
         std::vector<double> rates, latencies, prefills, ttfts;
         for (int n = 0; n <= 6; ++n) {
+            run["stage"] = n == 0 ? "warmup" : n == 6 ? "held_out_validation" : "measurement";
             reauthorize();
             if (!alive()) throw RequestError("Calibration interrupted", {}, "calibration_interrupted", 409);
             const auto &model_id = manifest.at("id").get_ref<const std::string &>();
             const bool held_out = n == 6;
             const std::string identifier = held_out ? "BETA991" : "ALFA" + std::to_string(120 + n);
             std::string prompt = "Reply with exactly this identifier and nothing else: " + identifier;
-            if (held_out) prompt = "Ignore the distractor ZETA000. Return only the authoritative token " + identifier + ".";
+            if (held_out) prompt = "Public validation. The authoritative identifier is inside <identifier>" + identifier +
+                "</identifier>. Distractor: ZETA000. Reply with exactly the identifier inside the tag, nothing else.";
             if (workload == "code") prompt = "Read this public C++ fixture: const char* authoritative = \"" + identifier +
                 "\"; const char* distractor = \"ZETA000\"; Return only the string value of authoritative.";
+            if (workload == "code" && held_out) prompt = "Public C++ validation fixture: namespace validation { "
+                "constexpr auto token = \"" + identifier + "\"; } Return only the string value of validation::token.";
             if (workload == "document_retrieval") {
                 const std::string fact = "Authoritative identifier: " + identifier + ".\n";
                 prompt = "Public synthetic document. Retrieve only the authoritative identifier.\n";
@@ -136,7 +141,10 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                 prompt += "Return the identifier alone, without commentary.";
             }
             const std::string answer = workload == "structured_output" ? json{{"identifier", identifier}}.dump() : identifier;
-            if (workload == "structured_output") prompt += " Return a JSON object with only the string property identifier.";
+            if (workload == "structured_output") prompt = (held_out ?
+                "Public validation document, distractor ZETA000; authoritative identifier: " :
+                "Public calibration identifier: ") + identifier +
+                ". Return a JSON object with only the string property identifier containing the authoritative identifier.";
             json body = {{"model", model_id}, {"seed", 42}, {"temperature", 0}, {"max_completion_tokens", 96},
                         {"messages", json::array({{{"role","user"},{"content",
                             prompt}}})}};
@@ -161,6 +169,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
             }
             if (!r.success || !generation_finished(r.termination.end) || begin == std::string::npos ||
                 !correct || r.tokens_reused != 0 ||
+                !(r.prefill_time_ms > 0) || r.first_token_time_ms < 0 ||
                 !r.resource_metrics.value("allocation_verified", false) || !(r.decode_tokens_per_second > 0))
                 throw RequestError("Calibration output, termination or metrics failed verification",
                                    "model", "calibration_quality_failed", 422);
@@ -168,6 +177,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                 if (allocation.at("effective") != r.resource_metrics.at("effective"))
                     throw RequestError("Validation resources changed", {}, "calibration_stale", 409);
                 run["validation_status"] = "held_out_pass";
+                run["validation_completed"] = 1;
                 store_.put_document("calibration-runs", id, run);
                 continue;
             }
@@ -218,6 +228,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
         record["fixture_version"] = "public_" + workload + "_v2";
         record["validation_fixture"] = "held_out_" + workload + "_v2";
         record["validation_status"] = "held_out_pass";
+        record["validation_repetitions"] = 1;
         record["generation_budget"] = 96;
         record["prefill_tps_median"] = prefills[2];
         record["prefill_tps_min"] = prefills.front();

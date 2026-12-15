@@ -1,0 +1,82 @@
+"""Task-specific calibration, held-out quality, retention and measured-context selection."""
+import argparse
+import json
+import subprocess
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+from advanced_inference_validation import Experiment, sha256
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('server',type=Path)
+p.add_argument('gguf',type=Path)
+p.add_argument('output',type=Path)
+p.add_argument('--backend',choices=['cpu','cuda'],default='cuda')
+args=p.parse_args()
+if args.output.exists():p.error('Use a new output')
+args.server,args.gguf=args.server.resolve(strict=True),args.gguf.resolve(strict=True)
+args.profile,args.gpu_layers='performance',0 if args.backend=='cpu' else -1
+args.batch,args.ubatch,args.threads,args.threads_batch,args.flash_attn=512,64,0,0,-1
+args.cache_k=args.cache_v='f16'
+args.context_limit,args.timeout,args.max_tokens=16384,240,96
+report=dict(binary_sha256=sha256(args.server),model=args.gguf.name,records={},selections={})
+def save():args.output.write_text(json.dumps(report,indent=2)+'\n',encoding='utf8')
+with tempfile.TemporaryDirectory(prefix='alfred-calibration-workloads-') as root:
+ s=Experiment(args,Path(root)/'server','workloads')
+ def patch(value):
+  req=urllib.request.Request(s.base+s.route+'/settings',json.dumps(value).encode(),
+   {'Authorization':'Bearer '+s.admin,'Content-Type':'application/json'},method='PATCH')
+  with urllib.request.urlopen(req,timeout=240) as r:json.load(r)
+ try:
+  s.start(8192,plan_only=True)
+  patch(dict(load_profile='performance',n_ctx=8192))
+  route=s.route+'/calibration'
+  reader=s.key('no calibration permission')['key']
+  s.api(route+'/run',dict(workload='code'),key=reader,expected=403)
+  s.api(route+'/run',dict(workload='unsupported'),expected=400)
+  s.api(route+'/run',dict(workload='code',unknown=True),expected=400)
+  for workload in ('short_chat','document_retrieval','code','structured_output'):
+   r=s.api(route+'/run',dict(workload=workload))['record']
+   report['records'][workload]=r;save()
+   assert r['measurement_schema']==4 and r['workload']==workload
+   assert r['verified_repetitions']==5 and r['validation_repetitions']==1
+   assert r['validation_status']=='held_out_pass' and r['validated_max_context_length'] is None
+   assert all(v['cached_prompt_tokens']==0 and v['quality']=='exact_match' for v in r['samples'])
+   assert r['prefill_tps_median']>0 and r['ttft_ms_median']>=0
+  assert len(s.api(route)['records'])==4
+  s.api(s.route+'/unload',{})
+  for task in ('document_retrieval','code','structured_output','short_chat'):
+   patch(dict(calibration_workload=task,n_ctx=0))
+   selected=s.api(route)
+   assert selected['state']=='valid' and selected['record']['workload']==task
+   report['selections'][task]=dict(criterion=selected['selection_criterion'],workload=selected['workload'])
+   s.api(s.route+'/load',{})
+   plan=s.api(s.route+'/plan')
+   report['selections'][task]['plan']={k:v for k,v in plan.items() if k!='configuration'};save()
+   assert plan['allocated_context_length']==8192 and plan['requested_context_length']==0
+   assert plan['calibration_evidence']['workload']==task
+   s.api(s.route+'/unload',{})
+  # Restart must preserve all tasks and their selection, but no KV state.
+  s.stop();s.log=(s.state/'server.log').open('a',encoding='utf8')
+  s.process=subprocess.Popen([str(args.server),'serve','--data-dir',str(s.state)],env=s.env,
+    stdout=s.log,stderr=s.log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+  until=time.monotonic()+120
+  while True:
+   try: persisted=s.api(route,timeout=1);break
+   except OSError:
+    if time.monotonic()>until:raise TimeoutError('Restart')
+    time.sleep(.1)
+  assert len(persisted['records'])==4 and persisted['state']=='valid'
+  report['restart']='PASS'
+  patch(dict(n_threads=3))
+  assert s.api(route)['state']=='stale'
+  report['resource_invalidation']='PASS'
+  report['status']='PASS'
+ except Exception as error:
+  report['error']=s.redact(str(error))[:500]
+  try:report['failed_run']=s.api(s.route+'/calibration')['last_run']
+  except Exception:pass
+  raise
+ finally:save();s.stop()
+print(report.get('status','FAIL'))

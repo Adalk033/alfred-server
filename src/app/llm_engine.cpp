@@ -200,7 +200,7 @@ PlacementCacheEntry decode_placement(const json& value, const std::string& ident
     const int context = value.at("context").get<int>(), layers = value.at("layers").get<int>();
     if (age < 0 || age >= 900 || context < 1 || context > config.context_limit ||
         (config.n_ctx && context < config.n_ctx) || (!config.n_ctx && context < config.fit_min_context) ||
-        layers < 0 || layers > 4096 || (config.n_gpu_layers > 0 && config.n_gpu_layers != layers) ||
+        layers < -2 || layers > 4096 || (config.n_gpu_layers > 0 && config.n_gpu_layers != layers) ||
         (config.n_gpu_layers == 0 && layers != 0) || (config.n_gpu_layers == -1 && layers == 0))
         throw std::runtime_error("candidate_policy");
     const auto& split_value = value.at("split");

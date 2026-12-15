@@ -242,6 +242,8 @@ class Experiment:
             "n_threads_batch": self.args.threads_batch, "flash_attn": self.args.flash_attn,
             "cache_type_k": self.args.cache_k, "cache_type_v": self.args.cache_v,
             "load_profile": self.args.profile})
+        if getattr(self.args, "context_limit", None):
+            config["resources"]["context_limit"] = self.args.context_limit
         config["limits"].update({"request_timeout_seconds": self.args.timeout, "queue_size": 8})
         (self.state / "server.json").write_text(json.dumps(config, indent=2), encoding="utf8")
         self.config = config
