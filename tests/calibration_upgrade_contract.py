@@ -15,6 +15,8 @@ p.add_argument('new',type=Path)
 p.add_argument('gguf',type=Path)
 p.add_argument('output',type=Path)
 p.add_argument('--backend',choices=['cpu','cuda'],default='cuda')
+p.add_argument('--old-schema',type=int,default=4)
+p.add_argument('--new-schema',type=int,default=5)
 a=p.parse_args()
 if a.output.exists():p.error('Use a new output')
 a.old,a.new,a.gguf=[x.resolve(strict=True) for x in (a.old,a.new,a.gguf)]
@@ -43,7 +45,7 @@ with tempfile.TemporaryDirectory(prefix='alfred-calibration-upgrade-') as root:
   with urllib.request.urlopen(req,timeout=240) as r:json.load(r)
   preferences=s.api(s.route)['resources']
   old=s.api(s.route+'/calibration/run',{})['record']
-  assert old['measurement_schema']==4
+  assert old['measurement_schema']==a.old_schema
   fingerprint=hashlib.sha256(json.dumps(old,sort_keys=True).encode()).hexdigest()
   status=restart(a.new)
   report['new_identity']={k:status.get(k) for k in ('version','source_revision','binary_sha256')}
@@ -53,7 +55,7 @@ with tempfile.TemporaryDirectory(prefix='alfred-calibration-upgrade-') as root:
   report.update(old_record_preserved=True,legacy_preferences_preserved=True,
    old_record_fingerprint=fingerprint,old_record_not_promoted=True)
   new=s.api(s.route+'/calibration/run',{})['record']
-  assert new['measurement_schema']==5
+  assert new['measurement_schema']==a.new_schema
   assert len(s.api(s.route+'/calibration')['records'])==2
   status=restart(a.old)
   report['rollback_identity']={k:status.get(k) for k in ('version','source_revision','binary_sha256')}

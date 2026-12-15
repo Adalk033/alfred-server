@@ -1,4 +1,5 @@
 #include "alfred/model_manager.h"
+#include "alfred/calibration_policy.h"
 #include "alfred/server_api.h"
 #include "alfred/server_security.h"
 #include "alfred/server_config.h"
@@ -150,13 +151,20 @@ int main(int argc, char **argv) {
         service.queue_limit = config["limits"]["queue_size"];
         service.timeout_seconds = config["limits"]["request_timeout_seconds"];
         const auto binary_sha256 = executable_digest();
-        service.calibration_environment = [&config, binary_sha256] {
+        // Backend environment is process-scoped and read once by CUDA. Bind
+        // measurements to the startup values, without logging arbitrary env text.
+        alfred::json native_environment = alfred::json::object();
+        for (const auto* name : {"GGML_OP_OFFLOAD_MIN_BATCH", "GGML_CUDA_CUBLAS_COMPUTE_TYPE"}) {
+            const auto* value = std::getenv(name);
+            native_environment[name] = value ? alfred::json(alfred::sha256_text(value)) : alfred::json(nullptr);
+        }
+        service.calibration_environment = [&config, binary_sha256, native_environment] {
             static const auto hw = alfred::server_hardware();
             const auto &gpu = hw.at("gpu");
             auto resources = config.at("resources");
             resources.erase("n_ctx");
             return alfred::json{{"server_version", ALFRED_VERSION}, {"llama_commit", llama_commit()},
-                {"binary_sha256", binary_sha256},
+                {"binary_sha256", binary_sha256}, {"native_environment_sha256", native_environment},
                 {"backend", config.at("backend")}, {"logical_processors", hw.at("logical_processors")},
                 {"cpu", gpu.value("cpu_name", alfred::json(nullptr))}, {"ram_total_bytes", hw.at("ram_total_bytes")},
                 {"gpu", gpu.value("device_name", alfred::json(nullptr))},
@@ -275,7 +283,9 @@ int main(int argc, char **argv) {
                      value["binary_sha256"] = binary_sha256;
                      value["llama_commit"] = llama_commit();
                      value["scheduler"] = service.scheduler_status();
-                     value["calibration_api"] = 2;
+                     value["calibration_api"] = 3;
+                     value["calibration_resources"] = alfred::calibration_policy::resource_fields;
+                     value["calibration_thread_limit"] = alfred::calibration_policy::thread_limit();
                      value["backend"] = config["backend"];
                      value["https_enabled"] = bool(secure);
 #ifdef ALFRED_NATIVE_TLS

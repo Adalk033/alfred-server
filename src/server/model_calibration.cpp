@@ -28,7 +28,7 @@ json ModelManager::calibration_identity(const json &manifest) const {
         resources.erase(field);
         if (environment.is_object() && environment.contains("resources")) environment["resources"].erase(field);
     }
-    return {{"schema", 3}, {"policy", 3}, {"model_id", manifest.at("id")},
+    return {{"schema", 4}, {"policy", 4}, {"model_id", manifest.at("id")},
             {"weights_sha256", manifest.at("sha256")}, {"hash_kind", manifest.at("hash_kind")},
             {"architecture", manifest.at("metadata").at("architecture")},
             {"quantization", manifest.at("metadata").value("quantization", json(nullptr))},
@@ -60,7 +60,7 @@ json ModelManager::calibration(const std::string &id) {
         const auto identity = calibration_identity(manifest);
         const auto context = manifest.at("resources").value("n_ctx", inference_.defaults.n_ctx);
         for (const auto &candidate : registry.at("records")) {
-            if (candidate.at("identity") != identity || (candidate.value("measurement_schema", 0) != 3 && candidate.value("measurement_schema", 0) != 4 && candidate.value("measurement_schema", 0) != 5) ||
+            if (candidate.at("identity") != identity || (candidate.value("measurement_schema", 0) != 3 && candidate.value("measurement_schema", 0) != 4 && candidate.value("measurement_schema", 0) != 5 && candidate.value("measurement_schema", 0) != 6) ||
                 candidate.value("verified_repetitions", 0) < 5 ||
                 candidate.value("quality", "") != "exact_match" ||
                 candidate.at("allocated_context").get<int>() > inference_.defaults.context_limit) continue;
@@ -146,12 +146,12 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
         throw RequestError("Unsupported calibration budget", "max_completion_tokens");
     if (timeout_seconds < 1 || timeout_seconds > 180)
         throw RequestError("Calibration deadline must be 1..180 seconds", "timeout_seconds");
-    if (!candidate.is_object() || candidate.size() > 4)
+    if (!candidate.is_object() || candidate.size() > 6)
         throw RequestError("Expected bounded calibration resources", "resources");
     for (const auto& [field,value] : candidate.items()) {
         if (!calibration_policy::contains(calibration_policy::resource_fields, field))
             throw RequestError("Unsupported calibration resource", "resources");
-        const bool numeric = field == "n_batch" || field == "n_ubatch";
+        const bool numeric = field != "cache_type_k" && field != "cache_type_v";
         if (numeric ? (!value.is_number_integer() || value < (field == "n_batch" ? 1 : 0) || value > 8192) :
             (!value.is_string() || (value != "f16" && value != "q8_0" && value != "q4_0")))
             throw RequestError("Invalid calibration resource", "resources");
@@ -160,7 +160,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
     std::unique_ptr<LocalInferenceService::CalibrationLease> reservation;
     json run = {{"state", "calibrating"}, {"admin_id", id}, {"completed", 0},
                 {"warmups", 1}, {"repetitions", 5}, {"workload", workload},
-                {"measurement_schema", 5}, {"generation_budget", budget}, {"started_at", ServerStore::now()},
+                {"measurement_schema", 6}, {"generation_budget", budget}, {"started_at", ServerStore::now()},
                 {"timeout_seconds", timeout_seconds}, {"job_id", "caljob_" + secure_random_hex(16)}, {"isolation", "ephemeral_resources"}, {"candidate", candidate}};
     {
         std::lock_guard lock(mutex_);
@@ -177,6 +177,9 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
             throw RequestError("Calibration environment unavailable", "model", "calibration_unavailable", 503);
         auto config = baseline_configuration(manifest);
         calibration_policy::apply(config, candidate);
+        if (config.n_threads > static_cast<int>(calibration_policy::thread_limit()) ||
+            config.n_threads_batch > static_cast<int>(calibration_policy::thread_limit()))
+            throw RequestError("Calibration thread count exceeds available logical processors", "resources");
         config.calibrated_context = 0;
         config.calibration_evidence = nullptr;
         config.read_placement_candidate = {};
@@ -359,7 +362,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                        {"latency_ms_median", latencies[2]}, {"latency_ms_max", latencies.back()},
                        {"speculative_decoding_mode", allocation.value("speculative_mode_effective", "disabled")},
                        {"draft_tokens", allocation.at("effective").value("mtp_draft_tokens", 0)}};
-        record["measurement_schema"] = 5;
+        record["measurement_schema"] = 6;
         record["workload"] = workload;
         record["fixture_version"] = calibration_policy::fixture_version(workload, budget);
         record["validation_fixture"] = "held_out_" + record["fixture_version"].get<std::string>();
@@ -449,7 +452,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
             }
         }
         records.push_back(record);
-        run["state"] = "finalizing";
+        run["stage"] = "finalizing";
         store_.finish_calibration(id, registry, run);
         activate(current);
         reservation.reset();
@@ -475,6 +478,13 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
         else if (!connected()) run["reason"] = "client_disconnected";
         else if (std::chrono::steady_clock::now() >= deadline) run["reason"] = "calibration_timeout";
         store_.put_document("calibration-runs", id, run);
+        const auto reason = run.value("reason", std::string());
+        if (reason == "calibration_timeout")
+            throw RequestError("Calibration deadline exceeded", {}, "calibration_timeout", 409);
+        if (reason == "client_disconnected")
+            throw RequestError("Calibration client disconnected", {}, "client_disconnected", 499);
+        if (reason == "server_stopping")
+            throw RequestError("Server is stopping", {}, "server_stopping", 503);
         throw;
     }
 }

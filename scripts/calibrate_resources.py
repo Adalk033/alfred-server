@@ -15,29 +15,33 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-FIELDS = ('n_batch', 'n_ubatch', 'cache_type_k', 'cache_type_v')
+FIELDS = ('n_batch', 'n_ubatch', 'cache_type_k', 'cache_type_v', 'n_threads', 'n_threads_batch')
 
 
-def candidates(baseline, fields, limit=4):
+def candidates(baseline, fields, limit=4, thread_limit=None):
     """Small representative set, not a Cartesian product."""
     result = []
-    for batch, ubatch, kv in ((None, None, None), (256, 64, None),
-                             (512, 128, None), (512, 64, 'q8_0')):
+    if any(name in fields for name in ('n_threads','n_threads_batch')):
+        variants=[{},dict(n_threads=4,n_threads_batch=4),dict(n_threads=8,n_threads_batch=8),
+                  dict(n_threads=12,n_threads_batch=8)]
+    else:
+        variants=[{},dict(n_batch=256,n_ubatch=64),dict(n_batch=512,n_ubatch=128),
+                  dict(n_batch=512,n_ubatch=64,cache_type_k='q8_0',cache_type_v='q8_0')]
+    for changes in variants:
         row = dict(baseline)
-        for name, value in zip(FIELDS, (batch, ubatch, kv, kv)):
-            if name in fields and value is not None:
-                row[name] = value
-        if row['n_ubatch'] > row['n_batch']:
-            continue
-        if row not in result:
-            result.append(row)
+        row.update({name:value for name,value in changes.items() if name in fields})
+        if row['n_ubatch'] > row['n_batch']:continue
+        if thread_limit and any(row.get(name,0)>thread_limit for name in ('n_threads','n_threads_batch')):continue
+        if row not in result:result.append(row)
+
     return result[:limit]
 
 
 def search(api, route, fields, workload, budget=96, limit=4, seconds=600,
            activate=False, save=lambda value: None):
-    if api('/api/v1/system/status').get('calibration_api', 0) < 2:
-        raise RuntimeError('Server does not support isolated calibration candidates; upgrade before searching')
+    capabilities=api('/api/v1/system/status')
+    if capabilities.get('calibration_api', 0) < 3:
+        raise RuntimeError('Calibration API v3 is required; upgrade Server to use six-field isolated search')
     started = time.monotonic()
     deadline = started + seconds
     model = api(route)
@@ -50,7 +54,7 @@ def search(api, route, fields, workload, budget=96, limit=4, seconds=600,
         candidates=[], restored=True, preferences_modified=False, initial_revision=revision,
         isolation='server_ephemeral_resources')
     save(report)
-    for row in candidates(baseline, fields, limit):
+    for row in candidates(baseline, fields, limit, capabilities.get('calibration_thread_limit')):
         if deadline - time.monotonic() < 30:
             report['stopped']='time_limit';break
         entry=dict(resources=row);report['candidates'].append(entry)
@@ -62,17 +66,22 @@ def search(api, route, fields, workload, budget=96, limit=4, seconds=600,
             entry.update(status='verified',record=measured['record'])
         except urllib.error.HTTPError as error:
             if error.code!=422:
-                entry.update(status='conflict' if error.code==409 else 'request_failed',http_status=error.code)
+                try:code=json.load(error).get('error',{}).get('code','unknown_error')
+                except (ValueError,TypeError,AttributeError):code='unknown_error'
+                if not isinstance(code,str) or not re.fullmatch(r'[a-z0-9_]{1,64}',code):code='unknown_error'
+                entry.update(status='conflict' if error.code==409 else 'request_failed',http_status=error.code,error_code=code)
+                if code=='calibration_timeout':
+                    entry['status']='time_limit';report['stopped']='calibration_deadline';save(report);break
                 save(report);raise
             entry.update(status='quality_failed',last_run=api(route+'/calibration')['last_run'])
         except (TimeoutError,socket.timeout):
             try:api(route+'/calibration/cancel',{})
             except urllib.error.HTTPError as error:
                 if error.code!=409:raise
-            entry['status']='time_limit';save(report);break
+            entry['status']='time_limit';report['stopped']='client_timeout';save(report);break
         report['elapsed_seconds']=time.monotonic()-started
         save(report)
-    if activate:
+    if activate and not report.get('stopped') and any(c.get('status')=='verified' for c in report['candidates']):
         api(route+'/settings',dict(automatic_parameters=fields,calibration_workload=workload,
             calibration_budget=budget,if_revision=revision),method='PATCH')
     report['selection']=api(route+'/calibration')

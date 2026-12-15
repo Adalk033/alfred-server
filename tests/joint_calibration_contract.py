@@ -46,7 +46,7 @@ with tempfile.TemporaryDirectory(prefix='alfred-joint-calibration-') as root:
  try:
   s.start(8192,plan_only=True)
   patch(dict(load_profile='auto',n_ctx=8192,n_gpu_layers=args.gpu_layers))
-  invalid(dict(automatic_parameters=['n_threads']))
+  invalid(dict(automatic_parameters=['n_gpu_layers']))
   invalid(dict(automatic_parameters=[42]))
   invalid(dict(automatic_parameters=['n_batch','n_batch']))
   invalid(dict(automatic_parameters=['n_batch'],n_batch=256))
@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory(prefix='alfred-joint-calibration-') as root:
     try:
      r=api(s.route+'/calibration/run',dict(workload=task,max_completion_tokens=budget))['record']
      entry.update(status='verified',record=r)
-     assert r['measurement_schema']==5 and r['generation_budget']==budget
+     assert r['measurement_schema']==6 and r['generation_budget']==budget
      assert r['verified_repetitions']==5 and r['validation_status']=='held_out_pass'
      assert set(r['resource_inputs'])==set(FIELDS)
      assert all(v['cached_prompt_tokens']==0 and v['quality']=='exact_match' for v in r['samples'])
@@ -81,7 +81,7 @@ with tempfile.TemporaryDirectory(prefix='alfred-joint-calibration-') as root:
    winner=selected['record']['resource_inputs']
    # Set a different numeric fallback, then opt in again. The measured record
    # must supply BOTH batch dimensions rather than simply reusing preferences.
-   fallback={**winner,'n_batch':1024,'n_ubatch':256}
+   fallback={**winner,'n_batch':1024,'n_ubatch':256,'n_threads':3,'n_threads_batch':3}
    patch(fallback)
    assert not api(s.route)['resources']['automatic_parameters']
    patch(dict(automatic_parameters=list(FIELDS)))

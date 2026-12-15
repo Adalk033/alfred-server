@@ -112,6 +112,8 @@ with tempfile.TemporaryDirectory(prefix='alfred-auto-resources-') as root:
             for name, settings in (
                 ('changed_batch',dict(n_batch=256)), ('changed_ubatch',dict(n_ubatch=32)),
                 ('changed_kv',dict(cache_type_k='q8_0',cache_type_v='q8_0')),
+                ('changed_threads',dict(n_threads=4,n_threads_batch=4)),
+                ('changed_flash',dict(flash_attn=0)),
                 ('changed_profile',dict(load_profile='long_context')),
                 ('explicit_context',dict(n_ctx=4096)),
                 ('restore_auto',dict(load_profile='auto',n_ctx=0,cache_type_k='f16',cache_type_v='f16'))):

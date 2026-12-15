@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory(prefix='alfred-isolated-calibration-') as root:
     time.sleep(.1)
  try:
   s.start(8192,plan_only=True)
-  assert s.api('/api/v1/system/status')['calibration_api']>=2
+  assert s.api('/api/v1/system/status')['calibration_api']>=3
   patch(dict(n_ctx=8192,n_batch=512,n_ubatch=64))
   baseline=snapshot();run=s.route+'/calibration/run'
   with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
@@ -93,7 +93,7 @@ with tempfile.TemporaryDirectory(prefix='alfred-isolated-calibration-') as root:
   assert api(s.route+'/calibration')['records']==records
   report['cases']['quality_failure_preserves_state']='PASS';save()
   timed=api(run,dict(workload='long_document_retrieval',max_completion_tokens=512,timeout_seconds=1))
-  assert timed.get('http_status') in (409,422,503,504),timed
+  assert timed.get('http_status')==409 and timed['error']['code']=='calibration_timeout',timed
   assert settled()['reason']=='calibration_timeout' and snapshot()==baseline
   report['cases']['bounded_timeout']='PASS';save()
   # Send without waiting for response headers, then disconnect the administrator.
@@ -113,6 +113,18 @@ with tempfile.TemporaryDirectory(prefix='alfred-isolated-calibration-') as root:
   assert recovered['last_run']['state']=='failed' and recovered['last_run']['reason']=='interrupted_restart'
   assert recovered['records']==records
   report['cases']['abrupt_exit_and_recovery']='PASS';save()
+  base_record=api(run,{})['record']
+  assert api(s.route+'/calibration')['state']=='valid'
+  flag='GGML_OP_OFFLOAD_MIN_BATCH';original_env=s.env.get(flag)
+  s.env[flag]='128' if original_env=='96' else '96'
+  restart()
+  assert api(s.route+'/calibration')['state']=='stale' and snapshot()==baseline
+  if original_env is None:s.env.pop(flag,None)
+  else:s.env[flag]=original_env
+  restart()
+  assert api(s.route+'/calibration')['state']=='valid'
+  assert api(s.route+'/calibration')['record']==base_record
+  report['cases']['native_environment_identity']='PASS';save()
   updated=patch(dict(display_name='Public concurrent update',if_revision=baseline['revision']))
   assert updated['revision']>baseline['revision']
   conflict(s.route+'/settings',dict(n_batch=1024,if_revision=baseline['revision']),'PATCH','configuration_conflict')

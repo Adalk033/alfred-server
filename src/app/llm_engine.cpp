@@ -884,7 +884,10 @@ void LLMEngine::clear_checkpoint() {
 }
 
 void LLMEngine::capture_checkpoint(size_t tokens) {
+    const auto began = std::chrono::steady_clock::now();
+    resource_plan_["prefix_checkpoint_capture_status"] = "unavailable";
     const size_t bytes = llama_state_seq_get_size(ctx_, 0);
+    resource_plan_["prefix_checkpoint_capture_bytes"] = bytes;
     const auto free_ram = available_system_memory();
     const size_t limit = size_t(config_.prefix_checkpoint_mib) * 1024 * 1024;
     if (bytes && bytes <= limit && free_ram && bytes <= *free_ram &&
@@ -892,13 +895,19 @@ void LLMEngine::capture_checkpoint(size_t tokens) {
         try {
             checkpoint_tokens_ = 0;
             checkpoint_.resize(bytes);
-            if (llama_state_seq_get_data(ctx_, checkpoint_.data(), bytes, 0) == bytes)
+            if (llama_state_seq_get_data(ctx_, checkpoint_.data(), bytes, 0) == bytes) {
+                llama_synchronize(ctx_);
                 checkpoint_tokens_ = tokens;
+            }
         } catch (const std::bad_alloc&) {
             checkpoint_tokens_ = 0;
         }
         if (!checkpoint_tokens_) std::vector<uint8_t>().swap(checkpoint_);
-    }
+        resource_plan_["prefix_checkpoint_capture_status"] = checkpoint_tokens_ ? "captured" : "capture_failed";
+    } else if (bytes > limit) resource_plan_["prefix_checkpoint_capture_status"] = "budget_exceeded";
+    else if (bytes) resource_plan_["prefix_checkpoint_capture_status"] = "ram_reserve_rejected";
+    resource_plan_["prefix_checkpoint_capture_ms"] = std::chrono::duration<double, std::milli>(
+        std::chrono::steady_clock::now() - began).count();
 }
 
 void LLMEngine::discard_prefix() {
@@ -1299,6 +1308,11 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
         return result;
     }
 
+    for (const auto* field : {"prefix_checkpoint_capture_ms", "prefix_checkpoint_capture_bytes",
+                              "prefix_checkpoint_restore_ms", "prefix_checkpoint_restore_bytes"})
+        resource_plan_[field] = nullptr;
+    resource_plan_["prefix_checkpoint_capture_status"] = "not_attempted";
+    resource_plan_["prefix_checkpoint_restore_status"] = "not_attempted";
     auto stop_requested = [&]() {
         if (cancel && cancel->load()) {
             result.termination.end = GenerationEnd::cancelled;
@@ -1413,10 +1427,17 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
                                         static_cast<int32_t>(prefix_to_reuse), -1)) {
             prefix_removal_rejected = true;
             if (!checkpoint_tokens_ || stop_requested()) return false;
+            const auto restoring = std::chrono::steady_clock::now();
+            resource_plan_["prefix_checkpoint_restore_bytes"] = checkpoint_.size();
             llama_memory_clear(llama_get_memory(ctx_), true);
-            if (llama_state_seq_set_data(ctx_, checkpoint_.data(), checkpoint_.size(), 0) != checkpoint_.size() ||
-                llama_memory_seq_pos_max(llama_get_memory(ctx_), 0) != static_cast<llama_pos>(checkpoint_tokens_ - 1))
-                return false;
+            const auto restored = llama_state_seq_set_data(ctx_, checkpoint_.data(), checkpoint_.size(), 0);
+            llama_synchronize(ctx_);
+            const bool verified = restored == checkpoint_.size() &&
+                llama_memory_seq_pos_max(llama_get_memory(ctx_), 0) == static_cast<llama_pos>(checkpoint_tokens_ - 1);
+            resource_plan_["prefix_checkpoint_restore_ms"] = std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - restoring).count();
+            resource_plan_["prefix_checkpoint_restore_status"] = verified ? "restored" : "restore_failed";
+            if (!verified) return false;
             prefix_to_reuse = common_prefix = checkpoint_tokens_;
             checkpoint_restored = true;
         }

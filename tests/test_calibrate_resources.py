@@ -16,16 +16,22 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(len(candidates(baseline,list(FIELDS),2)),2)
         self.assertTrue(all(row['n_ubatch']<=row['n_batch'] for row in candidates(baseline,list(FIELDS))))
 
+    def test_thread_candidates_are_bounded_and_preserve_other_fields(self):
+        base=dict(n_batch=512,n_ubatch=64,cache_type_k='f16',cache_type_v='f16',n_threads=0,n_threads_batch=0)
+        rows=candidates(base,['n_threads','n_threads_batch'])
+        self.assertEqual([(r['n_threads'],r['n_threads_batch']) for r in rows],[(0,0),(4,4),(8,8),(12,8)])
+        self.assertTrue(all(r['n_batch']==512 and r['cache_type_k']=='f16' for r in rows))
+
     def test_never_mutates_preferences_on_failure(self):
         for status in (422,403):
             calls=[]
             original={'n_batch':1024,'automatic_parameters':['n_ubatch']}
             def api(route,body=None,method=None,timeout=None):
                 calls.append((route,body,method))
-                if route=='/api/v1/system/status':return {'calibration_api':2}
+                if route=='/api/v1/system/status':return {'calibration_api':3}
                 if route.endswith('/plan'):
                     return dict(configuration={name:dict(configured=value)
-                        for name,value in dict(n_batch=1024,n_ubatch=64,cache_type_k='f16',cache_type_v='f16').items()})
+                        for name,value in dict(n_batch=1024,n_ubatch=64,cache_type_k='f16',cache_type_v='f16',n_threads=0,n_threads_batch=0).items()})
                 if route.endswith('/calibration/run'):
                     self.assertEqual(body['expected_revision'],7)
                     self.assertEqual(body['resources']['n_batch'],1024)

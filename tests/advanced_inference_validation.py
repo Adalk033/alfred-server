@@ -145,7 +145,7 @@ def check_metrics(response, preflight):
             raise AssertionError("Invalid engine duration: " + key)
 
 
-def build_counted_fixture(counter, context, occupancy, reserve, kind):
+def build_counted_fixture(counter, context, occupancy, reserve, kind, fixture_builder=None):
     """Fit by native counts, including rendered template; never estimate tokens."""
     target = min(int(context * occupancy), context - reserve)
     if target <= 0:
@@ -154,7 +154,7 @@ def build_counted_fixture(counter, context, occupancy, reserve, kind):
 
     def inspect(lines):
         if lines not in cache:
-            prompt, expected = fixture(lines, kind)
+            prompt, expected = (fixture_builder or fixture)(lines, kind)
             budget = counter(prompt)
             if not budget.get("available"):
                 raise RuntimeError("Native tokenizer unavailable; refusing approximate token count")

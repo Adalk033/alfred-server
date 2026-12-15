@@ -1,9 +1,11 @@
 #pragma once
 #include "alfred/llm_engine.h"
 #include <algorithm>
+#include <thread>
 
 namespace alfred::calibration_policy {
-inline const std::vector<std::string> resource_fields = {"n_batch", "n_ubatch", "cache_type_k", "cache_type_v"};
+inline unsigned thread_limit() { return std::max(1u, std::thread::hardware_concurrency()); }
+inline const std::vector<std::string> resource_fields = {"n_batch", "n_ubatch", "cache_type_k", "cache_type_v", "n_threads", "n_threads_batch"};
 inline const std::vector<std::string> workloads = {"short_chat", "document_retrieval", "code", "structured_output",
     "long_chat", "long_document_retrieval", "code_analysis", "reasoning"};
 inline bool contains(const std::vector<std::string>& values, const std::string& key) {
@@ -11,13 +13,16 @@ inline bool contains(const std::vector<std::string>& values, const std::string& 
 }
 inline json resources(const LLMConfig& c) {
     return {{"n_batch", c.n_batch}, {"n_ubatch", c.n_ubatch},
-        {"cache_type_k", c.cache_type_k}, {"cache_type_v", c.cache_type_v}};
+        {"cache_type_k", c.cache_type_k}, {"cache_type_v", c.cache_type_v},
+        {"n_threads", c.n_threads}, {"n_threads_batch", c.n_threads_batch}};
 }
 inline void apply(LLMConfig& c, const json& values) {
     c.n_batch = values.value("n_batch", c.n_batch);
     c.n_ubatch = values.value("n_ubatch", c.n_ubatch);
     c.cache_type_k = values.value("cache_type_k", c.cache_type_k);
     c.cache_type_v = values.value("cache_type_v", c.cache_type_v);
+    c.n_threads = values.value("n_threads", c.n_threads);
+    c.n_threads_batch = values.value("n_threads_batch", c.n_threads_batch);
 }
 inline std::string fixture_version(const std::string& task, int budget) {
     if (task == "long_chat") return "public_long_chat_v4_budget_" + std::to_string(budget);

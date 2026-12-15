@@ -885,7 +885,7 @@ json ModelManager::settings(const std::string &id, const json &patch) {
     }
     auto automatic = manifest["resources"].value("automatic_parameters", std::vector<std::string>{});
     if (patch.contains("automatic_parameters")) {
-        valid(patch["automatic_parameters"].is_array() && patch["automatic_parameters"].size() <= 4, "automatic_parameters");
+        valid(patch["automatic_parameters"].is_array() && patch["automatic_parameters"].size() <= 6, "automatic_parameters");
         for (const auto& field : patch["automatic_parameters"]) valid(field.is_string(), "automatic_parameters");
         automatic = patch["automatic_parameters"].get<std::vector<std::string>>();
         std::sort(automatic.begin(), automatic.end());
