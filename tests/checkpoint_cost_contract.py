@@ -12,6 +12,7 @@ p.add_argument('gguf',type=Path)
 p.add_argument('output',type=Path)
 p.add_argument('--lines',type=int,default=80)
 p.add_argument('--checkpoint-mib',type=int,choices=[0,64,256],default=256)
+p.add_argument('--only-tools',action='store_true',help='Directed cold/rewind/repeat/tool-definition transition')
 a=p.parse_args()
 a.prefix_checkpoint_mib=a.checkpoint_mib
 if a.output.exists():p.error('Use a new output')
@@ -21,7 +22,7 @@ a.batch,a.ubatch,a.threads,a.threads_batch,a.flash_attn=512,64,0,0,-1
 a.cache_k=a.cache_v='f16';a.context_limit,a.timeout,a.max_tokens=16384,240,512
 a.thinking,a.reasoning_effort='off',None
 report=dict(binary_sha256=sha256(a.server),model=a.gguf.name,checkpoint_mib=a.checkpoint_mib,
-            policy='existing opt-in; no adaptive policy enabled',rows=[],status='in_progress')
+            policy='existing opt-in; no adaptive policy enabled',only_tools=a.only_tools,rows=[],status='in_progress')
 def save():atomic_write_evidence(a.output,report)
 with tempfile.TemporaryDirectory(prefix='alfred-checkpoint115-') as root:
  s=Experiment(a,Path(root)/'server','checkpoint-cost')
@@ -34,8 +35,10 @@ with tempfile.TemporaryDirectory(prefix='alfred-checkpoint115-') as root:
   report['plan']=s.plan
   key_a=s.key('public prefix A')['key'];key_b=s.key('public prefix B')['key']
   prompt,expected=fixture(a.lines)
-  for phase in ('cold','rewind','repeat','edit','other_credential','other_rewind','other_repeat',
-                'configuration_change','history_extension','history_compaction','instruction_change','tools_change'):
+  phases=('cold','rewind','repeat','tools_change') if a.only_tools else (
+    'cold','rewind','repeat','edit','other_credential','other_rewind','other_repeat',
+    'configuration_change','history_extension','history_compaction','instruction_change','tools_change')
+  for phase in phases:
    if phase=='edit':
     replacements=dict(begin='DENEB-3928',middle='RIGEL-6157',end='ALTAIR-8472')
     for field,value in replacements.items():prompt=prompt.replace(expected[field],value)
@@ -46,7 +49,7 @@ with tempfile.TemporaryDirectory(prefix='alfred-checkpoint115-') as root:
      {'Authorization':'Bearer '+s.admin,'Content-Type':'application/json'},method='PATCH')
     with urllib.request.urlopen(req,timeout=240) as r:json.load(r)
     s.api(s.route+'/load',{})
-   key=key_b if phase in ('other_credential','other_rewind','other_repeat','configuration_change',
+   key=key_b if not a.only_tools and phase in ('other_credential','other_rewind','other_repeat','configuration_change',
                           'history_extension','history_compaction','instruction_change','tools_change') else key_a
    extra={}
    if phase=='history_extension':
@@ -55,7 +58,7 @@ with tempfile.TemporaryDirectory(prefix='alfred-checkpoint115-') as root:
    if phase=='instruction_change':prompt='New instruction: preserve the three requested fields and output JSON only.\n'+prompt
    if phase=='tools_change':
     caps=s.api('/v1/models/'+s.model_id)['alfred']['capabilities']
-    if not caps.get('tools',False):
+    if not caps.get('tool_calls',False):
      report['rows'].append(dict(phase=phase,status='UNSUPPORTED',reason='not_advertised'));save();continue
     extra=dict(tools=[dict(type='function',function=dict(name='public_archive_lookup',
       description='Synthetic tool definition. Do not call it.',parameters=dict(type='object',

@@ -1,6 +1,7 @@
 """Upgrade/rollback using one temporary store and key; preserve prior calibrations exactly."""
 import argparse
 import hashlib
+import http.client
 import json
 import subprocess
 import tempfile
@@ -17,6 +18,7 @@ p.add_argument('output',type=Path)
 p.add_argument('--backend',choices=['cpu','cuda'],default='cuda')
 p.add_argument('--old-schema',type=int,default=4)
 p.add_argument('--new-schema',type=int,default=5)
+p.add_argument('--interrupt-before-rollback',action='store_true')
 a=p.parse_args()
 if a.output.exists():p.error('Use a new output')
 a.old,a.new,a.gguf=[x.resolve(strict=True) for x in (a.old,a.new,a.gguf)]
@@ -57,11 +59,23 @@ with tempfile.TemporaryDirectory(prefix='alfred-calibration-upgrade-') as root:
   new=s.api(s.route+'/calibration/run',{})['record']
   assert new['measurement_schema']==a.new_schema
   assert len(s.api(s.route+'/calibration')['records'])==2
+  if a.interrupt_before_rollback:
+   conn=http.client.HTTPConnection('127.0.0.1',s.port,timeout=240)
+   conn.request('POST',s.route+'/calibration/run',json.dumps(dict(workload='long_document_retrieval',max_completion_tokens=512)),
+    {'Authorization':'Bearer '+s.admin,'Content-Type':'application/json'})
+   until=time.monotonic()+20
+   while s.api(s.route+'/calibration')['last_run']['state']!='calibrating':
+    if time.monotonic()>until:raise TimeoutError('Job did not become active')
+    time.sleep(.01)
+   s.process.kill();s.process.wait(timeout=15);conn.close()
   status=restart(a.old)
   report['rollback_identity']={k:status.get(k) for k in ('version','source_revision','binary_sha256')}
   state=s.api(s.route+'/calibration')
   assert state['state']=='valid' and state['record']==old
   assert len(state['records'])==2 and s.api(s.route)['resources']==preferences
+  if a.interrupt_before_rollback:
+   assert state['last_run']['state']=='failed' and state['last_run']['reason']=='interrupted_restart'
+   report['interrupted_job_recovered_by_old_binary']=True
   report['rollback_old_calibration_selected']=True
   result=s.api('/v1/chat/completions',dict(model=s.model_id,seed=42,temperature=0,max_completion_tokens=256,
    messages=[dict(role='user',content='Return only this JSON object: {"identifier":"ALFA121"}')],

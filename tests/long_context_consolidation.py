@@ -34,6 +34,7 @@ p.add_argument('--context',type=int,required=True)
 p.add_argument('--fill',type=float,nargs='+',required=True)
 p.add_argument('--samples',type=int,default=1)
 p.add_argument('--held-out',action='store_true')
+p.add_argument('--only-held-out',action='store_true',help='Directed independent quality probe; no warmup or measured repetition')
 p.add_argument('--cache-k',default='f16',choices=['f16','q8_0','q4_0'])
 p.add_argument('--cache-v',default='f16',choices=['f16','q8_0','q4_0'])
 p.add_argument('--batch',type=int,default=512)
@@ -60,6 +61,8 @@ report=dict(schema=1,binary_sha256=sha256(a.server),model=a.gguf.name,context=a.
               threads=a.threads,threads_batch=a.threads_batch,flash=a.flash,offload_threshold=a.offload_threshold),
             seed=1234,temperature=0,generation_budget=a.budget,workload=a.kind,
             requested_reasoning=a.reasoning_effort,requested_thinking=a.thinking,structured=a.json_schema,
+            warmups=0 if a.only_held_out else 1,measured_repetitions=0 if a.only_held_out else a.samples,
+            directed_held_out_only=a.only_held_out,
             eligibility='EXPLORATORY_NOT_PROMOTED',repetitions_required_for_promotion=5,
             wall_limit_seconds=a.seconds,cases=[],status='in_progress')
 def save():atomic_write_evidence(a.output,report)
@@ -81,8 +84,8 @@ with tempfile.TemporaryDirectory(prefix='alfred-long115-') as root:
   save()
   for fill in a.fill:
    case=dict(target_occupancy=fill,runs=[]);report['cases'].append(case);save()
-   steps=[('warmup',None)]+[('measurement',None)]*a.samples
-   if a.held_out:steps.append(('held_out',held_out_fixture))
+   steps=[('held_out',held_out_fixture)] if a.only_held_out else [('warmup',None)]+[('measurement',None)]*a.samples
+   if a.held_out and not a.only_held_out:steps.append(('held_out',held_out_fixture))
    for index,(stage,builder) in enumerate(steps):
     if time.monotonic()>=deadline:
      case['status']='TIME_LIMIT';report['status']='TIME_LIMIT';break
