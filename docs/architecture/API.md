@@ -97,4 +97,14 @@ En settings de sampling, `null` elimina el valor persistido y su procedencia exp
 
 ## Joint measured resource selection (1.0.14)
 
-Model settings accept `automatic_parameters`, a unique array drawn from `n_batch`, `n_ubatch`, `cache_type_k`, `cache_type_v`, and `calibration_budget` (96/192/256/512). Opt-in preserves numeric fallbacks; explicit changes disable that field's automatic selection. Manual retains configured values. `null` clears a stored preference for one of these four fields. Calibration/run accepts optional `workload` and `max_completion_tokens` from the same budget enum. Workloads additionally include `long_chat`, `long_document_retrieval`, `code_analysis` and `reasoning`. No new public inference permission or background search is introduced. See [selection, precedence, limits and quality scope](JOINT_PROFILE_SELECTION.md).
+Model settings accept `automatic_parameters`, a unique array drawn from `n_batch`, `n_ubatch`, `cache_type_k`, `cache_type_v`; `calibration_budget` is a separate preference (96/192/256/512). Opt-in preserves numeric fallbacks; explicit changes disable that field's automatic selection. Manual retains configured values. `null` clears a stored preference for one of these four fields. Calibration/run accepts optional `workload` and `max_completion_tokens` from the same budget enum. Workloads additionally include `long_chat`, `long_document_retrieval`, `code_analysis` and `reasoning`. No new public inference permission or background search is introduced. See [selection, precedence, limits and quality scope](JOINT_PROFILE_SELECTION.md).
+
+## Isolated calibration and measured threads (1.0.15)
+
+The automatic field set additionally supports `n_threads` and `n_threads_batch`.
+Calibration API 3 accepts private `resources`, `expected_revision` and a bounded
+`timeout_seconds`; settings PATCH supports transient `if_revision`. Temporary
+candidates never change production preferences. Conflicting operations return
+409, interrupted jobs release their reservation, and startup recovers unfinished
+jobs. Measurement schema 6 and environment identity prevent incompatible reuse.
+See [isolation, permissions, cancellation and compatibility](CALIBRATION_ISOLATION.md).

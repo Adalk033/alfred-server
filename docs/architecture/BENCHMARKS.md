@@ -1,6 +1,6 @@
 # Baseline y protocolo de comparación
 
-La [continuación 1.0.14](../CONTINUATION_1215_JOINT_PROFILE_SELECTION.md) incorpora candidatos conjuntos medidos, min/max/medianas, ocupación real, buffers host/device separados y calidad con held-out. No comparar tiempos entre tareas, presupuestos o fixtures distintos ni atribuir a una variable todo el cambio de una configuración. Los bancos largos se conservan y permanecen DEFERRED_BY_USER.
+La [consolidación 1.0.15](../CONTINUATION_1215_LONG_CONTEXT_CONSOLIDATION.md) añade inferencias reales de contexto ocupado y costes de checkpoints. La [continuación 1.0.14](../CONTINUATION_1215_JOINT_PROFILE_SELECTION.md) conserva candidatos conjuntos medidos, min/max/medianas y calidad con held-out. No comparar tareas, presupuestos o fixtures distintos ni atribuir a una variable todo el cambio de una configuración. Solo la estabilidad prolongada de 8/24 horas permanece DEFERRED_BY_USER; las pruebas de contexto largo sí continúan.
 
 
 ## Baseline 2026-12-03 (antes de cambios de inferencia)

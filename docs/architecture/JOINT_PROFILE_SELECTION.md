@@ -1,9 +1,10 @@
 # Joint profile selection
 
-Server 1.0.14 adds opt-in measured selection of `n_batch`, `n_ubatch`,
-`cache_type_k` and `cache_type_v`. Existing numeric/string preferences retain
-their behavior. Threads, Flash Attention and weight placement remain constraints
-or existing runtime policies; they are not jointly calibrated in this version.
+Server 1.0.15 extends the 1.0.14 opt-in measured selection of `n_batch`, `n_ubatch`,
+`cache_type_k` and `cache_type_v` with `n_threads` and `n_threads_batch`. Existing
+numeric/string preferences retain their behavior. Flash Attention and weight
+placement remain constraints or existing runtime policies. See
+[API 3 isolation and compatibility](CALIBRATION_ISOLATION.md).
 
 ## Preferences and precedence
 
@@ -16,7 +17,7 @@ PATCH `/api/v1/models/{admin_id}/settings`:
 The list is explicit opt-in, not an interpretation of missing preferences. Stored
 numbers remain the fallback. A later explicit resource PATCH removes that field
 from the automatic list. Combining a non-null explicit value and automatic opt-in
-for the same field in one PATCH is rejected. `null` for one of these four resource
+for the same field in one PATCH is rejected. `null` for one of these six resource
 fields removes its stored preference and inherits the server default. Manual
 retains all configured values. Request sampling cannot change load resources.
 
@@ -34,7 +35,7 @@ POST `calibration/run` accepts `workload` and `max_completion_tokens`, one of
 promotes it over a record measured at 96. Original fixtures at 96 retain their
 v2 identities; other methods are versioned with task and budget.
 
-Schema 5 stores the four configured resource inputs, native allocation, timing,
+Schema 6 stores the six configured resource inputs, native allocation, timing,
 occupancy and quality metadata. There is one warmup, five measured cold-prefix
 requests, then a separate held-out validation. Exact answer, normal termination,
 native allocation and timings must all pass. Code analysis checks a numeric
@@ -66,12 +67,10 @@ record the configured fallback is retained; no benchmark runs in a completion.
 ## Bounded administrative search
 
 `scripts/calibrate_resources.py` uses the existing authenticated administration
-API. Run it on an idle test server. It temporarily changes model preferences,
-unloads between candidates, preflights native feasibility, measures candidates
-sequentially, and restores preferences in `finally`. It does not create an
-exclusive maintenance lock against other administrators. A process crash or
-server shutdown can prevent restoration; preserve the starting preferences
-before using it outside an isolated test state.
+API 3. Run it on an idle test server. It sends private candidates sequentially
+under a server-side exclusive reservation without changing model preferences.
+Conflicting operations are rejected. Crash recovery never restores a stale
+preference snapshot. Older servers are refused before any mutation.
 
 ```powershell
 # Set ALFRED_ADMIN_KEY securely in the environment; never pass it as an argument.
@@ -80,11 +79,14 @@ python scripts/calibrate_resources.py http://127.0.0.1:8080 mdl_0123456789abcdef
 
 At most four representative candidates are used (reference, 256/64, 512/128,
 512/64 with Q8 for opted-in KV fields). Fixed fields are preserved; duplicates and
-inconsistent batch pairs are omitted. Each calibration has the server's existing
-three-minute deadline; the search has its own time limit, stops starting work
-with less than 30 seconds left, and requests cancellation on timeout, with a
-15-second grace period. Restoration and network latency are additional overhead.
-Without `--activate`, the original automatic list/workload/budget semantics are retained. If no automatic list existed, restoration stores an empty list (`[]`). Older binaries may conservatively invalidate a calibration after new preference fields are introduced; the records remain preserved.
+inconsistent batch pairs are omitted. If thread fields are requested, the small
+set instead compares native, 4/4, 8/8 and 12/8, bounded by logical processors.
+Each calibration has a deadline of at most three minutes; the search has its own
+time limit, stops starting work with less than 30 seconds left, and requests
+cancellation on timeout. Network latency is additional overhead.
+Without `--activate`, preferences are untouched. Explicit activation uses a
+revision precondition and never proceeds after a stopped search or without a
+verified candidate. Records from incompatible binaries remain stored as stale.
 The output records rejected candidates as well as accepted ones, with no prompts,
 answers, reasoning or credentials.
 
@@ -99,8 +101,10 @@ is serialized by the registry/cache.
 
 ## Remaining work
 
-Tool-task calibration, native-counted progressive occupancy, semantic code tests,
-broader independent validation, thread/FA/placement search and Desktop controls
-remain pending. Inkling's 96/64/offload96 experiment is not a global default.
+Tool-task calibration, progressive occupancy integrated into the Registry,
+semantic code tests, broader independent validation, FA/placement search and
+Desktop controls remain pending. Separate native-counted long-context studies
+are exploratory until promotion criteria pass. Inkling's offload96 experiment
+is not a global default.
 MTP, DFlash2 and 8/24-hour stability remain `DEFERRED_BY_USER`; existing harnesses
 and final-consolidation criteria remain applicable.

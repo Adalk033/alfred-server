@@ -43,3 +43,11 @@ La entrega final 1.0.11 refresca la detección al consultar recursos. Las lectur
 `usage` cuenta el prompt renderizado y los tokens generados que informa el motor. Se incluye en JSON y en un chunk SSE de agregado cuando el cliente solicita `stream_options.include_usage`. `timings` viaja con JSON y con el chunk de cierre normal. Los clientes pueden calcular sus propias tasas o medir el tiempo de red, por lo que sus cifras pueden diferir de las del motor.
 
 El identificador de chat coincide con `X-Request-ID` y con la fila de contabilidad cuando se registra una ejecución. Los aliases conservan el mismo identificador de modelo en las filas de uso.
+
+Desde 1.0.15, el plan añade tiempos/bytes de captura y restauración de checkpoint
+(`prefix_checkpoint_capture_ms/bytes`, `prefix_checkpoint_restore_ms/bytes`) y sus
+estados. Los valores se reinician por generación: null y `not_attempted` indican
+ausencia de medición. El tiempo incluye operación nativa, asignación y sincronía;
+no equivale a una medición aislada de PCIe. Se conserva el límite de 256 MiB,
+el default cero y la separación de ámbitos. No se serializa KV ni texto.
+Ver [contrato y límites](CALIBRATION_ISOLATION.md).

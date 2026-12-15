@@ -1,4 +1,4 @@
-# Alfred Server 1.0.14
+# Alfred Server 1.0.15
 
 Alfred Server is a standalone C++20 inference server for GGUF models. It exposes the Chat Completions API under `/v1` and an administration API under `/api/v1`, with persistent Bearer authentication. It runs independently of Desktop, the CLI, PDFium, and client conversation history.
 
@@ -6,7 +6,28 @@ Alfred Server is a standalone C++20 inference server for GGUF models. It exposes
 
 Extended stability runs of 8 and 24 hours are `DEFERRED_BY_USER` until final consolidation. Existing harnesses remain available; short stability and CPU/CUDA regressions continue. This deferral does not validate prolonged stability or block test installers. See the [resource continuation](docs/CONTINUATION_1214_RESOURCE_OPTIMIZATION.md).
 
-## What's new in 1.0.14
+## What's new in 1.0.15
+
+Administrative calibration evaluates private resource candidates under an exclusive
+reservation without changing production preferences. Revision checks protect
+activation and settings edits; cancellation, disconnect, deadlines and startup
+recovery preserve prior records. API 3 and measurement schema 6 add opt-in measured
+thread selection and bind evidence to the native process environment. Existing
+manual values remain fallbacks. Flash Attention active stays unknown when the
+native API cannot observe it; automatic FA selection remains pending.
+
+Real cold-context studies exercise Inkling at 98,304 tokens with 50/75% occupancy
+and Qwen4 at 98,304/131,072 with 75% occupancy, including independent facts and corrections. Inkling reached 90% and a directed 95% held-out after a retained time limit; Qwen3.5 and GPT-OSS passed 32K/75% retrieval probes.
+Experimental Q8 and microbatch comparisons retain quality gates and actual native
+memory allocations. These studies are not automatically promoted or a validation
+of every window. Checkpoints retain the opt-in default zero and 256 MiB maximum,
+with new nullable capture/restore cost telemetry.
+
+See the [consolidation report, QA, installer and pending criteria](docs/CONTINUATION_1215_LONG_CONTEXT_CONSOLIDATION.md)
+and [administrative isolation contract](docs/architecture/CALIBRATION_ISOLATION.md).
+Desktop 1.0.10 adds safe calibration state, cancellation and scope diagnostics; all 18 phases remain partial.
+
+## Changes introduced in 1.0.14
 
 Calibration Registry can jointly select batch, microbatch and compatible KV formats from measured, quality-gated candidates. `automatic_parameters` is explicit opt-in; existing numeric preferences remain fallbacks, later explicit changes take precedence, and Manual keeps configured values. The bounded administrative search tests at most four candidates; normal completions never launch a benchmark.
 
@@ -106,7 +127,7 @@ If a cached engine lacks the Qwen4 template, point `-LlamaSource C:/path/to/llam
 
 ## Windows x64 installer
 
-Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.14-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
+Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.15-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
 
 The per-user installer adds a Windows Apps entry, shortcuts, and an uninstaller. It leaves services and automatic startup unconfigured and excludes GGUF files and credentials. See [installation and first steps](docs/INSTALLATION.md).
 

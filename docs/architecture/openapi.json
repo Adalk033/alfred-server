@@ -359,9 +359,12 @@
         "responses": {
           "200": {
             "description": "models:manage; validated persistent model defaults"
+          },
+          "409": {
+            "description": "configuration_conflict or calibration_busy; no mutation."
           }
         },
-        "description": "Persists supported sampling and canonical enable_thinking/reasoning_effort defaults. Null removes the preference and its provenance, restoring the GGUF/family/general default chain. Request overrides never change stored preferences. Native template compatibility is checked without allocating weights and runtime support is revalidated at inference.",
+        "description": "Persists supported sampling and canonical enable_thinking/reasoning_effort defaults. Null removes the preference and its provenance, restoring the GGUF/family/general default chain. Request overrides never change stored preferences. Native template compatibility is checked without allocating weights and runtime support is revalidated at inference. Server 1.0.15: optional if_revision is a transient compare-and-swap precondition; calibration candidates never mutate preferences. Six opt-in automatic resource fields include n_threads and n_threads_batch.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -412,6 +415,113 @@
                       "null"
                     ],
                     "description": "Model-specific native values/range from controls; null removes the stored preference."
+                  },
+                  "if_revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Reject stale settings without changing any preferences."
+                  },
+                  "automatic_parameters": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "n_batch",
+                        "n_ubatch",
+                        "cache_type_k",
+                        "cache_type_v",
+                        "n_threads",
+                        "n_threads_batch"
+                      ]
+                    },
+                    "description": "Explicit opt-in only. Manual bypasses measured selection; configured values are fallback."
+                  },
+                  "n_batch": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 8192,
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field."
+                  },
+                  "n_ubatch": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 8192,
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field."
+                  },
+                  "cache_type_k": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "f16",
+                      "q8_0",
+                      "q4_0",
+                      null
+                    ],
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field."
+                  },
+                  "cache_type_v": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "f16",
+                      "q8_0",
+                      "q4_0",
+                      null
+                    ],
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field."
+                  },
+                  "n_threads": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 8192,
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field."
+                  },
+                  "n_threads_batch": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 8192,
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field."
+                  },
+                  "calibration_budget": {
+                    "type": "integer",
+                    "enum": [
+                      96,
+                      192,
+                      256,
+                      512
+                    ]
+                  },
+                  "calibration_workload": {
+                    "type": "string",
+                    "enum": [
+                      "short_chat",
+                      "document_retrieval",
+                      "code",
+                      "structured_output",
+                      "long_chat",
+                      "long_document_retrieval",
+                      "code_analysis",
+                      "reasoning"
+                    ],
+                    "default": "short_chat"
                   }
                 }
               }
@@ -635,7 +745,7 @@
         "description": "Requires system:read",
         "responses": {
           "200": {
-            "description": "Version, uptime, process and local inference state"
+            "description": "Version, uptime, process and local inference state; calibration_api=3, calibration_resources (six fields), calibration_thread_limit; state calibrating hides experimental allocation."
           }
         }
       }
@@ -816,6 +926,60 @@
                       512
                     ],
                     "default": 96
+                  },
+                  "resources": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "maxProperties": 6,
+                    "description": "Private candidate override, never persisted as model preferences. Threads are bounded by calibration_thread_limit.",
+                    "properties": {
+                      "n_batch": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 8192
+                      },
+                      "n_ubatch": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 8192
+                      },
+                      "cache_type_k": {
+                        "type": "string",
+                        "enum": [
+                          "f16",
+                          "q8_0",
+                          "q4_0"
+                        ]
+                      },
+                      "cache_type_v": {
+                        "type": "string",
+                        "enum": [
+                          "f16",
+                          "q8_0",
+                          "q4_0"
+                        ]
+                      },
+                      "n_threads": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 8192
+                      },
+                      "n_threads_batch": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 8192
+                      }
+                    }
+                  },
+                  "expected_revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "timeout_seconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 180,
+                    "default": 180
                   }
                 }
               }
@@ -824,16 +988,42 @@
         },
         "responses": {
           "200": {
-            "description": "One warmup, five cold-prefix measured samples and a held-out validation passed; measurement_schema=5 with configured resource inputs and versioned fixture/budget. Not full-window validation."
+            "description": "One warmup, five cold measured samples and independent held-out validation passed; measurement_schema=6 with six configured inputs. Does not validate the full window."
           },
           "403": {
             "description": "Requires calibration:manage, system:read, models:manage, inference:execute and model ACL."
           },
           "409": {
-            "description": "Busy, cancelled or stale conditions."
+            "description": "calibration_busy, configuration_conflict, calibration_timeout or calibration_interrupted; preferences and prior verified records preserved."
           },
           "422": {
             "description": "Output, termination or measurement quality failed; previous verified records retained."
+          }
+        }
+      }
+    },
+    "/api/v1/models/{admin_id}/calibration/cancel": {
+      "parameters": [
+        {
+          "name": "admin_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Cancel current isolated calibration",
+        "responses": {
+          "200": {
+            "description": "Cancellation requested; existing calibration permissions and model ACL required."
+          },
+          "409": {
+            "description": "No calibration active."
+          },
+          "403": {
+            "description": "Insufficient permissions."
           }
         }
       }
