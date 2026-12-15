@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 project(AlfredServer
-    VERSION 1.0.13
+    VERSION 1.0.14
     LANGUAGES CXX
     DESCRIPTION "Independent local GGUF inference server"
 )
@@ -333,6 +333,10 @@ if(ALFRED_BUILD_TESTS)
     add_executable(test_resource_planner tests/test_resource_planner.cpp)
     target_link_libraries(test_resource_planner PRIVATE alfred_engine)
     add_test(NAME resource_planner COMMAND test_resource_planner)
+    add_executable(test_calibration_policy tests/test_calibration_policy.cpp)
+    target_include_directories(test_calibration_policy PRIVATE ${CMAKE_SOURCE_DIR}/include)
+    target_link_libraries(test_calibration_policy PRIVATE nlohmann_json::nlohmann_json llama)
+    add_test(NAME calibration_policy COMMAND test_calibration_policy)
     if(MSVC AND ALFRED_CUDA)
         target_link_options(test_model_profiles PRIVATE /NODEFAULTLIB:LIBCMT)
         target_link_options(test_resource_planner PRIVATE /NODEFAULTLIB:LIBCMT)

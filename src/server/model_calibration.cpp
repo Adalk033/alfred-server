@@ -1,4 +1,5 @@
 #include "alfred/model_manager.h"
+#include "alfred/calibration_policy.h"
 #include "alfred/inference_metrics.h"
 #include "alfred/server_security.h"
 #include "alfred/usage_accounting.h"
@@ -20,13 +21,20 @@ json ModelManager::calibration_identity(const json &manifest) const {
     auto resources = manifest.value("resources", json::object());
     resources.erase("n_ctx");
     resources.erase("calibration_workload");
-    return {{"schema", 2}, {"policy", 2}, {"model_id", manifest.at("id")},
+    resources.erase("calibration_budget");
+    resources.erase("automatic_parameters");
+    auto environment = inference_.calibration_environment ? inference_.calibration_environment() : json(nullptr);
+    for (const auto& field : calibration_policy::resource_fields) {
+        resources.erase(field);
+        if (environment.is_object() && environment.contains("resources")) environment["resources"].erase(field);
+    }
+    return {{"schema", 3}, {"policy", 3}, {"model_id", manifest.at("id")},
             {"weights_sha256", manifest.at("sha256")}, {"hash_kind", manifest.at("hash_kind")},
             {"architecture", manifest.at("metadata").at("architecture")},
             {"quantization", manifest.at("metadata").value("quantization", json(nullptr))},
             {"template", manifest.at("metadata").value("template_sha256", json(nullptr))},
             {"resources", resources}, {"defaults", manifest.at("defaults")},
-            {"environment", inference_.calibration_environment ? inference_.calibration_environment() : json(nullptr)}};
+            {"environment", environment}};
 }
 
 json ModelManager::calibration(const std::string &id) {
@@ -38,7 +46,13 @@ json ModelManager::calibration(const std::string &id) {
     const bool throughput = manifest.at("resources").value("load_profile", inference_.defaults.load_profile)
                             == "performance";
     const auto workload = manifest.at("resources").value("calibration_workload", std::string("short_chat"));
-    const bool prefill_objective = workload == "document_retrieval";
+    const bool prefill_objective = workload == "document_retrieval" || workload == "long_document_retrieval" || workload == "long_chat";
+    const auto budget = manifest.at("resources").value("calibration_budget", 96);
+    const auto baseline = baseline_configuration(manifest);
+    const auto constraints = calibration_policy::resources(baseline);
+    auto automatic = manifest.at("resources").value("automatic_parameters", std::vector<std::string>{});
+    if (baseline.load_profile == "manual") automatic.clear();
+    json eligible = json::array(), frontier = json::array();
     const auto profile = manifest.at("resources").value("load_profile", inference_.defaults.load_profile);
     std::string state = "uncalibrated";
     if (!registry.is_null()) {
@@ -46,18 +60,44 @@ json ModelManager::calibration(const std::string &id) {
         const auto identity = calibration_identity(manifest);
         const auto context = manifest.at("resources").value("n_ctx", inference_.defaults.n_ctx);
         for (const auto &candidate : registry.at("records")) {
-            if (candidate.at("identity") != identity || (candidate.value("measurement_schema", 0) != 3 && candidate.value("measurement_schema", 0) != 4) ||
+            if (candidate.at("identity") != identity || (candidate.value("measurement_schema", 0) != 3 && candidate.value("measurement_schema", 0) != 4 && candidate.value("measurement_schema", 0) != 5) ||
                 candidate.value("verified_repetitions", 0) < 5 ||
                 candidate.value("quality", "") != "exact_match" ||
                 candidate.at("allocated_context").get<int>() > inference_.defaults.context_limit) continue;
             if (context && candidate.at("allocated_context") != context) continue;
             const auto task = candidate.value("workload", std::string("short_chat"));
-            if (task != workload || (candidate.value("measurement_schema", 0) == 4 &&
+            if (task != workload || (candidate.value("measurement_schema", 0) >= 4 &&
                 (candidate.value("validation_status", "") != "held_out_pass" ||
-                 candidate.value("fixture_version", "") != "public_" + workload + "_v2"))) continue;
+                 candidate.value("fixture_version", "") != calibration_policy::fixture_version(workload, budget)))) continue;
+            if (candidate.value("generation_budget", 96) != budget) continue;
+            const auto inputs = candidate.value("resource_inputs", candidate.at("allocation").at("effective"));
+            bool compatible = true;
+            for (const auto& field : calibration_policy::resource_fields) {
+                auto expected = constraints.at(field);
+                if (!candidate.contains("resource_inputs") && field == "n_ubatch" && expected == 0)
+                    expected = constraints.at("n_batch");
+                if (!inputs.contains(field) || (!calibration_policy::contains(automatic, field) && inputs.at(field) != expected))
+                    compatible = false;
+                // Aggressive automatic KV requires occupied-context evidence;
+                // explicit KV choices remain constraints, not recommendations.
+                if (calibration_policy::contains(automatic, field) && inputs.value(field, json(nullptr)) == "q4_0") {
+                    for (const auto& sample : candidate.at("samples"))
+                        if (sample.value("prompt_occupancy", 0.0) < .5) compatible = false;
+                }
+            }
+            if (!compatible) continue;
             if (candidate.value("objective", "") != (workload == "short_chat" ? "short_text_generation" : workload) ||
                 !candidate.contains("latency_ms_median") || !candidate["latency_ms_median"].is_number() ||
                 candidate["latency_ms_median"] <= 0) continue;
+            eligible.push_back(candidate);
+        }
+        for (const auto& candidate : eligible) {
+            const bool dominated = std::any_of(eligible.begin(), eligible.end(), [&](const auto& other) {
+                return calibration_policy::dominates(other, candidate);
+            });
+            if (!dominated) frontier.push_back(candidate);
+        }
+        for (const auto& candidate : frontier) {
             bool better = selected.is_null();
             if (!better) {
                 if (profile == "long_context" && candidate.at("allocated_context") != selected.at("allocated_context"))
@@ -65,19 +105,27 @@ json ModelManager::calibration(const std::string &id) {
                 else if (prefill_objective)
                     better = candidate.value("ttft_ms_median", 1e30) < selected.value("ttft_ms_median", 1e30);
                 else if (throughput) better = candidate.at("decode_tps_median") > selected.at("decode_tps_median");
-                else better = candidate["latency_ms_median"] < selected["latency_ms_median"] ||
-                    (candidate["latency_ms_median"] == selected["latency_ms_median"] &&
-                     candidate.at("decode_tps_median") > selected.at("decode_tps_median"));
+                else {
+                    const double a = candidate.at("latency_ms_median"), b = selected.at("latency_ms_median");
+                    // Prefer a smaller device footprint when latency differs by
+                    // at most 5%; otherwise latency is the Auto tie-break axis.
+                    if (a <= b * 1.05 && b <= a * 1.05)
+                        better = calibration_policy::bytes(candidate,"device") < calibration_policy::bytes(selected,"device") ||
+                            (calibration_policy::bytes(candidate,"device") == calibration_policy::bytes(selected,"device") && a < b);
+                    else better = a < b;
+                }
             }
             if (better) selected = candidate;
         }
         if (!selected.is_null()) state = "valid";
     }
     return {{"state", state}, {"record", selected}, {"last_run", run},
-            {"workload", workload}, {"available_workloads", {"short_chat", "document_retrieval", "code", "structured_output"}},
-            {"selection_scope", "compatible measured context only; explicit resource controls preserved"},
-            {"selection_criterion", prefill_objective ? "lowest median document-retrieval TTFT" : throughput ? "highest median short-text decode rate" :
-                "lowest median short-text server latency, then highest median decode rate"},
+            {"workload", workload}, {"available_workloads", calibration_policy::workloads}, {"generation_budget", budget},
+            {"automatic_parameters", automatic}, {"eligible_candidates", eligible.size()},
+            {"frontier_candidates", frontier.size()},
+            {"selection_scope", "quality-gated Pareto candidates; only explicitly automatic fields may change"},
+            {"selection_criterion", prefill_objective ? "lowest median task TTFT" : throughput ? "highest median task decode rate" :
+                "lowest median task server latency; device bytes preferred within a 5% latency interval"},
             {"records", registry.is_null() ? json::array() : registry.at("records")}};
 }
 
@@ -90,13 +138,15 @@ json ModelManager::cancel_calibration(const std::string &id) {
 }
 
 json ModelManager::calibrate(const std::string &id, const Principal &user, const std::function<bool()> &connected,
-                             const std::function<void()> &reauthorize, const std::string& workload) {
-    if (workload != "short_chat" && workload != "document_retrieval" && workload != "code" && workload != "structured_output")
+                             const std::function<void()> &reauthorize, const std::string& workload, int budget) {
+    if (!calibration_policy::contains(calibration_policy::workloads, workload))
         throw RequestError("Unsupported calibration workload", "workload");
+    if (budget != 96 && budget != 192 && budget != 256 && budget != 512)
+        throw RequestError("Unsupported calibration budget", "max_completion_tokens");
     json manifest, identity;
     json run = {{"state", "calibrating"}, {"admin_id", id}, {"completed", 0},
                 {"warmups", 1}, {"repetitions", 5}, {"workload", workload},
-                {"measurement_schema", 4}, {"started_at", ServerStore::now()}};
+                {"measurement_schema", 5}, {"generation_budget", budget}, {"started_at", ServerStore::now()}};
     {
         std::lock_guard lock(mutex_);
         if (!calibrating_model_.empty())
@@ -114,7 +164,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
     auto alive = [&] { return !stopping_ && !cancel_calibration_ && connected() &&
                               std::chrono::steady_clock::now() < deadline; };
     try {
-        json samples = json::array(), allocation;
+        json samples = json::array(), allocation, resource_inputs = json::object();
         std::vector<double> rates, latencies, prefills, ttfts;
         for (int n = 0; n <= 6; ++n) {
             run["stage"] = n == 0 ? "warmup" : n == 6 ? "held_out_validation" : "measurement";
@@ -140,14 +190,60 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                 }
                 prompt += "Return the identifier alone, without commentary.";
             }
-            const std::string answer = workload == "structured_output" ? json{{"identifier", identifier}}.dump() : identifier;
+            std::string answer = workload == "structured_output" ? json{{"identifier", identifier}}.dump() : identifier;
             if (workload == "structured_output") prompt = (held_out ?
                 "Public validation document, distractor ZETA000; authoritative identifier: " :
                 "Public calibration identifier: ") + identifier +
                 ". Return a JSON object with only the string property identifier containing the authoritative identifier.";
-            json body = {{"model", model_id}, {"seed", 42}, {"temperature", 0}, {"max_completion_tokens", 96},
+            if (workload == "code_analysis") {
+                const int offset = held_out ? 9 : 3 + n;
+                prompt = "Public Python fixture. def twice(x): return x * 2\n"
+                    "def pipeline(values): return sum(twice(x) for x in values if x % 2 == 0)\n"
+                    "values = [1, 2, 4, 5, " + std::to_string(offset * 2) +
+                    "]\nWhat integer does pipeline(values) return? Return only the decimal integer.";
+                answer = std::to_string(12 + offset * 4);
+            }
+            if (workload == "reasoning") {
+                const int boxes = held_out ? 13 : 5 + n, removed = held_out ? 17 : 4 + n;
+                prompt = "Public inventory problem: " + std::to_string(boxes) +
+                    " boxes each contain 7 components. Remove " + std::to_string(removed) +
+                    " components, then add 11. How many components remain? Return only the decimal integer.";
+                answer = std::to_string(boxes * 7 - removed + 11);
+            }
+            if (workload == "long_document_retrieval") {
+                const std::string zone = held_out ? "NORTH" : "SOUTH";
+                const int count = held_out ? 73 : 31 + n;
+                prompt = "Public synthetic archive. Retrieve the three authoritative facts, ignoring unrelated records.\n";
+                for (int line = 0; line < 128; ++line) {
+                    if (line == (held_out ? 103 : 17)) prompt += "Authoritative identifier: " + identifier + ".\n";
+                    if (line == (held_out ? 11 : 69)) prompt += "Authoritative zone: " + zone + ".\n";
+                    if (line == (held_out ? 57 : 113)) prompt += "Authoritative count: " + std::to_string(count) + ".\n";
+                    prompt += "Archive " + std::to_string(line) + ": unrelated label ZETA000; nominal reading 42.\n";
+                }
+                prompt += "Return only JSON with identifier, zone and integer count.";
+                answer = json{{"identifier",identifier},{"zone",zone},{"count",count}}.dump();
+            }
+            json body = {{"model", model_id}, {"seed", 42}, {"temperature", 0}, {"max_completion_tokens", budget},
                         {"messages", json::array({{{"role","user"},{"content",
                             prompt}}})}};
+            if (workload == "long_chat") {
+                body["messages"] = json::array();
+                for (int turn = 0; turn < 12; ++turn) {
+                    std::string exchange = "Public planning exchange " + std::to_string(turn) +
+                        ": unrelated archive label OMEGA777; keep the final answer to the latest authoritative parcel identifier alone.";
+                    if (turn == 0) exchange += " Initial authoritative parcel identifier: ZETA000.";
+                    if (turn == (held_out ? 9 : 3)) exchange +=
+                        " Correction: replace the earlier authoritative parcel identifier with " + identifier + ".";
+                    body["messages"].push_back({{"role","user"},{"content",exchange}});
+                    body["messages"].push_back({{"role","assistant"},{"content","Recorded this planning update."}});
+                }
+                body["messages"].push_back({{"role","user"},{"content",
+                    "Retrieve the latest authoritative parcel identifier from our earlier exchanges. Return the identifier alone."}});
+            }
+            if (workload == "long_document_retrieval") body["response_format"] = {{"type","json_schema"},
+                {"json_schema",{{"name","archive_facts"},{"strict",true},{"schema",{
+                    {"type","object"},{"properties",{{"identifier",{{"type","string"}}},{"zone",{{"type","string"}}},
+                        {"count",{{"type","integer"}}}}},{"required",{"identifier","zone","count"}},{"additionalProperties",false}}}}}};
             if (workload == "structured_output") body["response_format"] = {{"type", "json_schema"},
                 {"json_schema", {{"name", "calibration_identifier"}, {"strict", true}, {"schema", {
                     {"type", "object"}, {"properties", {{"identifier", {{"type", "string"}}}}},
@@ -157,6 +253,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
             UsageAccounting usage(store_, user, request_id, model_id);
             auto prepared = inference_.prepare(body, user.id + "/calibration/" + request_id, alive);
             usage.reserve(*prepared);
+            const auto configuration = prepared->preparation_metrics.at("configuration");
             auto result = usage.run(*prepared, {}, alive);
             prepared.reset();
             const auto &r = result.inference;
@@ -164,14 +261,15 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
             const auto visible = begin == std::string::npos ? std::string() : r.text.substr(begin, end - begin + 1);
             bool correct = visible == answer;
             bool format_valid = true;
-            if (workload == "structured_output") {
+            if (workload == "structured_output" || workload == "long_document_retrieval") {
                 try { correct = json::parse(visible) == json::parse(answer); }
                 catch (const json::exception&) { correct = false; format_valid = false; }
             }
             run["quality_checks"] = {{"inference_success", r.success},
                 {"normal_termination", generation_finished(r.termination.end)}, {"exact_match", correct},
                 {"format_valid", format_valid}, {"expected_identifier_present", visible.find(identifier) != std::string::npos},
-                {"cold_prefix", r.tokens_reused == 0},
+                {"cold_prefix", r.tokens_reused == 0}, {"finish_reason", generation_end_name(r.termination.end)},
+                {"input_tokens", r.tokens_prompt}, {"output_tokens", r.tokens_generated},
                 {"allocation_verified", r.resource_metrics.value("allocation_verified", false)},
                 {"timings_verified", r.prefill_time_ms > 0 && r.first_token_time_ms >= 0 && r.decode_tokens_per_second > 0}};
             if (!r.success || !generation_finished(r.termination.end) || begin == std::string::npos ||
@@ -192,6 +290,8 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                 if (!allocation.is_null() && allocation.at("effective") != r.resource_metrics.at("effective"))
                     throw RequestError("Effective resources changed during calibration", {}, "calibration_stale", 409);
                 allocation = r.resource_metrics;
+                for (const auto& field : calibration_policy::resource_fields)
+                    resource_inputs[field] = configuration.at(field).at("configured");
                 rates.push_back(r.decode_tokens_per_second);
                 prefills.push_back(r.prefill_time_ms > 0 ? r.tokens_prompt * 1000.0 / r.prefill_time_ms : 0);
                 ttfts.push_back(r.first_token_time_ms);
@@ -230,13 +330,16 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                        {"latency_ms_median", latencies[2]}, {"latency_ms_max", latencies.back()},
                        {"speculative_decoding_mode", allocation.value("speculative_mode_effective", "disabled")},
                        {"draft_tokens", allocation.at("effective").value("mtp_draft_tokens", 0)}};
-        record["measurement_schema"] = 4;
+        record["measurement_schema"] = 5;
         record["workload"] = workload;
-        record["fixture_version"] = "public_" + workload + "_v2";
-        record["validation_fixture"] = "held_out_" + workload + "_v2";
+        record["fixture_version"] = calibration_policy::fixture_version(workload, budget);
+        record["validation_fixture"] = "held_out_" + record["fixture_version"].get<std::string>();
         record["validation_status"] = "held_out_pass";
         record["validation_repetitions"] = 1;
-        record["generation_budget"] = 96;
+        record["generation_budget"] = budget;
+        record["seed"] = 42;
+        record["temperature"] = 0;
+        record["resource_inputs"] = resource_inputs;
         record["prefill_tps_median"] = prefills[2];
         record["prefill_tps_min"] = prefills.front();
         record["prefill_tps_max"] = prefills.back();
@@ -245,7 +348,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
         record["ttft_ms_max"] = ttfts.back();
         record["scope"] = "task-specific fixture; not full-window or universal quality validation";
         record["quality"] = "exact_match";
-        record["methodology"] = "public_" + workload + "_v2_cold_prefix_with_held_out";
+        record["methodology"] = calibration_policy::fixture_version(workload, budget) + "_cold_prefix_with_held_out";
         record["validated_max_context_length"] = nullptr;
         json placement = json::array();
         for (const auto &row : allocation.value("allocated_memory", json::array()))
@@ -266,8 +369,11 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
         std::erase_if(records, [&](const json &old) {
             return old.value("workload", std::string("short_chat")) == workload &&
                 old.value("objective", "") == record.at("objective").get<std::string>() &&
+                old.value("generation_budget", 96) == budget &&
+                old.value("fixture_version", "") == record.at("fixture_version").get<std::string>() &&
                 old.at("identity") == identity && old.at("allocated_context") == record.at("allocated_context") &&
                 old.value("placement", json(nullptr)) == placement &&
+                old.value("resource_inputs", json::object()) == resource_inputs &&
                 old.at("allocation").at("effective") == allocation.at("effective") &&
                 old.value("speculative_decoding_mode", "disabled") == record.at("speculative_decoding_mode").get<std::string>() &&
                 old.value("draft_tokens", 0) == record.at("draft_tokens").get<int>();
@@ -285,16 +391,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
             // allocation is not interchangeable with a larger, slower one.
             const auto dominated = std::find_if(records.begin(), records.end(), [&](const json& a) {
                 return std::any_of(records.begin(), records.end(), [&](const json& b) {
-                    if (a.value("workload", std::string("short_chat")) != b.value("workload", std::string("short_chat")) ||
-                        a.value("objective", "") != b.value("objective", "") ||
-                        !a.contains("latency_ms_median") || !b.contains("latency_ms_median")) return false;
-                    const auto& ac = a.at("allocated_context");
-                    const auto& bc = b.at("allocated_context");
-                    const auto& al = a.at("latency_ms_median");
-                    const auto& bl = b.at("latency_ms_median");
-                    const auto& ad = a.at("decode_tps_median");
-                    const auto& bd = b.at("decode_tps_median");
-                    return bc >= ac && bl <= al && bd >= ad && (bc > ac || bl < al || bd > ad);
+                    return calibration_policy::dominates(b, a);
                 });
             });
             if (dominated != records.end()) records.erase(dominated);
@@ -307,7 +404,9 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                 auto redundant_task = [&](size_t i) {
                     const auto task = records[i].value("workload", std::string("short_chat"));
                     return std::count_if(records.begin(), records.end(), [&](const auto& row) {
-                        return row.value("workload", std::string("short_chat")) == task;
+                        return row.value("workload", std::string("short_chat")) == task &&
+                            row.value("fixture_version", "legacy") == records[i].value("fixture_version", "legacy") &&
+                            row.value("generation_budget", 96) == records[i].value("generation_budget", 96);
                     }) > 1;
                 };
                 auto gap = [&](size_t i) {

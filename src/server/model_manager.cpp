@@ -1,4 +1,5 @@
 #include "alfred/model_manager.h"
+#include "alfred/calibration_policy.h"
 #include "alfred/server_security.h"
 #include "alfred/model_profiles.h"
 #include <algorithm>
@@ -469,6 +470,9 @@ ModelManager::~ModelManager() {
     if (worker_.joinable())
         worker_.join();
 }
+LLMConfig ModelManager::baseline_configuration(const json& manifest) const {
+    return configured(manifest, inference_.defaults, inference_.cpu_only);
+}
 void ModelManager::activate(const json &manifest) {
     auto paths = roots_;
     auto files = manifest["files"];
@@ -515,21 +519,32 @@ void ModelManager::activate(const json &manifest) {
     effective_manifest["metadata"] = metadata;
     auto config = configured(effective_manifest, inference_.defaults, inference_.cpu_only);
     json selected_calibration = nullptr;
-    if (!config.n_ctx && (config.load_profile == "auto" || config.load_profile == "performance")) {
+    const auto automatic = manifest.at("resources").value("automatic_parameters", std::vector<std::string>{});
+    if (config.load_profile != "manual" && (!config.n_ctx || !automatic.empty())) {
         auto record = calibration(manifest.at("admin_id").get<std::string>());
         if (record["state"] == "valid") {
-            config.calibrated_context = record.at("record").at("allocated_context").get<int>();
+            if (!config.n_ctx && (config.load_profile == "auto" || config.load_profile == "performance"))
+                config.calibrated_context = record.at("record").at("allocated_context").get<int>();
             selected_calibration = record.at("record").value("created_at", json(nullptr));
             const auto& measured = record.at("record");
             config.calibration_evidence = {{"record_fingerprint", sha256_text(measured.dump())},
                 {"workload", measured.value("workload", std::string("short_chat"))},
                 {"fixture_version", measured.value("fixture_version", std::string("legacy_short_identifier_v1"))},
-                {"quality_scope", "verified fixture only; not full-window validation"}};
+                {"quality_scope", "verified fixture only; not full-window validation"},
+                {"automatic_parameters", automatic}, {"selection_policy_version", 1},
+                {"fallback_resources", calibration_policy::resources(config)}, {"selected_resources", json::object()}};
+            const auto inputs = measured.value("resource_inputs", measured.at("allocation").at("effective"));
+            json chosen = json::object();
+            for (const auto& field : automatic) if (inputs.contains(field)) chosen[field] = inputs.at(field);
+            calibration_policy::apply(config, chosen);
+            config.calibration_evidence["selected_resources"] = chosen;
         }
     }
     if (inference_.calibration_environment) {
         const auto id = manifest.at("admin_id").get<std::string>();
         auto identity = calibration_identity(effective_manifest);
+        identity["configured_tunable_resources"] = calibration_policy::resources(config);
+        identity["automatic_parameters"] = automatic;
         identity["revision"] = manifest.value("revision", uint64_t{1});
         identity["requested_context"] = config.n_ctx;
         identity["calibration_created_at"] = selected_calibration;
@@ -568,6 +583,8 @@ void ModelManager::activate(const json &manifest) {
     if (!config.n_ctx && inference_.calibration_environment) {
         const auto id = manifest.at("admin_id").get<std::string>();
         auto identity = calibration_identity(effective_manifest);
+        identity["configured_tunable_resources"] = calibration_policy::resources(config);
+        identity["automatic_parameters"] = automatic;
         identity["revision"] = registration.revision;
         identity["profile"] = config.load_profile;
         identity["context_limit"] = config.context_limit;
@@ -855,8 +872,35 @@ json ModelManager::settings(const std::string &id, const json &patch) {
         manifest["resources"]["n_ctx"] = 0;
         manifest["resources"]["n_gpu_layers"] = -1;
     }
+    auto automatic = manifest["resources"].value("automatic_parameters", std::vector<std::string>{});
+    if (patch.contains("automatic_parameters")) {
+        valid(patch["automatic_parameters"].is_array() && patch["automatic_parameters"].size() <= 4, "automatic_parameters");
+        for (const auto& field : patch["automatic_parameters"]) valid(field.is_string(), "automatic_parameters");
+        automatic = patch["automatic_parameters"].get<std::vector<std::string>>();
+        std::sort(automatic.begin(), automatic.end());
+        valid(std::adjacent_find(automatic.begin(), automatic.end()) == automatic.end(), "automatic_parameters");
+        for (const auto& field : automatic) {
+            valid(calibration_policy::contains(calibration_policy::resource_fields, field), "automatic_parameters");
+            valid(!patch.contains(field) || patch[field].is_null(), "automatic_parameters",
+                "A parameter cannot be explicit and automatic in the same update");
+        }
+        manifest["resources"]["automatic_parameters"] = automatic;
+    }
     for (const auto &[name, value] : patch.items()) {
-        if (name == "display_name") {
+        if (calibration_policy::contains(calibration_policy::resource_fields, name)) {
+            if (!patch.contains("automatic_parameters")) {
+                std::erase(automatic, name);
+                if (manifest["resources"].contains("automatic_parameters"))
+                    manifest["resources"]["automatic_parameters"] = automatic;
+            }
+            if (value.is_null()) { manifest["resources"].erase(name); continue; }
+        }
+        if (name == "automatic_parameters") {
+            continue;
+        } else if (name == "calibration_budget") {
+            valid(value.is_number_integer() && (value == 96 || value == 192 || value == 256 || value == 512), name.c_str());
+            manifest["resources"][name] = value;
+        } else if (name == "display_name") {
             valid(value.is_string(), "display_name");
             const auto label = value.get<std::string>();
             valid(label.find_first_not_of(' ') != std::string::npos && label.size() <= 256 &&
@@ -887,8 +931,7 @@ json ModelManager::settings(const std::string &id, const json &patch) {
             valid(value == "manual" || value == "auto" || value == "performance" || value == "long_context", name.c_str());
             manifest["resources"][name] = value;
         } else if (name == "calibration_workload") {
-            valid(value == "short_chat" || value == "document_retrieval" || value == "code" ||
-                value == "structured_output", name.c_str());
+            valid(value.is_string() && calibration_policy::contains(calibration_policy::workloads, value.get<std::string>()), name.c_str());
             manifest["resources"][name] = value;
         } else if (name == "fit_margin_bytes") {
             valid(value.is_number_integer() && value.get<double>() >= 0 && value.get<double>() <= 1099511627776.0, name.c_str());

@@ -353,6 +353,19 @@ json describe_load_configuration(const LLMConfig &config, const json &plan,
             {"runtime_supported", measured_fit ? json(true) : json(nullptr)},
             {"verification", verification}, {"reload_required", reload},
             {"context_recreation_required", recreate}, {"lifecycle", "load"}};
+        const auto opted = preferences.value("automatic_parameters", std::vector<std::string>{});
+        if (std::find(opted.begin(), opted.end(), key) != opted.end()) {
+            const auto evidence = config.calibration_evidence;
+            const auto chosen = evidence.is_object() ? evidence.value("selected_resources", json::object()) : json::object();
+            const bool measured = chosen.contains(key);
+            trace[key]["automatic_requested"] = true;
+            trace[key]["selection_source"] = measured ? "measured_calibration" : "configured_fallback";
+            trace[key]["recommendation_source"] = measured ? "quality_gated_held_out_calibration" : "unavailable";
+            trace[key]["recommended"] = measured ? chosen[key] : json(nullptr);
+            trace[key]["reason"] = config.load_profile == "manual" ? "Manual profile retains the configured value" : measured ? "Joint measured selection for the administrator-selected workload and budget" :
+                "No compatible quality-gated calibration; retaining the configured fallback";
+            if (evidence.is_object()) trace[key]["fallback"] = evidence.value("fallback_resources", json::object()).value(key,json(nullptr));
+        }
         if (!measured_fit && plan.is_object() && plan.contains("reason"))
             trace[key]["rejection_reason"] = plan["reason"];
     }

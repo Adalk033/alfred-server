@@ -110,13 +110,22 @@ void register_model_endpoints(httplib::Server &http, ModelManager &manager, cons
                   };
                   auto user = access();
                   auto options = req.body.empty() ? json::object() : parse_server_json(req.body);
-                  if (!options.is_object() || options.size() > 1 ||
-                      (!options.empty() && (!options.contains("workload") || !options["workload"].is_string())) ||
+                  if (!options.is_object() || options.size() > 2 ||
+                      (options.contains("workload") && !options["workload"].is_string()) ||
+                      (options.contains("max_completion_tokens") && !options["max_completion_tokens"].is_number_integer()) ||
                       (req.matches[2] == "cancel" && !options.empty()))
-                      throw RequestError("Expected an optional calibration workload", "body");
+                      throw RequestError("Expected optional workload and max_completion_tokens", "body");
+                  for (const auto& item : options.items())
+                      if (item.key() != "workload" && item.key() != "max_completion_tokens")
+                          throw RequestError("Unknown calibration option", "body");
+                  if (options.contains("max_completion_tokens")) {
+                      const auto& budget = options["max_completion_tokens"];
+                      if (budget != 96 && budget != 192 && budget != 256 && budget != 512)
+                          throw RequestError("Unsupported calibration budget", "max_completion_tokens");
+                  }
                   const auto result = req.matches[2] == "cancel" ? manager.cancel_calibration(id) :
                       manager.calibrate(id, user, [&] { return !req.is_connection_closed(); }, [&] { access(); },
-                          options.value("workload", std::string("short_chat")));
+                          options.value("workload", std::string("short_chat")), options.value("max_completion_tokens", 96));
                   res.set_content(result.dump(), "application/json");
               }));
     http.Post(R"(/api/v1/models/(mdl_[a-f0-9]{16})/load)",
