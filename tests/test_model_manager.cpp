@@ -336,7 +336,7 @@ int main(int argc, char **argv) {
             hybrid = manager.settings(admin_id, {{"n_ctx",nullptr},{"flash_attn",nullptr},{"offload_kqv",nullptr}});
             check(!hybrid["resources"].contains("n_ctx") && hybrid["resources"]["n_batch"]==512 && hybrid["resources"]["n_ubatch"]==256,"Individual inheritance changed another field");
             const auto unchanged = manager.model(admin_id);
-            rejected([&] { manager.settings(admin_id, {{"if_revision",batch_revision},{"n_batch",1024}}); });
+            rejected([&] { manager.settings(admin_id, {{"if_revision",batch_revision},{"n_batch",1024}}); },409);
             check(manager.model(admin_id)==unchanged,"Stale edit changed preferences");
             const auto snapshot=manager.configuration(admin_id);
             check(snapshot["parameters"].size()==14 && snapshot["configuration"]["n_ctx"]["effective"].is_null(),"Read-only configuration fabricated allocation");
