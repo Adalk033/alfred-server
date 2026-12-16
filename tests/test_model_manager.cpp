@@ -328,6 +328,21 @@ int main(int argc, char **argv) {
             check(reset["resources"]["n_ctx"] == 0 && reset["resources"]["n_gpu_layers"] == -1,
                   "Profile reset left old manual constraints");
             rejected([&] { manager.settings(admin_id, {{"n_ctx",196608}}); });
+            auto hybrid = manager.settings(admin_id, {{"load_profile","auto"},{"preserve_resource_overrides",true},
+                {"n_ctx",98304},{"n_gpu_layers",0},{"n_batch",512},{"n_ubatch",256}});
+            const auto batch_revision = hybrid["revision"];
+            hybrid = manager.settings(admin_id, {{"load_profile","long_context"},{"preserve_resource_overrides",true}, {"if_revision",batch_revision}});
+            check(hybrid["resources"]["n_ctx"]==98304 && hybrid["resources"]["n_ubatch"]==256,"Hybrid profile erased independent preferences");
+            hybrid = manager.settings(admin_id, {{"n_ctx",nullptr},{"flash_attn",nullptr},{"offload_kqv",nullptr}});
+            check(!hybrid["resources"].contains("n_ctx") && hybrid["resources"]["n_batch"]==512 && hybrid["resources"]["n_ubatch"]==256,"Individual inheritance changed another field");
+            const auto unchanged = manager.model(admin_id);
+            rejected([&] { manager.settings(admin_id, {{"if_revision",batch_revision},{"n_batch",1024}}); });
+            check(manager.model(admin_id)==unchanged,"Stale edit changed preferences");
+            const auto snapshot=manager.configuration(admin_id);
+            check(snapshot["parameters"].size()==14 && snapshot["configuration"]["n_ctx"]["effective"].is_null(),"Read-only configuration fabricated allocation");
+            hybrid=manager.settings(admin_id, {{"n_ctx",0},{"automatic_parameters",json::array({"n_batch","n_threads"})}});
+            hybrid=manager.settings(admin_id, {{"n_batch",256}});
+            check(hybrid["resources"]["automatic_parameters"]==json::array({"n_threads"}),"One explicit value disabled unrelated automatic selection");
             const auto template_text = [&](const char *filename) {
                 std::ifstream file(std::filesystem::path(argv[2]) / filename, std::ios::binary);
                 check(static_cast<bool>(file), "Missing native template fixture");

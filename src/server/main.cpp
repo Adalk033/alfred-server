@@ -1,5 +1,6 @@
 #include "alfred/model_manager.h"
 #include "alfred/calibration_policy.h"
+#include "alfred/resource_policy.h"
 #include "alfred/server_api.h"
 #include "alfred/server_security.h"
 #include "alfred/server_config.h"
@@ -284,6 +285,9 @@ int main(int argc, char **argv) {
                      value["llama_commit"] = llama_commit();
                      value["scheduler"] = service.scheduler_status();
                      value["calibration_api"] = 3;
+                     value["model_configuration_api"] = 2;
+                     value["resource_parameters"] = alfred::resource_parameter_schema(config["resources"]["context_limit"].get<int>(), service.cpu_only);
+                     value["resource_defaults"] = config["resources"];
                      value["calibration_resources"] = alfred::calibration_policy::resource_fields;
                      value["calibration_thread_limit"] = alfred::calibration_policy::thread_limit();
                      value["backend"] = config["backend"];

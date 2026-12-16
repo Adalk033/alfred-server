@@ -26,6 +26,7 @@ class ModelManager {
     void load(const std::string &admin_id);
     void unload(const std::string &admin_id);
     json plan(const std::string &admin_id);
+    json configuration(const std::string &admin_id);
     json calibration(const std::string &admin_id);
     json calibrate(const std::string &admin_id, const Principal &user,
                    const std::function<bool()> &connected, const std::function<void()> &reauthorize,

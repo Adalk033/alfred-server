@@ -539,8 +539,23 @@ json LocalInferenceService::status() {
     if (!lock)
         return {{"state", "processing"}, {"loaded_model", nullptr}};
     return {{"state", loaded_.empty() ? "idle" : "loaded"},
+            {"loaded_revision", loaded_revision_},
             {"loaded_model", loaded_.empty() ? json(nullptr) : json(loaded_)},
             {"resource_plan", engine_.resource_plan()}};
+}
+json LocalInferenceService::configuration(const std::string &id) {
+    RegisteredModel model;
+    {
+        std::lock_guard registry(registry_mutex_);
+        const auto found = registry_.find(id);
+        if (found == registry_.end()) throw RequestError("Model not found", "model", "model_not_found", 404);
+        model = found->second;
+    }
+    const auto state = status();
+    const auto plan = state.value("state", "") == "loaded" && state.value("loaded_model", json(nullptr)) == id &&
+        state.value("loaded_revision", uint64_t{}) == model.revision
+        ? state.value("resource_plan", json::object()) : json::object();
+    return describe_load_configuration(model.config, plan, model.resource_preferences, cpu_only);
 }
 json LocalInferenceService::resource_plan(const std::string &id, std::optional<int> context) {
     auto administrative = ordinary_access();

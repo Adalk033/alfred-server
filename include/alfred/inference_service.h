@@ -66,6 +66,7 @@ class LocalInferenceService {
     json scheduler_status() { return scheduler_.snapshot(); }
     json token_budget(const json &body);
     json resource_plan(const std::string &id, std::optional<int> context = {});
+    json configuration(const std::string &id);
     void unload_if_idle(int seconds);
     std::function<json()> calibration_environment;
     LLMConfig defaults;

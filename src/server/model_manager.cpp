@@ -2,6 +2,7 @@
 #include "alfred/calibration_policy.h"
 #include "alfred/server_security.h"
 #include "alfred/model_profiles.h"
+#include "alfred/resource_policy.h"
 #include <algorithm>
 #include <fstream>
 #include <gguf.h>
@@ -84,6 +85,7 @@ void assign_public_identity(json &manifest, std::set<std::string> &reserved) {
     manifest["display_name"] = display;
 }
 json sanitized(json manifest) {
+    manifest["configuration_api"] = 2;
     manifest.erase("path");
     manifest.erase("mtime");
     for (auto &file : manifest["files"]) {
@@ -813,6 +815,18 @@ json ModelManager::plan(const std::string &id) {
     const auto manifest = store_.document("models", id);
     return inference_.resource_plan(manifest.at("id").get<std::string>());
 }
+json ModelManager::configuration(const std::string &id) {
+    std::lock_guard lock(mutex_);
+    const auto manifest = store_.document("models", id);
+    json defaults = json::object();
+    const auto default_trace = describe_load_configuration(inference_.defaults, json::object(), json::object(), inference_.cpu_only);
+    for (const auto& [key, value] : default_trace.items())
+        defaults[key] = value.at("configured");
+    return {{"admin_id", id}, {"revision", manifest.at("revision")}, {"resources", manifest.at("resources")},
+        {"parameters", resource_parameter_schema(inference_.defaults.context_limit, inference_.cpu_only)}, {"defaults", defaults},
+        {"configuration", inference_.configuration(manifest.at("id").get<std::string>())},
+        {"lifecycle", "next_load"}, {"configuration_api", 2}};
+}
 void ModelManager::remove(const std::string &id, bool physical) {
     std::lock_guard lock(mutex_);
     require_no_calibration();
@@ -879,7 +893,10 @@ json ModelManager::settings(const std::string &id, const json &patch) {
     }
     // Selecting an automatic profile clears stale placement constraints. A
     // caller can still supply either constraint explicitly in the same patch.
-    if (patch.contains("load_profile") && patch["load_profile"] != "manual") {
+    if (patch.contains("preserve_resource_overrides"))
+        valid(patch["preserve_resource_overrides"].is_boolean(), "preserve_resource_overrides");
+    if (patch.contains("load_profile") && patch["load_profile"] != "manual" &&
+        !patch.value("preserve_resource_overrides", false)) {
         manifest["resources"]["n_ctx"] = 0;
         manifest["resources"]["n_gpu_layers"] = -1;
     }
@@ -898,6 +915,19 @@ json ModelManager::settings(const std::string &id, const json &patch) {
         manifest["resources"]["automatic_parameters"] = automatic;
     }
     for (const auto &[name, value] : patch.items()) {
+        if (name == "preserve_resource_overrides") continue;
+        // Remove only this preference. Zero/-1 remain explicit planner/runtime
+        // sentinels, whereas null inherits the server's real configured default.
+        static const std::set<std::string> independent = {"n_ctx", "n_gpu_layers", "n_batch", "n_ubatch",
+            "n_threads", "n_threads_batch", "cache_type_k", "cache_type_v", "flash_attn",
+            "offload_kqv", "use_mmap", "use_mlock", "fit_margin_bytes", "fit_min_context"};
+        if (independent.contains(name) && value.is_null()) {
+            if (!patch.contains("automatic_parameters")) std::erase(automatic, name);
+            manifest["resources"].erase(name);
+            if (manifest["resources"].contains("automatic_parameters"))
+                manifest["resources"]["automatic_parameters"] = automatic;
+            continue;
+        }
         if (calibration_policy::contains(calibration_policy::resource_fields, name)) {
             if (!patch.contains("automatic_parameters")) {
                 std::erase(automatic, name);
