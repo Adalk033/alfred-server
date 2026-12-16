@@ -27,6 +27,14 @@ and [continuation report](docs/CONTINUATION_1216_HYBRID_CONFIGURATION_AND_INFERE
 The report distinguishes implemented, validated, experimental and pending criteria;
 all 18 phases remain partial. Installer verification is recorded there when complete.
 
+Optional client setup: [OpenCode](docs/CLIENT_SETUP_OPENCODE.md),
+[Hermes](docs/CLIENT_SETUP_HERMES.md), and the
+[versioned interoperability matrix](docs/architecture/CLIENT_INTEROPERABILITY.md).
+The OpenCode overlay generator now supports explicit V1/V2 formats and idempotent
+catalog synchronization without writing the customary configuration. Installed V1
+extended effort omission and Hermes reasoning-history carriers are documented with
+isolated transport evidence; full native-client inference remains a separate gate.
+
 ## Changes introduced in 1.0.15
 
 Administrative calibration evaluates private resource candidates under an exclusive

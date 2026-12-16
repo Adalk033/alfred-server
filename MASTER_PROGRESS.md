@@ -1,5 +1,37 @@
 # Alfred · ejecución del plan maestro y ampliación de Qwen 4
 
+## 16 de diciembre de 2026 · Server 1.0.16 / Desktop 1.0.11 · En curso · PARTIAL
+
+Prevalece el [informe híbrido](docs/CONTINUATION_1216_HYBRID_CONFIGURATION_AND_INFERENCE.md),
+que conserva las 18 fases PARTIAL y los pendientes históricos. API de configuración 2:
+quince recursos, Default/Automatic/Manual según soporte real, edición parcial, null
+individual, CAS y preservación de overrides al cambiar perfil. Desktop añade editor
+granular y candidatos privados de calibración. El preview corresponde a lo guardado;
+preview del borrador y QA visual siguen pendientes/bloqueados.
+
+Binarios previos del bloque, fuente `228456e`, pasan CTest 15/15 por backend, 26 casos
+híbridos por backend, aislamiento, Auto/rollback, seguridad 18/18 y TLS 36/36 por
+backend, stream con cambio de configuración en curso y estabilidad corta 31/31.
+La fixture semántica de herramientas pasa cinco medidas y held-out CPU/CUDA sin
+ejecutar herramientas. La sonda de código rechazada se conserva; no se rebaja calidad.
+Estos resultados no certifican una identidad nativa posterior automáticamente.
+
+Inkling uniforme 96K/95%, Qwen4 96K/128K al 90/95% y Qwen3.5 64K/90%,
+96K/95%,128K/95% pasaron sondas exploratorias warmup/una medida/held-out.
+GPT-OSS y offload continúan en curso. Sin promoción Registry ni ganador universal.
+Checkpoints adaptativos tienen diseño, sin activación y con default0/cap256 MiB.
+
+La [ampliación de interoperabilidad](docs/architecture/CLIENT_INTEROPERABILITY.md)
+documenta OpenCode instalado 1.19.6/V1 frente al plugin V2 y el alias de historial
+de Hermes 1.0.4. CLI OpenCode y componente AIAgent Hermes tienen transporte sintético
+verificado en perfiles temporales. El adaptador nativo nuevo requiere compilación,
+HTTP/SSE y validación posterior antes de empaquetar. No cambia la configuración usual.
+Instaladores 16/11 y evidencia final siguen pendientes de cierre; 15/10 se conservan.
+
+8/24h, MTP/DFlash2/especulación: `DEFERRED_BY_USER`. No bloquean instaladores de
+prueba ni validan estabilidad prolongada. Un solo agente, sin push ni instalación;
+CLI y Unsloth sin cambios, pin nativo intacto. Los apartados anteriores se mantienen.
+
 ## 15 de diciembre de 2026 · Server 1.0.15 / Desktop 1.0.10 · Consolidación · PARTIAL
 
 Prevalece el [informe de consolidación](docs/CONTINUATION_1215_LONG_CONTEXT_CONSOLIDATION.md). Fuente compilada Server `25a3ccc388534a6ad2a539006fb1a7b24ed2dbabd32ea082294ae1b89d3f6842`, salidas `out/consolidation115-final-{cpu,cuda}`. Referencia de comparación `34339c2` conservada aparte; rollback 1.0.14 `out/joint114-release-*`. No confundir HEAD documental con fuente embebida.

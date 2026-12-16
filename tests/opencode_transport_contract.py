@@ -58,7 +58,6 @@ try:
    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
    from opencode_models import model_overlay
    common=model_overlay(dict(id='public-fixture',context_length=8192,max_output_tokens=256,alfred=dict(context=dict(recommended_output=256),capabilities=dict(reasoning='effort',tool_calls=True,controls=dict(enable_thinking=dict(supported=True),reasoning_effort=dict(supported=True,values=['low','medium','high','xhigh']))))),'v1')
-   common['options']={'reasoning_effort':None,'enable_thinking':None}
    config['provider']['fixture']['models']['public-fixture']=common
    report['generated_overlay']=True
   path=root/'client.json';path.write_text(json.dumps(config));env['OPENCODE_CONFIG']=str(path)
