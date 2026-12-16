@@ -7,9 +7,13 @@ namespace alfred::calibration_policy {
 inline unsigned thread_limit() { return std::max(1u, std::thread::hardware_concurrency()); }
 inline const std::vector<std::string> resource_fields = {"n_batch", "n_ubatch", "cache_type_k", "cache_type_v", "n_threads", "n_threads_batch"};
 inline const std::vector<std::string> workloads = {"short_chat", "document_retrieval", "code", "structured_output",
-    "long_chat", "long_document_retrieval", "code_analysis", "reasoning"};
+    "long_chat", "long_document_retrieval", "code_analysis", "reasoning", "tool_roundtrip"};
 inline bool contains(const std::vector<std::string>& values, const std::string& key) {
     return std::find(values.begin(), values.end(), key) != values.end();
+}
+inline bool tool_roundtrip_arguments(const std::vector<ToolCall>& calls, const json& expected) {
+    return calls.size()==1 && calls.front().name=="lookup_parcel" && !calls.front().id.empty() &&
+        calls.front().arguments==expected;
 }
 inline json resources(const LLMConfig& c) {
     return {{"n_batch", c.n_batch}, {"n_ubatch", c.n_ubatch},
@@ -25,6 +29,7 @@ inline void apply(LLMConfig& c, const json& values) {
     c.n_threads_batch = values.value("n_threads_batch", c.n_threads_batch);
 }
 inline std::string fixture_version(const std::string& task, int budget) {
+    if (task == "tool_roundtrip") return "public_tool_roundtrip_v1_total_budget_" + std::to_string(budget);
     if (task == "long_chat") return "public_long_chat_v4_budget_" + std::to_string(budget);
     if (budget == 96 && (task == "short_chat" || task == "document_retrieval" || task == "code" || task == "structured_output"))
         return "public_" + task + "_v2";

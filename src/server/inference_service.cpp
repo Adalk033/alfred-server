@@ -131,8 +131,9 @@ json public_model(const RegisteredModel &model, int output_limit) {
     auto &resources = result["alfred"]["configured_resources"];
     resources["load_profile"] = cfg.load_profile;
     resources["context_limit"] = cfg.context_limit;
+    resources["op_offload"] = cfg.op_offload;
     auto &sources = result["alfred"]["resource_sources"];
-    for (const char *key : {"load_profile", "n_ctx", "n_gpu_layers", "n_batch", "n_ubatch"})
+    for (const char *key : {"load_profile", "n_ctx", "n_gpu_layers", "n_batch", "n_ubatch", "op_offload"})
         sources[key] = model.resource_preferences.contains(key) ? "model" : "server";
     const bool live = model.effective_context.is_number_integer() && model.effective_context > 0;
     const auto native = model.metadata.value("native_context_length", json(nullptr));

@@ -62,6 +62,7 @@ struct LLMConfig {
     // --- Aceleracion GPU ---
     int  flash_attn     = -1;    // -1 auto, 0 off, 1 on
     bool offload_kqv    = true;  // KV cache en GPU
+    bool op_offload     = true;  // Per-context native host-operation offload policy
     bool use_mmap       = true;
     bool use_mlock      = false;
 

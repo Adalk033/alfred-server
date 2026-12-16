@@ -283,7 +283,7 @@ json describe_load_configuration(const LLMConfig &config, const json &plan,
         {"flash_attn", config.flash_attn}, {"cache_type_k", config.cache_type_k},
         {"cache_type_v", config.cache_type_v}, {"parallel_slots", 1},
         {"use_mmap", config.use_mmap}, {"use_mlock", config.use_mlock},
-        {"offload_kqv", config.offload_kqv}, {"load_profile", config.load_profile},
+        {"offload_kqv", config.offload_kqv}, {"op_offload", config.op_offload}, {"load_profile", config.load_profile},
         {"fit_margin_bytes", config.fit_margin_bytes}, {"fit_min_context", config.fit_min_context}};
     const auto planned = plan.is_object() ? plan.value("effective", json::object()) : json::object();
     const bool allocated = plan.is_object() && plan.value("allocation_verified", false);
@@ -325,6 +325,8 @@ json describe_load_configuration(const LLMConfig &config, const json &plan,
             reason = "Requested Flash Attention mode is an input; active kernel state has no public getter";
         } else if (key == "use_mlock") {
             reason = "Requested memory locking mode; successful load does not verify OS page-lock residency";
+        } else if (key == "op_offload") {
+            reason = "Per-context host-operation offload permission; runtime input, not observed placement of every kernel";
         } else if (key == "n_gpu_layers") {
             reason += "; placement input is not an exact count of resident GPU layers";
             if (native_gpu_sentinel)

@@ -1,7 +1,7 @@
 """Independent preferences over real HTTP, with temporary state and native allocation."""
-import argparse, json, tempfile, urllib.request, urllib.error, subprocess, time
+import argparse, json, tempfile, urllib.request, urllib.error, subprocess, time, statistics
 from pathlib import Path
-from advanced_inference_validation import Experiment, sha256
+from advanced_inference_validation import Experiment, sha256, fixture
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('server',type=Path);p.add_argument('gguf',type=Path);p.add_argument('output',type=Path)
@@ -30,7 +30,19 @@ with tempfile.TemporaryDirectory(prefix='alfred-hybrid-') as root:
  try:
   s.start(8192,plan_only=True)
   c=s.api(s.route+'/configuration')
-  check('read-only schema and unloaded effective unknown',len(c['parameters'])==14 and c['configuration']['n_ctx']['effective'] is None)
+  check('read-only schema and unloaded effective unknown',len(c['parameters'])==15 and c['configuration']['n_ctx']['effective'] is None)
+  timings=[]
+  for _ in range(20):
+   began=time.perf_counter();s.api(s.route+'/configuration');timings.append((time.perf_counter()-began)*1000)
+  r['configuration_metadata_http_ms']={'samples':20,'median':statistics.median(timings),'max':max(timings)};save()
+  check('repeated metadata reads do not load model',s.api('/api/v1/system/status')['state']!='loaded')
+  reader=s.key('hybrid inference observer')['key']
+  check('model reader can read configuration',s.api(s.route+'/configuration',key=reader)['configuration_api']==2)
+  q=urllib.request.Request(s.base+s.route+'/settings',json.dumps(dict(n_ctx=4096)).encode(),{'Authorization':'Bearer '+reader,'Content-Type':'application/json'},method='PATCH')
+  try:urllib.request.urlopen(q);raise AssertionError('Reader modified preferences')
+  except urllib.error.HTTPError as e:check('inference key cannot change configuration',e.code==403)
+  patch(dict(load_profile='auto',preserve_resource_overrides=True,n_ctx=0,n_gpu_layers=-1,automatic_parameters=['n_batch','n_ubatch','cache_type_k','cache_type_v','n_threads','n_threads_batch']))
+  check('all supported dimensions automatic',len(model()['resources']['automatic_parameters'])==6 and model()['resources']['n_ctx']==0)
   patch(dict(n_ctx=98304,n_batch=512,n_ubatch=256,preserve_resource_overrides=True,load_profile='auto'))
   check('Auto with fixed 96K/batch/ubatch',all(model()['resources'][k]==v for k,v in dict(n_ctx=98304,n_batch=512,n_ubatch=256).items()))
   patch(dict(load_profile='long_context',preserve_resource_overrides=True))
@@ -46,7 +58,7 @@ with tempfile.TemporaryDirectory(prefix='alfred-hybrid-') as root:
    patch({k:v},400);check('invalid '+k+' is atomic',model()==before)
   patch(dict(load_profile='auto'))
   check('legacy profile reset remains compatible',model()['resources']['n_ctx']==0 and model()['resources']['n_gpu_layers']==-1)
-  patch(dict(load_profile='manual',preserve_resource_overrides=True,n_ctx=8192,n_gpu_layers=0 if a.backend=='cpu' else 0,n_batch=None,n_ubatch=None,n_threads=None,automatic_parameters=[]))
+  patch(dict(load_profile='manual',preserve_resource_overrides=True,n_ctx=8192,n_gpu_layers=0 if a.backend=='cpu' else 20,n_batch=None,n_ubatch=None,n_threads=None,automatic_parameters=[]))
   check('manual partial inherits other fields','n_batch' not in model()['resources'])
   s.api(s.route+'/load',{})
   c=s.api(s.route+'/configuration')
@@ -56,7 +68,20 @@ with tempfile.TemporaryDirectory(prefix='alfred-hybrid-') as root:
   check('pending revision hides obsolete allocation',c['configuration']['n_ctx']['effective'] is None)
   s.api(s.route+'/unload',{});s.api(s.route+'/load',{})
   check('reload applies explicit context',s.api(s.route+'/configuration')['configuration']['n_ctx']['effective']==4096)
+  s.context=4096;s.native_options={};a.max_tokens=256
+  prompt,expected=fixture(20,'retrieval');sample=s.generate(prompt,expected,s.count(prompt))
+  check('real quality after pending revision reload',sample['protocol_status']=='PASS' and sample['quality']['status']=='PASS')
   s.api(s.route+'/unload',{})
+  patch(dict(load_profile='auto',preserve_resource_overrides=True,n_ctx=4096,n_batch=256,n_ubatch=64))
+  s.api(s.route+'/load',{});first=s.api(s.route+'/plan');s.api(s.route+'/unload',{})
+  s.api(s.route+'/load',{});repeat=s.api(s.route+'/plan');s.api(s.route+'/unload',{})
+  check('fixed context survives cache revalidation',first['allocated_context_length']==repeat['allocated_context_length']==4096)
+  r['cache_revalidation']={k:repeat[k] for k in ('placement_cache','planning_metrics')};save()
+  patch(dict(n_batch=128));s.api(s.route+'/load',{});changed=s.api(s.route+'/plan');s.api(s.route+'/unload',{})
+  check('explicit batch invalidates old Plan Cache identity',changed['placement_cache']['hit'] is False and changed['effective']['n_batch']==128)
+  patch(dict(op_offload=False));s.api(s.route+'/load',{});op_plan=s.api(s.route+'/plan');s.api(s.route+'/unload',{})
+  check('per-context operation offload invalidates cache',op_plan['placement_cache']['hit'] is False and op_plan['effective']['op_offload'] is False)
+  patch(dict(op_offload=None));check('operation offload resets independently','op_offload' not in model()['resources'] and model()['resources']['n_ctx']==4096)
   before=model();s.stop()
   s.log=(s.state/'server.log').open('a',encoding='utf8')
   s.process=subprocess.Popen([str(a.server),'serve','--data-dir',str(s.state)],env=s.env,stdout=s.log,stderr=s.log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))

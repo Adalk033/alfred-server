@@ -78,3 +78,7 @@ El helper compatible `estimate_model_fit` acepta únicamente tamaño de archivo 
 ## Sonda optativa de transferencias
 
 `test_resource_planner <gguf> cuda 0 -1 <bytes>B <ctx> <kv> <ubatch> <flash> 1 trace` activa el logger del scheduler solo en el ejecutable de prueba. Filtra metadatos de nodos/fuentes y entradas de splits de al menos 128 MiB, con límite de 256 registros únicos por clase. Se conservan las últimas observaciones por nombre/backend entre los probes del fitter; no representan un snapshot único de asignación. Los nombres/operaciones y tamaños del logger están truncados/redondeados por llama.cpp. Los campos `gguf_dimensions`, `gguf_bytes`, `gguf_type` provienen del directorio de tensores `no_alloc`, nunca de sus valores. No se mide con ello pico físico ni lifetimes/reutilización. El diagnóstico es optativo y no añade callbacks de traza en producción. Ejecutar cada política de entorno en un proceso nuevo.
+
+## Configuración híbrida (1.0.16)
+
+Ver [contrato de configuración híbrida](HYBRID_CONFIGURATION.md): modos independientes, herencia real, CAS, compatibilidad, contexto fijo y límites de la previsualización. Calibration API 3 y Registry schema 6 se conservan; no hay promoción de benchmarks exploratorios.

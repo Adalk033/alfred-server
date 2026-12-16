@@ -172,7 +172,7 @@ std::string placement_identity(const LLMConfig& c, std::optional<uint64_t> free)
         json key = {path.string(), files, c.n_ctx, c.n_gpu_layers, c.configured_gpu_layers,
             c.calibrated_context, c.load_profile, c.fit_margin_bytes, c.fit_min_context, c.context_limit,
             c.compact_swa, c.prefix_checkpoint_mib, c.n_batch, c.n_ubatch, c.n_threads, c.n_threads_batch,
-            c.flash_attn, c.offload_kqv, c.use_mmap, c.use_mlock, c.cache_type_k, c.cache_type_v,
+            c.flash_attn, c.offload_kqv, c.op_offload, c.use_mmap, c.use_mlock, c.cache_type_k, c.cache_type_v,
             c.placement_identity, c.calibration_evidence, 2};
         for (const auto* name : {"GGML_OP_OFFLOAD_MIN_BATCH", "GGML_CUDA_CUBLAS_COMPUTE_TYPE"}) {
             const auto* value = std::getenv(name);
@@ -293,6 +293,7 @@ PlannedLoad measure_placement(const LLMConfig& config, uint64_t placement_adjust
     c.n_threads_batch = config.n_threads_batch > 0 ? config.n_threads_batch : c.n_threads;
     c.flash_attn_type = to_flash_attn(config.flash_attn);
     c.offload_kqv = config.offload_kqv;
+    c.op_offload = config.op_offload;
     c.type_k = parse_cache_type(config.cache_type_k);
     c.type_v = parse_cache_type(config.cache_type_v);
     if (config.mtp_draft_tokens) {
@@ -393,7 +394,7 @@ PlannedLoad measure_placement(const LLMConfig& config, uint64_t placement_adjust
         {"n_batch", c.n_batch}, {"n_ubatch", c.n_ubatch}, {"n_threads", c.n_threads},
         {"n_threads_batch", c.n_threads_batch}, {"cache_type_k", config.cache_type_k},
         {"cache_type_v", config.cache_type_v}, {"flash_attn", config.flash_attn},
-        {"offload_kqv", config.offload_kqv}, {"use_mmap", config.use_mmap}, {"use_mlock", config.use_mlock}};
+        {"offload_kqv", config.offload_kqv}, {"op_offload", config.op_offload}, {"use_mmap", config.use_mmap}, {"use_mlock", config.use_mlock}};
     // A layer count alone hides partial MoE offload. These are runtime-generated
     // tensor patterns, never request text, filenames or conversation state.
     plan.report["tensor_placement_overrides"] = json::array();

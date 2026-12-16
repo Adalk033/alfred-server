@@ -339,7 +339,11 @@ int main(int argc, char **argv) {
             rejected([&] { manager.settings(admin_id, {{"if_revision",batch_revision},{"n_batch",1024}}); },409);
             check(manager.model(admin_id)==unchanged,"Stale edit changed preferences");
             const auto snapshot=manager.configuration(admin_id);
-            check(snapshot["parameters"].size()==14 && snapshot["configuration"]["n_ctx"]["effective"].is_null(),"Read-only configuration fabricated allocation");
+            check(snapshot["parameters"].size()==15 && snapshot["configuration"]["n_ctx"]["effective"].is_null(),"Read-only configuration fabricated allocation");
+            manager.settings(admin_id, {{"op_offload",false}});
+            check(manager.configuration(admin_id)["configuration"]["op_offload"]["configured"]==false,"Per-context operation offload was not resolved");
+            rejected([&] { manager.settings(admin_id, {{"op_offload",1}}); });
+            manager.settings(admin_id, {{"op_offload",nullptr}});
             hybrid=manager.settings(admin_id, {{"n_ctx",0},{"automatic_parameters",json::array({"n_batch","n_threads"})}});
             hybrid=manager.settings(admin_id, {{"n_batch",256}});
             check(hybrid["resources"]["automatic_parameters"]==json::array({"n_threads"}),"One explicit value disabled unrelated automatic selection");

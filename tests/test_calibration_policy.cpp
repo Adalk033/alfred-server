@@ -35,5 +35,19 @@ int main() {
     check(calibration_policy::bytes(a,"device")==170 && calibration_policy::bytes(a,"host")==95,"separate domains");
     check(calibration_policy::fixture_version("code",96)=="public_code_v2","legacy fixture version preserved");
     check(calibration_policy::fixture_version("code",256)=="public_code_v3_budget_256","new budget versioned");
+    check(calibration_policy::contains(calibration_policy::workloads,"tool_roundtrip") &&
+          calibration_policy::fixture_version("tool_roundtrip",256)=="public_tool_roundtrip_v1_total_budget_256",
+          "semantic tool fixture and total budget have an independent identity");
+    const json expected={{"parcel","ALFA120"},{"zone","SOUTH"}};
+    std::vector<ToolCall> calls={{"public-call","lookup_parcel",expected}};
+    check(calibration_policy::tool_roundtrip_arguments(calls,expected),"semantic arguments accepted");
+    calls[0].arguments["zone"]="EAST";
+    check(!calibration_policy::tool_roundtrip_arguments(calls,expected),"valid JSON with wrong semantic zone rejected");
+    calls[0].arguments=expected;calls[0].arguments["extra"]=true;
+    check(!calibration_policy::tool_roundtrip_arguments(calls,expected),"extra arguments rejected");
+    calls[0].arguments=expected;calls[0].id.clear();
+    check(!calibration_policy::tool_roundtrip_arguments(calls,expected),"empty call identity rejected");
+    calls[0].id="public-call";calls.push_back(calls[0]);
+    check(!calibration_policy::tool_roundtrip_arguments(calls,expected),"multiple tool calls rejected");
     std::cout << "calibration policy PASS\n";
 }

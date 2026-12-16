@@ -72,3 +72,7 @@ Administrators may set `calibration_workload` through model settings. This selec
 Precedence is administrative limits/model capabilities, explicit parameters, profile policy, compatible measured context, revalidated placement, then full-fit fallback. The loader uses measured contexts for Performance and for Auto when not smaller than the freshly estimated candidate; Auto does not silently shrink a larger feasible window on short-fixture speed alone. Only context selection is measured at this stage: joint tuning of KV/batch/threads/Flash Attention is still pending evidence. `calibration_evidence` exposes a record fingerprint, task, fixture and quality scope. Changing the selected measurement or resources invalidates the placement identity. No model is reloaded to classify each incoming message.
 
 No database schema migration is needed: versioned JSON records use existing atomic document transactions. Server 1.0.12 ignores schema 4 for selection and safely falls back; identity mismatch invalidates calibration after binary/environment changes. Old verified records are not misrepresented as new multidimensional validation.
+
+## Configuración híbrida (1.0.16)
+
+Ver [contrato de configuración híbrida](HYBRID_CONFIGURATION.md): modos independientes, herencia real, CAS, compatibilidad, contexto fijo y límites de la previsualización. Calibration API 3 y Registry schema 6 se conservan; no hay promoción de benchmarks exploratorios.

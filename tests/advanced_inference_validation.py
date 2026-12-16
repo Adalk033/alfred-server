@@ -267,6 +267,11 @@ class Experiment:
         records = self.api("/api/v1/models")["data"]
         record = next(item for item in records if item["id"] == self.model_id)
         self.route = "/api/v1/models/" + record["admin_id"]
+        if getattr(self.args,"op_offload",None) is not None:
+            request=urllib.request.Request(self.base+self.route+"/settings",
+                json.dumps({"op_offload":self.args.op_offload}).encode(),
+                {"Authorization":"Bearer "+self.admin,"Content-Type":"application/json"},method="PATCH")
+            with urllib.request.urlopen(request,timeout=self.args.timeout) as response:json.load(response)
         estimated = {} if getattr(self.args, "skip_initial_plan", False) else self.api(self.route + "/plan")
         self.observations.update({"estimated_plan": estimated, "model_metadata": record.get("metadata", {})})
         if plan_only:

@@ -364,7 +364,7 @@
             "description": "configuration_conflict or calibration_busy; no mutation."
           }
         },
-        "description": "Persists supported sampling and canonical enable_thinking/reasoning_effort defaults. Null removes the preference and its provenance, restoring the GGUF/family/general default chain. Request overrides never change stored preferences. Native template compatibility is checked without allocating weights and runtime support is revalidated at inference. Server 1.0.15: optional if_revision is a transient compare-and-swap precondition; calibration candidates never mutate preferences. Six opt-in automatic resource fields include n_threads and n_threads_batch.",
+        "description": "Persists supported sampling and canonical enable_thinking/reasoning_effort defaults. Null removes the preference and its provenance, restoring the GGUF/family/general default chain. Request overrides never change stored preferences. Native template compatibility is checked without allocating weights and runtime support is revalidated at inference. Server 1.0.15: optional if_revision is a transient compare-and-swap precondition; calibration candidates never mutate preferences. Six opt-in automatic resource fields include n_threads and n_threads_batch. Server 1.0.16 configuration API 2: null removes only the named resource override and its automatic opt-in. preserve_resource_overrides=true keeps independent context/layer overrides during a profile change; omitted/false retains the legacy profile reset. Neither transient flag nor if_revision is persisted. Positive context is a hard constraint; infeasible load returns a resource error without silently shrinking it.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -445,7 +445,7 @@
                     ],
                     "minimum": 1,
                     "maximum": 8192,
-                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field."
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
                   },
                   "n_ubatch": {
                     "type": [
@@ -454,7 +454,7 @@
                     ],
                     "minimum": 0,
                     "maximum": 8192,
-                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field."
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
                   },
                   "cache_type_k": {
                     "type": [
@@ -467,7 +467,7 @@
                       "q4_0",
                       null
                     ],
-                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field."
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
                   },
                   "cache_type_v": {
                     "type": [
@@ -480,7 +480,7 @@
                       "q4_0",
                       null
                     ],
-                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field."
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
                   },
                   "n_threads": {
                     "type": [
@@ -489,7 +489,7 @@
                     ],
                     "minimum": 0,
                     "maximum": 8192,
-                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field."
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
                   },
                   "n_threads_batch": {
                     "type": [
@@ -498,7 +498,7 @@
                     ],
                     "minimum": 0,
                     "maximum": 8192,
-                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field."
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
                   },
                   "calibration_budget": {
                     "type": "integer",
@@ -519,9 +519,78 @@
                       "long_chat",
                       "long_document_retrieval",
                       "code_analysis",
-                      "reasoning"
+                      "reasoning",
+                      "tool_roundtrip"
                     ],
                     "default": "short_chat"
+                  },
+                  "preserve_resource_overrides": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Transient compatibility flag. Preserve individual context/layer overrides when changing load_profile."
+                  },
+                  "n_ctx": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": " Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "n_gpu_layers": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": " Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "flash_attn": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": " Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "offload_kqv": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ],
+                    "description": " Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "use_mmap": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ],
+                    "description": " Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "use_mlock": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ],
+                    "description": " Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "fit_margin_bytes": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": " Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "fit_min_context": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": " Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "op_offload": {
+                    "description": "Per-context native host-operation offload permission. Null inherits the native/application default true. Does not change the process-global threshold. Requires next load; included in planning identity. Older servers ignore a stored preference.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
                   }
                 }
               }
@@ -913,7 +982,8 @@
                       "long_chat",
                       "long_document_retrieval",
                       "code_analysis",
-                      "reasoning"
+                      "reasoning",
+                      "tool_roundtrip"
                     ],
                     "default": "short_chat"
                   },
@@ -1024,6 +1094,80 @@
           },
           "403": {
             "description": "Insufficient permissions."
+          }
+        }
+      }
+    },
+    "/api/v1/models/{admin_id}/configuration": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "admin_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^mdl_[a-f0-9]{16}$"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read an allocation-free granular configuration snapshot",
+        "description": "models:read plus model ACL. Does not fit, load weights or calibrate. Schema modes describe actual support. Defaults inherit server/runtime/profile; automatic selection is distinct. Effective values are null unless the matching model revision is loaded and observable. Flash Attention active may remain unknown. Lifecycle is next_load. The administrative ceiling is not validated model quality.",
+        "responses": {
+          "200": {
+            "description": "Configuration API 2 snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "admin_id",
+                    "revision",
+                    "resources",
+                    "parameters",
+                    "defaults",
+                    "configuration",
+                    "configuration_api",
+                    "lifecycle"
+                  ],
+                  "properties": {
+                    "admin_id": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "resources": {
+                      "type": "object"
+                    },
+                    "parameters": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "defaults": {
+                      "type": "object"
+                    },
+                    "configuration": {
+                      "type": "object"
+                    },
+                    "configuration_api": {
+                      "const": 2
+                    },
+                    "lifecycle": {
+                      "const": "next_load"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Scope or model ACL denied"
+          },
+          "404": {
+            "description": "Unknown registered model"
           }
         }
       }

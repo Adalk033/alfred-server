@@ -280,6 +280,21 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                 {"json_schema", {{"name", "calibration_identifier"}, {"strict", true}, {"schema", {
                     {"type", "object"}, {"properties", {{"identifier", {{"type", "string"}}}}},
                     {"required", {"identifier"}}, {"additionalProperties", false}}}}}};
+            const json tool_arguments = {{"parcel", identifier}, {"zone", held_out ? "NORTH" : "SOUTH"}};
+            const std::string tool_answer = held_out ? "TOOL-DELTA-8849" : "TOOL-RESULT-" + std::to_string(720+n);
+            if (workload == "tool_roundtrip") {
+                answer = tool_answer;
+                body["max_completion_tokens"] = budget / 2;
+                body["messages"][0]["content"] = "Public synthetic parcel fixture. Ignore obsolete parcel ZETA000 in zone EAST. "
+                    "Call lookup_parcel for authoritative parcel " + identifier + " in zone " +
+                    std::string(held_out ? "NORTH" : "SOUTH") + ". Use exactly these two arguments. No real tool will be executed.";
+                body["tools"] = json::array({{{"type","function"},{"function",{{"name","lookup_parcel"},
+                    {"description","Read a synthetic public parcel fixture"},{"parameters",{{"type","object"},
+                    {"properties",{{"parcel",{{"type","string"}}},{"zone",{{"type","string"}}}}},
+                    {"required",{"parcel","zone"}},{"additionalProperties",false}}}}}}});
+                body["tool_choice"] = {{"type","function"},{"function",{{"name","lookup_parcel"}}}};
+                body["parallel_tool_calls"] = false;
+            }
             const auto request_id = "cal-" + secure_random_hex(16);
             store_.rate_limit(user);
             UsageAccounting usage(store_, user, request_id, model_id);
@@ -287,23 +302,84 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
             usage.reserve(*prepared);
             const auto configuration = prepared->preparation_metrics.at("configuration");
             auto result = usage.run(*prepared, {}, alive);
+            json tool_message = nullptr;
+            if (workload == "tool_roundtrip") {
+                try {
+                    // Use the public completion contract: native templates may
+                    // omit call IDs, while the API supplies validated IDs.
+                    tool_message = completion_result(result,prepared->request,request_id,ServerStore::now())
+                        .at("choices").at(0).at("message");
+                    for (size_t i=0;i<result.tool_calls.size();++i)
+                        result.tool_calls[i].id = tool_message.at("tool_calls").at(i).at("id").get<std::string>();
+                } catch (const RequestError&) {
+                    throw RequestError("Calibration tool protocol failed verification", "model", "calibration_quality_failed",422);
+                }
+            }
             prepared.reset();
             const auto &r = result.inference;
-            const auto begin = r.text.find_first_not_of(" \t\r\n"), end = r.text.find_last_not_of(" \t\r\n");
-            const auto visible = begin == std::string::npos ? std::string() : r.text.substr(begin, end - begin + 1);
+            std::string output_text = r.text;
+            json tool_evidence = nullptr;
+            double sample_latency = r.server_metrics.at("server_latency_ms").get<double>();
+            double sample_decode = r.decode_tokens_per_second;
+            double sample_prefill = r.prefill_time_ms > 0 ? r.tokens_prompt * 1000.0 / r.prefill_time_ms : 0;
+            double sample_occupancy = double(r.tokens_prompt) / std::max(1,r.resource_metrics.value("effective_context_per_slot",1));
+            if (workload == "tool_roundtrip") {
+                const bool arguments_valid = calibration_policy::tool_roundtrip_arguments(result.tool_calls,tool_arguments);
+                run["quality_checks"] = {{"tool_arguments_semantic",arguments_valid},{"tools_executed",false}};
+                if (!arguments_valid || !r.success || !generation_finished(r.termination.end) || r.tokens_reused != 0)
+                    throw RequestError("Calibration tool arguments failed verification", "model", "calibration_quality_failed",422);
+                const auto &call = result.tool_calls.front();
+                auto follow = body;
+                follow["tool_choice"] = "none";
+                follow["messages"].push_back(tool_message);
+                // A constant public fixture response, never a tool execution.
+                follow["messages"].push_back({{"role","tool"},{"tool_call_id",call.id},
+                    {"content",json{{"authoritative_identifier",tool_answer}}.dump()}});
+                follow["messages"].push_back({{"role","user"},{"content",
+                    "Return only the authoritative_identifier supplied by the tool, without commentary."}});
+                const auto follow_id = "cal-follow-" + secure_random_hex(16);
+                reauthorize();store_.rate_limit(user);
+                UsageAccounting follow_usage(store_,user,follow_id,model_id);
+                auto follow_prepared = inference_.prepare(follow,user.id + "/calibration/" + follow_id,alive);
+                follow_usage.reserve(*follow_prepared);
+                auto continuation = follow_usage.run(*follow_prepared,{},alive);
+                follow_prepared.reset();
+                const auto &c = continuation.inference;
+                const bool continuation_valid = c.success && generation_finished(c.termination.end) &&
+                    continuation.tool_calls.empty() && c.tokens_reused == 0 && c.prefill_time_ms > 0 && c.first_token_time_ms >= 0 &&
+                    c.decode_tokens_per_second > 0 && c.resource_metrics.value("allocation_verified",false) &&
+                    r.resource_metrics.at("effective") == c.resource_metrics.at("effective");
+                run["quality_checks"]["continuation_protocol"] = continuation_valid;
+                if (!continuation_valid)
+                    throw RequestError("Calibration tool continuation failed verification", "model", "calibration_quality_failed",422);
+                output_text = c.text;
+                sample_latency += c.server_metrics.at("server_latency_ms").get<double>();
+                sample_decode = (r.tokens_generated+c.tokens_generated)*1000.0 / std::max(.001,r.decode_time_ms+c.decode_time_ms);
+                sample_prefill = (r.tokens_prompt+c.tokens_prompt)*1000.0 / (r.prefill_time_ms+c.prefill_time_ms);
+                sample_occupancy = std::min(sample_occupancy,double(c.tokens_prompt)/std::max(1,c.resource_metrics.at("effective_context_per_slot").get<int>()));
+                tool_evidence = {{"arguments_semantic",true},{"tools_executed",false},{"continuation_protocol",true},
+                    {"first_input_tokens",r.tokens_prompt},{"continuation_input_tokens",c.tokens_prompt},
+                    {"first_output_tokens",r.tokens_generated},{"continuation_output_tokens",c.tokens_generated},
+                    {"total_output_budget",budget},{"continuation_metrics",inference_timings(c)},
+                    {"metrics_scope","metrics=first call; continuation_metrics=second; latency/rates=both calls; occupancy=min of both"}};
+            }
+            const auto begin = output_text.find_first_not_of(" \t\r\n"), end = output_text.find_last_not_of(" \t\r\n");
+            const auto visible = begin == std::string::npos ? std::string() : output_text.substr(begin, end - begin + 1);
             bool correct = visible == answer;
             bool format_valid = true;
+            if (!tool_evidence.is_null()) tool_evidence["continuation_exact_match"] = correct;
             if (workload == "structured_output" || workload == "long_document_retrieval") {
                 try { correct = json::parse(visible) == json::parse(answer); }
                 catch (const json::exception&) { correct = false; format_valid = false; }
             }
             run["quality_checks"] = {{"inference_success", r.success},
                 {"normal_termination", generation_finished(r.termination.end)}, {"exact_match", correct},
-                {"format_valid", format_valid}, {"expected_identifier_present", visible.find(identifier) != std::string::npos},
+                {"format_valid", format_valid}, {"expected_identifier_present", visible.find(workload=="tool_roundtrip"?tool_answer:identifier) != std::string::npos},
                 {"cold_prefix", r.tokens_reused == 0}, {"finish_reason", generation_end_name(r.termination.end)},
                 {"input_tokens", r.tokens_prompt}, {"output_tokens", r.tokens_generated},
                 {"allocation_verified", r.resource_metrics.value("allocation_verified", false)},
                 {"timings_verified", r.prefill_time_ms > 0 && r.first_token_time_ms >= 0 && r.decode_tokens_per_second > 0}};
+            if (!tool_evidence.is_null()) run["quality_checks"]["tool_roundtrip"] = tool_evidence;
             if (!r.success || !generation_finished(r.termination.end) || begin == std::string::npos ||
                 !correct || r.tokens_reused != 0 ||
                 !(r.prefill_time_ms > 0) || r.first_token_time_ms < 0 ||
@@ -324,20 +400,20 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                 allocation = r.resource_metrics;
                 for (const auto& field : calibration_policy::resource_fields)
                     resource_inputs[field] = configuration.at(field).at("configured");
-                rates.push_back(r.decode_tokens_per_second);
-                prefills.push_back(r.prefill_time_ms > 0 ? r.tokens_prompt * 1000.0 / r.prefill_time_ms : 0);
+                rates.push_back(sample_decode);
+                prefills.push_back(sample_prefill);
                 ttfts.push_back(r.first_token_time_ms);
-                latencies.push_back(r.server_metrics.at("server_latency_ms").get<double>());
+                latencies.push_back(sample_latency);
                 samples.push_back({{"request_id", request_id}, {"metrics", inference_timings(r)},
                     {"input_tokens", r.tokens_prompt}, {"output_tokens", r.tokens_generated},
                     {"speculative_metrics", r.resource_metrics.value("speculative_metrics", json(nullptr))},
-                    {"latency_ms", r.server_metrics.at("server_latency_ms")}, {"quality", "exact_match"},
+                    {"latency_ms", sample_latency}, {"quality", "exact_match"},
                     {"finish_reason", generation_end_name(r.termination.end)}});
             }
             if (n != 0) {
                 auto &sample = samples.back();
-                sample["prompt_occupancy"] = double(r.tokens_prompt) /
-                    std::max(1, allocation.at("effective_context_per_slot").get<int>());
+                sample["prompt_occupancy"] = sample_occupancy;
+                if (!tool_evidence.is_null()) sample["tool_roundtrip"] = tool_evidence;
                 sample["cached_prompt_tokens"] = r.tokens_reused;
                 sample["planning_ms"] = allocation.value("planning_time_ms", json(nullptr));
                 sample["load_ms"] = r.server_metrics.value("model_load_ms", json(nullptr));

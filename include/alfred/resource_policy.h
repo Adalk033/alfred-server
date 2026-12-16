@@ -24,6 +24,7 @@ inline json resource_parameter_schema(int context_limit, bool cpu_only) {
     field("cache_type_v", "KV V", "enum", nullptr, nullptr, json::array({"f16","q8_0","q4_0"}));
     field("flash_attn", "Flash Attention (efectivo puede ser desconocido)", "enum", nullptr, nullptr, json::array({-1,0,1}));
     field("offload_kqv", "Offload K/Q/V", "boolean", nullptr, nullptr);
+    field("op_offload", "Permitir offload de operaciones host (por contexto)", "boolean", nullptr, nullptr);
     field("use_mmap", "Mapeo de pesos", "boolean", nullptr, nullptr);
     result.back()["native_supported"] = llama_supports_mmap();
     if (!llama_supports_mmap()) {result.back()["kind"] = "enum"; result.back()["values"] = json::array({false});}

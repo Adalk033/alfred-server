@@ -152,6 +152,7 @@ LLMConfig configured(const json &manifest, LLMConfig config, bool cpu_only) {
     resolved.n_threads_batch = resources.value("n_threads_batch", resolved.n_threads_batch);
     resolved.flash_attn = resources.value("flash_attn", resolved.flash_attn);
     resolved.offload_kqv = resources.value("offload_kqv", resolved.offload_kqv);
+    resolved.op_offload = resources.value("op_offload", resolved.op_offload);
     resolved.use_mmap = resources.value("use_mmap", resolved.use_mmap);
     resolved.use_mlock = resources.value("use_mlock", resolved.use_mlock);
     resolved.cache_type_k = resources.value("cache_type_k", resolved.cache_type_k);
@@ -920,7 +921,7 @@ json ModelManager::settings(const std::string &id, const json &patch) {
         // sentinels, whereas null inherits the server's real configured default.
         static const std::set<std::string> independent = {"n_ctx", "n_gpu_layers", "n_batch", "n_ubatch",
             "n_threads", "n_threads_batch", "cache_type_k", "cache_type_v", "flash_attn",
-            "offload_kqv", "use_mmap", "use_mlock", "fit_margin_bytes", "fit_min_context"};
+            "offload_kqv", "op_offload", "use_mmap", "use_mlock", "fit_margin_bytes", "fit_min_context"};
         if (independent.contains(name) && value.is_null()) {
             if (!patch.contains("automatic_parameters")) std::erase(automatic, name);
             manifest["resources"].erase(name);
@@ -984,7 +985,7 @@ json ModelManager::settings(const std::string &id, const json &patch) {
         } else if (name == "flash_attn") {
             valid(value.is_number_integer() && value.get<double>() >= -1 && value.get<double>() <= 1, name.c_str());
             manifest["resources"][name] = value;
-        } else if (name == "offload_kqv" || name == "use_mmap" || name == "use_mlock") {
+        } else if (name == "offload_kqv" || name == "op_offload" || name == "use_mmap" || name == "use_mlock") {
             valid(value.is_boolean(), name.c_str());
             manifest["resources"][name] = value;
         } else if (name == "cache_type_k" || name == "cache_type_v") {

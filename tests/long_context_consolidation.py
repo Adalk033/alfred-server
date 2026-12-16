@@ -43,6 +43,7 @@ p.add_argument('--threads',type=int,default=0)
 p.add_argument('--threads-batch',type=int,default=0)
 p.add_argument('--flash',type=int,choices=[-1,0,1],default=-1)
 p.add_argument('--offload-threshold',default='native')
+p.add_argument('--op-offload',choices=['native','on','off'],default='native',help='Optional per-context native host-operation offload permission (Server 1.0.16+)')
 p.add_argument('--reasoning-effort')
 p.add_argument('--thinking',choices=['off','on'],default='off')
 p.add_argument('--json-schema',action='store_true')
@@ -50,6 +51,8 @@ p.add_argument('--budget',type=int,default=512)
 p.add_argument('--seconds',type=int,default=1800)
 p.add_argument('--kind',choices=['retrieval','code','instructions'],default='retrieval')
 a=p.parse_args()
+op_offload_mode=a.op_offload
+a.op_offload=None if a.op_offload=='native' else a.op_offload=='on'
 if a.output.exists() or a.samples<1 or a.seconds<30 or any(not 0<x<1 for x in a.fill):p.error('New output, positive repetitions and valid limits required')
 if any(a.context*x+a.budget>a.context for x in a.fill):p.error('Occupancy plus output reserve exceeds the context')
 a.server,a.gguf=a.server.resolve(strict=True),a.gguf.resolve(strict=True)
@@ -58,7 +61,7 @@ a.flash_attn=a.flash
 a.context_limit=max(131072,a.context);a.timeout=1200;a.max_tokens=a.budget
 report=dict(schema=1,binary_sha256=sha256(a.server),model=a.gguf.name,context=a.context,
             parameters=dict(batch=a.batch,ubatch=a.ubatch,cache_k=a.cache_k,cache_v=a.cache_v,
-              threads=a.threads,threads_batch=a.threads_batch,flash=a.flash,offload_threshold=a.offload_threshold),
+              threads=a.threads,threads_batch=a.threads_batch,flash=a.flash,offload_threshold=a.offload_threshold,op_offload=op_offload_mode),
             seed=1234,temperature=0,generation_budget=a.budget,workload=a.kind,
             requested_reasoning=a.reasoning_effort,requested_thinking=a.thinking,structured=a.json_schema,
             warmups=0 if a.only_held_out else 1,measured_repetitions=0 if a.only_held_out else a.samples,

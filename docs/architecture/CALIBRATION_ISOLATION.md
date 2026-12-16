@@ -61,3 +61,27 @@ No adaptive checkpoint policy is enabled by adding this instrumentation.
 
 See the [consolidation report](../CONTINUATION_1215_LONG_CONTEXT_CONSOLIDATION.md)
 for measured scope, failures, pending coverage and exact binary identities.
+
+## Desktop 1.0.11 y configuración independiente
+
+Ver [contrato de configuración híbrida](HYBRID_CONFIGURATION.md): modos independientes, herencia real, CAS, compatibilidad, contexto fijo y límites de la previsualización. Calibration API 3 y Registry schema 6 se conservan; no hay promoción de benchmarks exploratorios.
+
+## Fixture semántica de herramientas (1.0.16)
+
+`tool_roundtrip` comprueba exactamente nombre y argumentos de una llamada a
+`lookup_parcel`, incluidos distractores y una zona distinta en el held-out.
+Inyecta una respuesta pública constante sin ejecutar ninguna herramienta. La
+continuación debe devolver un identificador nuevo, disponible exclusivamente en
+esa respuesta. No se guardan argumentos, IDs de llamada ni textos generados en
+el registro de evidencia.
+
+Cada muestra usa dos inferencias frías y dos ámbitos efímeros distintos. Divide
+el presupuesto total entre ambas, conserva cinco muestras, calentamiento y
+held-out, aplica cuotas y cancelación a las dos, y verifica que los recursos
+efectivos coincidan. Latencia y tasas abarcan ambas inferencias; TTFT corresponde
+al primer token de la primera. La ocupación es el mínimo de ambos prompts, para
+no promocionar KV agresivo por una ocupación mayor de una sola vuelta. Las
+métricas de cada vuelta se distinguen dentro de `tool_roundtrip`; la identidad
+de fixture es `public_tool_roundtrip_v1_total_budget_<N>`. La calidad debe pasar
+en ambas vueltas antes de publicar un registro. Es cobertura específica, no
+soporte universal de herramientas por familia ni validación de toda la ventana.
