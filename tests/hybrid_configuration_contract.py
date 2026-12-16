@@ -6,6 +6,7 @@ from advanced_inference_validation import Experiment, sha256, fixture
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('server',type=Path);p.add_argument('gguf',type=Path);p.add_argument('output',type=Path)
 p.add_argument('--backend',choices=['cpu','cuda'],default='cpu')
+p.add_argument('--other-model',type=Path,help='Optional existing second GGUF for independent-preference and real switching checks')
 a=p.parse_args()
 if a.output.exists():p.error('Output must be new')
 a.server=a.server.resolve(strict=True);a.gguf=a.gguf.resolve(strict=True)
@@ -92,6 +93,19 @@ with tempfile.TemporaryDirectory(prefix='alfred-hybrid-') as root:
     if time.monotonic()>until:raise TimeoutError('restart')
     time.sleep(.1)
   check('restart preserves preferences and revision',model()==before)
+  if a.other_model:
+   other=next(row for row in s.api('/api/v1/models')['data'] if row['id']=='local/secondary-cache-fixture')
+   primary_route=s.route;primary=s.api(primary_route)
+   s.route='/api/v1/models/'+other['admin_id']
+   patch(dict(load_profile='auto',preserve_resource_overrides=True,n_ctx=8192))
+   s.api(s.route+'/load',{})
+   check('second model applies its independent context',s.api(s.route+'/configuration')['configuration']['n_ctx']['effective']==8192)
+   secondary=s.api(s.route);s.api(s.route+'/unload',{});s.route=primary_route
+   check('second model edit preserves primary preferences',s.api(primary_route)['resources']==primary['resources'])
+   s.api(s.route+'/load',{})
+   check('returning model retains its fixed context',s.api(s.route+'/configuration')['configuration']['n_ctx']['effective']==4096)
+   s.api(s.route+'/unload',{})
+   check('switching preserves secondary preferences',s.api('/api/v1/models/'+other['admin_id'])['resources']==secondary['resources'])
   patch({**{v['name']:None for v in c['parameters']},'automatic_parameters':[],'load_profile':c['defaults']['load_profile'],'preserve_resource_overrides':True})
   check('reset all removes individual overrides',not any(v['name'] in model()['resources'] for v in c['parameters']))
   r['status']='PASS';save()

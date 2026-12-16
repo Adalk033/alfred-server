@@ -55,6 +55,15 @@ with tempfile.TemporaryDirectory() as root:
                 assert line and b'[DONE]' not in line
                 if line.startswith(b'data:') and json.loads(line[5:])['choices'][0]['delta'].get('content'):
                     break
+            if server.api('/api/v1/system/status').get('model_configuration_api',0)>=2:
+                configuration=server.api(server.route+'/configuration')
+                assert configuration['configuration']['n_ctx']['effective'] is None
+                report['active_inference_configuration_unknown']=True
+                request=urllib.request.Request(server.base+server.route+'/settings',
+                    json.dumps(dict(if_revision=configuration['revision'],n_batch=128)).encode(),
+                    {'Authorization':'Bearer '+server.admin,'Content-Type':'application/json'},method='PATCH')
+                with urllib.request.urlopen(request,timeout=15) as changed:json.load(changed)
+                report['active_inference_preference_saved']=True
             second = server.body('Say hello.',max_tokens=12)
             pending = pool.submit(server.api,'/v1/chat/completions',second,client['key'])
             deadline = time.monotonic()+5
@@ -67,9 +76,17 @@ with tempfile.TemporaryDirectory() as root:
             assert edit(dict(revision=2,suspended=True))==200
             server.api('/v1/models',key=client['key'],expected=401)
             report['new_request_rejected'] = True
-            report['stream_finished'] = b'[DONE]' in response.read()
+            tail=response.read()
+            report['stream_finished'] = b'[DONE]' in tail
             connection.close()
-            report['second_finished'] = bool(pending.result().get('choices'))
+            second_result=pending.result()
+            report['second_finished'] = bool(second_result.get('choices'))
+            if report.get('active_inference_preference_saved'):
+                frames=[json.loads(line[5:]) for line in tail.splitlines() if line.startswith(b'data:') and b'[DONE]' not in line]
+                first_trace=next(frame['alfred']['configuration'] for frame in frames if 'alfred' in frame)
+                assert first_trace['n_batch']['effective']==512
+                assert second_result['alfred']['configuration']['n_batch']['effective']==128
+                report['inflight_kept_old_config_next_request_applied_new']=True
             assert report['stream_finished'] and report['second_finished'] and active==2
             assert edit(dict(revision=3,suspended=False,scopes=['models:read']))==200
             server.api('/v1/chat/completions',second,client['key'],expected=403)

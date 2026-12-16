@@ -1,4 +1,4 @@
-# Alfred Server 1.0.15
+# Alfred Server 1.0.16
 
 Alfred Server is a standalone C++20 inference server for GGUF models. It exposes the Chat Completions API under `/v1` and an administration API under `/api/v1`, with persistent Bearer authentication. It runs independently of Desktop, the CLI, PDFium, and client conversation history.
 
@@ -6,7 +6,28 @@ Alfred Server is a standalone C++20 inference server for GGUF models. It exposes
 
 Extended stability runs of 8 and 24 hours are `DEFERRED_BY_USER` until final consolidation. Existing harnesses remain available; short stability and CPU/CUDA regressions continue. This deferral does not validate prolonged stability or block test installers. See the [resource continuation](docs/CONTINUATION_1214_RESOURCE_OPTIMIZATION.md).
 
-## What's new in 1.0.15
+## What's new in 1.0.16
+
+Granular model configuration separates load profiles from individual preferences.
+Configuration API 2 publishes actual supported modes, bounds and provenance for
+fifteen resource fields without loading weights. New Desktop edits use revision
+checks and preserve independent context, batch and other overrides when changing
+profiles. Null resets only the named preference; legacy clients retain their
+existing profile-reset behavior.
+
+`op_offload` is an explicit per-context native control with its existing true
+default, distinct from the process-global offload threshold. It participates in
+planning identity and remains an applied input rather than observed kernel placement.
+Calibration adds semantic tool arguments and a synthetic tool-result continuation,
+with five cold measurements and held-out validation and no tool execution.
+API 3/schema 6, Plan Cache v2, reservations and checkpoint limits are preserved.
+
+See the [hybrid configuration contract](docs/architecture/HYBRID_CONFIGURATION.md)
+and [continuation report](docs/CONTINUATION_1216_HYBRID_CONFIGURATION_AND_INFERENCE.md).
+The report distinguishes implemented, validated, experimental and pending criteria;
+all 18 phases remain partial. Installer verification is recorded there when complete.
+
+## Changes introduced in 1.0.15
 
 Administrative calibration evaluates private resource candidates under an exclusive
 reservation without changing production preferences. Revision checks protect

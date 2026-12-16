@@ -73,6 +73,11 @@ with tempfile.TemporaryDirectory(prefix='alfred-isolated-calibration-') as root:
    assert job['isolation']=='ephemeral_resources' and job['initial_revision']==baseline['revision']
    assert snapshot()==baseline
    assert s.api('/api/v1/system/status')['state']=='calibrating'
+   if s.api('/api/v1/system/status').get('model_configuration_api',0)>=2:
+    view=s.api(s.route+'/configuration')
+    assert view['revision']==baseline['revision'] and view['configuration']['n_ctx']['effective'] is None
+    assert view['configuration']['n_batch']['configured']==512
+    report['cases']['hybrid_metadata_hides_private_candidate']='PASS';save()
    conflict(s.route+'/settings',dict(n_batch=1024),'PATCH')
    conflict(s.route+'/load',{})
    conflict(s.route+'/unload',{})
