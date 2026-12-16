@@ -1,5 +1,7 @@
 """Optional installed-client wire probe. Loopback fixture only; this is NOT inference."""
 import argparse,json,os,re,subprocess,tempfile,threading,time
+import urllib.request,urllib.error
+from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 p=argparse.ArgumentParser(description=__doc__)
@@ -7,9 +9,13 @@ p.add_argument('--client',type=Path,required=True);p.add_argument('--output',typ
 p.add_argument('--shape',choices=['v1','v2'],default='v1')
 p.add_argument('--canonical',action='store_true',help='Probe raw Alfred controls and omission of unsupported automatic effort')
 p.add_argument('--generated',action='store_true',help='Use the production Alfred V1 overlay generator')
+p.add_argument('--server',type=Path,help='Opt in to isolated real CUDA inference; no other GPU workload may run')
+p.add_argument('--gguf',type=Path,help='Model for the real Server; controls come from actual runtime discovery')
 p.add_argument('--variants',nargs='+',choices=['none','minimal','low','medium','high','max','xhigh','on','off'],help='Explicit capability subset to probe; unsupported values remain failures')
 a=p.parse_args()
 if a.output.exists():p.error('New output required')
+if bool(a.server)!=bool(a.gguf) or a.server and not (a.generated and a.canonical):p.error('Real inference requires --server, --gguf, --generated and --canonical')
+experiment=None
 report=dict(fixture='loopback static response; no inference',usual_profile_modified=False,shape=a.shape,requests=[],runs=[])
 class Handler(BaseHTTPRequestHandler):
  def log_message(self,*unused):pass
@@ -25,6 +31,14 @@ class Handler(BaseHTTPRequestHandler):
   kwargs=body.get('chat_template_kwargs')
   if isinstance(kwargs,dict):row['chat_template_kwargs']={k:v for k,v in kwargs.items() if k=='enable_thinking' and isinstance(v,bool)}
   report['requests'].append(row)
+  if experiment is not None:
+   request=urllib.request.Request(experiment.base+self.path,json.dumps(body).encode(),{'Authorization':'Bearer '+inference_key,'Content-Type':'application/json'})
+   try:response=urllib.request.urlopen(request,timeout=240)
+   except urllib.error.HTTPError as error:response=error
+   with response:
+    self.send_response(response.code);self.send_header('Content-Type',response.headers.get('Content-Type','application/json'));self.end_headers()
+    while block:=response.read1(8192):self.wfile.write(block);self.wfile.flush()
+   return
   if body.get('stream'):
    self.send_response(200);self.send_header('Content-Type','text/event-stream');self.end_headers()
    for delta,finish in [({'role':'assistant','content':'READY'},None),({},'stop')]:
@@ -36,11 +50,22 @@ class Handler(BaseHTTPRequestHandler):
    self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
 server=ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start()
 try:
- with tempfile.TemporaryDirectory(prefix='alfred-opencode-wire-') as root:
+ with ExitStack() as cleanup:
+  root=cleanup.enter_context(tempfile.TemporaryDirectory(prefix='alfred-opencode-wire-'))
   root=Path(root);env={k:v for k,v in os.environ.items() if not k.endswith('API_KEY') and not k.endswith('AUTH_TOKEN')}
   for key,name in [('XDG_CONFIG_HOME','config'),('XDG_DATA_HOME','data'),('XDG_CACHE_HOME','cache'),('XDG_STATE_HOME','state')]:
    folder=root/name;folder.mkdir();env[key]=str(folder)
   env.update(OPENCODE_DISABLE_MODELS_FETCH='true',OPENCODE_DISABLE_DEFAULT_PLUGINS='true',OPENCODE_DISABLE_FREE_MODELS='true',ALFRED_WIRE_KEY='public-fixture-only')
+  native_row=None
+  if a.server:
+   from types import SimpleNamespace
+   from advanced_inference_validation import Experiment,sha256
+   settings=SimpleNamespace(server=a.server.resolve(strict=True),gguf=a.gguf.resolve(strict=True),backend='cuda',profile='auto',gpu_layers=-1,batch=512,ubatch=256,threads=0,threads_batch=0,flash_attn=-1,cache_k='f16',cache_v='f16',context_limit=16384,timeout=240,max_tokens=512,thinking='on',reasoning_effort='low')
+   experiment=Experiment(settings,root/'server','opencode-public-fixture');cleanup.callback(experiment.stop)
+   experiment.start(16384)
+   native_row=experiment.api('/v1/models/'+experiment.model_id)
+   inference_key=experiment.api('/api/v1/keys',dict(name='OpenCode temporary inference fixture',scopes=['inference:execute'],allowed_models=[experiment.model_id],concurrency=1,rpm=20),expected=201)['key'];experiment.secrets.append(inference_key)
+   report.update(fixture='isolated real Server and installed OpenCode CLI',binary_sha256=sha256(settings.server),runtime_identity=experiment.api('/api/v1/system/status'),plan=experiment.plan)
   common=dict(limit=dict(context=8192,output=256))
   if a.shape=='v1':
    common.update(name='Public fixture',reasoning=True,variants={'high':{'reasoningEffort':'high'},'on':{'enable_thinking':True},'extra_on':{'extraBody':{'enable_thinking':True}}})
@@ -57,25 +82,29 @@ try:
    import sys
    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
    from opencode_models import model_overlay
-   common=model_overlay(dict(id='public-fixture',context_length=8192,max_output_tokens=256,alfred=dict(context=dict(recommended_output=256),capabilities=dict(reasoning='effort',tool_calls=True,controls=dict(enable_thinking=dict(supported=True),reasoning_effort=dict(supported=True,values=['low','medium','high','xhigh']))))),'v1')
+   common=model_overlay(native_row or dict(id='public-fixture',context_length=8192,max_output_tokens=256,alfred=dict(context=dict(recommended_output=256),capabilities=dict(reasoning='effort',tool_calls=True,controls=dict(enable_thinking=dict(supported=True),reasoning_effort=dict(supported=True,values=['low','medium','high','xhigh']))))),'v1')
    config['provider']['fixture']['models']['public-fixture']=common
    report['generated_overlay']=True
+  if native_row:
+   config['provider']['fixture']['models']={experiment.model_id:common}
+   config['model']=config['small_model']='fixture/'+experiment.model_id
   path=root/'client.json';path.write_text(json.dumps(config));env['OPENCODE_CONFIG']=str(path)
   for variant in (list(common['variants']) if a.shape=='v1' else ['high']):
    if a.generated and (common['variants'][variant].get('disabled') or a.variants and variant not in a.variants):continue
    before=len(report['requests']);start=time.monotonic()
    try:
-    command=[str(a.client.resolve()),'run','--model','fixture/public-fixture','--variant',variant,'--format','json']
+    command=[str(a.client.resolve()),'run','--model',config.get('model','fixture/public-fixture'),'--variant',variant,'--format','json']
     # An explicit title isolates this wire test from the client's separate
     # title-generation request and its independent low-effort policy.
     if a.canonical:command+=['--title','Public transport fixture']
-    run=subprocess.run([*command,'Reply READY.'],cwd=root,env=env,capture_output=True,text=True,timeout=40)
+    run=subprocess.run([*command,'Reply READY.'],cwd=root,env=env,capture_output=True,text=True,timeout=300 if a.server else 40)
     diagnostic=run.stdout+run.stderr
     report['runs'].append(dict(variant=variant,exit_code=run.returncode,seconds=time.monotonic()-start,requests=len(report['requests'])-before,unsupported_providers_config=bool(re.search('providers.*(?:unsupported|unrecognized)|(?:unsupported|unrecognized).*providers',diagnostic,re.I)),ready_seen='READY' in diagnostic))
     if a.canonical:
      sent=report['requests'][before:]
      expected=('enable_thinking',variant=='on') if variant in ['on','off'] else ('reasoning_effort',variant)
      assert run.returncode==0 and any(r.get(expected[0])==expected[1] for r in sent),'Selected variant was not sent'
+     assert 'READY' in diagnostic,'Client did not receive the expected visible response'
      assert all(r.get('reasoning_effort') in [None,variant] for r in sent),'Client invented another effort'
    except subprocess.TimeoutExpired:
     report['runs'].append(dict(variant=variant,status='TIME_LIMIT',seconds=time.monotonic()-start))
