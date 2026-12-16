@@ -1316,7 +1316,15 @@
                     "null"
                   ],
                   "maxLength": 1048576,
-                  "description": "Assistant history only. Maximum 1 MiB UTF-8 bytes; the native template preserves, converts or omits it. Never concatenated to visible content."
+                  "description": "Assistant history only. Maximum 1 MiB UTF-8 bytes; the native template preserves, converts or omits it. Never concatenated to visible content. If reasoning is also provided, non-null values must match."
+                },
+                "reasoning": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 1048576,
+                  "description": "Explicit assistant-history alias of reasoning_content for local client interoperability. Equal aliases normalize once; conflicting non-null values are rejected. Null does not erase the other carrier. Responses remain canonical reasoning_content. Maximum 1 MiB UTF-8 bytes."
                 },
                 "name": {
                   "type": "string"

@@ -57,9 +57,10 @@ int run() {
     const json minimal = {{"model", "local/test"},
                           {"messages", json::array({{{"role", "user"}, {"content", "Hello"}}})}};
     auto r = parse_inference_request(minimal, defaults, 4096);
+    for (const char* field : {"reasoning_content", "reasoning"}) {
     for (const auto &reasoning : std::vector<json>{nullptr, "", "Synthetic prior reasoning"}) {
         auto history = minimal;
-        history["messages"].push_back({{"role", "assistant"}, {"content", "43"}, {"reasoning_content", reasoning}});
+        history["messages"].push_back({{"role", "assistant"}, {"content", "43"}, {field, reasoning}});
         history["messages"].push_back({{"role", "user"}, {"content", "Add ten"}});
         auto parsed = parse_inference_request(history, defaults, 4096);
         check(parsed.chat.turn[1].reasoning_content == (reasoning.is_null() ? "" : reasoning.get<std::string>()),
@@ -68,17 +69,36 @@ int run() {
             history["messages"][1]["role"] = role;
             bool rejected = false;
             try { (void)parse_inference_request(history, defaults, 4096); }
-            catch (const RequestError &e) { rejected = e.param == "messages.reasoning_content"; }
+            catch (const RequestError &e) { rejected = e.param == std::string("messages.")+field; }
             check(rejected, "reasoning must belong to assistant");
         }
     }
     for (const auto &bad : std::vector<json>{42, true, json::object(), json::array(), std::string(1024*1024+1, 'x')}) {
         auto history = minimal;
-        history["messages"].push_back({{"role", "assistant"}, {"content", "43"}, {"reasoning_content", bad}});
+        history["messages"].push_back({{"role", "assistant"}, {"content", "43"}, {field, bad}});
         bool rejected = false;
         try { (void)parse_inference_request(history, defaults, 4096); }
-        catch (const RequestError &e) { rejected = e.param == "messages.reasoning_content"; }
+        catch (const RequestError &e) { rejected = e.param == std::string("messages.")+field; }
         check(rejected, "invalid reasoning accepted");
+    }
+    }
+    {
+        auto history=minimal;
+        history["messages"].push_back({{"role","assistant"},{"content","43"},
+            {"reasoning_content","Public reasoning"},{"reasoning","Public reasoning"}});
+        check(parse_inference_request(history,defaults,4096).chat.turn[1].reasoning_content=="Public reasoning",
+              "Equal aliases must normalize once");
+        history["messages"][1]["reasoning"]="Different public reasoning";
+        bool conflict=false;
+        try{(void)parse_inference_request(history,defaults,4096);}catch(const RequestError& e){conflict=e.param=="messages.reasoning";}
+        check(conflict,"Conflicting reasoning aliases accepted");
+        history["messages"][1]["reasoning"]=nullptr;
+        check(parse_inference_request(history,defaults,4096).chat.turn[1].reasoning_content=="Public reasoning",
+              "Null alias erased canonical history");
+        history["messages"][1]["reasoning_details"]=json::array();
+        bool unknown=false;
+        try{(void)parse_inference_request(history,defaults,4096);}catch(const RequestError& e){unknown=e.param=="messages.reasoning_details";}
+        check(unknown,"Unknown reasoning payload silently ignored");
     }
     {
         auto history = minimal;

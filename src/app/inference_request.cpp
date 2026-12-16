@@ -223,7 +223,7 @@ InferenceRequest parse_inference_request(const json &body, const LLMConfig &defa
     std::set<std::string> pending, seen;
     for (const auto &m : body["messages"]) {
         require(m.is_object() && m.contains("role") && m["role"].is_string(), "messages.role");
-        fields(m, {"role", "content", "reasoning_content", "tool_calls", "tool_call_id", "name"}, "messages.");
+        fields(m, {"role", "content", "reasoning_content", "reasoning", "tool_calls", "tool_call_id", "name"}, "messages.");
         ChatMessage message;
         message.role = m["role"].get<std::string>();
         require(message.role == "user" || message.role == "system" || message.role == "developer" ||
@@ -231,10 +231,17 @@ InferenceRequest parse_inference_request(const json &body, const LLMConfig &defa
                 "messages.role");
         if (message.role == "developer")
             message.role = "system"; // documented normalization for GGUF system-role support
-        if (m.contains("reasoning_content")) {
-            require(message.role == "assistant", "messages.reasoning_content");
-            if (!m["reasoning_content"].is_null())
-                message.reasoning_content = text(m["reasoning_content"], "messages.reasoning_content");
+        bool reasoning_seen = false;
+        for (const char* field : {"reasoning_content", "reasoning"}) {
+            if (!m.contains(field)) continue;
+            const std::string parameter = std::string("messages.") + field;
+            require(message.role == "assistant", parameter);
+            if (m[field].is_null()) continue;
+            const auto value = text(m[field], parameter);
+            require(!reasoning_seen || message.reasoning_content == value, parameter,
+                    "Conflicting reasoning history aliases");
+            message.reasoning_content = value;
+            reasoning_seen = true;
         }
         if (m.contains("content") && !m["content"].is_null())
             message.content = text(m["content"], "messages.content");

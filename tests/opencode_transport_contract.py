@@ -1,0 +1,87 @@
+"""Optional installed-client wire probe. Loopback fixture only; this is NOT inference."""
+import argparse,json,os,re,subprocess,tempfile,threading,time
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from pathlib import Path
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--client',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+p.add_argument('--shape',choices=['v1','v2'],default='v1')
+p.add_argument('--canonical',action='store_true',help='Probe raw Alfred controls and omission of unsupported automatic effort')
+p.add_argument('--generated',action='store_true',help='Use the production Alfred V1 overlay generator')
+p.add_argument('--variants',nargs='+',choices=['none','minimal','low','medium','high','max','xhigh','on','off'],help='Explicit capability subset to probe; unsupported values remain failures')
+a=p.parse_args()
+if a.output.exists():p.error('New output required')
+report=dict(fixture='loopback static response; no inference',usual_profile_modified=False,shape=a.shape,requests=[],runs=[])
+class Handler(BaseHTTPRequestHandler):
+ def log_message(self,*unused):pass
+ def do_GET(self):
+  body=json.dumps(dict(object='list',data=[dict(id='public-fixture',object='model',owned_by='local')])).encode()
+  self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
+ def do_POST(self):
+  body=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+  row=dict(path=self.path,fields=sorted(body),model=body.get('model'),stream=body.get('stream'),message_roles=[v.get('role') for v in body.get('messages',[])],message_fields=sorted({k for v in body.get('messages',[]) for k in v}))
+  for key in ['reasoning_effort','enable_thinking','max_tokens','max_completion_tokens','store','temperature']:
+   value=body.get(key)
+   if value is None or isinstance(value,(bool,int,float)) or key=='reasoning_effort' and value in ['none','minimal','low','medium','high','xhigh','max']:row[key]=value
+  kwargs=body.get('chat_template_kwargs')
+  if isinstance(kwargs,dict):row['chat_template_kwargs']={k:v for k,v in kwargs.items() if k=='enable_thinking' and isinstance(v,bool)}
+  report['requests'].append(row)
+  if body.get('stream'):
+   self.send_response(200);self.send_header('Content-Type','text/event-stream');self.end_headers()
+   for delta,finish in [({'role':'assistant','content':'READY'},None),({},'stop')]:
+    chunk=dict(id='chatcmpl-public-fixture',object='chat.completion.chunk',created=0,model='public-fixture',choices=[dict(index=0,delta=delta,finish_reason=finish)])
+    self.wfile.write(('data: '+json.dumps(chunk)+'\n\n').encode())
+   self.wfile.write(b'data: [DONE]\n\n');self.wfile.flush()
+  else:
+   data=json.dumps(dict(id='chatcmpl-public-fixture',object='chat.completion',created=0,model='public-fixture',choices=[dict(index=0,message=dict(role='assistant',content='READY'),finish_reason='stop')],usage=dict(prompt_tokens=1,completion_tokens=1,total_tokens=2))).encode()
+   self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
+server=ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start()
+try:
+ with tempfile.TemporaryDirectory(prefix='alfred-opencode-wire-') as root:
+  root=Path(root);env={k:v for k,v in os.environ.items() if not k.endswith('API_KEY') and not k.endswith('AUTH_TOKEN')}
+  for key,name in [('XDG_CONFIG_HOME','config'),('XDG_DATA_HOME','data'),('XDG_CACHE_HOME','cache'),('XDG_STATE_HOME','state')]:
+   folder=root/name;folder.mkdir();env[key]=str(folder)
+  env.update(OPENCODE_DISABLE_MODELS_FETCH='true',OPENCODE_DISABLE_DEFAULT_PLUGINS='true',OPENCODE_DISABLE_FREE_MODELS='true',ALFRED_WIRE_KEY='public-fixture-only')
+  common=dict(limit=dict(context=8192,output=256))
+  if a.shape=='v1':
+   common.update(name='Public fixture',reasoning=True,variants={'high':{'reasoningEffort':'high'},'on':{'enable_thinking':True},'extra_on':{'extraBody':{'enable_thinking':True}}})
+   if a.canonical:
+    common['options']={'reasoning_effort':None,'enable_thinking':None}
+    common['variants']={**{s:{'reasoning_effort':s} for s in ['none','minimal','low','medium','high','max','xhigh']},'on':{'enable_thinking':True},'off':{'enable_thinking':False}}
+    if a.variants:common['variants']={s:common['variants'][s] for s in a.variants}
+   config=dict(provider={'fixture':dict(npm='@ai-sdk/openai-compatible',name='Fixture',options=dict(baseURL=f'http://127.0.0.1:{server.server_port}/v1',apiKey='{env:ALFRED_WIRE_KEY}'),models={'public-fixture':common})},enabled_providers=['fixture'],model='fixture/public-fixture',small_model='fixture/public-fixture',permission={'*':'deny'},share='disabled')
+  else:
+   common['variants']=[dict(id='high',body=dict(reasoning_effort='high'))]
+   config=dict(providers={'fixture':dict(package='@opencode/ai/providers/openai-compatible',settings=dict(baseURL=f'http://127.0.0.1:{server.server_port}/v1',apiKey='{env:ALFRED_WIRE_KEY}'),models={'public-fixture':common})})
+  if a.generated:
+   assert a.shape=='v1' and a.canonical
+   import sys
+   sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+   from opencode_models import model_overlay
+   common=model_overlay(dict(id='public-fixture',context_length=8192,max_output_tokens=256,alfred=dict(context=dict(recommended_output=256),capabilities=dict(reasoning='effort',tool_calls=True,controls=dict(enable_thinking=dict(supported=True),reasoning_effort=dict(supported=True,values=['low','medium','high','xhigh']))))),'v1')
+   common['options']={'reasoning_effort':None,'enable_thinking':None}
+   config['provider']['fixture']['models']['public-fixture']=common
+   report['generated_overlay']=True
+  path=root/'client.json';path.write_text(json.dumps(config));env['OPENCODE_CONFIG']=str(path)
+  for variant in (list(common['variants']) if a.shape=='v1' else ['high']):
+   if a.generated and (common['variants'][variant].get('disabled') or a.variants and variant not in a.variants):continue
+   before=len(report['requests']);start=time.monotonic()
+   try:
+    command=[str(a.client.resolve()),'run','--model','fixture/public-fixture','--variant',variant,'--format','json']
+    # An explicit title isolates this wire test from the client's separate
+    # title-generation request and its independent low-effort policy.
+    if a.canonical:command+=['--title','Public transport fixture']
+    run=subprocess.run([*command,'Reply READY.'],cwd=root,env=env,capture_output=True,text=True,timeout=40)
+    diagnostic=run.stdout+run.stderr
+    report['runs'].append(dict(variant=variant,exit_code=run.returncode,seconds=time.monotonic()-start,requests=len(report['requests'])-before,unsupported_providers_config=bool(re.search('providers.*(?:unsupported|unrecognized)|(?:unsupported|unrecognized).*providers',diagnostic,re.I)),ready_seen='READY' in diagnostic))
+    if a.canonical:
+     sent=report['requests'][before:]
+     expected=('enable_thinking',variant=='on') if variant in ['on','off'] else ('reasoning_effort',variant)
+     assert run.returncode==0 and any(r.get(expected[0])==expected[1] for r in sent),'Selected variant was not sent'
+     assert all(r.get('reasoning_effort') in [None,variant] for r in sent),'Client invented another effort'
+   except subprocess.TimeoutExpired:
+    report['runs'].append(dict(variant=variant,status='TIME_LIMIT',seconds=time.monotonic()-start))
+    if a.canonical:raise AssertionError('Installed client exceeded transport deadline')
+ report['status']='PASS' if a.canonical else 'OBSERVED'
+finally:
+ server.shutdown();server.server_close();a.output.write_text(json.dumps(report,indent=2)+'\n')
+print(json.dumps(report,indent=2))

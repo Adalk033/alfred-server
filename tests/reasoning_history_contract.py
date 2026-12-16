@@ -15,6 +15,7 @@ p.add_argument('--baseline', action='store_true')
 p.add_argument('--backend', default='cuda', choices=['cpu', 'cuda'])
 p.add_argument('--sse', action='store_true', help='Assemble real SSE reasoning and tool deltas before replaying history')
 p.add_argument('--reasoning-effort', help='Explicit model-native effort for the entire multi-turn cycle')
+p.add_argument('--history-alias',choices=['canonical','alias','both'],default='canonical',help='Replay native assistant reasoning through an explicit carrier contract')
 a = p.parse_args()
 if a.output.exists():
     raise FileExistsError(a.output)
@@ -28,6 +29,12 @@ report = dict(binary=sha256(a.server), weights=sha256(a.gguf), model=a.gguf.name
 with tempfile.TemporaryDirectory() as root:
     s = Experiment(a, Path(root)/'server', 'history')
     def chat(body):
+        if a.history_alias!='canonical':
+            body=dict(body,messages=[dict(m) for m in body['messages']])
+            for message in body['messages']:
+                if message.get('role')=='assistant' and 'reasoning_content' in message:
+                    message['reasoning']=message['reasoning_content']
+                    if a.history_alias=='alias':message.pop('reasoning_content')
         if not a.sse:
             return s.api('/v1/chat/completions', body)
         body = dict(body, stream=True, stream_options=dict(include_usage=True))
@@ -80,6 +87,7 @@ with tempfile.TemporaryDirectory() as root:
             if a.reasoning_effort is not None:
                 s.native_options['reasoning_effort'] = a.reasoning_effort
             report['requested_controls'] = s.native_options
+            report['history_carrier']=a.history_alias
             report['server_identity'] = s.api('/api/v1/system/status')
             report['capabilities'] = info['capabilities']
             report['plan'] = s.plan
@@ -98,6 +106,17 @@ with tempfile.TemporaryDirectory() as root:
                            dict(role='user', content='Reply only 53.')]
                 counted = s.api('/api/v1/tokenize', s.body('', messages=history))
                 report['cases']['count_'+str(type(reasoning).__name__)+'_'+str(len(reasoning or ''))] = counted
+            canonical=[dict(role='assistant',content='43',reasoning_content='Public reasoning'),dict(role='user',content='Reply only 53.')]
+            alias=[dict(m) for m in canonical];alias[0]['reasoning']=alias[0].pop('reasoning_content')
+            both=[dict(m) for m in canonical];both[0]['reasoning']=both[0]['reasoning_content']
+            counts=[s.api('/api/v1/tokenize',s.body('',messages=history))['prompt_tokens'] for history in [canonical,alias,both]]
+            assert len(set(counts))==1,'Alias duplicated or dropped native history'
+            both[0]['reasoning']='Different public reasoning'
+            conflict=s.api('/v1/chat/completions',s.body('',messages=both),expected=400)
+            assert conflict['error']['param']=='messages.reasoning'
+            unknown=s.api('/v1/chat/completions',s.body('',messages=[dict(role='assistant',content='43',reasoning_details=[])]),expected=400)
+            assert unknown['error']['param']=='messages.reasoning_details'
+            report['cases']['alias_normalization']=dict(equal_native_counts=counts,conflict_rejected=True,unknown_rejected=True)
             if info['capabilities'].get('tool_calls'):
                 definition = dict(type='function', function=dict(name='synthetic_clock', description='Return a synthetic time',
                     parameters=dict(type='object', properties={}, additionalProperties=False)))
