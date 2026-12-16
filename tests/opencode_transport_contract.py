@@ -9,6 +9,8 @@ p.add_argument('--client',type=Path,required=True);p.add_argument('--output',typ
 p.add_argument('--shape',choices=['v1','v2'],default='v1')
 p.add_argument('--canonical',action='store_true',help='Probe raw Alfred controls and omission of unsupported automatic effort')
 p.add_argument('--generated',action='store_true',help='Use the production Alfred V1 overlay generator')
+p.add_argument('--toggle-only',action='store_true',help='Synthetic runtime supports a thinking toggle, not effort')
+p.add_argument('--automatic-title',action='store_true',help='Include the actual client auxiliary title request')
 p.add_argument('--server',type=Path,help='Opt in to isolated real CUDA inference; no other GPU workload may run')
 p.add_argument('--gguf',type=Path,help='Model for the real Server; controls come from actual runtime discovery')
 p.add_argument('--variants',nargs='+',choices=['none','minimal','low','medium','high','max','xhigh','on','off'],help='Explicit capability subset to probe; unsupported values remain failures')
@@ -83,6 +85,8 @@ try:
    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
    from opencode_models import model_overlay
    common=model_overlay(native_row or dict(id='public-fixture',context_length=8192,max_output_tokens=256,alfred=dict(context=dict(recommended_output=256),capabilities=dict(reasoning='effort',tool_calls=True,controls=dict(enable_thinking=dict(supported=True),reasoning_effort=dict(supported=True,values=['low','medium','high','xhigh']))))),'v1')
+   if a.toggle_only:
+    common=model_overlay(dict(context_length=8192,max_output_tokens=256,alfred=dict(context=dict(recommended_output=256),capabilities=dict(reasoning='toggle',tool_calls=True,controls=dict(enable_thinking=dict(supported=True),reasoning_effort=dict(supported=False))))),'v1')
    config['provider']['fixture']['models']['public-fixture']=common
    report['generated_overlay']=True
   if native_row:
@@ -96,7 +100,7 @@ try:
     command=[str(a.client.resolve()),'run','--model',config.get('model','fixture/public-fixture'),'--variant',variant,'--format','json']
     # An explicit title isolates this wire test from the client's separate
     # title-generation request and its independent low-effort policy.
-    if a.canonical:command+=['--title','Public transport fixture']
+    if a.canonical and not a.automatic_title:command+=['--title','Public transport fixture']
     run=subprocess.run([*command,'Reply READY.'],cwd=root,env=env,capture_output=True,text=True,timeout=300 if a.server else 40)
     diagnostic=run.stdout+run.stderr
     report['runs'].append(dict(variant=variant,exit_code=run.returncode,seconds=time.monotonic()-start,requests=len(report['requests'])-before,unsupported_providers_config=bool(re.search('providers.*(?:unsupported|unrecognized)|(?:unsupported|unrecognized).*providers',diagnostic,re.I)),ready_seen='READY' in diagnostic))
