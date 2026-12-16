@@ -103,16 +103,28 @@ try:
     if a.canonical and not a.automatic_title:command+=['--title','Public transport fixture']
     run=subprocess.run([*command,'Reply READY.'],cwd=root,env=env,capture_output=True,text=True,timeout=300 if a.server else 40)
     diagnostic=run.stdout+run.stderr
-    report['runs'].append(dict(variant=variant,exit_code=run.returncode,seconds=time.monotonic()-start,requests=len(report['requests'])-before,unsupported_providers_config=bool(re.search('providers.*(?:unsupported|unrecognized)|(?:unsupported|unrecognized).*providers',diagnostic,re.I)),ready_seen='READY' in diagnostic))
+    # Validate the completed visible assistant event, never an echoed prompt or
+    # an incidental diagnostic containing the expected word. Do not persist text.
+    events=[]
+    for line in run.stdout.splitlines():
+     try:event=json.loads(line)
+     except ValueError:continue
+     if isinstance(event,dict):events.append(event)
+    visible_match=any(event.get('type')=='text' and isinstance(event.get('part'),dict) and (event['part'].get('text') or '').strip()=='READY' for event in events)
+    errors=sum(event.get('type')=='error' for event in events)
+    report['runs'].append(dict(variant=variant,exit_code=run.returncode,seconds=time.monotonic()-start,requests=len(report['requests'])-before,unsupported_providers_config=bool(re.search('providers.*(?:unsupported|unrecognized)|(?:unsupported|unrecognized).*providers',diagnostic,re.I)),ready_seen=visible_match,error_events=errors))
     if a.canonical:
      sent=report['requests'][before:]
      expected=('enable_thinking',variant=='on') if variant in ['on','off'] else ('reasoning_effort',variant)
      assert run.returncode==0 and any(r.get(expected[0])==expected[1] for r in sent),'Selected variant was not sent'
-     assert 'READY' in diagnostic,'Client did not receive the expected visible response'
+     assert visible_match and not errors,'Client did not receive the exact completed visible response'
      assert all(r.get('reasoning_effort') in [None,variant] for r in sent),'Client invented another effort'
    except subprocess.TimeoutExpired:
     report['runs'].append(dict(variant=variant,status='TIME_LIMIT',seconds=time.monotonic()-start))
     if a.canonical:raise AssertionError('Installed client exceeded transport deadline')
+ if a.canonical:
+  assert report['runs'],'No eligible variants exercised'
+  if a.variants:assert set(a.variants)<={run['variant'] for run in report['runs']},'Requested variant is disabled or unavailable'
  report['status']='PASS' if a.canonical else 'OBSERVED'
 finally:
  server.shutdown();server.server_close();a.output.write_text(json.dumps(report,indent=2)+'\n')
