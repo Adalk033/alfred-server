@@ -88,6 +88,8 @@ json sanitized(json manifest) {
     manifest["configuration_api"] = 2;
     manifest.erase("path");
     manifest.erase("mtime");
+    for (const auto* field : {"capabilities_identity", "capabilities_sha256", "capability_history"})
+        manifest.erase(field);
     for (auto &file : manifest["files"]) {
         file.erase("path");
         file.erase("mtime");
@@ -485,8 +487,22 @@ json ModelManager::capability_identity(const json& manifest) const {
     // Request defaults and allocation inputs do not establish template support.
     environment.erase("resources");
     environment.erase("sampling");
-    return {{"environment", environment}, {"weights_sha256", manifest.at("sha256")},
+    const json identity = {{"environment", environment}, {"weights_sha256", manifest.at("sha256")},
         {"template_sha256", manifest.at("metadata").value("template_sha256", json(nullptr))}};
+    return sha256_text(identity.dump());
+}
+json ModelManager::sanitized_model(json manifest) const {
+    auto value = sanitized(std::move(manifest));
+    value["capabilities"] = nullptr;
+    value["capability_validation"] = "native_allocation_pending";
+    try {
+        const auto current = inference_.model(value.at("id").get<std::string>()).at("alfred");
+        value["capabilities"] = current.at("capabilities");
+        value["capability_validation"] = current.at("capability_validation");
+    } catch (const RequestError&) {
+        // Missing/changed models remain visible, without historical evidence.
+    }
+    return value;
 }
 void ModelManager::apply_calibration(LLMConfig& config, const json& manifest, const json& record) const {
     const auto automatic = manifest.at("resources").value("automatic_parameters", std::vector<std::string>{});
@@ -525,8 +541,7 @@ void ModelManager::activate(const json &manifest) {
     };
     auto metadata = manifest.value("metadata", json::object());
     const auto current_capability_identity = capability_identity(manifest);
-    const auto inspection_identity = current_capability_identity.is_object()
-        ? json(sha256_text(current_capability_identity.dump())) : json(nullptr);
+    const auto inspection_identity = current_capability_identity;
     if (metadata.value("profile", json::object()).value("registry_version", 0) < 2 ||
         (metadata.value("architecture", "") == "qwen4exp" && !metadata.contains("mtp_head_marker")) ||
         (!inspection_identity.is_null() && metadata.value("runtime_inspection_identity", json(nullptr)) != inspection_identity)) {
@@ -601,7 +616,8 @@ void ModelManager::activate(const json &manifest) {
     const auto saved_capabilities = manifest.value("capabilities", json(nullptr));
     const bool compatible_capabilities = !current_capability_identity.is_null() && saved_capabilities.is_object() &&
         manifest.value("capabilities_identity", json(nullptr)) == current_capability_identity &&
-        manifest.value("capabilities_sha256", std::string{}) == sha256_text(saved_capabilities.dump());
+        manifest.contains("capabilities_sha256") && manifest["capabilities_sha256"].is_string() &&
+        manifest["capabilities_sha256"].get<std::string>() == sha256_text(saved_capabilities.dump());
     RegisteredModel registration{manifest["id"].get<std::string>(), config,
                                compatible_capabilities ? saved_capabilities : json(nullptr),
                                manifest.value("revision", uint64_t{1}), std::move(check),
@@ -665,7 +681,7 @@ json ModelManager::import_model(const std::filesystem::path &requested, const st
                 }
             }
             if (unchanged && expected_files.empty())
-                return sanitized(old);
+                return sanitized_model(old);
         }
     auto metadata = inspect_gguf(path);
     json files = json::array();
@@ -800,14 +816,14 @@ json ModelManager::import_model(const std::filesystem::path &requested, const st
     (void)configured(manifest, inference_.defaults, inference_.cpu_only);
     store_.put_document("models", manifest["admin_id"].get<std::string>(), manifest);
     activate(manifest);
-    return sanitized(manifest);
+    return sanitized_model(manifest);
 }
 json ModelManager::models() {
     std::lock_guard lock(mutex_);
     auto result = json::array();
     const auto status = inference_.status();
     for (const auto &manifest : store_.documents("models")) {
-        auto value = sanitized(manifest);
+        auto value = sanitized_model(manifest);
         value["loaded"] =
             status["state"] == "processing" ? json(nullptr) : json(status["loaded_model"] == manifest["id"]);
         bool installed = true;
@@ -836,7 +852,7 @@ json ModelManager::models() {
 }
 json ModelManager::model(const std::string &id) {
     std::lock_guard lock(mutex_);
-    return sanitized(store_.document("models", id));
+    return sanitized_model(store_.document("models", id));
 }
 json ModelManager::plan(const std::string &id) {
     std::lock_guard lock(mutex_);
@@ -1080,7 +1096,7 @@ json ModelManager::settings(const std::string &id, const json &patch) {
     manifest["revision"] = manifest.value("revision", uint64_t{1}) + 1;
     store_.put_document("models", id, manifest);
     activate(manifest);
-    return sanitized(manifest);
+    return sanitized_model(manifest);
 }
 json ModelManager::search(const std::string &query) {
     valid(!query.empty() && query.size() <= 256, "query");

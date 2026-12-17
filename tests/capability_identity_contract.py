@@ -32,6 +32,12 @@ with tempfile.TemporaryDirectory(prefix='alfred-capabilities117-') as folder:
     def variants(row):
         model=overlay(dict(data=[row]),'alfred')['providers']['alfred']['models'][row['id']]
         return sorted(v['id'] for v in model.get('variants',[]))
+    def snapshot():
+        databases=list(s.state.rglob('*.db'))+list(s.state.rglob('*.sqlite3'))+list(s.state.rglob('*.sqlite'))
+        assert len(databases)==1
+        db=sqlite3.connect(databases[0])
+        try:return json.loads(db.execute('SELECT value FROM documents WHERE kind=? AND id=?',('models',s.route.rsplit('/',1)[-1])).fetchone()[0])
+        finally:db.close()
     def restart(binary):
         s.stop();s.log=(s.state/'server.log').open('a',encoding='utf8')
         s.process=subprocess.Popen([str(binary),'serve','--data-dir',str(s.state)],env=s.env,
@@ -50,13 +56,15 @@ with tempfile.TemporaryDirectory(prefix='alfred-capabilities117-') as folder:
         check('legacy native capabilities not promoted across runtime',row['alfred']['capabilities'] is None)
         check('fresh template inspection is current',row['alfred']['metadata']['inspection_current'] is True)
         check('variants preserved without allocating weights',variants(row)==expected and s.api('/api/v1/system/status')['state']!='loaded')
-        check('old native snapshot retained as historical data',s.api(s.route)['capabilities']==before['capabilities'])
-        s.api(s.route+'/load',{});saved=s.api(s.route)
-        check('new native snapshot bound to runtime and digest',isinstance(saved['capabilities_identity'],dict) and len(saved['capabilities_sha256'])==64)
+        check('old snapshot retained privately without being advertised',snapshot()['capabilities']==before['capabilities'] and s.api(s.route)['capabilities'] is None)
+        s.api(s.route+'/load',{});saved=snapshot()
+        check('new native snapshot bound to runtime and digest',isinstance(saved['capabilities_identity'],str) and len(saved['capabilities_identity'])==64 and len(saved['capabilities_sha256'])==64)
         check('bounded history preserves original snapshot',any(v['capabilities']==before['capabilities'] for v in saved['capability_history']) and len(saved['capability_history'])<=4)
+        reader=s.key('capability reader')['key']
+        check('private binding and history do not leak through model read',not any(k in s.api(s.route,key=reader) for k in ('capabilities_identity','capabilities_sha256','capability_history')))
         restart(a.new);row=public()
         check('same binary can reuse verified snapshot after restart',isinstance(row['alfred']['capabilities'],dict) and variants(row)==expected)
-        for mode in ('payload','identity'):
+        for mode in ('payload','identity','invalid_digest_type'):
             s.stop()
             databases=list(s.state.rglob('*.db'))+list(s.state.rglob('*.sqlite3'))+list(s.state.rglob('*.sqlite'))
             assert len(databases)==1
@@ -65,7 +73,8 @@ with tempfile.TemporaryDirectory(prefix='alfred-capabilities117-') as folder:
                 admin=s.route.rsplit('/',1)[-1]
                 value=json.loads(db.execute('SELECT value FROM documents WHERE kind=? AND id=?',('models',admin)).fetchone()[0])
                 if mode=='payload':value['capabilities']['untrusted_fixture_marker']=True
-                else:value['capabilities_identity']['environment']['binary_sha256']='0'*64
+                elif mode=='identity':value['capabilities_identity']='0'*64
+                else:value['capabilities_sha256']=123
                 db.execute('UPDATE documents SET value=? WHERE kind=? AND id=?',(json.dumps(value),'models',admin));db.commit()
             finally:db.close()
             restart(a.new);row=public()
