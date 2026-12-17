@@ -6,6 +6,7 @@ param(
     [string]$VisualStudioRoot='H:\ProgramData\Microsoft\Microsoft_Visual_Studio\18\Community',
     [string]$InnoCompiler,
     [switch]$OfflineDependencies,
+    [string]$BuildDirectory,
     [switch]$SkipBuild
 )
 $ErrorActionPreference='Stop'
@@ -13,9 +14,9 @@ $repo=Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'installer-common.ps1')
 $compiler=Find-InnoCompiler $repo $InnoCompiler
 if (-not $SkipBuild) {
-    & (Join-Path $PSScriptRoot 'build-server.ps1') -Backend $Backend -CudaArchitecture $CudaArchitecture -VisualStudioRoot $VisualStudioRoot -OfflineDependencies:$OfflineDependencies -Tests
+    & (Join-Path $PSScriptRoot 'build-server.ps1') -Backend $Backend -BuildDirectory $BuildDirectory -CudaArchitecture $CudaArchitecture -VisualStudioRoot $VisualStudioRoot -OfflineDependencies:$OfflineDependencies -Tests
 }
-$build=Join-Path $repo "cmake-build-server-$Backend"
+$build=if($BuildDirectory){[IO.Path]::GetFullPath($BuildDirectory)}else{Join-Path $repo "cmake-build-server-$Backend"}
 $cache=Get-Content -LiteralPath (Join-Path $build 'CMakeCache.txt') -Raw
 $version=[regex]::Match($cache,'(?m)^CMAKE_PROJECT_VERSION:STATIC=(\d+\.\d+\.\d+)\r?$').Groups[1].Value
 if (-not $version) { throw 'No se pudo leer la versión del build.' }

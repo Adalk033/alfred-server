@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 project(AlfredServer
-    VERSION 1.0.16
+    VERSION 1.0.17
     LANGUAGES CXX
     DESCRIPTION "Independent local GGUF inference server"
 )
@@ -101,12 +101,21 @@ if(ALFRED_CUDA)
 endif()
 
 # FetchContent necesita un clon sin GIT_SHALLOW para resolver estos commits.
-set(ALFRED_LLAMA_REVISION 1579b02545274244eb159d204218d8dfab37baf0)
+# Rollback baseline: 1579b02545274244eb159d204218d8dfab37baf0 (v1.1.1).
+set(ALFRED_LLAMA_REVISION 7b923e60af99239b876f33c192b736623ab573cf)
 FetchContent_Declare(llama_cpp
     GIT_REPOSITORY https://github.com/ggml-org/llama.cpp
-    GIT_TAG        ${ALFRED_LLAMA_REVISION} # llama.cpp 1.1.1
+    GIT_TAG        ${ALFRED_LLAMA_REVISION} # official llama.cpp v1.2.0
 )
 FetchContent_MakeAvailable(llama_cpp)
+find_package(Git REQUIRED)
+execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${llama_cpp_SOURCE_DIR}" rev-parse HEAD
+    OUTPUT_VARIABLE ALFRED_LLAMA_ACTUAL_REVISION OUTPUT_STRIP_TRAILING_WHITESPACE
+    RESULT_VARIABLE ALFRED_LLAMA_REVISION_STATUS)
+if(NOT ALFRED_LLAMA_REVISION_STATUS EQUAL 0 OR
+   NOT ALFRED_LLAMA_ACTUAL_REVISION STREQUAL ALFRED_LLAMA_REVISION)
+    message(FATAL_ERROR "llama.cpp source identity must match pinned ${ALFRED_LLAMA_REVISION}; got '${ALFRED_LLAMA_ACTUAL_REVISION}'. Use a matching isolated checkout.")
+endif()
 if(NOT EXISTS "${llama_cpp_SOURCE_DIR}/models/templates/Qwen4-35B-A3B.jinja")
     message(FATAL_ERROR
         "Missing Qwen4 template in ${llama_cpp_SOURCE_DIR}. "

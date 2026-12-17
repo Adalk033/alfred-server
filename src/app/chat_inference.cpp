@@ -128,7 +128,7 @@ std::vector<int32_t> LLMEngine::tokenize_chat_parts(const common_chat_session& s
     const auto* vocab = llama_model_get_vocab(model_);
     std::vector<int32_t> ids;
     for (const auto& part : session.prompt().parts) {
-        auto fragment = tokenize(part.text, false, !part.is_input);
+        auto fragment = tokenize(part.text, false, !part.is_input());
         ids.insert(ids.end(), fragment.begin(), fragment.end());
     }
     if (llama_vocab_get_add_bos(vocab) && (ids.empty() || ids.front() != llama_vocab_bos(vocab))) {
@@ -267,7 +267,7 @@ ChatResult LLMEngine::generate_chat(const ChatRequest& request, const TokenCallb
         std::string preview;
         if (session) {
             for (const auto& part : session->prompt().parts) {
-                preview += part.is_input ? "[redacted]" : part.text;
+                preview += part.is_input() ? "[redacted]" : part.text;
                 if (preview.size() >= 4096) break;
             }
             preview.resize(std::min<size_t>(preview.size(), 4096));

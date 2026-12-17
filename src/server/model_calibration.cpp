@@ -39,7 +39,10 @@ json ModelManager::calibration_identity(const json &manifest) const {
 
 json ModelManager::calibration(const std::string &id) {
     std::lock_guard lock(mutex_);
-    const auto manifest = store_.document("models", id);
+    return calibration_for_manifest(store_.document("models", id));
+}
+json ModelManager::calibration_for_manifest(const json& manifest) const {
+    const auto id = manifest.at("admin_id").get<std::string>();
     const auto registry = optional_record(store_, "calibrations", id);
     const auto run = optional_record(store_, "calibration-runs", id);
     json selected = nullptr;

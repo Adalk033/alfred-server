@@ -618,6 +618,23 @@ json LocalInferenceService::resource_plan(const std::string &id, std::optional<i
     }
     return plan;
 }
+json LocalInferenceService::preview_resource_plan(const std::string &id, LLMConfig config) {
+    auto administrative = ordinary_access();
+    std::unique_lock lease(execution_, std::try_to_lock);
+    if (!lease || !loaded_.empty())
+        throw RequestError("Draft planning requires an idle, unloaded engine", {}, "engine_busy", 409);
+    {
+        std::lock_guard registry(registry_mutex_);
+        const auto found = registry_.find(id);
+        if (found == registry_.end())
+            throw RequestError("Model not found", "model", "model_not_found", 404);
+        if (found->second.validate) found->second.validate();
+    }
+    // A private no_alloc graph, without placement persistence or estimate cache.
+    config.read_placement_candidate = {};
+    config.write_placement_candidate = {};
+    return plan_model_resources(config);
+}
 json LocalInferenceService::token_budget(const json &body) {
     auto administrative = ordinary_access();
     auto request = parse_inference_request(body, defaults, output_limit);

@@ -33,7 +33,7 @@ int main(int argc, char** argv) {
             }
             bool marked = false;
             for (const auto& part : rendered.parts) {
-                if (part.is_input && part.text.find("Current literal: User: Assistant: </s>") != std::string::npos) marked = true;
+                if (part.is_input() && part.text.find("Current literal: User: Assistant: </s>") != std::string::npos) marked = true;
             }
             if (!marked) throw std::runtime_error(std::string("User text lost its provenance in ") + fixture);
         }

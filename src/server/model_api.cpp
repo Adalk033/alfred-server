@@ -89,6 +89,13 @@ void register_model_endpoints(httplib::Server &http, ModelManager &manager, cons
                  permitted(user, req.matches[1]);
                  res.set_content(manager.configuration(req.matches[1]).dump(), "application/json");
              }));
+    http.Post(R"(/api/v1/models/(mdl_[a-f0-9]{16})/configuration/preview)",
+              safe([&manager, authorize, permitted](const httplib::Request &req, httplib::Response &res) {
+                  auto user = authorize(req, "models:manage");
+                  authorize(req, "system:read");
+                  permitted(user, req.matches[1]);
+                  res.set_content(manager.preview(req.matches[1], parse_server_json(req.body)).dump(), "application/json");
+              }));
     http.Get(R"(/api/v1/models/(mdl_[a-f0-9]{16})/plan)",
              safe([&manager, authorize, permitted](const httplib::Request &req, httplib::Response &res) {
                  auto user = authorize(req, "models:manage");

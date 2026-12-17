@@ -476,6 +476,28 @@ ModelManager::~ModelManager() {
 LLMConfig ModelManager::baseline_configuration(const json& manifest) const {
     return configured(manifest, inference_.defaults, inference_.cpu_only);
 }
+void ModelManager::apply_calibration(LLMConfig& config, const json& manifest, const json& record) const {
+    const auto automatic = manifest.at("resources").value("automatic_parameters", std::vector<std::string>{});
+    if (config.load_profile != "manual" && (!config.n_ctx || !automatic.empty())) {
+        if (record["state"] == "valid") {
+            if (!config.n_ctx && (config.load_profile == "auto" || config.load_profile == "performance"))
+                config.calibrated_context = record.at("record").at("allocated_context").get<int>();
+
+            const auto& measured = record.at("record");
+            config.calibration_evidence = {{"record_fingerprint", sha256_text(measured.dump())},
+                {"workload", measured.value("workload", std::string("short_chat"))},
+                {"fixture_version", measured.value("fixture_version", std::string("legacy_short_identifier_v1"))},
+                {"quality_scope", "verified fixture only; not full-window validation"},
+                {"automatic_parameters", automatic}, {"selection_policy_version", 1},
+                {"fallback_resources", calibration_policy::resources(config)}, {"selected_resources", json::object()}};
+            const auto inputs = measured.value("resource_inputs", measured.at("allocation").at("effective"));
+            json chosen = json::object();
+            for (const auto& field : automatic) if (inputs.contains(field)) chosen[field] = inputs.at(field);
+            calibration_policy::apply(config, chosen);
+            config.calibration_evidence["selected_resources"] = chosen;
+        }
+    }
+}
 void ModelManager::activate(const json &manifest) {
     auto paths = roots_;
     auto files = manifest["files"];
@@ -521,28 +543,11 @@ void ModelManager::activate(const json &manifest) {
     auto effective_manifest = manifest;
     effective_manifest["metadata"] = metadata;
     auto config = configured(effective_manifest, inference_.defaults, inference_.cpu_only);
-    json selected_calibration = nullptr;
+    const auto record = calibration_for_manifest(effective_manifest);
+    apply_calibration(config, effective_manifest, record);
+    const auto selected_calibration = config.calibration_evidence.is_object()
+        ? record.at("record").value("created_at", json(nullptr)) : json(nullptr);
     const auto automatic = manifest.at("resources").value("automatic_parameters", std::vector<std::string>{});
-    if (config.load_profile != "manual" && (!config.n_ctx || !automatic.empty())) {
-        auto record = calibration(manifest.at("admin_id").get<std::string>());
-        if (record["state"] == "valid") {
-            if (!config.n_ctx && (config.load_profile == "auto" || config.load_profile == "performance"))
-                config.calibrated_context = record.at("record").at("allocated_context").get<int>();
-            selected_calibration = record.at("record").value("created_at", json(nullptr));
-            const auto& measured = record.at("record");
-            config.calibration_evidence = {{"record_fingerprint", sha256_text(measured.dump())},
-                {"workload", measured.value("workload", std::string("short_chat"))},
-                {"fixture_version", measured.value("fixture_version", std::string("legacy_short_identifier_v1"))},
-                {"quality_scope", "verified fixture only; not full-window validation"},
-                {"automatic_parameters", automatic}, {"selection_policy_version", 1},
-                {"fallback_resources", calibration_policy::resources(config)}, {"selected_resources", json::object()}};
-            const auto inputs = measured.value("resource_inputs", measured.at("allocation").at("effective"));
-            json chosen = json::object();
-            for (const auto& field : automatic) if (inputs.contains(field)) chosen[field] = inputs.at(field);
-            calibration_policy::apply(config, chosen);
-            config.calibration_evidence["selected_resources"] = chosen;
-        }
-    }
     if (inference_.calibration_environment) {
         const auto id = manifest.at("admin_id").get<std::string>();
         auto identity = calibration_identity(effective_manifest);
@@ -826,7 +831,29 @@ json ModelManager::configuration(const std::string &id) {
     return {{"admin_id", id}, {"revision", manifest.at("revision")}, {"resources", manifest.at("resources")},
         {"parameters", resource_parameter_schema(inference_.defaults.context_limit, inference_.cpu_only)}, {"defaults", defaults},
         {"configuration", inference_.configuration(manifest.at("id").get<std::string>())},
-        {"lifecycle", "next_load"}, {"configuration_api", 2}};
+        {"lifecycle", "next_load"}, {"configuration_api", 2}, {"draft_preview_api", 1}};
+}
+json ModelManager::preview(const std::string& id, const json& patch) {
+    std::lock_guard lock(mutex_);
+    require_no_calibration();
+    valid(patch.is_object() && patch.size() <= 21, "body");
+    const auto saved = store_.document("models", id);
+    valid(patch.contains("if_revision") && (patch["if_revision"].is_number_unsigned() ||
+        (patch["if_revision"].is_number_integer() && patch["if_revision"].get<int64_t>() >= 0)), "if_revision");
+    if (patch["if_revision"] != saved.at("revision"))
+        throw RequestError("Model preferences changed", "if_revision", "configuration_conflict", 409);
+    const auto candidate = patched_configuration(saved, patch);
+    auto config = baseline_configuration(candidate);
+    const auto record = calibration_for_manifest(candidate);
+    apply_calibration(config, candidate, record);
+    auto result = inference_.preview_resource_plan(saved.at("id").get<std::string>(), config);
+    result["scope"] = "draft";
+    result["saved_revision"] = saved.at("revision");
+    result["draft_patch"] = patch;
+    result["configuration"] = describe_load_configuration(config, result, candidate.at("resources"), inference_.cpu_only);
+    result["preferences_persisted"] = false;
+    result["calibration_state"] = record.at("state");
+    return result;
 }
 void ModelManager::remove(const std::string &id, bool physical) {
     std::lock_guard lock(mutex_);
@@ -882,16 +909,7 @@ void ModelManager::unload(const std::string &id) {
     auto manifest = store_.document("models", id);
     inference_.unload_model(manifest["id"].get<std::string>());
 }
-json ModelManager::settings(const std::string &id, const json &patch) {
-    std::lock_guard lock(mutex_);
-    require_no_calibration();
-    valid(patch.is_object(), "body");
-    auto manifest = store_.document("models", id);
-    if (patch.contains("if_revision")) {
-        valid(patch["if_revision"].is_number_unsigned() || (patch["if_revision"].is_number_integer() && patch["if_revision"].get<int64_t>() >= 0), "if_revision");
-        if (patch["if_revision"] != manifest.at("revision"))
-            throw RequestError("Model preferences changed", "if_revision", "configuration_conflict", 409);
-    }
+json ModelManager::patched_configuration(json manifest, const json& patch) const {
     // Selecting an automatic profile clears stale placement constraints. A
     // caller can still supply either constraint explicitly in the same patch.
     if (patch.contains("preserve_resource_overrides"))
@@ -1009,6 +1027,19 @@ json ModelManager::settings(const std::string &id, const json &patch) {
         }
     }
     (void)configured(manifest, inference_.defaults, inference_.cpu_only);
+    return manifest;
+}
+json ModelManager::settings(const std::string &id, const json &patch) {
+    std::lock_guard lock(mutex_);
+    require_no_calibration();
+    valid(patch.is_object(), "body");
+    auto manifest = store_.document("models", id);
+    if (patch.contains("if_revision")) {
+        valid(patch["if_revision"].is_number_unsigned() || (patch["if_revision"].is_number_integer() && patch["if_revision"].get<int64_t>() >= 0), "if_revision");
+        if (patch["if_revision"] != manifest.at("revision"))
+            throw RequestError("Model preferences changed", "if_revision", "configuration_conflict", 409);
+    }
+    manifest = patched_configuration(std::move(manifest), patch);
     manifest["revision"] = manifest.value("revision", uint64_t{1}) + 1;
     store_.put_document("models", id, manifest);
     activate(manifest);

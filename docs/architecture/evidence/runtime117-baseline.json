@@ -1,0 +1,28 @@
+{
+  "artifacts": [
+    {
+      "sha256": "70779ef409a9c5e3035d5d65f112c4162b90488b37a7af85c9ce2dd8a69f1436",
+      "path": "H:\\Projects\\Alfreds\\alfred-server\\out\\interop116-final-cpu\\alfred-server.exe",
+      "bytes": 14007296
+    },
+    {
+      "sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4",
+      "path": "H:\\Projects\\Alfreds\\alfred-server\\out\\interop116-final-cuda\\alfred-server.exe",
+      "bytes": 87890944
+    },
+    {
+      "sha256": "cfd883ba666eb05a1dc0e6b1aaf5483dcd58d14e1d10498e1b03ec9af23797ae",
+      "path": "H:\\Projects\\Alfreds\\alfred-server\\out\\installers\\20261216-205446-05805f\\Alfred-Server-v1.0.16-win-x64-cuda-sm120a-setup.exe",
+      "bytes": 468592817
+    },
+    {
+      "sha256": "cfbc1480c9ecce897c764f244975cc868eade373f687079d0d65cae106e7db6c",
+      "path": "H:\\Projects\\Alfreds\\alfred-desktop\\out\\installers\\20261216-205556-d60029\\Alfred-Desktop-v1.0.11-win-x64-setup.exe",
+      "bytes": 73473853
+    }
+  ],
+  "llama_revision": "1579b02545274244eb159d204218d8dfab37baf0",
+  "historical_evidence": "docs/architecture/evidence/release116-delivery.json",
+  "server_head": "12b99c47d45bffc418e7250f9cede50adbf769ff09f820c6545b6a4ce289e889",
+  "credentials_copied": false
+}
