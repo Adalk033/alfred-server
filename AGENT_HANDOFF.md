@@ -1,4 +1,50 @@
-# Alfred · Continuidad del motor · 2026-12-15
+# Alfred · Continuidad del motor · 2026-12-16
+
+## 16 de diciembre de 2026 · Server 1.0.16 / Desktop 1.0.11 · Entrega de prueba · PARTIAL
+
+Prevalece el [informe de21 apartados](docs/CONTINUATION_1216_HYBRID_CONFIGURATION_AND_INFERENCE.md),
+la [matriz de27 criterios](docs/architecture/HYBRID_ACCEPTANCE_MATRIX.md) y la
+[entrega verificada](docs/architecture/evidence/release116-delivery.json). Se
+preservan las18 fases PARTIAL y todos los pendientes históricos de abajo.
+
+Fuente nativa final `ae546cec3daf19e70b0c4d1ea5f49f01e57310d96427ce2bd1a77825508402f4`;
+salidas `out/interop116-final-{cpu,cuda}`. CPU SHA70779ef409a9c5e3035d5d65f112c4162b90488b37a7af85c9ce2dd8a69f1436;
+CUDA SHAecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4.
+Desktop compilado410eb51. Los commits posteriores son bancos/documentación;
+no confundir HEAD de empaquetado o documental con la fuente embebida.
+
+API de configuración2:15 campos, modos granulares, null individual, preservación
+de overrides, CAS, efectivos solo con revisión cargada válida. op_offload por
+contexto, defaulttrue, incluido en Plan Cache; no cambio de política automática.
+Registry API3/schema6 y semántica tool_roundtrip5+held-out CPU/CUDA. Desktop
+editor granular y calibración privada; preview de borrador no implementado.
+
+CTest15/15 CPU y CUDA;13 grupos finales PASS. Las39 respuestas de sondas largas
+incluyen Inkling95, Qwen4 96/128K90/95, Qwen3.5 64/96/128K y GPT-OSS64/96K.
+Son exploratorias, una medida por punto, sin promoción. Inkling op on/off tiene
+pesos GPU diferentes pese a49 capas, por lo que no prueba causalidad ni óptimo.
+TLS/upgrade/rollback/estabilidad corta conservan su evidencia previa228456e.
+
+[OpenCode/Hermes](docs/architecture/CLIENT_INTEROPERABILITY.md): instalado1.19.6
+requiere V1; pluginV2>=2.0.21, instalación no establecida. Generador sincroniza
+candidatos sin escribir perfiles, desactiva niveles V1 omitidos por SDK y mantiene
+V2. Hermes1.0.4 envía reasoning y reasoning_content; normalización explícita una
+vez, conflictos rechazados. OpenCode CLI y componente AIAgent pasan inferencia real
+GPT-OSS low; no es prueba de CLI/gateway Hermes ni herramientas/compaction/cancel.
+Se conservan rechazos previos de calidad y correcciones del banco. Sin logs privados.
+
+Instaladores16/11 listos para pruebas, sin instalación ni push;43/595 archivos,
+licencias, hashes, QAhosts excluidos, Desktop self-contained y binario Server igual
+al probado. Payload Server pasa inferencia y reinicio con PATH paquete+Windows.
+QA visual BLOCKED: helper26.1212.42035 repite error de propietario idéntico tras
+recuperación;0 capturas/inputs, procesos propios cerrados. No repetir sin nueva causa.
+
+Prioridad siguiente: preview del borrador; resolver helper/UI/DPI/persistencia;
+cinco réplicas y más tareas para Registry; LowMemory/FA/colocación medidos,
+presión física, amortización/checkpoints adaptativos, kernel profiling, clientes
+completos y segundo host. Default checkpoints0/cap256MiB intactos.8/24h y
+MTP/DFlash2/especulación DEFERRED_BY_USER. Un agente; no push/instalación ni cambios
+de configuración habitual, GGUF, claves/certificados/firewall. CLI/Unsloth intactos.
 
 ## 15 de diciembre de 2026 · Server 1.0.15 / Desktop 1.0.10 · Consolidación · PARTIAL
 

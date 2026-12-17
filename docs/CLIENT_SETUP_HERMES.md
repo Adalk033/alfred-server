@@ -15,15 +15,20 @@ The installed local custom-provider history sanitizer sends both
 `reasoning_content` and `reasoning` on assistant messages. Alfred's proposed
 1.0.16 adapter accepts equal aliases once and keeps `reasoning_content` canonical.
 Conflicts, non-assistant usage, invalid types, excessive size, and unknown fields
-remain errors. This source adjustment still requires newly compiled HTTP and
-real inference validation; do not describe it as a delivered compatibility fix.
+remain errors. CTest, real HTTP/SSE CPU/CUDA and installed-component GPT-OSS low
+inference now pass on compiled source `ae546ce`; responses remain canonical.
 
 `tests/hermes_transport_contract.py --help` runs the production AIAgent component
 from an explicitly named installation. It isolates the home, disables toolsets,
 restricts Python sockets to a static local fixture, and performs two synthetic
 turns. It verifies equal reasoning carriers without publishing their contents.
-This is component transport evidence, not CLI/gateway, tool execution, compaction,
-cancellation, or native-model certification. Full CLI validation remains pending.
+Default mode is static component transport evidence. Explicit `--server` plus
+`--gguf` runs a temporary real CUDA Server with an inference-only model key; run
+it with no other inference or packaging workload. Two real GPT-OSS low turns pass
+equal-carrier replay and an exact visible answer. This is not CLI/gateway, tool
+execution, compaction, cancellation, or all-model certification. Full CLI validation
+remains pending. Windows internal socketpair creation has a scoped loopback exception;
+it does not authorize arbitrary network destinations.
 
 Do not use an unspecified `--toolsets` value as proof that tools are disabled;
 the installed CLI may interpret an empty argument as its default toolsets. Do not

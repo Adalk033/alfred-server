@@ -1,0 +1,425 @@
+{
+  "scope": "artifact integrity and scoped results; not all tests are PASS",
+  "artifacts": [
+    {
+      "artifact": "out/hybrid116-http-extended-cpu.json",
+      "sha256": "a16fe9a9b36a16d803024516708a2afd2d9e8e05983f948c67bd122fd2770315",
+      "status": "PASS",
+      "cases": 26,
+      "binary_sha256": "a5e4a17aef51dbec7a0de281a8252b5e9369c5f54ead08c774f007fe18db7141"
+    },
+    {
+      "artifact": "out/hybrid116-http-extended-cuda.json",
+      "sha256": "065bda61c7b8577cb434d98413075ac9186676d9a9c36299bfb1b34ed7725f8f",
+      "status": "PASS",
+      "cases": 26,
+      "binary_sha256": "06c0728fc976cc680586d20fd68c8ca761461e8b3b3453112e84e2798c0726e6"
+    },
+    {
+      "artifact": "out/hybrid116-two-models-cuda.json",
+      "sha256": "314e2ce871abcf26d18047ba75ac4eea34a4ce1650ce78a4233697dd0e3c9bdd",
+      "status": "PASS",
+      "cases": 30,
+      "binary_sha256": "06c0728fc976cc680586d20fd68c8ca761461e8b3b3453112e84e2798c0726e6"
+    },
+    {
+      "artifact": "out/hybrid116-infeasible-context.json",
+      "sha256": "3c256c5e97786404bab61cd593ff2989072ddb0545030ffed144432d74a9a849",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": "a5e4a17aef51dbec7a0de281a8252b5e9369c5f54ead08c774f007fe18db7141"
+    },
+    {
+      "artifact": "out/hybrid116-r2-auto-cuda.json",
+      "sha256": "c8daa128feb8040959c97ba83c3c0a0ba45b14516d5d255c3f32556e4ddedb55",
+      "status": "PASS",
+      "cases": 18,
+      "binary_sha256": "06c0728fc976cc680586d20fd68c8ca761461e8b3b3453112e84e2798c0726e6"
+    },
+    {
+      "artifact": "out/hybrid116-r2-endurance-short.json",
+      "sha256": "731cf1c20ca34e63fdf22b16efc165813001bdcbc47259e260b5cd41d043aa96",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": "06c0728fc976cc680586d20fd68c8ca761461e8b3b3453112e84e2798c0726e6"
+    },
+    {
+      "artifact": "out/hybrid116-r2-isolation-cuda.json",
+      "sha256": "7f803bfcfb73a5a435e0c22196d88dca62e2b48cbd90b792e8cad14aefce6749",
+      "status": "PASS",
+      "cases": 9,
+      "binary_sha256": "06c0728fc976cc680586d20fd68c8ca761461e8b3b3453112e84e2798c0726e6"
+    },
+    {
+      "artifact": "out/hybrid116-r2-model-manager.json",
+      "sha256": "c8f72512cddf5c75991d993646e615099535194dadfa1080ebe1233f1eb7cd8b",
+      "status": "see artifact",
+      "cases": 7,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-r2-security-cpu.json",
+      "sha256": "95a9b79b9d138fffebd796cde17ba6012029e7bcbba2061ad9074608e337723d",
+      "status": "see artifact",
+      "cases": 18,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-r2-security-cuda.json",
+      "sha256": "95a9b79b9d138fffebd796cde17ba6012029e7bcbba2061ad9074608e337723d",
+      "status": "see artifact",
+      "cases": 18,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-r2-stream-cuda.json",
+      "sha256": "10a8b2f7db02eaccbfee0de75a7a8cdddf4e4ec4c34398bc5eb547ae582f63f0",
+      "status": "see artifact",
+      "cases": 0,
+      "binary_sha256": "06c0728fc976cc680586d20fd68c8ca761461e8b3b3453112e84e2798c0726e6"
+    },
+    {
+      "artifact": "out/hybrid116-r2-tls-cpu.json",
+      "sha256": "d1948a9643de5e910fe09d73cb895f0c46469d289e30e93d1e99d08bb72cac02",
+      "status": "see individual results",
+      "cases": 36,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-r2-tls-cuda.json",
+      "sha256": "d1948a9643de5e910fe09d73cb895f0c46469d289e30e93d1e99d08bb72cac02",
+      "status": "see individual results",
+      "cases": 36,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-r2-upgrade-cpu.json",
+      "sha256": "a946c23ae472b9b310cd3da25f2229a684fea54dcf1e753ae6702eacaa9763bb",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-r2-upgrade-cuda.json",
+      "sha256": "52d3eb43552d8df8fd3acae9ad9a72447e82d2ea50a322bdfc970ff0e1ff9580",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-stream-active-edit-cpu.json",
+      "sha256": "2bcb0974a4735a7f937eab137cb3658b8d7b9c111c760e658078ab30a5c02361",
+      "status": "see artifact",
+      "cases": 0,
+      "binary_sha256": "a5e4a17aef51dbec7a0de281a8252b5e9369c5f54ead08c774f007fe18db7141"
+    },
+    {
+      "artifact": "out/hybrid116-stream-active-edit-cuda.json",
+      "sha256": "90e37c502b3cca5cbc1989f4526b523ddcbe86380a6622d2f606d441bc3a4a86",
+      "status": "see artifact",
+      "cases": 0,
+      "binary_sha256": "06c0728fc976cc680586d20fd68c8ca761461e8b3b3453112e84e2798c0726e6"
+    },
+    {
+      "artifact": "out/hybrid116-desktop-calibration.json",
+      "sha256": "cba9d5f8586e54589a2696347582b121ca3e5af6bff2f5d232b1ad93378a858e",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-desktop-candidate-code-analysis-rejected.json",
+      "sha256": "f4060f39eaab31c1f73250c0bdf53b6b5553bec7881d4a37f67838770af0b18a",
+      "status": "FAIL",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-desktop-candidate-structured.json",
+      "sha256": "339bc0f10786fd83fa4544e66e90ef255ec1645c6a589d703f958f95ef9fb296",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-desktop-candidate.json",
+      "sha256": "1aa74481bc382e84e9a2d1d6f0d34f9d04c1460aa6301f4c858fc73c2d8e4fda",
+      "status": "FAIL",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-desktop-hybrid-131k-policy.json",
+      "sha256": "c8c61ddc36dfb6efd53a677879b841614e954f85fdf1f79d420ff4112c97d19e",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-desktop-hybrid.json",
+      "sha256": "9fdf9c332046196826c064440f5d503ef196bb1699bff78fc7f12d285aab5242",
+      "status": "FAIL",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-tool-calibration-cpu.json",
+      "sha256": "4fe8eecfd09d07f6afa186d3c3ce0e8c641cd19ba382642e921cf0004e1c5926",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": "a5e4a17aef51dbec7a0de281a8252b5e9369c5f54ead08c774f007fe18db7141"
+    },
+    {
+      "artifact": "out/hybrid116-tool-calibration-cuda.json",
+      "sha256": "3bd2cce180324f9feb092b9f3528cfe24d3bdce2b55a77b9ebfbbf5848cf5515",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": "06c0728fc976cc680586d20fd68c8ca761461e8b3b3453112e84e2798c0726e6"
+    },
+    {
+      "artifact": "out/hybrid116-opencode-disabled-negative-wire.json",
+      "sha256": "f2dc0823217a21000ad2c7029ff08713cee660d371ad3d834cdc0c45183bbab3",
+      "status": "see artifact",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-opencode-exact-visible-r2-wire.json",
+      "sha256": "f983542e12436e811053eedfc3555d6723bceaf886cc057f04e9fa83fa7cd1f6",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-opencode-exact-visible-wire.json",
+      "sha256": "093ecf964b7b180750b91d8003ad9e8507524954ba762efb19e9d5846d429135",
+      "status": "INVALID_FIXTURE",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-opencode-generated-no-test-override-wire.json",
+      "sha256": "2e87e12feea8a3b76eb30877fe07132dd132d0fedc217d2e6cf48a0deb48c15c",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-opencode-generated-wire.json",
+      "sha256": "71c919e18b4da1f90f87069ba6f30f1e58db00e0460de0fd4e9c872a179ce9d2",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-opencode-isolation-r2-wire.json",
+      "sha256": "b5d50afc9bf04b0bd53b49ebd133a33c6f4265918db3c4fc03acdd6a3166af59",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-opencode-toggle-aux-before-wire.json",
+      "sha256": "4b85dcc9fe8864f7c8f399648c395bfe4e3d8c4fd37a061b2cd923458ddfe38c",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-opencode-v1-canonical-titled-wire.json",
+      "sha256": "4190185689fc9e6678532408c06828ae1f42181ea79db1176651c0c8cd59c0e2",
+      "status": "see artifact",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-opencode-v1-canonical-wire.json",
+      "sha256": "a334b309d25c00b12f75fc133ae131c34a6e1a9947f7548bbb0f73d2dd26f2c6",
+      "status": "see artifact",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-opencode-v1-supported-wire.json",
+      "sha256": "0ff312d3a9ac555f0e98b6f0afcf47cf6ba029132215ce6b220ebf5167c47543",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-opencode-v1-wire.json",
+      "sha256": "8858d3cf5ddb97f4f65d7d75090cf7609106a1ba213099f063ca0c26b4d6eca0",
+      "status": "OBSERVED",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-opencode-v2-on-v1-wire.json",
+      "sha256": "831846f59b3ddf43b39b08a465ae667672e0c3b78293e2b70b39e3637afc669b",
+      "status": "OBSERVED",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-hermes-component-wire-r2.json",
+      "sha256": "583aad69227f437d166c42bf0abf8e71da0b418813a2e61ca382ffa66c382843",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/hybrid116-hermes-component-wire.json",
+      "sha256": "583aad69227f437d166c42bf0abf8e71da0b418813a2e61ca382ffa66c382843",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/interop116-checkpoint.json",
+      "sha256": "0e748f736b122bce53f42953fe17d64b27f9a037f562597b688395f7fd00b827",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4"
+    },
+    {
+      "artifact": "out/interop116-delivery-qa-results.json",
+      "sha256": "d3db39c5baf252195866e2f4161b98b5c26c1afb6ed9a06cc584b3d3da1ea540",
+      "status": "see individual results",
+      "cases": 13,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/interop116-final-qa-results.json",
+      "sha256": "e08a6d1125c956639b2641f4bf1f6ca13f03796337b2c9fdeab5bb68da64e060",
+      "status": "see individual results",
+      "cases": 13,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/interop116-hermes-real-r2.json",
+      "sha256": "7691e0f949c35f4fbff8bc396657062d22486445ed4ede34f6abea2f92c0d7e6",
+      "status": "FAIL",
+      "cases": 0,
+      "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4"
+    },
+    {
+      "artifact": "out/interop116-hermes-real-r3.json",
+      "sha256": "3dda10a5558b117600690b08be9f56762ae6dd0c2bde73d941c44f805789d2b1",
+      "status": "FAIL",
+      "cases": 0,
+      "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4"
+    },
+    {
+      "artifact": "out/interop116-hermes-real-r4.json",
+      "sha256": "0cc8017dea53e72e27c28161aa35bf166aa338894ff66c1024c209d474ebd77d",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4"
+    },
+    {
+      "artifact": "out/interop116-hermes-real.json",
+      "sha256": "6b5cb8872277517da63bd1eb42fc1f91abdf31a9c909888ad5b3f9c8bb333b58",
+      "status": "FAIL",
+      "cases": 0,
+      "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4"
+    },
+    {
+      "artifact": "out/interop116-history-cpu.json",
+      "sha256": "e5cfbfd512228f441483897c36a6f23062874569e5511ed287493813fe9f1c43",
+      "status": "see artifact",
+      "cases": 7,
+      "binary_sha256": "70779ef409a9c5e3035d5d65f112c4162b90488b37a7af85c9ce2dd8a69f1436"
+    },
+    {
+      "artifact": "out/interop116-history-cuda.json",
+      "sha256": "51df98bb516a9aada7ebb8b5e238a6917a43fe482ef1c8b0dcfe21c07340ab00",
+      "status": "see artifact",
+      "cases": 7,
+      "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4"
+    },
+    {
+      "artifact": "out/interop116-hybrid-cpu.json",
+      "sha256": "e06db99f6aab8d93790796f276dae306e27a77fca483d7bbea924da18fa1f4ab",
+      "status": "PASS",
+      "cases": 26,
+      "binary_sha256": "70779ef409a9c5e3035d5d65f112c4162b90488b37a7af85c9ce2dd8a69f1436"
+    },
+    {
+      "artifact": "out/interop116-hybrid-cuda.json",
+      "sha256": "dca0d44fcf41ea57c91364e3c57a67170a77b69d5eb4de173988c220064eee28",
+      "status": "PASS",
+      "cases": 26,
+      "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4"
+    },
+    {
+      "artifact": "out/interop116-opencode-cli-identity-final.json",
+      "sha256": "e9c15eee738b0c984b58bf6247c8e134c4559d2ca926a44df2a5e207e5562e73",
+      "status": "see artifact",
+      "cases": 0,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/interop116-opencode-real.json",
+      "sha256": "30fc8dd595f6320c2f8aecd6ca2c3a15b394ea8494492a1c9a5bc19dcc1a97ab",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4"
+    },
+    {
+      "artifact": "out/interop116-package-results.json",
+      "sha256": "77379de71a6240f77407f2cde8525ea95ba523562afa80a8f594bf9475f60572",
+      "status": "see individual results",
+      "cases": 2,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/interop116-payload-auto.json",
+      "sha256": "b3c835a7520484fde4e191e6ddcc9b1d8a45c285bd3272219e7cd349b1590fd7",
+      "status": "PASS",
+      "cases": 5,
+      "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4"
+    },
+    {
+      "artifact": "out/interop116-security-cpu.json",
+      "sha256": "95a9b79b9d138fffebd796cde17ba6012029e7bcbba2061ad9074608e337723d",
+      "status": "see artifact",
+      "cases": 18,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/interop116-security-cuda.json",
+      "sha256": "95a9b79b9d138fffebd796cde17ba6012029e7bcbba2061ad9074608e337723d",
+      "status": "see artifact",
+      "cases": 18,
+      "binary_sha256": null
+    },
+    {
+      "artifact": "out/interop116-stream-cpu.json",
+      "sha256": "19193e4a18fe114dc0bc475260584b3ead8b587ceb339e56943e4454b75b4c99",
+      "status": "see artifact",
+      "cases": 0,
+      "binary_sha256": "70779ef409a9c5e3035d5d65f112c4162b90488b37a7af85c9ce2dd8a69f1436"
+    },
+    {
+      "artifact": "out/interop116-stream-cuda.json",
+      "sha256": "061f2113e43b3883aed818765b34a0f3239955a766af29eab0d351835326e055",
+      "status": "see artifact",
+      "cases": 0,
+      "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4"
+    },
+    {
+      "artifact": "out/interop116-tool-calibration-cpu.json",
+      "sha256": "ecaf5f48bec47cc9bb34f764da969f4d39d87d570c9ae24145f87ce4ae65f97c",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": "70779ef409a9c5e3035d5d65f112c4162b90488b37a7af85c9ce2dd8a69f1436"
+    },
+    {
+      "artifact": "out/interop116-tool-calibration-cuda.json",
+      "sha256": "eb752780d32755d4d659b5bf2e11bbe15172d0d7d79049228024939aff17a92b",
+      "status": "PASS",
+      "cases": 0,
+      "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4"
+    }
+  ]
+}

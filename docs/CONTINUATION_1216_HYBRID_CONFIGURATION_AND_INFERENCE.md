@@ -1,7 +1,7 @@
 # Configuración híbrida e inferencia · 16 diciembre 2026
 
-**Informe en curso. No constituye todavía una entrega final.** Los resultados
-posteriores se incorporan a este documento antes de generar los instaladores.
+**Entrega de prueba con criterios pendientes explícitos.** No se instaló ni se
+publicó. Las 18 fases conservan estado PARTIAL; la QA visual sigue BLOCKED.
 
 ## 1. Resumen ejecutivo
 
@@ -20,9 +20,10 @@ sin ejecutar herramientas. Los controles experimentales no cambian defaults.
 
 ## 2. Repositorios y entorno
 
-Server: fuente nativa `228456ecc4865dd212bfe58f67ffcc6aaa25cc0f29bb7493ea32362548e30b46`,
-salidas `out/hybrid116-final-{cpu,cuda}`. Desktop: fuente de la última compilación
-`723574c`, con contrato C# de producción. CLI y Unsloth permanecen sin cambios;
+Server final: fuente nativa `ae546cec3daf19e70b0c4d1ea5f49f01e57310d96427ce2bd1a77825508402f4`,
+salidas `out/interop116-final-{cpu,cuda}`. Las sondas largas principales pertenecen
+a `228456e`, conservada aparte; Inkling95 usa `e8333d9`, identificado en9. Desktop: fuente compilada `410eb51`,
+con contrato C# de producción. CLI y Unsloth permanecen sin cambios;
 Unsloth se consultó exclusivamente en lectura, sin copiar código. El pin nativo
 sigue en `1579b02545274244eb159d204218d8dfab37baf0`.
 
@@ -62,6 +63,9 @@ y reintentar una vez. No se obtuvo captura ni se hicieron acciones de UI. Los
 procesos temporales propios se cerraron. No se certifican DPI, tamaños de
 ventana, accesibilidad visual, persistencia visual ni estados visuales de error.
 La compilación y los contratos HTTP no sustituyen esos criterios.
+El último reintento con helper26.1212.42035 repite el mismo error de propietario
+tras recuperar una ventana nueva. Se cerraron el perfil y servidor temporales;
+no se capturaron imágenes ni se ejecutaron inputs.
 
 ## 5. Ejemplos individuales
 
@@ -128,6 +132,11 @@ No garantiza dónde se ejecuta cada kernel ni se selecciona automáticamente.
 La procedencia del binario histórico Unsloth963971fd8 sigue sin identificarse;
 no se afirma reproducción exacta. FA activa conserva unknown por falta de getter.
 
+La pareja op_offload on/off pasa los tres estadios de calidad, pero asigna
+6358506624/6671703424bytes de pesos GPU respectivamente, pese a49 capas en ambos.
+No es colocación equivalente: la diferencia de tasas no demuestra causalidad.
+Se conserva el defaulttrue y no se promociona una política. Ver [estudio y límites](architecture/OFFLOAD_POLICY_STUDY_116.md).
+
 ## 11. Automatic Profile Selection
 
 Las seis dimensiones conservan precedencia manual, fallback, frente Pareto por
@@ -160,9 +169,9 @@ No se repite la sesión OpenCode Qwen4 xhigh ya acreditada sin cambios relevante
 
 CTest15/15 CPU y15/15 CUDA de la compilación nueva. Compilación WinUI y contrato
 C# sin errores ni advertencias. Contrato local de cliente y aserciones del borrador
-aprobados. Calibración semántica CPU: cinco medidas y held-out, argumentos y
+aprobados. Calibración semántica CPU/CUDA: cinco medidas y held-out, argumentos y
 continuación correctos,33tokens de salida combinada por muestra medida, sin
-ejecución de herramientas. Los 26 casos del contrato híbrido pasan en cada backend, y el cliente real pasa cuatro grupos de edición, conflictos, reapertura y permisos con un techo temporal de 131K. La medición privada de structured_output/256 pasa; code_analysis/256 termina normalmente, con formato válido pero sin coincidencia exacta (217 tokens), y se conserva rechazada sin modificar preferencias. La matriz restante se incorpora al cerrar la QA.
+ejecución de herramientas. Los 26 casos del contrato híbrido pasan en cada backend, y el cliente real pasa cuatro grupos de edición, conflictos, reapertura y permisos con un techo temporal de 131K. La medición privada de structured_output/256 pasa; code_analysis/256 termina normalmente, con formato válido pero sin coincidencia exacta (217 tokens), y se conserva rechazada sin modificar preferencias. La identidad final obtiene 13/13 grupos aprobados; los resultados externos opcionales se detallan abajo, sin presentarlos como requisitos del motor. Ver la [matriz de los 27 criterios](architecture/HYBRID_ACCEPTANCE_MATRIX.md), que conserva los límites de pruebas de servicios frente a UI y de rechazo NoAlloc frente a presión física.
 
 ## 15. Fallos conservados
 
@@ -174,8 +183,8 @@ se tipó como `Control` y los builds siguientes pasaron. Fallo visual descrito e
 
 ## 16. Limitaciones y clasificación
 
-Implementado no equivale a validado. La comparación `op_offload`, nuevas ventanas
-largas y la matriz final siguen en curso. Previsualización de borradores y QA
+Implementado no equivale a validado. Las sondas largas y la comparación
+`op_offload` son exploratorias, no cinco réplicas ni una política óptima universal. Previsualización de borradores y QA
 visual permanecen pendientes/bloqueadas. Checkpoints adaptativos tienen un
 [diseño](architecture/CHECKPOINT_ADAPTIVE_DESIGN.md), sin activación automática;
 default0/cap256MiB se conservan. Presión física y equivalencia bit a bit general
@@ -192,7 +201,7 @@ se añaden a los criterios acumulados en MASTER_PROGRESS y los informes previos.
 |2 Model Manager|Null individual, CAS y compatibilidad|CTest y banco híbrido|Mantener matriz de shards/fallos/publicación y ampliar recuperación|
 |3 Familias|Fixture genérica de herramientas|Calibración CPU Llama|No certifica siete familias; ampliar cobertura dirigida|
 |4 Ciclo de vida|Revisión pendiente no fabrica efectivos|Recarga y restart híbridos|Presión física y escenarios extendidos siguen pendientes|
-|5 Registry|Argumentos semánticos y continuación|Cinco medidas+held-out CPU|Repetir CUDA y otras familias; ocupación alta por tarea pendiente|
+|5 Registry|Argumentos semánticos y continuación|Cinco medidas+held-out CPU/CUDA|Otras familias y ocupación alta por tarea pendientes|
 |6 Selección automática|Restricciones manuales independientes|Borrador y HTTP|Low Memory/colocación/FA medidos pendientes|
 |7 Contexto|Serie uniforme Inkling95%|Tres respuestas correctas|Exploratoria; faltan réplicas/tareas y ventanas de otras familias|
 |8 Prefix/checkpoints|Diseño de activación por beneficio medido|Documento de diseño y bancos preservados|Sin política adaptativa activada ni equivalencia general|
@@ -202,10 +211,10 @@ se añaden a los criterios acumulados en MASTER_PROGRESS y los informes previos.
 |12 Catálogo Desktop|Editor con quince parámetros|Build y contratos C#|QA visual bloqueada; probar tamaños/DPI/roles|
 |13 Diagnósticos Desktop|Tarea, presupuesto, candidato, procedencia|Servicios de producción|Preview del borrador pendiente; resolver helper visual|
 |14 Seguridad|Scopes/ACL/CAS en operaciones nuevas|Contratos administrativos|Completar matriz final de cuotas/concurrencia/roles|
-|15 Acceso privado|Contrato TLS conservado|Regresión pendiente en esta iteración|Segundo host/certificados reales pendientes; no tocar existentes|
+|15 Acceso privado|Contrato TLS conservado|Seguridad18 y TLS36 por backend|Segundo host/certificados reales pendientes; no tocar existentes|
 |16 Benchmarks|Ocupación nativa, frío y held-out|Serie Inkling completa|No promoción exploratoria; ampliar comparaciones controladas|
-|17 Estabilidad/interoperabilidad|Bancos cortos preservados|Regresión final en curso|8/24h aplazados; segundo host pendiente|
-|18 Documentación/cierre|Contrato híbrido, OpenAPI y diseño|Commits locales|Instaladores y manifiestos pendientes de cierre QA|
+|17 Estabilidad/interoperabilidad|Bancos cortos preservados|Regresión final y estabilidad corta|8/24h aplazados; segundo host pendiente|
+|18 Documentación/cierre|Contrato híbrido, OpenAPI y diseño|Commits locales|Instaladores/manifiestos verificados; QA visual pendiente|
 
 ## 18. Pendientes conservados y aplazamientos
 
@@ -217,23 +226,62 @@ amortización de checkpoints, familias/tareas/ocupaciones, clientes y segundo ho
 
 ## 19. Commits
 
-Server: e8333d9, cccb147,228456e. Desktop:09cf0d9,1ee5c30,9583860,723574c.
+Server: e8333d9, cccb147,228456e,321d55f,9642ac3,759013e,a9d113a,ae546ce,18a121f.
+Desktop:09cf0d9,1ee5c30,9583860,723574c,410eb51.
 El HEAD documental final puede diferir de la fuente embebida; los manifiestos
 deben conservar ambos valores. No hay push ni despliegue.
 
 ## 20. Instaladores
 
-Pendientes de finalizar las pruebas de los binarios exactos. Se generarán Server
-CUDA sm120a y Desktop, con hashes, manifiestos y licencias, verificación del
-payload e inferencia real sin depender del PATH del toolkit. No se instalarán.
+Se generaron instaladores de prueba, sin instalación ni push. El manifiesto de
+cada payload se verificó completo; el binario Server coincide con el probado.
+Desktop es self-contained y excluye los hosts de QA. Inferencia y reinicio reales
+del payload Server pasan con PATH limitado al payload y Windows, sin toolkit.
+
+- server: `H:\Projects\Alfreds\alfred-server\out\installers\20261216-205446-05805f\Alfred-Server-v1.0.16-win-x64-cuda-sm120a-setup.exe`; SHA256 `cfd883ba666eb05a1dc0e6b1aaf5483dcd58d14e1d10498e1b03ec9af23797ae`; 43 archivos verificados.
+- desktop: `H:\Projects\Alfreds\alfred-desktop\out\installers\20261216-205556-d60029\Alfred-Desktop-v1.0.11-win-x64-setup.exe`; SHA256 `cfbc1480c9ecce897c764f244975cc868eade373f687079d0d65cae106e7db6c`; 595 archivos verificados.
+
+[Identidades y entrega](architecture/evidence/release116-delivery.json).
 
 ## 21. Próximas acciones fundamentadas
 
-Terminar QA híbrida/cliente y CUDA de herramientas, comparaciones de offload,
-Qwen4 96/128K90/95%, Qwen3.5 y GPT-OSS, manteniendo resultados negativos.
-Después cerrar documentación, evidencia y empaquetado. Resolver la captura visual
-antes de aprobar los criterios de UI; una compilación correcta no los sustituye.
+Conseguir cinco réplicas antes de promover las sondas largas, ampliar tareas y
+familias, medir Low Memory/FA/colocación, presión física y amortización adaptativa
+de checkpoints. Completar preview del borrador, UI/DPI y persistencia visual,
+cliente Hermes completo, compaction/cancelación/herramientas de clientes y segundo
+host. Mantener los resultados negativos y los bancos 8/24h aplazados.
 
 ## Complemento de interoperabilidad recibido el 16 de diciembre
 
-Se incorpora el texto e07f0ba7 de OpenCode/Hermes como bloque adicional, sin sustituir la configuración híbrida ni reiniciar la iteración. Se completará el bloque actual antes de auditar versiones, configuración, plugin, variantes y logs técnicos anonimizados. No se presupone una regresión del servidor. Las pruebas reales usarán perfiles, proyectos y claves temporales y endpoints exclusivamente locales; no se modificarán configuraciones habituales ni se publicarán logs privados. Las fases3/7/8/9/11/12/13/15/16/17/18 conservan este alcance adicional pendiente.
+La ampliación complementa el prompt principal. La auditoría read-only identificó
+OpenCode1.19.6/V1 frente al pluginV2>=2.0.21; V1 omite xhigh en la petición.
+La configuración generada envía low/medium/high/on/off en transporte sintético.
+Hermes1.0.4 duplica el carrier de historial; el adaptador explícito normaliza una
+sola vez, rechaza conflictos y conserva reasoning_content canónico. Se verifican
+parser y HTTP/SSE. El componente instalado de Hermes reenvía dos turnos de
+inferencia real con ambos carriers iguales y recibe HTTP200; su criterio de
+salida visible figura en la matriz de interoperabilidad. OpenCode CLI instalado completa su control nativo low
+contra un Server temporal. Esto no acredita herramientas, compaction/cancelación,
+todos los modelos ni la CLI/gateway completa de Hermes. Ningún perfil habitual,
+clave o instalación se modificó. Ver [matriz y límites](architecture/CLIENT_INTEROPERABILITY.md).
+
+### Sondas largas acotadas
+
+Una medida por punto más warmup/held-out; no promoción Registry. Se preserva
+la identidad exacta de cada serie y los buffers reales en la evidencia.
+
+| Modelo / contexto | Ocupación | Prefill medida tokens/s | Decode medida tokens/s | Calidad de los tres estadios |
+|---|---|---|---|---|
+|Inkling-2-Mini-UD-IQ1_S.gguf / 98304|95%|304.58|53.51|PASS/PASS/PASS|
+|Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf / 98304|90%|848.29|40.75|PASS/PASS/PASS|
+|Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf / 98304|95%|849.35|40.84|PASS/PASS/PASS|
+|Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf / 131072|90%|746.47|35.55|PASS/PASS/PASS|
+|Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf / 131072|95%|752.84|34.48|PASS/PASS/PASS|
+|Qwen3.5-9B-Q5_K_M.gguf / 65536|90%|3341.78|63.09|PASS/PASS/PASS|
+|Qwen3.5-9B-Q5_K_M.gguf / 98304|95%|2874.69|53.31|PASS/PASS/PASS|
+|Qwen3.5-9B-Q5_K_M.gguf / 131072|95%|2592.81|50.01|PASS/PASS/PASS|
+|gpt-oss-20b-Q4_K_M.gguf / 65536 libre|90%|664.58|32.20|PASS/PASS/PASS|
+|gpt-oss-20b-Q4_K_M.gguf / 65536 schema|90%|722.57|32.44|PASS/PASS/PASS|
+|gpt-oss-20b-Q4_K_M.gguf / 98304 schema|95%|656.13|22.36|PASS/PASS/PASS|
+|Inkling-2-Mini-UD-IQ1_S.gguf / 98304 op=on|25%|319.00|57.40|PASS/PASS/PASS|
+|Inkling-2-Mini-UD-IQ1_S.gguf / 98304 op=off|25%|326.06|58.59|PASS/PASS/PASS|

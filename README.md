@@ -31,13 +31,22 @@ and [continuation report](docs/CONTINUATION_1216_HYBRID_CONFIGURATION_AND_INFERE
 The report distinguishes implemented, validated, experimental and pending criteria;
 all 18 phases remain partial. Installer verification is recorded there when complete.
 
+The test installers have verified manifests (Server43 files, Desktop595) and the
+Server payload passes real inference and restart with only its own directory and
+Windows on PATH. They were not installed. Exact artifacts, hashes and compiled
+source identities are in the [delivery record](docs/architecture/evidence/release116-delivery.json).
+Visual QA remains blocked by the window-capture helper; see the report for all
+remaining criteria.
+
 Optional client setup: [OpenCode](docs/CLIENT_SETUP_OPENCODE.md),
 [Hermes](docs/CLIENT_SETUP_HERMES.md), and the
 [versioned interoperability matrix](docs/architecture/CLIENT_INTEROPERABILITY.md).
 The OpenCode overlay generator now supports explicit V1/V2 formats and idempotent
 catalog synchronization without writing the customary configuration. Installed V1
 extended effort omission and Hermes reasoning-history carriers are documented with
-isolated transport evidence; full native-client inference remains a separate gate.
+isolated transport evidence. The installed OpenCode CLI and Hermes AIAgent
+component also pass their scoped GPT-OSS low inference probes; full client flows
+and all-model certification remain pending.
 
 ## Changes introduced in 1.0.15
 

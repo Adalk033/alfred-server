@@ -1,0 +1,145 @@
+{
+  "build": {
+    "compiled_source": "ae546cec3daf19e70b0c4d1ea5f49f01e57310d96427ce2bd1a77825508402f4",
+    "backends": [
+      {
+        "backend": "cpu",
+        "phase": "configure",
+        "exit_code": 0,
+        "seconds": 5.640000000000327
+      },
+      {
+        "backend": "cpu",
+        "phase": "build",
+        "exit_code": 0,
+        "seconds": 83.34400000000005
+      },
+      {
+        "backend": "cpu",
+        "phase": "ctest",
+        "exit_code": 0,
+        "seconds": 8.765999999999622
+      },
+      {
+        "backend": "cuda",
+        "phase": "configure",
+        "exit_code": 0,
+        "seconds": 6.592999999999847
+      },
+      {
+        "backend": "cuda",
+        "phase": "build",
+        "exit_code": 0,
+        "seconds": 87.76599999999962
+      },
+      {
+        "backend": "cuda",
+        "phase": "ctest",
+        "exit_code": 0,
+        "seconds": 12.344000000000051
+      }
+    ],
+    "cpu_binary_sha256": "70779ef409a9c5e3035d5d65f112c4162b90488b37a7af85c9ce2dd8a69f1436",
+    "cuda_binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4",
+    "status": "PASS"
+  },
+  "final_qa": [
+    {
+      "name": "hybrid-cpu",
+      "exit_code": 0,
+      "seconds": 27.28099999999995
+    },
+    {
+      "name": "history-cpu",
+      "exit_code": 0,
+      "seconds": 26.453999999999724
+    },
+    {
+      "name": "security-cpu",
+      "exit_code": 0,
+      "seconds": 25.375
+    },
+    {
+      "name": "stream-cpu",
+      "exit_code": 0,
+      "seconds": 25.45300000000043
+    },
+    {
+      "name": "tool-calibration-cpu",
+      "exit_code": 0,
+      "seconds": 47.01499999999942
+    },
+    {
+      "name": "hybrid-cuda",
+      "exit_code": 0,
+      "seconds": 16.782000000000153
+    },
+    {
+      "name": "history-cuda",
+      "exit_code": 0,
+      "seconds": 9.015000000000327
+    },
+    {
+      "name": "security-cuda",
+      "exit_code": 0,
+      "seconds": 21.109999999999673
+    },
+    {
+      "name": "stream-cuda",
+      "exit_code": 0,
+      "seconds": 9.436999999999898
+    },
+    {
+      "name": "tool-calibration-cuda",
+      "exit_code": 0,
+      "seconds": 8.42200000000048
+    },
+    {
+      "name": "hermes-real-r4",
+      "optional": true,
+      "status": "PASS",
+      "exit_code": 0,
+      "artifact": "out/interop116-hermes-real-r4.json"
+    },
+    {
+      "name": "opencode-real",
+      "optional": true,
+      "exit_code": 0,
+      "seconds": 41.15600000000268
+    },
+    {
+      "name": "checkpoint",
+      "optional": false,
+      "exit_code": 0,
+      "seconds": 15.718999999997322
+    }
+  ],
+  "final_qa_groups": 13,
+  "final_qa_passed": 13,
+  "ui": {
+    "status": "BLOCKED",
+    "helper_version": "26.1212.42035",
+    "capture_succeeded": false,
+    "input_actions": 0,
+    "recovery_attempts": 1,
+    "error": "window id no longer belongs to app; current owner reports identical app path",
+    "usual_profile_modified": false
+  },
+  "long_stability": "DEFERRED_BY_USER",
+  "short_stability": {
+    "scope": "earlier 228456e binary, not automatically recertified for later identities",
+    "artifact": "out/hybrid116-r2-endurance-short.json",
+    "cases_passed": 31,
+    "seconds": 300.25,
+    "working_set_delta_bytes": 5771264,
+    "private_bytes_delta": -40615936,
+    "prolonged_stability_validated": false
+  },
+  "preserved_rejections": [
+    "code_analysis/256 exact-match rejection with valid format",
+    "OpenCode V1 xhigh omission",
+    "Hermes initial proxy/self-pipe diagnostics and visible-output rejection before fixture clarification",
+    "disabled variant selected on toggle-only fixture: INVALID_FIXTURE, zero runs now rejected",
+    "identity verifier initially expected configuration_api instead of model_configuration_api and a full pin instead of the documented short API pin; corrected fixture only"
+  ]
+}

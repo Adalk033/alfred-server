@@ -1,6 +1,6 @@
 # Alfred · ejecución del plan maestro y ampliación de Qwen 4
 
-## 16 de diciembre de 2026 · Server 1.0.16 / Desktop 1.0.11 · En curso · PARTIAL
+## 16 de diciembre de 2026 · Server 1.0.16 / Desktop 1.0.11 · Entrega de prueba · PARTIAL
 
 Prevalece el [informe híbrido](docs/CONTINUATION_1216_HYBRID_CONFIGURATION_AND_INFERENCE.md),
 que conserva las 18 fases PARTIAL y los pendientes históricos. API de configuración 2:
@@ -16,17 +16,28 @@ La fixture semántica de herramientas pasa cinco medidas y held-out CPU/CUDA sin
 ejecutar herramientas. La sonda de código rechazada se conserva; no se rebaja calidad.
 Estos resultados no certifican una identidad nativa posterior automáticamente.
 
+La identidad final `ae546ce`, `out/interop116-final-{cpu,cuda}`, pasa CTest15/15
+en ambos backends y los13 grupos finales de QA, incluidos HTTP/SSE, herramientas
+semánticas, seguridad, streams activos, checkpoints y los clientes externos en sus
+alcances acotados. Desktop compilado410eb51, sin cambios de código posteriores.
+
 Inkling uniforme 96K/95%, Qwen4 96K/128K al 90/95% y Qwen3.5 64K/90%,
 96K/95%,128K/95% pasaron sondas exploratorias warmup/una medida/held-out.
-GPT-OSS y offload continúan en curso. Sin promoción Registry ni ganador universal.
+GPT-OSS64K libre/schema y96K schema también pasan. La pareja op_offload on/off
+pasa calidad, pero sus pesos GPU no coinciden: no demuestra una mejora causal.
+Son39 respuestas completadas en identidades separadas, sin promoción Registry ni
+ganador universal.
 Checkpoints adaptativos tienen diseño, sin activación y con default0/cap256 MiB.
 
 La [ampliación de interoperabilidad](docs/architecture/CLIENT_INTEROPERABILITY.md)
 documenta OpenCode instalado 1.19.6/V1 frente al plugin V2 y el alias de historial
-de Hermes 1.0.4. CLI OpenCode y componente AIAgent Hermes tienen transporte sintético
-verificado en perfiles temporales. El adaptador nativo nuevo requiere compilación,
-HTTP/SSE y validación posterior antes de empaquetar. No cambia la configuración usual.
-Instaladores 16/11 y evidencia final siguen pendientes de cierre; 15/10 se conservan.
+de Hermes 1.0.4. CLI OpenCode y componente AIAgent Hermes pasan transporte sintético
+e inferencia GPT-OSS low en servidores temporales; Hermes reproduce dos turnos con
+carriers iguales y salida exacta. No certifica CLI/gateway Hermes, herramientas,
+compaction/cancelación ni todas las familias. No cambia la configuración usual.
+Instaladores16/11 generados sin instalar,43/595 archivos verificados y payload
+Server con inferencia/reinicio reales y PATH limitado. Ver [manifiestos y hashes](docs/architecture/evidence/release116-delivery.json).
+Los instaladores15/10 se conservan. QA visual continúa BLOCKED tras helper42035.
 
 8/24h, MTP/DFlash2/especulación: `DEFERRED_BY_USER`. No bloquean instaladores de
 prueba ni validan estabilidad prolongada. Un solo agente, sin push ni instalación;

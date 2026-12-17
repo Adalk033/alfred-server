@@ -1,0 +1,817 @@
+{
+  "date": "2026-12-16",
+  "customary_profiles_modified": false,
+  "installation_modified": false,
+  "raw_private_logs_published": false,
+  "private_messages_or_reasoning_published": false,
+  "opencode": {
+    "installed_version": "1.19.6",
+    "format": "v1",
+    "plugin_metadata": {
+      "package": "opencode-dynamic-custom-providers-v2",
+      "version": "1.0.0",
+      "engine": ">=2.0.21 <3",
+      "installed_in_current_profile": "NOT_ESTABLISHED"
+    },
+    "current_global_provider_configuration": "schema only",
+    "historical_other_machine_cause": "NOT_ESTABLISHED",
+    "wire_verified_static_controls": [
+      "low",
+      "medium",
+      "high",
+      "on",
+      "off"
+    ],
+    "xhigh": "selected but SDK omitted on installed V1; disabled by V1 generator",
+    "v2_extended_controls": "native advertised controls retained; new installed V2 transport not certified"
+  },
+  "hermes": {
+    "installed_version": "1.0.4",
+    "installed_commit": "3158e0779add50282a6fa69e16e4eb2a26a9a623",
+    "private_log_scan": {
+      "scope": "overlapping technical mentions, not independent failure count",
+      "messages_reasoning_parameter_mentions": 40,
+      "reasoning_effort_parameter_mentions": 5,
+      "raw_lines_exported": 0
+    },
+    "cause": "local custom-endpoint sanitizer mirrors canonical reasoning_content to reasoning; rejection recovery does not match Unsupported parameter wording",
+    "server_contract": "assistant-only explicit equal alias normalization; conflicts/types/size/roles/unknown fields rejected"
+  },
+  "pending": [
+    "full Hermes CLI/gateway",
+    "actual tools and controlled file reading in both clients",
+    "client compaction/cancellation/recovery/model switch",
+    "all seven families on installed clients",
+    "visual variant menu",
+    "current V2 installed client",
+    "Desktop native reasoning defaults UI",
+    "second-host TLS"
+  ],
+  "evidence": [
+    {
+      "artifact": "out/hybrid116-opencode-isolation-r2-wire.json",
+      "sha256": "b5d50afc9bf04b0bd53b49ebd133a33c6f4265918db3c4fc03acdd6a3166af59",
+      "scope": "installed CLI synthetic transport",
+      "status": "PASS",
+      "requests": [
+        {
+          "path": "/v1/chat/completions",
+          "fields": [
+            "enable_thinking",
+            "max_tokens",
+            "messages",
+            "model",
+            "reasoning_effort",
+            "stream",
+            "stream_options"
+          ],
+          "model": "public-fixture",
+          "stream": true,
+          "message_roles": [
+            "system",
+            "user"
+          ],
+          "message_fields": [
+            "content",
+            "role"
+          ],
+          "reasoning_effort": "high",
+          "enable_thinking": true,
+          "max_tokens": 256,
+          "max_completion_tokens": null,
+          "store": null,
+          "temperature": null
+        },
+        {
+          "path": "/v1/chat/completions",
+          "fields": [
+            "enable_thinking",
+            "max_tokens",
+            "messages",
+            "model",
+            "reasoning_effort",
+            "stream",
+            "stream_options"
+          ],
+          "model": "public-fixture",
+          "stream": true,
+          "message_roles": [
+            "system",
+            "user"
+          ],
+          "message_fields": [
+            "content",
+            "role"
+          ],
+          "reasoning_effort": "low",
+          "enable_thinking": true,
+          "max_tokens": 256,
+          "max_completion_tokens": null,
+          "store": null,
+          "temperature": null
+        },
+        {
+          "path": "/v1/chat/completions",
+          "fields": [
+            "enable_thinking",
+            "max_tokens",
+            "messages",
+            "model",
+            "reasoning_effort",
+            "stream",
+            "stream_options"
+          ],
+          "model": "public-fixture",
+          "stream": true,
+          "message_roles": [
+            "system",
+            "user"
+          ],
+          "message_fields": [
+            "content",
+            "role"
+          ],
+          "reasoning_effort": "medium",
+          "enable_thinking": true,
+          "max_tokens": 256,
+          "max_completion_tokens": null,
+          "store": null,
+          "temperature": null
+        },
+        {
+          "path": "/v1/chat/completions",
+          "fields": [
+            "enable_thinking",
+            "max_tokens",
+            "messages",
+            "model",
+            "stream",
+            "stream_options"
+          ],
+          "model": "public-fixture",
+          "stream": true,
+          "message_roles": [
+            "system",
+            "user"
+          ],
+          "message_fields": [
+            "content",
+            "role"
+          ],
+          "reasoning_effort": null,
+          "enable_thinking": false,
+          "max_tokens": 256,
+          "max_completion_tokens": null,
+          "store": null,
+          "temperature": null
+        },
+        {
+          "path": "/v1/chat/completions",
+          "fields": [
+            "enable_thinking",
+            "max_tokens",
+            "messages",
+            "model",
+            "stream",
+            "stream_options"
+          ],
+          "model": "public-fixture",
+          "stream": true,
+          "message_roles": [
+            "system",
+            "user"
+          ],
+          "message_fields": [
+            "content",
+            "role"
+          ],
+          "reasoning_effort": null,
+          "enable_thinking": true,
+          "max_tokens": 256,
+          "max_completion_tokens": null,
+          "store": null,
+          "temperature": null
+        }
+      ],
+      "runs": [
+        {
+          "variant": "high",
+          "exit_code": 0,
+          "seconds": 2.905999999999949,
+          "requests": 1,
+          "unsupported_providers_config": false,
+          "ready_seen": true
+        },
+        {
+          "variant": "low",
+          "exit_code": 0,
+          "seconds": 2.5779999999999745,
+          "requests": 1,
+          "unsupported_providers_config": false,
+          "ready_seen": true
+        },
+        {
+          "variant": "medium",
+          "exit_code": 0,
+          "seconds": 2.5779999999999745,
+          "requests": 1,
+          "unsupported_providers_config": false,
+          "ready_seen": true
+        },
+        {
+          "variant": "off",
+          "exit_code": 0,
+          "seconds": 2.563000000000102,
+          "requests": 1,
+          "unsupported_providers_config": false,
+          "ready_seen": true
+        },
+        {
+          "variant": "on",
+          "exit_code": 0,
+          "seconds": 3.2029999999999745,
+          "requests": 1,
+          "unsupported_providers_config": false,
+          "ready_seen": true
+        }
+      ]
+    },
+    {
+      "artifact": "out/hybrid116-opencode-v1-canonical-titled-wire.json",
+      "sha256": "4190185689fc9e6678532408c06828ae1f42181ea79db1176651c0c8cd59c0e2",
+      "scope": "preserved unsupported xhigh failure",
+      "status": "FAIL or incomplete; inspect artifact",
+      "requests": [
+        {
+          "path": "/v1/chat/completions",
+          "fields": [
+            "enable_thinking",
+            "max_tokens",
+            "messages",
+            "model",
+            "reasoning_effort",
+            "stream",
+            "stream_options"
+          ],
+          "model": "public-fixture",
+          "stream": true,
+          "message_roles": [
+            "system",
+            "user"
+          ],
+          "message_fields": [
+            "content",
+            "role"
+          ],
+          "reasoning_effort": "high",
+          "enable_thinking": null,
+          "max_tokens": 256,
+          "max_completion_tokens": null,
+          "store": null,
+          "temperature": null
+        },
+        {
+          "path": "/v1/chat/completions",
+          "fields": [
+            "enable_thinking",
+            "max_tokens",
+            "messages",
+            "model",
+            "stream",
+            "stream_options"
+          ],
+          "model": "public-fixture",
+          "stream": true,
+          "message_roles": [
+            "system",
+            "user"
+          ],
+          "message_fields": [
+            "content",
+            "role"
+          ],
+          "reasoning_effort": null,
+          "enable_thinking": true,
+          "max_tokens": 256,
+          "max_completion_tokens": null,
+          "store": null,
+          "temperature": null
+        },
+        {
+          "path": "/v1/chat/completions",
+          "fields": [
+            "enable_thinking",
+            "max_tokens",
+            "messages",
+            "model",
+            "stream",
+            "stream_options"
+          ],
+          "model": "public-fixture",
+          "stream": true,
+          "message_roles": [
+            "system",
+            "user"
+          ],
+          "message_fields": [
+            "content",
+            "role"
+          ],
+          "reasoning_effort": null,
+          "enable_thinking": false,
+          "max_tokens": 256,
+          "max_completion_tokens": null,
+          "store": null,
+          "temperature": null
+        },
+        {
+          "path": "/v1/chat/completions",
+          "fields": [
+            "enable_thinking",
+            "max_tokens",
+            "messages",
+            "model",
+            "stream",
+            "stream_options"
+          ],
+          "model": "public-fixture",
+          "stream": true,
+          "message_roles": [
+            "system",
+            "user"
+          ],
+          "message_fields": [
+            "content",
+            "role"
+          ],
+          "reasoning_effort": null,
+          "enable_thinking": null,
+          "max_tokens": 256,
+          "max_completion_tokens": null,
+          "store": null,
+          "temperature": null
+        }
+      ],
+      "runs": [
+        {
+          "variant": "high",
+          "exit_code": 0,
+          "seconds": 2.467999999999847,
+          "requests": 1,
+          "unsupported_providers_config": false,
+          "ready_seen": true
+        },
+        {
+          "variant": "on",
+          "exit_code": 0,
+          "seconds": 2.2660000000000764,
+          "requests": 1,
+          "unsupported_providers_config": false,
+          "ready_seen": true
+        },
+        {
+          "variant": "off",
+          "exit_code": 0,
+          "seconds": 2.311999999999898,
+          "requests": 1,
+          "unsupported_providers_config": false,
+          "ready_seen": true
+        },
+        {
+          "variant": "xhigh",
+          "exit_code": 0,
+          "seconds": 2.3600000000001273,
+          "requests": 1,
+          "unsupported_providers_config": false,
+          "ready_seen": true
+        }
+      ]
+    },
+    {
+      "artifact": "out/hybrid116-hermes-component-wire-r2.json",
+      "sha256": "583aad69227f437d166c42bf0abf8e71da0b418813a2e61ca382ffa66c382843",
+      "scope": "installed AIAgent synthetic two-turn transport",
+      "status": "PASS",
+      "requests": [
+        {
+          "path": "/api/show",
+          "fields": [
+            "name"
+          ],
+          "reasoning_effort": null,
+          "tools_count": 0,
+          "assistant_fields": [],
+          "aliases_equal": []
+        },
+        {
+          "path": "/v1/chat/completions",
+          "fields": [
+            "max_tokens",
+            "messages",
+            "model",
+            "reasoning_effort",
+            "stream",
+            "stream_options"
+          ],
+          "reasoning_effort": "low",
+          "tools_count": 0,
+          "assistant_fields": [],
+          "aliases_equal": []
+        },
+        {
+          "path": "/v1/chat/completions",
+          "fields": [
+            "max_tokens",
+            "messages",
+            "model",
+            "reasoning_effort",
+            "stream",
+            "stream_options"
+          ],
+          "reasoning_effort": "low",
+          "tools_count": 0,
+          "assistant_fields": [
+            [
+              "content",
+              "reasoning",
+              "reasoning_content",
+              "role"
+            ]
+          ],
+          "aliases_equal": [
+            true
+          ]
+        }
+      ],
+      "runs": []
+    },
+    {
+      "artifact": "out/interop116-hermes-real-r3.json",
+      "sha256": "3dda10a5558b117600690b08be9f56762ae6dd0c2bde73d941c44f805789d2b1",
+      "scope": "preserved strict visible-quality rejection after guard correction",
+      "status": "FAIL",
+      "requests": [
+        {
+          "path": "/api/show",
+          "fields": [
+            "name"
+          ],
+          "reasoning_effort": null,
+          "tools_count": 0,
+          "assistant_fields": [],
+          "aliases_equal": [],
+          "upstream_status": 404
+        },
+        {
+          "path": "/v1/chat/completions",
+          "fields": [
+            "max_tokens",
+            "messages",
+            "model",
+            "reasoning_effort",
+            "stream",
+            "stream_options"
+          ],
+          "reasoning_effort": "low",
+          "tools_count": 0,
+          "assistant_fields": [],
+          "aliases_equal": [],
+          "upstream_status": 200
+        },
+        {
+          "path": "/v1/chat/completions",
+          "fields": [
+            "max_tokens",
+            "messages",
+            "model",
+            "reasoning_effort",
+            "stream",
+            "stream_options"
+          ],
+          "reasoning_effort": "low",
+          "tools_count": 0,
+          "assistant_fields": [
+            [
+              "content",
+              "reasoning",
+              "reasoning_content",
+              "role"
+            ]
+          ],
+          "aliases_equal": [
+            true
+          ],
+          "upstream_status": 200
+        }
+      ],
+      "runs": [],
+      "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4",
+      "runtime_identity": {
+        "version": "1.0.16",
+        "source_revision": "ae546cec3daf19e70b0c4d1ea5f49f01e57310d96427ce2bd1a77825508402f4",
+        "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4",
+        "backend": "cuda",
+        "llama_commit": "1579b0254",
+        "calibration_api": 3,
+        "model_configuration_api": 2
+      },
+      "turn_results": [
+        {
+          "result_fields": [
+            "api_calls",
+            "base_url",
+            "cache_read_tokens",
+            "cache_write_tokens",
+            "completed",
+            "completion_tokens",
+            "cost_source",
+            "cost_status",
+            "current_turn_user_idx",
+            "estimated_cost_usd",
+            "failed",
+            "final_response",
+            "input_tokens",
+            "interrupted",
+            "last_prompt_tokens",
+            "last_reasoning",
+            "messages",
+            "model",
+            "output_tokens",
+            "partial",
+            "pre_transform_response",
+            "prompt_tokens",
+            "provider",
+            "reasoning_tokens",
+            "requested_model",
+            "response_previewed",
+            "response_reused",
+            "response_transformed",
+            "served_model",
+            "service_tier",
+            "session_id",
+            "total_tokens",
+            "turn_exit_reason",
+            "turn_id",
+            "user_intervened"
+          ],
+          "visible_characters": 6,
+          "visible_exact": false
+        },
+        {
+          "result_fields": [
+            "api_calls",
+            "base_url",
+            "cache_read_tokens",
+            "cache_write_tokens",
+            "completed",
+            "completion_tokens",
+            "cost_source",
+            "cost_status",
+            "current_turn_user_idx",
+            "estimated_cost_usd",
+            "failed",
+            "final_response",
+            "input_tokens",
+            "interrupted",
+            "last_prompt_tokens",
+            "last_reasoning",
+            "messages",
+            "model",
+            "output_tokens",
+            "partial",
+            "pre_transform_response",
+            "prompt_tokens",
+            "provider",
+            "reasoning_tokens",
+            "requested_model",
+            "response_previewed",
+            "response_reused",
+            "response_transformed",
+            "served_model",
+            "service_tier",
+            "session_id",
+            "total_tokens",
+            "turn_exit_reason",
+            "turn_id",
+            "user_intervened"
+          ],
+          "visible_characters": 6,
+          "visible_exact": false
+        }
+      ]
+    },
+    {
+      "artifact": "out/interop116-hermes-real-r4.json",
+      "sha256": "0cc8017dea53e72e27c28161aa35bf166aa338894ff66c1024c209d474ebd77d",
+      "scope": "installed AIAgent real isolated inference",
+      "status": "PASS",
+      "requests": [
+        {
+          "path": "/api/show",
+          "fields": [
+            "name"
+          ],
+          "reasoning_effort": null,
+          "tools_count": 0,
+          "assistant_fields": [],
+          "aliases_equal": [],
+          "upstream_status": 404
+        },
+        {
+          "path": "/v1/chat/completions",
+          "fields": [
+            "max_tokens",
+            "messages",
+            "model",
+            "reasoning_effort",
+            "stream",
+            "stream_options"
+          ],
+          "reasoning_effort": "low",
+          "tools_count": 0,
+          "assistant_fields": [],
+          "aliases_equal": [],
+          "upstream_status": 200
+        },
+        {
+          "path": "/v1/chat/completions",
+          "fields": [
+            "max_tokens",
+            "messages",
+            "model",
+            "reasoning_effort",
+            "stream",
+            "stream_options"
+          ],
+          "reasoning_effort": "low",
+          "tools_count": 0,
+          "assistant_fields": [
+            [
+              "content",
+              "reasoning",
+              "reasoning_content",
+              "role"
+            ]
+          ],
+          "aliases_equal": [
+            true
+          ],
+          "upstream_status": 200
+        }
+      ],
+      "runs": [],
+      "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4",
+      "runtime_identity": {
+        "version": "1.0.16",
+        "source_revision": "ae546cec3daf19e70b0c4d1ea5f49f01e57310d96427ce2bd1a77825508402f4",
+        "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4",
+        "backend": "cuda",
+        "llama_commit": "1579b0254",
+        "calibration_api": 3,
+        "model_configuration_api": 2
+      },
+      "turn_results": [
+        {
+          "result_fields": [
+            "api_calls",
+            "base_url",
+            "cache_read_tokens",
+            "cache_write_tokens",
+            "completed",
+            "completion_tokens",
+            "cost_source",
+            "cost_status",
+            "current_turn_user_idx",
+            "estimated_cost_usd",
+            "failed",
+            "final_response",
+            "input_tokens",
+            "interrupted",
+            "last_prompt_tokens",
+            "last_reasoning",
+            "messages",
+            "model",
+            "output_tokens",
+            "partial",
+            "pre_transform_response",
+            "prompt_tokens",
+            "provider",
+            "reasoning_tokens",
+            "requested_model",
+            "response_previewed",
+            "response_reused",
+            "response_transformed",
+            "served_model",
+            "service_tier",
+            "session_id",
+            "total_tokens",
+            "turn_exit_reason",
+            "turn_id",
+            "user_intervened"
+          ],
+          "visible_characters": 5,
+          "visible_exact": true
+        },
+        {
+          "result_fields": [
+            "api_calls",
+            "base_url",
+            "cache_read_tokens",
+            "cache_write_tokens",
+            "completed",
+            "completion_tokens",
+            "cost_source",
+            "cost_status",
+            "current_turn_user_idx",
+            "estimated_cost_usd",
+            "failed",
+            "final_response",
+            "input_tokens",
+            "interrupted",
+            "last_prompt_tokens",
+            "last_reasoning",
+            "messages",
+            "model",
+            "output_tokens",
+            "partial",
+            "pre_transform_response",
+            "prompt_tokens",
+            "provider",
+            "reasoning_tokens",
+            "requested_model",
+            "response_previewed",
+            "response_reused",
+            "response_transformed",
+            "served_model",
+            "service_tier",
+            "session_id",
+            "total_tokens",
+            "turn_exit_reason",
+            "turn_id",
+            "user_intervened"
+          ],
+          "visible_characters": 5,
+          "visible_exact": true
+        }
+      ]
+    },
+    {
+      "artifact": "out/interop116-opencode-real.json",
+      "sha256": "30fc8dd595f6320c2f8aecd6ca2c3a15b394ea8494492a1c9a5bc19dcc1a97ab",
+      "scope": "installed CLI real isolated inference",
+      "status": "PASS",
+      "requests": [
+        {
+          "path": "/v1/chat/completions",
+          "fields": [
+            "max_tokens",
+            "messages",
+            "model",
+            "reasoning_effort",
+            "stream",
+            "stream_options"
+          ],
+          "model": "local/opencode-public-fixture-advanced",
+          "stream": true,
+          "message_roles": [
+            "system",
+            "user"
+          ],
+          "message_fields": [
+            "content",
+            "role"
+          ],
+          "reasoning_effort": "low",
+          "enable_thinking": null,
+          "max_tokens": 8192,
+          "max_completion_tokens": null,
+          "store": null,
+          "temperature": null,
+          "upstream_status": 200
+        }
+      ],
+      "runs": [
+        {
+          "variant": "low",
+          "exit_code": 0,
+          "seconds": 7.844000000004598,
+          "requests": 1,
+          "unsupported_providers_config": false,
+          "ready_seen": true,
+          "error_events": 0
+        }
+      ],
+      "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4",
+      "runtime_identity": {
+        "version": "1.0.16",
+        "source_revision": "ae546cec3daf19e70b0c4d1ea5f49f01e57310d96427ce2bd1a77825508402f4",
+        "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4",
+        "backend": "cuda",
+        "llama_commit": "1579b0254",
+        "calibration_api": 3,
+        "model_configuration_api": 2
+      },
+      "turn_results": []
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "server": {
+    "version": "1.0.16",
+    "source_commit": "1fe8e2f806a3f995944e2ca79baa5483a59234cc25212f96b87a0cf4f7ae1ba6",
+    "installer": "H:\\Projects\\Alfreds\\alfred-server\\out\\installers\\20261216-205446-05805f\\Alfred-Server-v1.0.16-win-x64-cuda-sm120a-setup.exe",
+    "installer_sha256": "cfd883ba666eb05a1dc0e6b1aaf5483dcd58d14e1d10498e1b03ec9af23797ae",
+    "manifest_files_verified": 43,
+    "manifest_sha256": "6057e2d3e4a8f936f999d7fa4306c368daaa0ee26ec3327df45a7b89641b5577",
+    "installed": false,
+    "cuda_binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4",
+    "cpu_binary_sha256": "70779ef409a9c5e3035d5d65f112c4162b90488b37a7af85c9ce2dd8a69f1436",
+    "packaged_binary_matches_tested": true,
+    "metadata": {
+      "backend": "cuda",
+      "weights_included": false,
+      "cuda_architecture": "120a",
+      "packager_sha256": "1702aab3172bda26b4a61edc21bde21e023dab3efd86f5498d3a6d5196b6c592"
+    },
+    "compiled_source_revision": "ae546cec3daf19e70b0c4d1ea5f49f01e57310d96427ce2bd1a77825508402f4"
+  },
+  "desktop": {
+    "version": "1.0.11",
+    "source_commit": "3c53b727074a822b43bf8a6b26ca56063fb1a7cbd8cb3e2df587e4db7b4936aa",
+    "installer": "H:\\Projects\\Alfreds\\alfred-desktop\\out\\installers\\20261216-205556-d60029\\Alfred-Desktop-v1.0.11-win-x64-setup.exe",
+    "installer_sha256": "cfbc1480c9ecce897c764f244975cc868eade373f687079d0d65cae106e7db6c",
+    "manifest_files_verified": 595,
+    "manifest_sha256": "7b4dd830219890b32e4b46ae8c1327bd23d718455ebf71de084313eac8314de7",
+    "installed": false,
+    "desktop_exe_sha256": "999c66250ed0edc959d32c05a5027d5cf749908a77588184ceb38f6ff5f55803",
+    "desktop_dll_sha256": "a239248ea10fc439ace7c02570177a5ada238cdddfc5ca882da1738a21a38d4a",
+    "self_contained": true,
+    "qa_hosts_excluded": true,
+    "compiled_source_revision": "410eb5126adafaf22e34a697c809a843df088f91c8c302dacfc8438cb7f7d5c4"
+  },
+  "long_stability": "DEFERRED_BY_USER",
+  "database_schema_migration": false,
+  "placement_document_schema": 2,
+  "calibration_measurement_schema": 6,
+  "payload_inference": "PASS",
+  "payload_restart_inference": "PASS",
+  "payload_dependency_path": "payload + Windows only; no CUDA toolkit PATH",
+  "payload_cases": 5,
+  "payload_artifact": "out/interop116-payload-auto.json",
+  "payload_artifact_sha256": "b3c835a7520484fde4e191e6ddcc9b1d8a45c285bd3272219e7cd349b1590fd7",
+  "payload_runtime_identity": {
+    "version": "1.0.16",
+    "source_revision": "ae546cec3daf19e70b0c4d1ea5f49f01e57310d96427ce2bd1a77825508402f4",
+    "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4",
+    "backend": "cuda",
+    "calibration_api": 3,
+    "model_configuration_api": 2,
+    "llama_commit": "1579b0254",
+    "pinned_native_source_revision": "1579b02545274244eb159d204218d8dfab37baf0"
+  },
+  "native_source_unchanged_since_compiled_commit": true
+}

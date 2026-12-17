@@ -4,6 +4,15 @@
 CPU/CUDA Server and the tested Desktop production services. A later native identity
 requires its own regressions. Functional service tests do not certify visual UI.
 
+The final compiled source `ae546ce` independently passes CTest, hybrid HTTP,
+history/SSE, security, active-edit streams and semantic tool calibration on both
+backends, plus the checkpoint bank. Production Desktop service tests, two-model
+switching, upgrade/rollback, TLS and short stability retain their earlier scoped
+`228456e` evidence. Real installed-client tests are recorded separately in the
+[interoperability matrix](CLIENT_INTEROPERABILITY.md). The final Computer Use
+retry with helper26.1212.42035 still fails window ownership recovery; no visual
+criterion is promoted by this retry.
+
 | Requested case | Evidence | Classification / boundary |
 |---|---|---|
 |1 Auto, automatic parameters|Hybrid HTTP CPU/CUDA; supported dimensions only|PASS; no invented Auto for unsupported parameters|
