@@ -38,6 +38,8 @@ struct LLMConfig {
     int configured_gpu_layers = -1;
     int calibrated_context = 0;
     json calibration_evidence = nullptr;
+    // Private advisory plans must neither read nor evict production candidates.
+    bool placement_cache_enabled = true;
     // Optional independent snapshot for a single CUDA device. Never serialized.
     std::function<std::optional<uint64_t>()> device_free_bytes;
     // Optional registry-owned metadata persistence. Never serializes runtime

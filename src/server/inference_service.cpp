@@ -633,6 +633,7 @@ json LocalInferenceService::preview_resource_plan(const std::string &id, LLMConf
     // A private no_alloc graph, without placement persistence or estimate cache.
     config.read_placement_candidate = {};
     config.write_placement_candidate = {};
+    config.placement_cache_enabled = false;
     return plan_model_resources(config);
 }
 json LocalInferenceService::token_budget(const json &body) {

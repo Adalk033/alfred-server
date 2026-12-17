@@ -154,7 +154,7 @@ struct PlacementCacheEntry {
 // planning_mutex covers lookup, measurement, eviction and actual loading.
 std::deque<PlacementCacheEntry> placement_cache;
 std::string placement_identity(const LLMConfig& c, std::optional<uint64_t> free) {
-    if (c.n_ctx < 0 || c.load_profile == "manual" || c.mtp_draft_tokens ||
+    if (!c.placement_cache_enabled || c.n_ctx < 0 || c.load_profile == "manual" || c.mtp_draft_tokens ||
         (c.n_gpu_layers != 0 && !free)) return {};
     try {
         const auto path = std::filesystem::canonical(c.model_path);

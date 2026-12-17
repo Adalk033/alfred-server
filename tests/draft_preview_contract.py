@@ -43,6 +43,9 @@ with tempfile.TemporaryDirectory(prefix='alfred-draft-') as root:
             check('draft estimated without allocation '+str(len(r['cases'])),
                   result['scope']=='draft' and not result['preferences_persisted'] and
                   result['requested_context_length']==8192 and not result['allocation_verified'])
+            check('draft bypasses in-memory and persistent Plan Cache '+str(len(r['cases'])),
+                  not result['placement_cache']['eligible'] and not result['placement_cache']['hit'] and
+                  not result['placement_cache']['persistent'])
             check('preview leaves persisted model unchanged '+str(len(r['cases'])), s.api(s.route)==before)
         check('catalog unchanged', s.api('/v1/models') == catalog)
         check('registry unchanged', s.api(s.route+'/calibration') == calibration)
