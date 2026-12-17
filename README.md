@@ -22,6 +22,10 @@ Calibration adds semantic tool arguments and a synthetic tool-result continuatio
 with five cold measurements and held-out validation and no tool execution.
 API 3/schema 6, Plan Cache v2, reservations and checkpoint limits are preserved.
 
+Assistant history accepts `reasoning` as an explicit alias of `reasoning_content`.
+Equal carriers normalize once; conflicting values, invalid roles/types and unknown
+fields remain errors. Responses keep the canonical `reasoning_content` field.
+
 See the [hybrid configuration contract](docs/architecture/HYBRID_CONFIGURATION.md)
 and [continuation report](docs/CONTINUATION_1216_HYBRID_CONFIGURATION_AND_INFERENCE.md).
 The report distinguishes implemented, validated, experimental and pending criteria;
@@ -156,7 +160,7 @@ If a cached engine lacks the Qwen4 template, point `-LlamaSource C:/path/to/llam
 
 ## Windows x64 installer
 
-Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.15-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
+Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.16-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
 
 The per-user installer adds a Windows Apps entry, shortcuts, and an uninstaller. It leaves services and automatic startup unconfigured and excludes GGUF files and credentials. See [installation and first steps](docs/INSTALLATION.md).
 
