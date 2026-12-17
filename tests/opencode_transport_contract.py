@@ -38,8 +38,13 @@ class Handler(BaseHTTPRequestHandler):
    try:response=urllib.request.urlopen(request,timeout=240)
    except urllib.error.HTTPError as error:response=error
    with response:
+    row['upstream_status']=response.code
     self.send_response(response.code);self.send_header('Content-Type',response.headers.get('Content-Type','application/json'));self.end_headers()
-    while block:=response.read1(8192):self.wfile.write(block);self.wfile.flush()
+    tail=b''
+    while block:=response.read1(8192):
+     self.wfile.write(block);self.wfile.flush()
+     tail=(tail+block)[-128:]
+     if body.get('stream') and b'data: [DONE]' in tail:break
    return
   if body.get('stream'):
    self.send_response(200);self.send_header('Content-Type','text/event-stream');self.end_headers()
