@@ -114,72 +114,70 @@
     },
     {
       "model": "qwen35",
-      "before": "out\\runtime117-ab-qwen35-old.json",
-      "after": "out\\runtime117-ab-qwen35-new.json",
-      "context": 4096,
-      "occupancy": 0.5,
-      "before_status": "ERROR",
-      "after_status": "ERROR",
+      "before": "out\\runtime117-ab-qwen35-old-32k.json",
+      "after": "out\\runtime117-ab-qwen35-new-32k.json",
+      "context": 32768,
+      "occupancy": 0.125,
+      "before_status": "PASS",
+      "after_status": "PASS",
       "comparison": {
-        "target_occupancy": 0.5,
-        "comparable": false,
-        "reasons": [
-          "incomplete or failed quality bank"
-        ],
-        "allocated_placement_equal": true,
+        "target_occupancy": 0.125,
+        "comparable": true,
+        "reasons": [],
+        "allocated_placement_equal": false,
         "weight_placement_equal": true,
-        "scope": "end-to-end versions, equal native buffers",
+        "scope": "complete configurations with different allocation; no single-optimization attribution",
         "prefill_tokens_per_second": {
-          "before_median": 3092.5965113818434,
-          "after_median": 3084.2190790455506,
+          "before_median": 3021.882125946074,
+          "after_median": 2968.091484342697,
           "before_range": [
-            3028.097817327557,
-            3098.5633933358167
+            2985.929139233259,
+            3063.441016899757
           ],
           "after_range": [
-            2823.3494031500077,
-            3141.0439257952166
+            2915.930456348851,
+            3086.567989057707
           ],
-          "change_percent": -0.27088669037362845
+          "change_percent": -1.7800377169422732
         },
         "decode_tokens_per_second": {
-          "before_median": 80.68401396873368,
-          "after_median": 81.4845544216326,
+          "before_median": 80.29932734145702,
+          "after_median": 77.21956043537418,
           "before_range": [
-            79.26106145356684,
-            81.7614839454967
+            77.63792982083235,
+            80.34460336011844
           ],
           "after_range": [
-            79.66945320906787,
-            83.04699038629585
+            75.30737962115367,
+            81.42912824870555
           ],
-          "change_percent": 0.9921921499953301
+          "change_percent": -3.835358287606494
         },
         "engine_ttft_ms": {
-          "before_median": 681.4831,
-          "after_median": 684.0885,
+          "before_median": 1360.7598,
+          "after_median": 1387.0452,
           "before_range": [
-            677.8115,
-            692.1198
+            1343.6843,
+            1377.4801
           ],
           "after_range": [
-            671.0951,
-            746.662
+            1334.1273,
+            1411.9176
           ],
-          "change_percent": 0.3823132224408665
+          "change_percent": 1.9316708209633937
         },
         "server_latency_ms": {
-          "before_median": 1224.2791,
-          "after_median": 1223.0321,
+          "before_median": 1915.388,
+          "after_median": 1946.3651,
           "before_range": [
-            1216.4331,
-            1245.9551
+            1899.5652,
+            1930.9358
           ],
           "after_range": [
-            1197.8448,
-            1294.9278
+            1917.5157,
+            1986.6598
           ],
-          "change_percent": -0.10185585950132081
+          "change_percent": 1.6172754554168778
         },
         "resource_planning_ms": {
           "before_median": 0.0,
@@ -890,5 +888,123 @@
       "weight_placement_equal": true,
       "decode_change_percent": -26.95674725687057
     }
-  ]
+  ],
+  "excluded_incomplete_qwen35_4k": {
+    "model": "qwen35",
+    "before": "out\\runtime117-ab-qwen35-old.json",
+    "after": "out\\runtime117-ab-qwen35-new.json",
+    "context": 4096,
+    "occupancy": 0.5,
+    "before_status": "ERROR",
+    "after_status": "ERROR",
+    "comparison": {
+      "target_occupancy": 0.5,
+      "comparable": false,
+      "reasons": [
+        "incomplete or failed quality bank"
+      ],
+      "allocated_placement_equal": true,
+      "weight_placement_equal": true,
+      "scope": "end-to-end versions, equal native buffers",
+      "prefill_tokens_per_second": {
+        "before_median": 3092.5965113818434,
+        "after_median": 3084.2190790455506,
+        "before_range": [
+          3028.097817327557,
+          3098.5633933358167
+        ],
+        "after_range": [
+          2823.3494031500077,
+          3141.0439257952166
+        ],
+        "change_percent": -0.27088669037362845
+      },
+      "decode_tokens_per_second": {
+        "before_median": 80.68401396873368,
+        "after_median": 81.4845544216326,
+        "before_range": [
+          79.26106145356684,
+          81.7614839454967
+        ],
+        "after_range": [
+          79.66945320906787,
+          83.04699038629585
+        ],
+        "change_percent": 0.9921921499953301
+      },
+      "engine_ttft_ms": {
+        "before_median": 681.4831,
+        "after_median": 684.0885,
+        "before_range": [
+          677.8115,
+          692.1198
+        ],
+        "after_range": [
+          671.0951,
+          746.662
+        ],
+        "change_percent": 0.3823132224408665
+      },
+      "server_latency_ms": {
+        "before_median": 1224.2791,
+        "after_median": 1223.0321,
+        "before_range": [
+          1216.4331,
+          1245.9551
+        ],
+        "after_range": [
+          1197.8448,
+          1294.9278
+        ],
+        "change_percent": -0.10185585950132081
+      },
+      "resource_planning_ms": {
+        "before_median": 0.0,
+        "after_median": 0.0,
+        "before_range": [
+          0.0,
+          0.0
+        ],
+        "after_range": [
+          0.0,
+          0.0
+        ],
+        "change_percent": null
+      }
+    },
+    "before_memory": [
+      {
+        "name": "CUDA0",
+        "model_bytes": 5867603968,
+        "context_bytes": 186908672,
+        "compute_bytes": 68291456
+      },
+      {
+        "name": "Host",
+        "model_bytes": 699269120,
+        "context_bytes": 0,
+        "compute_bytes": 4721952
+      }
+    ],
+    "after_memory": [
+      {
+        "name": "CUDA0",
+        "model_bytes": 5867603968,
+        "context_bytes": 186908672,
+        "compute_bytes": 68291456
+      },
+      {
+        "name": "Host",
+        "model_bytes": 699269120,
+        "context_bytes": 0,
+        "compute_bytes": 4721952
+      }
+    ]
+  },
+  "final_source_directed_96k_heldout": {
+    "path": "out/runtime117-final-qwen35-96k-heldout.json",
+    "status": "PASS",
+    "source_revision": "51c43e969060b27316b33a2266beab8e9cc8aad7493f6b42036c298ae184814e",
+    "scope": "One independent held-out; no transfer of the five repetitions measured on 2fdfd3a"
+  }
 }

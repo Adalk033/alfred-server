@@ -24,6 +24,10 @@ Capacidades persistidas ligadas al runtime/digest, historial privado y fallback 
 plantilla fresca verificados. OpenCode CLI y Hermes AIAgent reales pasan en51c.
 **Qwen4 híbrido: regresión de decode~27% en control equivalente**; no recomendar
 como mejora universal. Benchmark2f separado del final51c. Ver informe y entrega.
+Instaladores17 CPU/CUDA y12 Desktop verificados (41/46/595 archivos); ocho
+smokes payload de inferencia+reinicio pasan. Hashes y alcance en
+[release117-delivery.json](docs/architecture/evidence/release117-delivery.json).
+Estabilidad corta300s PASS; profiling BLOCKED por ERR_NVGPUCTRPERM.
 
 
 ## 16 de diciembre de 2026 · Server 1.0.16 / Desktop 1.0.11 · Entrega de prueba · PARTIAL

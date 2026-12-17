@@ -120,6 +120,9 @@ calentamiento y held-out, calidad correcta. Llama code8K e instrucciones32K
 pasan sus bancos. Son fixtures sintéticas; no certifican todas las tareas ni128K.
 El A/B Qwen3.5 corto inicial tiene cinco medidas correctas pero ERROR al construir
 el held-out por resolución de ocupación; se conserva incompleto y no se declara PASS.
+La repetición32K pasa cinco medidas+held-out en ambos motores (-3,84% decode).
+El final51c pasa además una sonda held-out independiente96K, sin transferir las
+cinco repeticiones de la compilación2f.
 
 Se preservan también: incompatibilidad inicial de plantilla corregida, dos fallos
 CTest por lectura JSON nula corregidos antes del15/15, identidades preliminares,
@@ -177,6 +180,21 @@ manifiestos, hashes y verificación del payload se enumeran en
 Se conservan los16/11 y los preliminares117. No se ejecuta ningún setup.
 La identidad compilada se distingue del commit documental de empaquetado.
 
+| Paquete de prueba | Instalador local |
+|---|---|
+|Server17 CPU|[Alfred-Server-v1.0.17-win-x64-cpu-setup.exe](H:/Projects/Alfreds/alfred-server/out/installers/20261217-102805-164452/Alfred-Server-v1.0.17-win-x64-cpu-setup.exe)|
+|Server17 CUDA13.5 sm120a|[Alfred-Server-v1.0.17-win-x64-cuda-sm120a-setup.exe](H:/Projects/Alfreds/alfred-server/out/installers/20261217-102811-b060e6/Alfred-Server-v1.0.17-win-x64-cuda-sm120a-setup.exe)|
+|Desktop12|[Alfred-Desktop-v1.0.12-win-x64-setup.exe](H:/Projects/Alfreds/alfred-desktop/out/installers/20261217-102824-03f81e/Alfred-Desktop-v1.0.12-win-x64-setup.exe)|
+
+Los SHA-256 completos y los manifiestos están en la evidencia de entrega. La
+verificación compara bytes y SHA de41/46/595 archivos y el ejecutable con el
+build probado. CUDA contiene170 cubins sm_120a; se inventariaron dependencias
+del ejecutable final. Las pruebas payload limitan PATH a payload+Windows,
+usan datos temporales y validan inferencia y reinicio. CPU cubre Llama; CUDA
+cubre Llama/Inkling/Qwen3.5/Qwen4/GPT-OSS/Gemma/Mistral, con esquema JSON de
+campos libres (sin respuestas enumeradas) y GPT-OSS low. Esto certifica el
+smoke descrito, no calidad general ni rendimiento de todas las familias.
+
 Rollback: usar los binarios/instaladores preservados16/11, conservar el mismo
 directorio de datos y credenciales, sin restaurar una DB antigua. El contrato
 temporal116→117→116 comprueba aislamiento por identidad y recuperación. La
@@ -187,8 +205,9 @@ Low Memory medido, búsqueda conjunta completa y checkpoints adaptativos siguen
 pendientes; no se inventa una política sin medición. FA efectiva sigue unknown.
 MTP, DFlash2, otras técnicas especulativas y8/24h son **DEFERRED_BY_USER**.
 Segundo host/macOS, QA visual/DPI y cobertura integral de clientes siguen pendientes.
-La prueba corta de estabilidad y la sonda de acceso al profiler se registran con
-su resultado exacto en la entrega; una sonda de acceso no atribuye kernels de Qwen4.
+Estabilidad corta CUDA300 segundos: PASS. Nsight: **BLOCKED**,
+`ERR_NVGPUCTRPERM` al acceder a contadores; no se cambia la configuración global.
+La sonda de acceso no atribuye kernels de Qwen4.
 
 ## 8. Respuestas a los18 puntos solicitados
 

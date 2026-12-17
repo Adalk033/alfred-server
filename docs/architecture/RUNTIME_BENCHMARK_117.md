@@ -7,7 +7,7 @@ Cinco medidas frías por modelo, calentamiento y held-out. Mismos GGUF, seeds, e
 | Modelo | Contexto / ocupación objetivo | Prefill mediano antes→después (tok/s) | Decode mediano antes→después (tok/s) | Pesos por dispositivo | Comparabilidad |
 |---|---|---|---|---|---|
 |llama|4096 / 50%|6619.53→6506.61|181.91→178.66|iguales|mismos denominadores|
-|qwen35|4096 / 50%|3092.60→3084.22|80.68→81.48|iguales|incomplete or failed quality bank|
+|qwen35|32768 / 12.5%|3021.88→2968.09|80.30→77.22|iguales; cómputo distinto|mismos denominadores|
 |gptoss|4096 / 50%|443.56→464.89|61.37→43.47|distintos|different completion_tokens|
 |inkling|32768 / 12.5%|848.68→879.46|87.63→95.38|iguales|mismos denominadores|
 |qwen4|32768 / 12.5%|481.88→510.40|62.88→45.11|distintos|mismos denominadores|
@@ -27,7 +27,7 @@ Colocación explícita para eliminar el ajuste automático: cinco solicitudes fr
 
 **Regresión observada en Qwen4 híbrido:** la caída permanece con la misma distribución de pesos, entradas, recursos y36 tokens generados. Los cambios de Auto no explican toda la diferencia. El modelo conserva calidad en esta fixture; no se declara equivalencia de rendimiento. Se conservan baseline16 e instaladores, y se requiere investigación de scheduling, CPU/GPU y cambios QSA/conv/norm del runtime. No se cambia silenciosamente un default para ocultarlo.
 
-GPT-OSS Manual usa75 tokens en todas las muestras, cero prefijo y los mismos buffers. La caída aproximada3,6% es menor que en Auto y no certifica rendimiento universal. Inkling Auto32K mejora8,84% decode con pesos iguales y un pequeño cambio de cómputo; Llama/Qwen3.5/Mistral/Gemma muestran diferencias menores y específicas.
+GPT-OSS Manual usa75 tokens en todas las muestras, cero prefijo y los mismos buffers. La caída aproximada3,6% es menor que en Auto y no certifica rendimiento universal. Inkling Auto32K mejora8,84% decode con pesos iguales y un pequeño cambio de cómputo; Llama/Qwen3.5/Mistral/Gemma muestran diferencias menores y específicas. Qwen3.5 en la repetición32K cambia -3,84% decode; los rangos se solapan.
 
 ## Contexto largo y tareas
 
@@ -35,7 +35,9 @@ Qwen3.5 asignó98304 con Q8 K/V y microbatch64: calentamiento, cinco medidas y h
 
 Llama code8192/75% e instrucciones32768/25% pasan cinco medidas y held-out. Son extracción/análisis sintéticos; no certifican programación o razonamiento general ni la calidad de todas las tareas en96K. La fixture larga de recuperación no certifica por sí sola toda una ventana. No se promueven estas sondas al Registry.
 
-Los intentos cortos iniciales de Inkling/Qwen4/Gemma/Mistral e instrucciones no alcanzaron la resolución de ocupación del generador antes de inferir. Se conservan ERROR separados y se repiten con ventana32768, sin bajar calidad ni tolerancia. Los siete modelos pasan las parejas elegidas y sus held-out.
+Los intentos cortos iniciales de Inkling/Qwen4/Gemma/Mistral e instrucciones no alcanzaron la resolución de ocupación del generador antes de inferir. Se conservan ERROR separados y se repiten con ventana32768, sin bajar calidad ni tolerancia. El punto Qwen3.5 inicial4K tiene cinco medidas correctas pero ERROR de resolución al construir su held-out; no se considera completo. La repetición32K conserva la tolerancia y pasa. Los siete modelos pasan las parejas elegidas y sus held-out.
+
+El ejecutable final51c pasa además un held-out independiente96K (`out/runtime117-final-qwen35-96k-heldout.json`). Es una sola sonda nueva; no convierte las cinco repeticiones2f en mediciones del binario final.
 
 ## Carga y planificación
 

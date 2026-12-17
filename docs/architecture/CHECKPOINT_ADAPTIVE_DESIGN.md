@@ -4,6 +4,13 @@ Este documento propone una política; **no está activada ni implementada como
 selección automática** en 1.0.16. El presupuesto predeterminado sigue en 0 MiB y
 el máximo en 256 MiB. No se guarda KV ni historial privado en disco.
 
+En 1.0.17 se mantienen esos límites y la política explícita. El banco final51c
+Qwen3.5 CUDA (`out/runtime117-caps-checkpoint-cuda.json`) vuelve a verificar
+captura/restauración, edición, compactación, instrucciones, herramientas y
+cambio de credencial/configuración, con costes registrados. No constituye una
+comparación completa de amortización ni de presión física: la activación
+adaptativa conserva los criterios pendientes de este documento.
+
 La evidencia anterior mide captura, restauración y algunos pares con/sin
 checkpoint, pero no demuestra amortización general, resistencia a presión de
 memoria ni equivalencia bit a bit. No justifica activar una política global.

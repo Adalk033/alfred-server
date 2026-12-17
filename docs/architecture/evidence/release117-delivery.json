@@ -1,0 +1,921 @@
+{
+  "schema": 1,
+  "date": "2026-12-17",
+  "status": "PARTIAL",
+  "server_version": "1.0.17",
+  "desktop_version": "1.0.12",
+  "runtime": {
+    "name": "llama.cpp",
+    "tag": "v1.2.0",
+    "revision": "7b923e60af99239b876f33c192b736623ab573cf",
+    "previous": "1579b02545274244eb159d204218d8dfab37baf0",
+    "source": "https://github.com/ggml-org/llama.cpp/releases/tag/v1.2.0"
+  },
+  "unsloth_review": {
+    "tag": "v0.1.935-beta",
+    "revision": "d199f17f0726e43e6d13a9ca5d0a3f5a09fa619c",
+    "separate_clone": true,
+    "agpl_sources_copied": false
+  },
+  "compiled_source_revision": "51c43e969060b27316b33a2266beab8e9cc8aad7493f6b42036c298ae184814e",
+  "desktop_compiled_source_revision": "aae9cb60b61c6fc65da47cbd5e1fce531701cae257cc6cd0bf8b403e6b7f75e3",
+  "packaging_note": "Manifest source_commit is documentation/packaging HEAD; compiled_source_revision identifies the actual tested executable. Subsequent evidence-only commits do not change executable identity.",
+  "toolchain": {
+    "compiler": "MSVC 19.52.37032.0",
+    "nvcc": "13.5.37",
+    "cuda": "13.5",
+    "cuda_architecture": "sm_120a",
+    "embedded_cubins": 170,
+    "cpu": "AVX2 cap; native/AVX512 off",
+    "cpu_cuda_architecture_metadata": "Not applicable: ALFRED_CUDA OFF, CUDA arch cache default is inert."
+  },
+  "packages": [
+    {
+      "backend": "cpu",
+      "installer": "H:\\Projects\\Alfreds\\alfred-server\\out\\installers\\20261217-102805-164452\\Alfred-Server-v1.0.17-win-x64-cpu-setup.exe",
+      "installer_sha256": "da393752f857a51534fae0a53d502076e7caa5a5fac27320f7ecc23346e30e3c",
+      "manifest": "H:\\Projects\\Alfreds\\alfred-server\\out\\installers\\20261217-102805-164452\\payload\\package-manifest.json",
+      "manifest_sha256": "23ea0a8ed7b56a073ad7dd9b7d84ed796c5f6e2a49b194bf69dc4825d6171eba",
+      "manifest_source_commit": "135a6d6cd7f4336d8580882366c9ce9b09c5bc9e91867168800633713abee281",
+      "compiled_source_revision": "51c43e969060b27316b33a2266beab8e9cc8aad7493f6b42036c298ae184814e",
+      "files_verified": 41,
+      "mismatches": [],
+      "payload_binary_sha256": "89d96725e53ae9f79b59d4aa0c8cb6c5d3fbe227d373a0aedf35bdbe06ecd91b",
+      "payload_equals_tested_binary": true,
+      "installed": false
+    },
+    {
+      "backend": "cuda",
+      "installer": "H:\\Projects\\Alfreds\\alfred-server\\out\\installers\\20261217-102811-b060e6\\Alfred-Server-v1.0.17-win-x64-cuda-sm120a-setup.exe",
+      "installer_sha256": "2d848a6fe89d7ffe314a21be5cea3ca5f21d5d6d26714cdaa4f6a4e0bcd1c506",
+      "manifest": "H:\\Projects\\Alfreds\\alfred-server\\out\\installers\\20261217-102811-b060e6\\payload\\package-manifest.json",
+      "manifest_sha256": "25c07ce94b5050e1586b49912692690633dc40bba923a8523a5998a3587e0de1",
+      "manifest_source_commit": "135a6d6cd7f4336d8580882366c9ce9b09c5bc9e91867168800633713abee281",
+      "compiled_source_revision": "51c43e969060b27316b33a2266beab8e9cc8aad7493f6b42036c298ae184814e",
+      "files_verified": 46,
+      "mismatches": [],
+      "payload_binary_sha256": "bde33dfc7681bf121b5edbb35094353894bb500022bcdd93498a7f1fdd43685f",
+      "payload_equals_tested_binary": true,
+      "installed": false
+    },
+    {
+      "backend": "desktop",
+      "installer": "H:\\Projects\\Alfreds\\alfred-desktop\\out\\installers\\20261217-102824-03f81e\\Alfred-Desktop-v1.0.12-win-x64-setup.exe",
+      "installer_sha256": "6933c2acd2cdf57049fc87cb17a4aaeae6d41088fc4ba921dcea4aa455c84f83",
+      "manifest": "H:\\Projects\\Alfreds\\alfred-desktop\\out\\installers\\20261217-102824-03f81e\\payload\\package-manifest.json",
+      "manifest_sha256": "92f82059418e15d686f21ca65d29d4a802c71959ab200bf9ffee68781b3c6eff",
+      "manifest_source_commit": "41c8695b3aecaaa35cb868a0449e13b4ce0025e5e3943ebe3134aa4c8cd358b1",
+      "compiled_source_revision": "aae9cb60b61c6fc65da47cbd5e1fce531701cae257cc6cd0bf8b403e6b7f75e3",
+      "files_verified": 595,
+      "mismatches": [],
+      "payload_binary_sha256": "983c6c1c96da8134d62e19fb97938893e6eb9333a8e113bec83bcb83d2f99670",
+      "payload_equals_tested_binary": true,
+      "installed": false
+    }
+  ],
+  "payload_inference": [
+    {
+      "backend": "cpu",
+      "model": "llama",
+      "exit_code": 0,
+      "seconds": 23.297000000000025,
+      "output": "out/runtime117-final-payload-cpu-llama.json",
+      "artifact": {
+        "path": "out\\runtime117-final-payload-cpu-llama.json",
+        "bytes": 649,
+        "sha256": "dc522a0a9b78225d80e54cdcbe26cdba9e54613b8535d4fb05414ba5df55957a"
+      },
+      "status": "PASS",
+      "cases": [
+        {
+          "stage": "initial",
+          "protocol": "PASS",
+          "quality": "PASS"
+        },
+        {
+          "stage": "restart",
+          "protocol": "PASS",
+          "quality": "PASS"
+        }
+      ],
+      "binary_sha256": "89d96725e53ae9f79b59d4aa0c8cb6c5d3fbe227d373a0aedf35bdbe06ecd91b",
+      "path_scope": "payload + Windows only"
+    },
+    {
+      "backend": "cuda",
+      "model": "llama",
+      "exit_code": 0,
+      "seconds": 8.375,
+      "output": "out/runtime117-final-payload-cuda-llama.json",
+      "artifact": {
+        "path": "out\\runtime117-final-payload-cuda-llama.json",
+        "bytes": 650,
+        "sha256": "6133b979ab5b1394fb57f4c40bc97e20bc0e76b5ad818f085134441f5d0673f1"
+      },
+      "status": "PASS",
+      "cases": [
+        {
+          "stage": "initial",
+          "protocol": "PASS",
+          "quality": "PASS"
+        },
+        {
+          "stage": "restart",
+          "protocol": "PASS",
+          "quality": "PASS"
+        }
+      ],
+      "binary_sha256": "bde33dfc7681bf121b5edbb35094353894bb500022bcdd93498a7f1fdd43685f",
+      "path_scope": "payload + Windows only"
+    },
+    {
+      "backend": "cuda",
+      "model": "inkling",
+      "exit_code": 0,
+      "seconds": 32.358999999999924,
+      "output": "out/runtime117-final-payload-cuda-inkling.json",
+      "artifact": {
+        "path": "out\\runtime117-final-payload-cuda-inkling.json",
+        "bytes": 650,
+        "sha256": "6133b979ab5b1394fb57f4c40bc97e20bc0e76b5ad818f085134441f5d0673f1"
+      },
+      "status": "PASS",
+      "cases": [
+        {
+          "stage": "initial",
+          "protocol": "PASS",
+          "quality": "PASS"
+        },
+        {
+          "stage": "restart",
+          "protocol": "PASS",
+          "quality": "PASS"
+        }
+      ],
+      "binary_sha256": "bde33dfc7681bf121b5edbb35094353894bb500022bcdd93498a7f1fdd43685f",
+      "path_scope": "payload + Windows only"
+    },
+    {
+      "backend": "cuda",
+      "model": "qwen35",
+      "exit_code": 0,
+      "seconds": 19.25,
+      "output": "out/runtime117-final-payload-cuda-qwen35.json",
+      "artifact": {
+        "path": "out\\runtime117-final-payload-cuda-qwen35.json",
+        "bytes": 650,
+        "sha256": "6133b979ab5b1394fb57f4c40bc97e20bc0e76b5ad818f085134441f5d0673f1"
+      },
+      "status": "PASS",
+      "cases": [
+        {
+          "stage": "initial",
+          "protocol": "PASS",
+          "quality": "PASS"
+        },
+        {
+          "stage": "restart",
+          "protocol": "PASS",
+          "quality": "PASS"
+        }
+      ],
+      "binary_sha256": "bde33dfc7681bf121b5edbb35094353894bb500022bcdd93498a7f1fdd43685f",
+      "path_scope": "payload + Windows only"
+    },
+    {
+      "backend": "cuda",
+      "model": "qwen4",
+      "exit_code": 0,
+      "seconds": 62.9380000000001,
+      "output": "out/runtime117-final-payload-cuda-qwen4.json",
+      "artifact": {
+        "path": "out\\runtime117-final-payload-cuda-qwen4.json",
+        "bytes": 650,
+        "sha256": "6133b979ab5b1394fb57f4c40bc97e20bc0e76b5ad818f085134441f5d0673f1"
+      },
+      "status": "PASS",
+      "cases": [
+        {
+          "stage": "initial",
+          "protocol": "PASS",
+          "quality": "PASS"
+        },
+        {
+          "stage": "restart",
+          "protocol": "PASS",
+          "quality": "PASS"
+        }
+      ],
+      "binary_sha256": "bde33dfc7681bf121b5edbb35094353894bb500022bcdd93498a7f1fdd43685f",
+      "path_scope": "payload + Windows only"
+    },
+    {
+      "backend": "cuda",
+      "model": "gptoss",
+      "exit_code": 0,
+      "seconds": 45.98500000000013,
+      "output": "out/runtime117-final-payload-cuda-gptoss.json",
+      "artifact": {
+        "path": "out\\runtime117-final-payload-cuda-gptoss.json",
+        "bytes": 650,
+        "sha256": "6133b979ab5b1394fb57f4c40bc97e20bc0e76b5ad818f085134441f5d0673f1"
+      },
+      "status": "PASS",
+      "cases": [
+        {
+          "stage": "initial",
+          "protocol": "PASS",
+          "quality": "PASS"
+        },
+        {
+          "stage": "restart",
+          "protocol": "PASS",
+          "quality": "PASS"
+        }
+      ],
+      "binary_sha256": "bde33dfc7681bf121b5edbb35094353894bb500022bcdd93498a7f1fdd43685f",
+      "path_scope": "payload + Windows only"
+    },
+    {
+      "backend": "cuda",
+      "model": "gemma",
+      "exit_code": 0,
+      "seconds": 17.40599999999995,
+      "output": "out/runtime117-final-payload-cuda-gemma.json",
+      "artifact": {
+        "path": "out\\runtime117-final-payload-cuda-gemma.json",
+        "bytes": 650,
+        "sha256": "6133b979ab5b1394fb57f4c40bc97e20bc0e76b5ad818f085134441f5d0673f1"
+      },
+      "status": "PASS",
+      "cases": [
+        {
+          "stage": "initial",
+          "protocol": "PASS",
+          "quality": "PASS"
+        },
+        {
+          "stage": "restart",
+          "protocol": "PASS",
+          "quality": "PASS"
+        }
+      ],
+      "binary_sha256": "bde33dfc7681bf121b5edbb35094353894bb500022bcdd93498a7f1fdd43685f",
+      "path_scope": "payload + Windows only"
+    },
+    {
+      "backend": "cuda",
+      "model": "mistral",
+      "exit_code": 0,
+      "seconds": 14.141000000000076,
+      "output": "out/runtime117-final-payload-cuda-mistral.json",
+      "artifact": {
+        "path": "out\\runtime117-final-payload-cuda-mistral.json",
+        "bytes": 650,
+        "sha256": "6133b979ab5b1394fb57f4c40bc97e20bc0e76b5ad818f085134441f5d0673f1"
+      },
+      "status": "PASS",
+      "cases": [
+        {
+          "stage": "initial",
+          "protocol": "PASS",
+          "quality": "PASS"
+        },
+        {
+          "stage": "restart",
+          "protocol": "PASS",
+          "quality": "PASS"
+        }
+      ],
+      "binary_sha256": "bde33dfc7681bf121b5edbb35094353894bb500022bcdd93498a7f1fdd43685f",
+      "path_scope": "payload + Windows only"
+    }
+  ],
+  "final_qa": {
+    "cpuqa": [
+      {
+        "name": "ctest",
+        "exit_code": 0,
+        "elapsed_seconds": 7.843999999999824
+      },
+      {
+        "name": "preview",
+        "exit_code": 0,
+        "elapsed_seconds": 7.828000000000202
+      },
+      {
+        "name": "desktop",
+        "exit_code": 0,
+        "elapsed_seconds": 4.343999999999824
+      },
+      {
+        "name": "security",
+        "exit_code": 0,
+        "elapsed_seconds": 23.59400000000005
+      },
+      {
+        "name": "tls",
+        "exit_code": 0,
+        "elapsed_seconds": 12.875
+      },
+      {
+        "name": "registry",
+        "exit_code": 0,
+        "elapsed_seconds": 22.983999999999924
+      },
+      {
+        "name": "isolation",
+        "exit_code": 0,
+        "elapsed_seconds": 31.578000000000202
+      },
+      {
+        "name": "auto",
+        "exit_code": 0,
+        "elapsed_seconds": 93.31299999999987
+      },
+      {
+        "name": "hybrid",
+        "exit_code": 0,
+        "elapsed_seconds": 24.093000000000075
+      },
+      {
+        "name": "tools",
+        "exit_code": 0,
+        "elapsed_seconds": 43.51599999999985
+      },
+      {
+        "name": "stream",
+        "exit_code": 0,
+        "elapsed_seconds": 16.547000000000025
+      },
+      {
+        "name": "engine",
+        "exit_code": 0,
+        "elapsed_seconds": 12.234000000000151
+      },
+      {
+        "name": "planner",
+        "exit_code": 0,
+        "elapsed_seconds": 2.9220000000000255
+      },
+      {
+        "name": "lifecycle",
+        "exit_code": 0,
+        "elapsed_seconds": 14.625
+      }
+    ],
+    "gpuqa": [
+      {
+        "name": "ctest",
+        "exit_code": 0,
+        "elapsed_seconds": 8.719000000000051
+      },
+      {
+        "name": "preview",
+        "exit_code": 0,
+        "elapsed_seconds": 8.1400000000001
+      },
+      {
+        "name": "hybrid",
+        "exit_code": 0,
+        "elapsed_seconds": 15.265999999999849
+      },
+      {
+        "name": "security",
+        "exit_code": 0,
+        "elapsed_seconds": 21.188000000000102
+      },
+      {
+        "name": "tls",
+        "exit_code": 0,
+        "elapsed_seconds": 13.327999999999975
+      },
+      {
+        "name": "isolation",
+        "exit_code": 0,
+        "elapsed_seconds": 18.7349999999999
+      },
+      {
+        "name": "auto",
+        "exit_code": 0,
+        "elapsed_seconds": 62.5
+      },
+      {
+        "name": "tools-llama",
+        "exit_code": 0,
+        "elapsed_seconds": 8.312000000000126
+      },
+      {
+        "name": "tools-inkling",
+        "exit_code": 0,
+        "elapsed_seconds": 33.75
+      },
+      {
+        "name": "checkpoint",
+        "exit_code": 0,
+        "elapsed_seconds": 37.125
+      }
+    ]
+  },
+  "final_extra": [
+    {
+      "name": "caps-qwen35",
+      "exit_code": 0,
+      "seconds": 31.422000000000025
+    },
+    {
+      "name": "caps-inkling",
+      "exit_code": 0,
+      "seconds": 36.531000000000176
+    },
+    {
+      "name": "caps-gptoss",
+      "exit_code": 0,
+      "seconds": 71.53099999999995
+    },
+    {
+      "name": "caps-qwen4",
+      "exit_code": 0,
+      "seconds": 75.07899999999995
+    },
+    {
+      "name": "history",
+      "exit_code": 0,
+      "seconds": 45.733999999999924
+    },
+    {
+      "name": "opencode",
+      "exit_code": 0,
+      "seconds": 37.5
+    },
+    {
+      "name": "hermes",
+      "exit_code": 0,
+      "seconds": 55.75
+    },
+    {
+      "name": "short-stability",
+      "exit_code": 0,
+      "seconds": 307.328
+    },
+    {
+      "name": "profiler-access",
+      "exit_code": 1,
+      "seconds": 8.297000000000025
+    }
+  ],
+  "final_directed_context": {
+    "status": "PASS",
+    "context": 98304,
+    "scope": "one held-out, no repeated-performance claim",
+    "artifact": {
+      "path": "out\\runtime117-final-qwen35-96k-heldout.json",
+      "bytes": 31789,
+      "sha256": "5ad0fc985b6e611c73208378239ca5d57438007d8dcc15f8f16bc9030c2e3efd"
+    }
+  },
+  "benchmark": {
+    "path": "docs\\architecture\\evidence\\runtime117-benchmark-summary.json",
+    "bytes": 27097,
+    "sha256": "270602f52e9a1a14969ced44442a89f5e97544444d8335ca7779cd9efb1061e0"
+  },
+  "benchmark_compiled_source_revision": "2fdfd3a07cfddc4c9ce1a6395be0a0998a2a0300241f7f9604259d85c9c8ec51",
+  "known_regressions": [
+    {
+      "model": "Qwen4-35B-A3B-UD-IQ2_XXS",
+      "scope": "Controlled hybrid Manual GPU12, equal weights/prompt/36 completion tokens; five cold measurements plus warmup",
+      "decode_before_tps": 17.6597,
+      "decode_after_tps": 12.8992,
+      "change_percent": -26.96,
+      "cause": "Not established; retain Server16 baseline. No silent tuning or upstream patch."
+    }
+  ],
+  "profiler": {
+    "status": "BLOCKED",
+    "reason": "ERR_NVGPUCTRPERM",
+    "scope": "access probe only; no inference-kernel attribution",
+    "global_driver_changes": false
+  },
+  "desktop_visual": {
+    "status": "BLOCKED",
+    "reason": "Computer Use helper42035 rejects HWND ownership even after refresh",
+    "screenshots": 0,
+    "inputs": 0,
+    "service_contract_groups": 5
+  },
+  "baseline_reverified": true,
+  "baseline": {
+    "path": "docs\\architecture\\evidence\\runtime117-baseline.json",
+    "bytes": 1284,
+    "sha256": "aeeb8873c1241fac4d34c5251a06540a045b1584072770255d4652eb4b6a99fc"
+  },
+  "remaining": [
+    "Qwen4 regression investigation and targeted profiling",
+    "joint placement/Flash Attention search",
+    "measured Low Memory policy",
+    "adaptive checkpoints with measured amortization and pressure",
+    "physical RAM/VRAM pressure and attribution",
+    "Desktop visual/DPI and full GUI restart",
+    "second host/macOS and full client/task/model coverage",
+    "remaining original 18-phase acceptance criteria"
+  ],
+  "deferred_by_user": [
+    "MTP",
+    "DFlash2",
+    "other speculative generation",
+    "8-hour stability",
+    "24-hour stability"
+  ],
+  "operations": {
+    "local_commits_only": true,
+    "pushed": false,
+    "published": false,
+    "installed": false,
+    "habitual_configs_or_databases_modified": false,
+    "weights_modified": false,
+    "cli_modified": false,
+    "habitual_unsloth_modified": false
+  },
+  "artifacts": [
+    {
+      "path": "H:\\Projects\\Alfreds\\alfred-desktop\\out\\runtime117-package-final-desktop.log",
+      "bytes": 81703,
+      "sha256": "fd1e61bd8cf6a0b13432159f5fd8824073f7207cc2724604a98c17a2036fb2a4"
+    },
+    {
+      "path": "out\\runtime117-ab-gemma-comparison-final.json",
+      "bytes": 2531,
+      "sha256": "7edb2db6c3a636299f3e247158f04202d96c43f3ebfee61db675857a36f3bdb5"
+    },
+    {
+      "path": "out\\runtime117-ab-gptoss-comparison-final.json",
+      "bytes": 2586,
+      "sha256": "419d3724aaaedd5b0a2fd48203ff46d41daa4435fb33723670b159bcf262e91d"
+    },
+    {
+      "path": "out\\runtime117-ab-inkling-comparison-final.json",
+      "bytes": 2531,
+      "sha256": "71677a112726072abd21d175eb6e022392ee1f357cbaa7406c77d114fbe48081"
+    },
+    {
+      "path": "out\\runtime117-ab-llama-comparison-final.json",
+      "bytes": 2482,
+      "sha256": "97281347ad8e37bca513bd744a4eb90eff93623899a3c32f6eab7018a7e38a2f"
+    },
+    {
+      "path": "out\\runtime117-ab-mistral-comparison-final.json",
+      "bytes": 2496,
+      "sha256": "b63604098e43ebe252f078c2939a2023ff9ddf052c1f142830a53e443e096ac3"
+    },
+    {
+      "path": "out\\runtime117-ab-qwen35-comparison-32k-final.json",
+      "bytes": 2538,
+      "sha256": "a80bb235f6c2b8280c2321216c9816641c77806147b0d302dbdfbdd4f1031fba"
+    },
+    {
+      "path": "out\\runtime117-ab-qwen35-comparison-final.json",
+      "bytes": 2545,
+      "sha256": "c500234dafd8975733d80f983f28cc8a4e9d4edd89da59643db73c3af208e3ad"
+    },
+    {
+      "path": "out\\runtime117-ab-qwen4-comparison-final.json",
+      "bytes": 2537,
+      "sha256": "a26c461a9a3fbf6de72a8c50aaefc56d707ab887a6ad51c9cb080ce3368cc0ad"
+    },
+    {
+      "path": "out\\runtime117-capability-gptoss-cuda.json",
+      "bytes": 1517,
+      "sha256": "5979f8deb42c84767177ac4aedca2ff28ea5e93353b97fe5825049fef3b76e6f"
+    },
+    {
+      "path": "out\\runtime117-capability-identity-cpu.json",
+      "bytes": 1516,
+      "sha256": "28d622c69ff71388d3861b159fb864883ab975232d41a557e2e9514894b3808b"
+    },
+    {
+      "path": "out\\runtime117-capability-inkling-cuda.json",
+      "bytes": 1517,
+      "sha256": "5979f8deb42c84767177ac4aedca2ff28ea5e93353b97fe5825049fef3b76e6f"
+    },
+    {
+      "path": "out\\runtime117-capability-qwen35-cuda.json",
+      "bytes": 1517,
+      "sha256": "5979f8deb42c84767177ac4aedca2ff28ea5e93353b97fe5825049fef3b76e6f"
+    },
+    {
+      "path": "out\\runtime117-capability-qwen4-cuda.json",
+      "bytes": 1517,
+      "sha256": "5979f8deb42c84767177ac4aedca2ff28ea5e93353b97fe5825049fef3b76e6f"
+    },
+    {
+      "path": "out\\runtime117-caps-auto-cpu-release.json",
+      "bytes": 180665,
+      "sha256": "b9ec7ee93a43923ff2ad99c0c5e922acca37e20772c3f117cac797b9f8c7dc88"
+    },
+    {
+      "path": "out\\runtime117-caps-auto-cuda.json",
+      "bytes": 195245,
+      "sha256": "28cfb55b37eb6235225d8bd9427c2c3b7e65b99980d6dd0371d459f0b610de0f"
+    },
+    {
+      "path": "out\\runtime117-caps-calibration-isolation-cuda.json",
+      "bytes": 554,
+      "sha256": "c5f3408593a8de9a91a5c322fcc38cbc62fef8e659c5be5fd09eaf004000e653"
+    },
+    {
+      "path": "out\\runtime117-caps-checkpoint-cuda.json",
+      "bytes": 49335,
+      "sha256": "f108f84e1f5535c9a9daf54566e7fd15ba213e17d534943a64d66c563035e701"
+    },
+    {
+      "path": "out\\runtime117-caps-cpuqa.json",
+      "bytes": 1353,
+      "sha256": "399f4bdd643da9cc8dbfd953ba669584e56ffddae7061861a95f4700be4f1883"
+    },
+    {
+      "path": "out\\runtime117-caps-cpuqa.py",
+      "bytes": 2999,
+      "sha256": "c1f2780ea4aa06a771b5059638fc1c0b94a73aecaf5f74c7b019448b44919c04"
+    },
+    {
+      "path": "out\\runtime117-caps-desktop-release.json",
+      "bytes": 1446,
+      "sha256": "4335ddfae377553b8d7c67b34d4753bc887840b774908350d14f0c565292e4f6"
+    },
+    {
+      "path": "out\\runtime117-caps-gpuqa.json",
+      "bytes": 955,
+      "sha256": "756112176ff4ccdc8559d66bd1633e998bbc3a8ddeab4573cc29f8600df74db4"
+    },
+    {
+      "path": "out\\runtime117-caps-gpuqa.py",
+      "bytes": 2384,
+      "sha256": "3e188a288897d075670a7372fb69251a322c93367670f9d2ad81d22001468a2f"
+    },
+    {
+      "path": "out\\runtime117-caps-hybrid-cpu-release.json",
+      "bytes": 3479,
+      "sha256": "7c2974078bcdf4e67eae20b7a887b052a47179aeb7c7b60052e79ee014814b7c"
+    },
+    {
+      "path": "out\\runtime117-caps-hybrid-cuda.json",
+      "bytes": 3482,
+      "sha256": "3598aba9ec7dc49ab786d8a3e44c08763d18f0c33ed49e7f8c9bbb26756fbfd0"
+    },
+    {
+      "path": "out\\runtime117-caps-isolation-cpu-release.json",
+      "bytes": 553,
+      "sha256": "acbe0f08eeb4bb215b9b197a1f53aa4ddb252cce8713deb35e9d09ed41cf359b"
+    },
+    {
+      "path": "out\\runtime117-caps-lifecycle-cpu-release.json",
+      "bytes": 518,
+      "sha256": "c7a8c447a92afc60ebf92f10123554340acbabc614d61a273cdbd79a673f96c6"
+    },
+    {
+      "path": "out\\runtime117-caps-preview-cpu-release.json",
+      "bytes": 1892,
+      "sha256": "f0d2d9482bcf16aff5239958de17fe2b4387589800bd815869b7ddb7a64c894a"
+    },
+    {
+      "path": "out\\runtime117-caps-preview-cuda.json",
+      "bytes": 1893,
+      "sha256": "9bb6a1f347882431c87bf2739d2fe8b0f3724ae925a46b15e4694ed39957cc1b"
+    },
+    {
+      "path": "out\\runtime117-caps-registry-cpu-release.json",
+      "bytes": 1120,
+      "sha256": "0ead4054987e0cd0f8e255301ddffaca272802b564642d1374bcbbb42411421c"
+    },
+    {
+      "path": "out\\runtime117-caps-security-cpu-release.json",
+      "bytes": 1511,
+      "sha256": "95a9b79b9d138fffebd796cde17ba6012029e7bcbba2061ad9074608e337723d"
+    },
+    {
+      "path": "out\\runtime117-caps-security-cuda.json",
+      "bytes": 1511,
+      "sha256": "95a9b79b9d138fffebd796cde17ba6012029e7bcbba2061ad9074608e337723d"
+    },
+    {
+      "path": "out\\runtime117-caps-stream-cpu-release.json",
+      "bytes": 730,
+      "sha256": "14dd6662653d2471567ee85cebd48ad3be83c95c0fe1b470ecaca38ddb53be73"
+    },
+    {
+      "path": "out\\runtime117-caps-tls-cpu-release.json",
+      "bytes": 2278,
+      "sha256": "d1948a9643de5e910fe09d73cb895f0c46469d289e30e93d1e99d08bb72cac02"
+    },
+    {
+      "path": "out\\runtime117-caps-tls-cuda.json",
+      "bytes": 2278,
+      "sha256": "d1948a9643de5e910fe09d73cb895f0c46469d289e30e93d1e99d08bb72cac02"
+    },
+    {
+      "path": "out\\runtime117-caps-tools-cpu-release.json",
+      "bytes": 24531,
+      "sha256": "00cb8dcf2ce788f43cd8e371ceb9f874c5dee2258d4edb6b3518e581e7a1a58d"
+    },
+    {
+      "path": "out\\runtime117-caps-tools-inkling-cuda.json",
+      "bytes": 24598,
+      "sha256": "64c030eb3e4e2d1a684003747a23d67cde1870c32dde063372f027576d36d5a2"
+    },
+    {
+      "path": "out\\runtime117-caps-tools-llama-cuda.json",
+      "bytes": 24512,
+      "sha256": "b137c387b351d80fbc026d6e959293710a4bf4ada67af3df84d1354b02058b80"
+    },
+    {
+      "path": "out\\runtime117-cpu-build-caps.log",
+      "bytes": 6981,
+      "sha256": "ef0e9f7a05d8cc33c309461210afcdc1f123c21a154cbd03acf73e1e79afa637"
+    },
+    {
+      "path": "out\\runtime117-cpu-ctest-caps.log",
+      "bytes": 1736,
+      "sha256": "6c3ce281d537b16bb91cb6084e81a934a77b328b1afa87fc4281e8bc980116c4"
+    },
+    {
+      "path": "out\\runtime117-cuda-build-caps.log",
+      "bytes": 7160,
+      "sha256": "ae2f06c6e570ea05001250a28ff3d857c67aa955df9b7bb01effecc9cc804eca"
+    },
+    {
+      "path": "out\\runtime117-cuda-ctest-caps.log",
+      "bytes": 1737,
+      "sha256": "8dda81d62078b8bffe7122fd1d024ce520d8aca1d91aaf22f13b6edba96163e8"
+    },
+    {
+      "path": "out\\runtime117-desktop-build-final.log",
+      "bytes": 443,
+      "sha256": "0c773529055c5db7e63542cc79dc2b556c2d4cfc3b967857717d876292c9d1a4"
+    },
+    {
+      "path": "out\\runtime117-desktop-contract-build.log",
+      "bytes": 218,
+      "sha256": "4d301954880cb5c2a4281d8db1b8bddfe5b69e0c428dfa36e6fbac4fd1c23187"
+    },
+    {
+      "path": "out\\runtime117-final-extra.json",
+      "bytes": 815,
+      "sha256": "9b0d5d73fb3fefbae936418fc5eefb7c2f39068f689285ddf04ca0f875b489bb"
+    },
+    {
+      "path": "out\\runtime117-final-extra.py",
+      "bytes": 2699,
+      "sha256": "6a8836c318f19ea3d3271de2deb53bec4e89c8a505836a60666a30a8d714605b"
+    },
+    {
+      "path": "out\\runtime117-final-hermes.json",
+      "bytes": 34045,
+      "sha256": "fc73bf11ee6862f78254a0ba15020edc45a87512f211e506d5e15e83527ac045"
+    },
+    {
+      "path": "out\\runtime117-final-history.json",
+      "bytes": 63010,
+      "sha256": "186e95ea499cd01a0ee8c8afef1b5844d5ca072818c3cba2439b4f4a565e653c"
+    },
+    {
+      "path": "out\\runtime117-final-opencode.json",
+      "bytes": 31781,
+      "sha256": "505b4aee4a136cb6126138012fd740698014232d194b8825f5bf128f4844223f"
+    },
+    {
+      "path": "out\\runtime117-final-payload-cpu-llama.json",
+      "bytes": 649,
+      "sha256": "dc522a0a9b78225d80e54cdcbe26cdba9e54613b8535d4fb05414ba5df55957a"
+    },
+    {
+      "path": "out\\runtime117-final-payload-cuda-gemma.json",
+      "bytes": 650,
+      "sha256": "6133b979ab5b1394fb57f4c40bc97e20bc0e76b5ad818f085134441f5d0673f1"
+    },
+    {
+      "path": "out\\runtime117-final-payload-cuda-gptoss.json",
+      "bytes": 650,
+      "sha256": "6133b979ab5b1394fb57f4c40bc97e20bc0e76b5ad818f085134441f5d0673f1"
+    },
+    {
+      "path": "out\\runtime117-final-payload-cuda-inkling.json",
+      "bytes": 650,
+      "sha256": "6133b979ab5b1394fb57f4c40bc97e20bc0e76b5ad818f085134441f5d0673f1"
+    },
+    {
+      "path": "out\\runtime117-final-payload-cuda-llama.json",
+      "bytes": 650,
+      "sha256": "6133b979ab5b1394fb57f4c40bc97e20bc0e76b5ad818f085134441f5d0673f1"
+    },
+    {
+      "path": "out\\runtime117-final-payload-cuda-mistral.json",
+      "bytes": 650,
+      "sha256": "6133b979ab5b1394fb57f4c40bc97e20bc0e76b5ad818f085134441f5d0673f1"
+    },
+    {
+      "path": "out\\runtime117-final-payload-cuda-qwen35.json",
+      "bytes": 650,
+      "sha256": "6133b979ab5b1394fb57f4c40bc97e20bc0e76b5ad818f085134441f5d0673f1"
+    },
+    {
+      "path": "out\\runtime117-final-payload-cuda-qwen4.json",
+      "bytes": 650,
+      "sha256": "6133b979ab5b1394fb57f4c40bc97e20bc0e76b5ad818f085134441f5d0673f1"
+    },
+    {
+      "path": "out\\runtime117-final-payloads.json",
+      "bytes": 1401,
+      "sha256": "0990f1dae7884a61a948eae51f8d4dc51cad2471adc1bb537f8558626059efc7"
+    },
+    {
+      "path": "out\\runtime117-final-payloads.py",
+      "bytes": 3197,
+      "sha256": "b5c005cf88aabe9e85c8a6a4a2438e62096334889fc90b5d07d03ba02f98d0a5"
+    },
+    {
+      "path": "out\\runtime117-final-profiler-access.log",
+      "bytes": 470306,
+      "sha256": "e80fdf4bea1b50ed72eaaa57fcfa0355a36cb10eb79b856f482655ef79937a4e"
+    },
+    {
+      "path": "out\\runtime117-final-qwen35-96k-heldout.json",
+      "bytes": 31789,
+      "sha256": "5ad0fc985b6e611c73208378239ca5d57438007d8dcc15f8f16bc9030c2e3efd"
+    },
+    {
+      "path": "out\\runtime117-final-stability.json",
+      "bytes": 18386,
+      "sha256": "4191d6adecb5815dfbeceeaae25e13b357d200e2daf4b3570c5c3e9b7f23b5df"
+    },
+    {
+      "path": "out\\runtime117-final51c-cpu-dependencies.txt",
+      "bytes": 1040,
+      "sha256": "ac7e20f6036ebb7ba582a499dcba67de9237db3fb46635420156f6323eb7f935"
+    },
+    {
+      "path": "out\\runtime117-final51c-cuda-dependencies.txt",
+      "bytes": 1113,
+      "sha256": "2b41f8e3416315d8ff371e5f605481f2a3574abb63cd1f74e0bbc1f621fa53ea"
+    },
+    {
+      "path": "out\\runtime117-final51c-cuda-elf.txt",
+      "bytes": 8052,
+      "sha256": "3b91c479720f37bff53b97066fba34a02c3c23fb590868b42ab4a5a61d9fc71c"
+    },
+    {
+      "path": "out\\runtime117-last-context.json",
+      "bytes": 288,
+      "sha256": "f8f536cbebf8c9a592f38f178a474b7ce009118cc0c86fdc279b786ab97c5724"
+    },
+    {
+      "path": "out\\runtime117-last-context.py",
+      "bytes": 1241,
+      "sha256": "2e4355f8b596bccc2e2b77b7aa478ee99fae4293e2a1eeb29ef6af71b4df6b23"
+    },
+    {
+      "path": "out\\runtime117-load-inkling-new.json",
+      "bytes": 50399,
+      "sha256": "6a21e1d4b0f2a630058b5f300b6e18a5b480991aa531c97315b312fc199f4ccd"
+    },
+    {
+      "path": "out\\runtime117-load-inkling-old.json",
+      "bytes": 50476,
+      "sha256": "db8e59b628ca1a12576a25c6614f489cad06ae581c579272b15b918e1afb5c5e"
+    },
+    {
+      "path": "out\\runtime117-load-llama-new.json",
+      "bytes": 50397,
+      "sha256": "5a0928369bf6275493a4af76682d69b6aa5a06af0e13792b60f8e8961a1800c6"
+    },
+    {
+      "path": "out\\runtime117-load-llama-old.json",
+      "bytes": 50472,
+      "sha256": "bd7b458d9cd18b8219928e3ed357455853814a1a3270689c72f05e0db825061b"
+    },
+    {
+      "path": "out\\runtime117-load-qwen4-new.json",
+      "bytes": 53094,
+      "sha256": "c5e3e742cbd44e2ae811b9e23630ba0460c4aedd3051188e27c2f127e2cec107"
+    },
+    {
+      "path": "out\\runtime117-load-qwen4-old.json",
+      "bytes": 53169,
+      "sha256": "c3af6f7017a155d4628e3c01dba6306d3eefb879fd75ffef376470283eb2c9dd"
+    },
+    {
+      "path": "out\\runtime117-nvcc-version.txt",
+      "bytes": 231,
+      "sha256": "bb08476c946cad74c4c43cee96d206e2697417d24e6ebc60d1b17eeae0b24c5f"
+    },
+    {
+      "path": "out\\runtime117-package-final-cpu.log",
+      "bytes": 8558,
+      "sha256": "9014c45f19d72769f13047d410c2b51e570cb7bb38e272c9f4f0caf5b44f7dc7"
+    },
+    {
+      "path": "out\\runtime117-package-final-cuda.log",
+      "bytes": 9179,
+      "sha256": "201bba6cfb124ec04cdffe9ad6ec8296f93bb8497d93f55b0ba4db388fcf1a88"
+    }
+  ]
+}
