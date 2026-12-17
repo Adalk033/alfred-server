@@ -48,7 +48,13 @@ Generar el setup desde el repositorio
 .\installer.ps1 -OfflineDependencies
 Opciones: -SkipBuild para un Release ya validado; -InnoCompiler C:\ruta\ISCC.exe;
 -VisualStudioRoot para otra instalación VS; -Backend cpu para paquete sin CUDA.
+-BuildDirectory para otro directorio de compilación; -LlamaSource para un checkout
+del commit exacto fijado. Se detectan automáticamente los checkouts compatibles
+de out/dependencies/llama_cpp*. Una caché antigua no autoriza usar otro runtime.
+Sin -OfflineDependencies se reactivan las actualizaciones FetchContent; con él
+se exige una fuente local compatible. Los ejecutables Release quedan dentro
+del directorio de compilación, sin reutilizar redirects antiguos de benchmarks.
 Inno Setup 6/7 debe estar disponible. No se descarga automáticamente.
-Salida: out\installers\<ejecución>\Alfred-Server-v1.0.0-win-x64-*-setup.exe
+Salida: out\installers\<ejecución>\Alfred-Server-v1.0.17-win-x64-*-setup.exe
 Incluye package-manifest.json (hashes del payload) y setup.exe.sha256.
 Los binarios generados no están firmados con certificado de publicación.

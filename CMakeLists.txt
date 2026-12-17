@@ -104,6 +104,8 @@ endif()
 # Rollback baseline: 1579b02545274244eb159d204218d8dfab37baf0 (v1.1.1).
 set(ALFRED_LLAMA_REVISION 7b923e60af99239b876f33c192b736623ab573cf)
 FetchContent_Declare(llama_cpp
+    # Keep sources from earlier pins intact when reusing a build directory.
+    SOURCE_DIR    "${CMAKE_BINARY_DIR}/_deps/llama_cpp-${ALFRED_LLAMA_REVISION}-src"
     GIT_REPOSITORY https://github.com/ggml-org/llama.cpp
     GIT_TAG        ${ALFRED_LLAMA_REVISION} # official llama.cpp v1.2.0
 )

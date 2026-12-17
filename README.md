@@ -188,13 +188,13 @@ The reference setup uses Visual Studio 2026 with the v145 toolset, CMake, and CU
 
 Set `-VisualStudioRoot` to your installation directory. The reference `H:` drive is optional. A CUDA build requires the CUDA toolchain and fails explicitly if it is missing. Use `-Backend cpu` for a CPU build.
 
-CMake pins dependencies by commit. The first build needs access to their repositories. For offline builds, `-OfflineDependencies` uses sources in `out/dependencies/{llama_cpp,httplib,json,spdlog,sqlitecpp}` or the CMake cache. The build is independent of sibling repositories. Running the CUDA build directly requires the CUDA DLLs on `PATH`. The installer bundles them alongside the executable.
+CMake pins dependencies by commit. The first build needs access to their repositories. The script selects only a matching llama.cpp checkout from the cache or `out/dependencies/llama_cpp*`; `-LlamaSource <path>` selects and validates one explicitly. Offline builds require the exact pinned checkout and cached/local sources for the other dependencies. Without `-OfflineDependencies`, stale disconnected flags and obsolete source overrides cannot prevent FetchContent updates. Downloaded llama.cpp sources use a directory per pin, preserving earlier checkouts. Release executables go to `<BuildDirectory>/Release`, ignoring old benchmark output redirects. The build is independent of sibling repositories. Running the CUDA build directly requires the CUDA DLLs on `PATH`. The installer bundles them alongside the executable.
 
 If a cached engine lacks the Qwen4 template, point `-LlamaSource C:/path/to/llama.cpp` at a local checkout of commit `1579b02545274244eb159d204218d8dfab37baf0`. CMake caches the path in the build directory. When changing revisions, update that checkout or choose a new build directory. Check the server version with `./cmake-build-server-cuda/Release/alfred-server.exe version`.
 
 ## Windows x64 installer
 
-Run `./installer.ps1 -OfflineDependencies` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.16-win-x64-cuda-sm120a-setup.exe`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
+Run `./installer.ps1` to build Release, run CTest, and generate `out/installers/<run>/Alfred-Server-v1.0.17-win-x64-cuda-sm120a-setup.exe`. Use `-OfflineDependencies` when all pinned sources are available. `-BuildDirectory <path>` and `-LlamaSource <path>` are forwarded to the build. To check configuration without compilation, use `./scripts/build-server.ps1 -Backend cuda -CudaArchitecture 120a -ConfigureOnly`. Install Inno Setup 6 or 7, or specify `-InnoCompiler <ISCC.exe>`. Use `-SkipBuild` to package an existing Release build.
 
 The per-user installer adds a Windows Apps entry, shortcuts, and an uninstaller. It leaves services and automatic startup unconfigured and excludes GGUF files and credentials. See [installation and first steps](docs/INSTALLATION.md).
 

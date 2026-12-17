@@ -7,6 +7,7 @@ param(
     [string]$InnoCompiler,
     [switch]$OfflineDependencies,
     [string]$BuildDirectory,
+    [string]$LlamaSource,
     [switch]$SkipBuild
 )
 $ErrorActionPreference='Stop'
@@ -14,7 +15,7 @@ $repo=Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'installer-common.ps1')
 $compiler=Find-InnoCompiler $repo $InnoCompiler
 if (-not $SkipBuild) {
-    & (Join-Path $PSScriptRoot 'build-server.ps1') -Backend $Backend -BuildDirectory $BuildDirectory -CudaArchitecture $CudaArchitecture -VisualStudioRoot $VisualStudioRoot -OfflineDependencies:$OfflineDependencies -Tests
+    & (Join-Path $PSScriptRoot 'build-server.ps1') -Backend $Backend -BuildDirectory $BuildDirectory -LlamaSource $LlamaSource -CudaArchitecture $CudaArchitecture -VisualStudioRoot $VisualStudioRoot -OfflineDependencies:$OfflineDependencies -Tests
 }
 $build=if($BuildDirectory){[IO.Path]::GetFullPath($BuildDirectory)}else{Join-Path $repo "cmake-build-server-$Backend"}
 $cache=Get-Content -LiteralPath (Join-Path $build 'CMakeCache.txt') -Raw
