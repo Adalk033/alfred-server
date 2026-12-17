@@ -1,5 +1,12 @@
 # Hermes with Alfred
 
+Server117 retains the equal-carrier reasoning contract. A new isolated static
+transport probe of the installed AIAgent component passes two turns without
+enabled tools or changes to the customary profile. This is separate from
+inference with the updated runtime and from full Hermes CLI/gateway validation;
+neither is implied by the static result. See the runtime continuation for the
+current identity and new native evidence.
+
 The audited Windows distribution is Hermes 1.0.4, source commit
 `3158e0779add50282a6fa69e16e4eb2a26a9a623`. Its project version placeholder does
 not identify the installed release. Habitual configuration, credentials, session

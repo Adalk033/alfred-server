@@ -1,0 +1,894 @@
+{
+  "source_revision": "2fdfd3a07cfddc4c9ce1a6395be0a0998a2a0300241f7f9604259d85c9c8ec51",
+  "llama_revision": "7b923e60af99239b876f33c192b736623ab573cf",
+  "automatic": [
+    {
+      "model": "llama",
+      "before": "out\\runtime117-ab-llama-old.json",
+      "after": "out\\runtime117-ab-llama-new.json",
+      "context": 4096,
+      "occupancy": 0.5,
+      "before_status": "PASS",
+      "after_status": "PASS",
+      "comparison": {
+        "target_occupancy": 0.5,
+        "comparable": true,
+        "reasons": [],
+        "allocated_placement_equal": true,
+        "weight_placement_equal": true,
+        "scope": "end-to-end versions, equal native buffers",
+        "prefill_tokens_per_second": {
+          "before_median": 6619.530337515004,
+          "after_median": 6506.607935130203,
+          "before_range": [
+            6446.209663442825,
+            6681.261613272742
+          ],
+          "after_range": [
+            5789.402954353308,
+            6637.391069751114
+          ],
+          "change_percent": -1.7058974976643548
+        },
+        "decode_tokens_per_second": {
+          "before_median": 181.90500011369062,
+          "after_median": 178.6553726695244,
+          "before_range": [
+            177.67393723223984,
+            183.9395482674619
+          ],
+          "after_range": [
+            161.64547006250123,
+            185.55436104935632
+          ],
+          "change_percent": -1.7864420670873238
+        },
+        "engine_ttft_ms": {
+          "before_median": 315.3632,
+          "after_median": 322.3821,
+          "before_range": [
+            314.2888,
+            325.011
+          ],
+          "after_range": [
+            316.4289,
+            361.755
+          ],
+          "change_percent": 2.2256560055199825
+        },
+        "server_latency_ms": {
+          "before_median": 489.4295,
+          "after_median": 506.8256,
+          "before_range": [
+            485.4773,
+            501.2312
+          ],
+          "after_range": [
+            486.9371,
+            555.0013
+          ],
+          "change_percent": 3.554362783608256
+        },
+        "resource_planning_ms": {
+          "before_median": 0.0,
+          "after_median": 0.0,
+          "before_range": [
+            0.0,
+            0.0
+          ],
+          "after_range": [
+            0.0,
+            0.0
+          ],
+          "change_percent": null
+        }
+      },
+      "before_memory": [
+        {
+          "name": "CUDA0",
+          "model_bytes": 2011539712,
+          "context_bytes": 469762048,
+          "compute_bytes": 36505600
+        },
+        {
+          "name": "Host",
+          "model_bytes": 323205120,
+          "context_bytes": 0,
+          "compute_bytes": 3672576
+        }
+      ],
+      "after_memory": [
+        {
+          "name": "CUDA0",
+          "model_bytes": 2011539712,
+          "context_bytes": 469762048,
+          "compute_bytes": 36505600
+        },
+        {
+          "name": "Host",
+          "model_bytes": 323205120,
+          "context_bytes": 0,
+          "compute_bytes": 3672576
+        }
+      ]
+    },
+    {
+      "model": "qwen35",
+      "before": "out\\runtime117-ab-qwen35-old.json",
+      "after": "out\\runtime117-ab-qwen35-new.json",
+      "context": 4096,
+      "occupancy": 0.5,
+      "before_status": "ERROR",
+      "after_status": "ERROR",
+      "comparison": {
+        "target_occupancy": 0.5,
+        "comparable": false,
+        "reasons": [
+          "incomplete or failed quality bank"
+        ],
+        "allocated_placement_equal": true,
+        "weight_placement_equal": true,
+        "scope": "end-to-end versions, equal native buffers",
+        "prefill_tokens_per_second": {
+          "before_median": 3092.5965113818434,
+          "after_median": 3084.2190790455506,
+          "before_range": [
+            3028.097817327557,
+            3098.5633933358167
+          ],
+          "after_range": [
+            2823.3494031500077,
+            3141.0439257952166
+          ],
+          "change_percent": -0.27088669037362845
+        },
+        "decode_tokens_per_second": {
+          "before_median": 80.68401396873368,
+          "after_median": 81.4845544216326,
+          "before_range": [
+            79.26106145356684,
+            81.7614839454967
+          ],
+          "after_range": [
+            79.66945320906787,
+            83.04699038629585
+          ],
+          "change_percent": 0.9921921499953301
+        },
+        "engine_ttft_ms": {
+          "before_median": 681.4831,
+          "after_median": 684.0885,
+          "before_range": [
+            677.8115,
+            692.1198
+          ],
+          "after_range": [
+            671.0951,
+            746.662
+          ],
+          "change_percent": 0.3823132224408665
+        },
+        "server_latency_ms": {
+          "before_median": 1224.2791,
+          "after_median": 1223.0321,
+          "before_range": [
+            1216.4331,
+            1245.9551
+          ],
+          "after_range": [
+            1197.8448,
+            1294.9278
+          ],
+          "change_percent": -0.10185585950132081
+        },
+        "resource_planning_ms": {
+          "before_median": 0.0,
+          "after_median": 0.0,
+          "before_range": [
+            0.0,
+            0.0
+          ],
+          "after_range": [
+            0.0,
+            0.0
+          ],
+          "change_percent": null
+        }
+      },
+      "before_memory": [
+        {
+          "name": "CUDA0",
+          "model_bytes": 5867603968,
+          "context_bytes": 186908672,
+          "compute_bytes": 68291456
+        },
+        {
+          "name": "Host",
+          "model_bytes": 699269120,
+          "context_bytes": 0,
+          "compute_bytes": 4721952
+        }
+      ],
+      "after_memory": [
+        {
+          "name": "CUDA0",
+          "model_bytes": 5867603968,
+          "context_bytes": 186908672,
+          "compute_bytes": 68291456
+        },
+        {
+          "name": "Host",
+          "model_bytes": 699269120,
+          "context_bytes": 0,
+          "compute_bytes": 4721952
+        }
+      ]
+    },
+    {
+      "model": "gptoss",
+      "before": "out\\runtime117-ab-gptoss-old.json",
+      "after": "out\\runtime117-ab-gptoss-new.json",
+      "context": 4096,
+      "occupancy": 0.5,
+      "before_status": "PASS",
+      "after_status": "PASS",
+      "comparison": {
+        "target_occupancy": 0.5,
+        "comparable": false,
+        "reasons": [
+          "different completion_tokens"
+        ],
+        "allocated_placement_equal": false,
+        "weight_placement_equal": false,
+        "scope": "complete configurations with different allocation; no single-optimization attribution",
+        "prefill_tokens_per_second": {
+          "before_median": 443.56166010430957,
+          "after_median": 464.8948445463425,
+          "before_range": [
+            427.2103418074344,
+            450.64069509471636
+          ],
+          "after_range": [
+            460.40734901307735,
+            469.41863031881513
+          ],
+          "change_percent": 4.809519478535673
+        },
+        "decode_tokens_per_second": {
+          "before_median": 61.36813651483586,
+          "after_median": 43.469841809293854,
+          "before_range": [
+            60.82557618781628,
+            61.92397799634649
+          ],
+          "after_range": [
+            42.18276642251792,
+            45.57946655686553
+          ],
+          "change_percent": -29.16545250028093
+        },
+        "engine_ttft_ms": {
+          "before_median": 4601.1931,
+          "after_median": 4390.1481,
+          "before_range": [
+            4529.3601,
+            4777.4473
+          ],
+          "after_range": [
+            4347.7558,
+            4432.9235
+          ],
+          "change_percent": -4.58674512052103
+        },
+        "server_latency_ms": {
+          "before_median": 5871.599,
+          "after_median": 6178.6119,
+          "before_range": [
+            5808.3247,
+            6056.8236
+          ],
+          "after_range": [
+            6085.5424,
+            6209.5691
+          ],
+          "change_percent": 5.228778395799849
+        },
+        "resource_planning_ms": {
+          "before_median": 0.0,
+          "after_median": 0.0,
+          "before_range": [
+            0.0,
+            0.0
+          ],
+          "after_range": [
+            0.0,
+            0.0
+          ],
+          "change_percent": null
+        }
+      },
+      "before_memory": [
+        {
+          "name": "CUDA0",
+          "model_bytes": 8244410624,
+          "context_bytes": 201326592,
+          "compute_bytes": 150903680
+        },
+        {
+          "name": "Host",
+          "model_bytes": 3367365248,
+          "context_bytes": 0,
+          "compute_bytes": 4001280
+        }
+      ],
+      "after_memory": [
+        {
+          "name": "CUDA0",
+          "model_bytes": 8385784192,
+          "context_bytes": 201326592,
+          "compute_bytes": 151640960
+        },
+        {
+          "name": "Host",
+          "model_bytes": 3225991808,
+          "context_bytes": 0,
+          "compute_bytes": 4001280
+        }
+      ]
+    },
+    {
+      "model": "inkling",
+      "before": "out\\runtime117-ab-inkling-old-32k.json",
+      "after": "out\\runtime117-ab-inkling-new-32k.json",
+      "context": 32768,
+      "occupancy": 0.125,
+      "before_status": "PASS",
+      "after_status": "PASS",
+      "comparison": {
+        "target_occupancy": 0.125,
+        "comparable": true,
+        "reasons": [],
+        "allocated_placement_equal": false,
+        "weight_placement_equal": true,
+        "scope": "complete configurations with different allocation; no single-optimization attribution",
+        "prefill_tokens_per_second": {
+          "before_median": 848.6783659564993,
+          "after_median": 879.4595957198172,
+          "before_range": [
+            846.1273740546536,
+            874.4971748099337
+          ],
+          "after_range": [
+            832.3671372097218,
+            880.201045490412
+          ],
+          "change_percent": 3.626960577535887
+        },
+        "decode_tokens_per_second": {
+          "before_median": 87.63462869833783,
+          "after_median": 95.38191953519731,
+          "before_range": [
+            87.30852325518845,
+            89.14732026031018
+          ],
+          "after_range": [
+            91.50031635074812,
+            95.6619678125251
+          ],
+          "change_percent": 8.84044464149869
+        },
+        "engine_ttft_ms": {
+          "before_median": 4843.3735,
+          "after_median": 4670.4554,
+          "before_range": [
+            4698.7207,
+            4849.3988
+          ],
+          "after_range": [
+            4665.6033,
+            4932.8503
+          ],
+          "change_percent": -3.570199572673882
+        },
+        "server_latency_ms": {
+          "before_median": 7281.9835,
+          "after_median": 6941.5043,
+          "before_range": [
+            7152.248,
+            7328.8372
+          ],
+          "after_range": [
+            6929.5932,
+            7297.9429
+          ],
+          "change_percent": -4.67563816918839
+        },
+        "resource_planning_ms": {
+          "before_median": 0.0,
+          "after_median": 0.0,
+          "before_range": [
+            0.0,
+            0.0
+          ],
+          "after_range": [
+            0.0,
+            0.0
+          ],
+          "change_percent": null
+        }
+      },
+      "before_memory": [
+        {
+          "name": "CUDA0",
+          "model_bytes": 7506305152,
+          "context_bytes": 1287290880,
+          "compute_bytes": 103266816
+        },
+        {
+          "name": "Host",
+          "model_bytes": 246053376,
+          "context_bytes": 0,
+          "compute_bytes": 14256928
+        }
+      ],
+      "after_memory": [
+        {
+          "name": "CUDA0",
+          "model_bytes": 7506305152,
+          "context_bytes": 1287290880,
+          "compute_bytes": 103856640
+        },
+        {
+          "name": "Host",
+          "model_bytes": 246053376,
+          "context_bytes": 0,
+          "compute_bytes": 14256928
+        }
+      ]
+    },
+    {
+      "model": "qwen4",
+      "before": "out\\runtime117-ab-qwen4-old-32k.json",
+      "after": "out\\runtime117-ab-qwen4-new-32k.json",
+      "context": 32768,
+      "occupancy": 0.125,
+      "before_status": "PASS",
+      "after_status": "PASS",
+      "comparison": {
+        "target_occupancy": 0.125,
+        "comparable": true,
+        "reasons": [],
+        "allocated_placement_equal": false,
+        "weight_placement_equal": false,
+        "scope": "complete configurations with different allocation; no single-optimization attribution",
+        "prefill_tokens_per_second": {
+          "before_median": 481.88364975392096,
+          "after_median": 510.4003103794464,
+          "before_range": [
+            478.1883285940443,
+            482.3930783842748
+          ],
+          "after_range": [
+            490.2253464603638,
+            514.8972953463762
+          ],
+          "change_percent": 5.917748120337296
+        },
+        "decode_tokens_per_second": {
+          "before_median": 62.880767061517126,
+          "after_median": 45.10807330512993,
+          "before_range": [
+            62.39672042837429,
+            63.38672079892623
+          ],
+          "after_range": [
+            41.738360997171185,
+            45.60630157470958
+          ],
+          "change_percent": -28.264117292017012
+        },
+        "engine_ttft_ms": {
+          "before_median": 8466.78,
+          "after_median": 7993.5435,
+          "before_range": [
+            8457.6988,
+            8532.1978
+          ],
+          "after_range": [
+            7923.9827,
+            8322.507
+          ],
+          "change_percent": -5.589332662476176
+        },
+        "server_latency_ms": {
+          "before_median": 9044.9074,
+          "after_median": 8796.2718,
+          "before_range": [
+            9038.0487,
+            9107.942
+          ],
+          "after_range": [
+            8741.795,
+            9190.9108
+          ],
+          "change_percent": -2.748901553154648
+        },
+        "resource_planning_ms": {
+          "before_median": 0.0,
+          "after_median": 0.0,
+          "before_range": [
+            0.0,
+            0.0
+          ],
+          "after_range": [
+            0.0,
+            0.0
+          ],
+          "change_percent": null
+        }
+      },
+      "before_memory": [
+        {
+          "name": "CUDA0",
+          "model_bytes": 8485782400,
+          "context_bytes": 905019392,
+          "compute_bytes": 115268864
+        },
+        {
+          "name": "Host",
+          "model_bytes": 14413221888,
+          "context_bytes": 0,
+          "compute_bytes": 4179744
+        }
+      ],
+      "after_memory": [
+        {
+          "name": "CUDA0",
+          "model_bytes": 8726954880,
+          "context_bytes": 905019392,
+          "compute_bytes": 116186240
+        },
+        {
+          "name": "Host",
+          "model_bytes": 14172049408,
+          "context_bytes": 0,
+          "compute_bytes": 4179744
+        }
+      ]
+    },
+    {
+      "model": "gemma",
+      "before": "out\\runtime117-ab-gemma-old-32k.json",
+      "after": "out\\runtime117-ab-gemma-new-32k.json",
+      "context": 32768,
+      "occupancy": 0.125,
+      "before_status": "PASS",
+      "after_status": "PASS",
+      "comparison": {
+        "target_occupancy": 0.125,
+        "comparable": true,
+        "reasons": [],
+        "allocated_placement_equal": false,
+        "weight_placement_equal": true,
+        "scope": "complete configurations with different allocation; no single-optimization attribution",
+        "prefill_tokens_per_second": {
+          "before_median": 6347.817629353956,
+          "after_median": 6328.329812752409,
+          "before_range": [
+            6138.634399934899,
+            6484.641638225256
+          ],
+          "after_range": [
+            6222.730597239807,
+            6439.944508141715
+          ],
+          "change_percent": -0.30700025960780364
+        },
+        "decode_tokens_per_second": {
+          "before_median": 118.56477341777779,
+          "after_median": 114.73046785491312,
+          "before_range": [
+            103.22408974990523,
+            120.0726039011589
+          ],
+          "after_range": [
+            97.4863417573267,
+            116.03033161791085
+          ],
+          "change_percent": -3.2339331930859583
+        },
+        "engine_ttft_ms": {
+          "before_median": 646.365,
+          "after_median": 649.6263,
+          "before_range": [
+            633.1883,
+            667.7153
+          ],
+          "after_range": [
+            638.5836,
+            660.1803
+          ],
+          "change_percent": 0.504560116961783
+        },
+        "server_latency_ms": {
+          "before_median": 970.3561,
+          "after_median": 973.0478,
+          "before_range": [
+            939.0867,
+            999.239
+          ],
+          "after_range": [
+            954.4123,
+            1021.3533
+          ],
+          "change_percent": 0.27739301066898037
+        },
+        "resource_planning_ms": {
+          "before_median": 0.0,
+          "after_median": 0.0,
+          "before_range": [
+            0.0,
+            0.0
+          ],
+          "after_range": [
+            0.0,
+            0.0
+          ],
+          "change_percent": null
+        }
+      },
+      "before_memory": [
+        {
+          "name": "CUDA0",
+          "model_bytes": 2827023104,
+          "context_bytes": 1879048192,
+          "compute_bytes": 89919232
+        },
+        {
+          "name": "Host",
+          "model_bytes": 2862612480,
+          "context_bytes": 0,
+          "compute_bytes": 22155520
+        }
+      ],
+      "after_memory": [
+        {
+          "name": "CUDA0",
+          "model_bytes": 2827023104,
+          "context_bytes": 1879048192,
+          "compute_bytes": 89263872
+        },
+        {
+          "name": "Host",
+          "model_bytes": 2862612480,
+          "context_bytes": 0,
+          "compute_bytes": 22155520
+        }
+      ]
+    },
+    {
+      "model": "mistral",
+      "before": "out\\runtime117-ab-mistral-old-32k.json",
+      "after": "out\\runtime117-ab-mistral-new-32k.json",
+      "context": 32768,
+      "occupancy": 0.125,
+      "before_status": "PASS",
+      "after_status": "PASS",
+      "comparison": {
+        "target_occupancy": 0.125,
+        "comparable": true,
+        "reasons": [],
+        "allocated_placement_equal": true,
+        "weight_placement_equal": true,
+        "scope": "end-to-end versions, equal native buffers",
+        "prefill_tokens_per_second": {
+          "before_median": 3377.691803188285,
+          "after_median": 3368.402430583537,
+          "before_range": [
+            3239.6681311687216,
+            3385.684490168528
+          ],
+          "after_range": [
+            3106.025284283031,
+            3432.184523421727
+          ],
+          "change_percent": -0.27502132065393425
+        },
+        "decode_tokens_per_second": {
+          "before_median": 103.57864208400228,
+          "after_median": 105.5918387363895,
+          "before_range": [
+            96.24853167517789,
+            105.7779936171208
+          ],
+          "after_range": [
+            89.58142184827177,
+            106.34702689161821
+          ],
+          "change_percent": 1.943640708047245
+        },
+        "engine_ttft_ms": {
+          "before_median": 1217.3044,
+          "after_median": 1223.9418,
+          "before_range": [
+            1213.2117,
+            1264.8931
+          ],
+          "after_range": [
+            1198.132,
+            1322.3894
+          ],
+          "change_percent": 0.5452539233407938
+        },
+        "server_latency_ms": {
+          "before_median": 1658.018,
+          "after_median": 1652.5258,
+          "before_range": [
+            1642.5453,
+            1720.6229
+          ],
+          "after_range": [
+            1625.5032,
+            1751.1302
+          ],
+          "change_percent": -0.3312509273120212
+        },
+        "resource_planning_ms": {
+          "before_median": 0.0,
+          "after_median": 0.0,
+          "before_range": [
+            0.0,
+            0.0
+          ],
+          "after_range": [
+            0.0,
+            0.0
+          ],
+          "change_percent": null
+        }
+      },
+      "before_memory": [
+        {
+          "name": "CUDA0",
+          "model_bytes": 4296556544,
+          "context_bytes": 4294967296,
+          "compute_bytes": 19400704
+        },
+        {
+          "name": "Host",
+          "model_bytes": 75497472,
+          "context_bytes": 0,
+          "compute_bytes": 8391168
+        }
+      ],
+      "after_memory": [
+        {
+          "name": "CUDA0",
+          "model_bytes": 4296556544,
+          "context_bytes": 4294967296,
+          "compute_bytes": 19400704
+        },
+        {
+          "name": "Host",
+          "model_bytes": 75497472,
+          "context_bytes": 0,
+          "compute_bytes": 8391168
+        }
+      ]
+    }
+  ],
+  "manual": [
+    {
+      "model": "gptoss",
+      "layers": 16,
+      "before": {
+        "decode": 42.82472087275182,
+        "prefill": 189.5340797438106,
+        "tokens": [
+          75,
+          75,
+          75,
+          75,
+          75
+        ],
+        "cached": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "quality": [
+          "PASS",
+          "PASS",
+          "PASS",
+          "PASS",
+          "PASS"
+        ]
+      },
+      "after": {
+        "decode": 41.277827240845276,
+        "prefill": 186.2541668316568,
+        "tokens": [
+          75,
+          75,
+          75,
+          75,
+          75
+        ],
+        "cached": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "quality": [
+          "PASS",
+          "PASS",
+          "PASS",
+          "PASS",
+          "PASS"
+        ]
+      },
+      "weight_placement_equal": true,
+      "decode_change_percent": -3.612151113612483
+    },
+    {
+      "model": "qwen4",
+      "layers": 12,
+      "before": {
+        "decode": 17.65966124256712,
+        "prefill": 131.80028049719323,
+        "tokens": [
+          36,
+          36,
+          36,
+          36,
+          36
+        ],
+        "cached": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "quality": [
+          "PASS",
+          "PASS",
+          "PASS",
+          "PASS",
+          "PASS"
+        ]
+      },
+      "after": {
+        "decode": 12.899190994988773,
+        "prefill": 118.02372281715736,
+        "tokens": [
+          36,
+          36,
+          36,
+          36,
+          36
+        ],
+        "cached": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "quality": [
+          "PASS",
+          "PASS",
+          "PASS",
+          "PASS",
+          "PASS"
+        ]
+      },
+      "weight_placement_equal": true,
+      "decode_change_percent": -26.95674725687057
+    }
+  ]
+}

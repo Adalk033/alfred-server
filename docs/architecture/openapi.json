@@ -1157,6 +1157,9 @@
                     },
                     "lifecycle": {
                       "const": "next_load"
+                    },
+                    "draft_preview_api": {
+                      "const": 1
                     }
                   }
                 }
@@ -1168,6 +1171,539 @@
           },
           "404": {
             "description": "Unknown registered model"
+          }
+        }
+      }
+    },
+    "/api/v1/models/{admin_id}/configuration/preview": {
+      "post": {
+        "summary": "Estimate an unsaved configuration draft without allocating weights or persisting preferences",
+        "description": "Requires models:manage, system:read and model ACL. Idle unloaded engine required; returns 409 during inference or calibration. Reuses settings patch validation, native no_alloc planning and compatible Registry selection. Does not change revision, catalog, history, Plan Cache or credentials. Never unloads a loaded model.",
+        "parameters": [
+          {
+            "name": "admin_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^mdl_[a-f0-9]{16}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "temperature": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/temperature"
+                  },
+                  "top_p": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/top_p"
+                  },
+                  "top_k": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/top_k"
+                  },
+                  "min_p": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/min_p"
+                  },
+                  "seed": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/seed"
+                  },
+                  "repeat_penalty": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/repeat_penalty"
+                  },
+                  "repeat_last_n": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/repeat_last_n"
+                  },
+                  "presence_penalty": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/presence_penalty"
+                  },
+                  "frequency_penalty": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/frequency_penalty"
+                  },
+                  "max_completion_tokens": {
+                    "$ref": "#/components/schemas/ChatRequest/properties/max_completion_tokens"
+                  },
+                  "enable_thinking": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ],
+                    "description": "A native model-specific toggle; null removes the stored preference."
+                  },
+                  "reasoning_effort": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ],
+                    "description": "Model-specific native values/range from controls; null removes the stored preference."
+                  },
+                  "if_revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Reject stale settings without changing any preferences."
+                  },
+                  "automatic_parameters": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "n_batch",
+                        "n_ubatch",
+                        "cache_type_k",
+                        "cache_type_v",
+                        "n_threads",
+                        "n_threads_batch"
+                      ]
+                    },
+                    "description": "Explicit opt-in only. Manual bypasses measured selection; configured values are fallback."
+                  },
+                  "n_batch": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 8192,
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "n_ubatch": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 8192,
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "cache_type_k": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "f16",
+                      "q8_0",
+                      "q4_0",
+                      null
+                    ],
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "cache_type_v": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "f16",
+                      "q8_0",
+                      "q4_0",
+                      null
+                    ],
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "n_threads": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 8192,
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "n_threads_batch": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 8192,
+                    "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "calibration_budget": {
+                    "type": "integer",
+                    "enum": [
+                      96,
+                      192,
+                      256,
+                      512
+                    ]
+                  },
+                  "calibration_workload": {
+                    "type": "string",
+                    "enum": [
+                      "short_chat",
+                      "document_retrieval",
+                      "code",
+                      "structured_output",
+                      "long_chat",
+                      "long_document_retrieval",
+                      "code_analysis",
+                      "reasoning",
+                      "tool_roundtrip"
+                    ],
+                    "default": "short_chat"
+                  },
+                  "preserve_resource_overrides": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Transient compatibility flag. Preserve individual context/layer overrides when changing load_profile."
+                  },
+                  "n_ctx": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": " Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "n_gpu_layers": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": " Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "flash_attn": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": " Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "offload_kqv": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ],
+                    "description": " Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "use_mmap": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ],
+                    "description": " Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "use_mlock": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ],
+                    "description": " Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "fit_margin_bytes": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": " Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "fit_min_context": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": " Null removes this preference only; omitted fields remain unchanged."
+                  },
+                  "op_offload": {
+                    "description": "Per-context native host-operation offload permission. Null inherits the native/application default true. Does not change the process-global threshold. Requires next load; included in planning identity. Older servers ignore a stored preference.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "if_revision"
+                ],
+                "maxProperties": 21
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Private draft estimate; scope=draft, preferences_persisted=false, allocation_verified=false, saved_revision, draft_patch and per-field configuration trace. Not a quality or allocation guarantee.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResourcePlan"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "scope",
+                        "saved_revision",
+                        "preferences_persisted",
+                        "draft_patch"
+                      ],
+                      "properties": {
+                        "scope": {
+                          "const": "draft"
+                        },
+                        "saved_revision": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "preferences_persisted": {
+                          "const": false
+                        },
+                        "draft_patch": {
+                          "type": "object",
+                          "properties": {
+                            "temperature": {
+                              "$ref": "#/components/schemas/ChatRequest/properties/temperature"
+                            },
+                            "top_p": {
+                              "$ref": "#/components/schemas/ChatRequest/properties/top_p"
+                            },
+                            "top_k": {
+                              "$ref": "#/components/schemas/ChatRequest/properties/top_k"
+                            },
+                            "min_p": {
+                              "$ref": "#/components/schemas/ChatRequest/properties/min_p"
+                            },
+                            "seed": {
+                              "$ref": "#/components/schemas/ChatRequest/properties/seed"
+                            },
+                            "repeat_penalty": {
+                              "$ref": "#/components/schemas/ChatRequest/properties/repeat_penalty"
+                            },
+                            "repeat_last_n": {
+                              "$ref": "#/components/schemas/ChatRequest/properties/repeat_last_n"
+                            },
+                            "presence_penalty": {
+                              "$ref": "#/components/schemas/ChatRequest/properties/presence_penalty"
+                            },
+                            "frequency_penalty": {
+                              "$ref": "#/components/schemas/ChatRequest/properties/frequency_penalty"
+                            },
+                            "max_completion_tokens": {
+                              "$ref": "#/components/schemas/ChatRequest/properties/max_completion_tokens"
+                            },
+                            "enable_thinking": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ],
+                              "description": "A native model-specific toggle; null removes the stored preference."
+                            },
+                            "reasoning_effort": {
+                              "type": [
+                                "string",
+                                "number",
+                                "null"
+                              ],
+                              "description": "Model-specific native values/range from controls; null removes the stored preference."
+                            },
+                            "if_revision": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "description": "Reject stale settings without changing any preferences."
+                            },
+                            "automatic_parameters": {
+                              "type": "array",
+                              "maxItems": 6,
+                              "uniqueItems": true,
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "n_batch",
+                                  "n_ubatch",
+                                  "cache_type_k",
+                                  "cache_type_v",
+                                  "n_threads",
+                                  "n_threads_batch"
+                                ]
+                              },
+                              "description": "Explicit opt-in only. Manual bypasses measured selection; configured values are fallback."
+                            },
+                            "n_batch": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 1,
+                              "maximum": 8192,
+                              "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
+                            },
+                            "n_ubatch": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 0,
+                              "maximum": 8192,
+                              "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
+                            },
+                            "cache_type_k": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "f16",
+                                "q8_0",
+                                "q4_0",
+                                null
+                              ],
+                              "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
+                            },
+                            "cache_type_v": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "f16",
+                                "q8_0",
+                                "q4_0",
+                                null
+                              ],
+                              "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
+                            },
+                            "n_threads": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 0,
+                              "maximum": 8192,
+                              "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
+                            },
+                            "n_threads_batch": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 0,
+                              "maximum": 8192,
+                              "description": "Null removes the explicit preference. Explicit non-null values remove automatic opt-in for this field. Null removes this preference only; omitted fields remain unchanged."
+                            },
+                            "calibration_budget": {
+                              "type": "integer",
+                              "enum": [
+                                96,
+                                192,
+                                256,
+                                512
+                              ]
+                            },
+                            "calibration_workload": {
+                              "type": "string",
+                              "enum": [
+                                "short_chat",
+                                "document_retrieval",
+                                "code",
+                                "structured_output",
+                                "long_chat",
+                                "long_document_retrieval",
+                                "code_analysis",
+                                "reasoning",
+                                "tool_roundtrip"
+                              ],
+                              "default": "short_chat"
+                            },
+                            "preserve_resource_overrides": {
+                              "type": "boolean",
+                              "default": false,
+                              "description": "Transient compatibility flag. Preserve individual context/layer overrides when changing load_profile."
+                            },
+                            "n_ctx": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "description": " Null removes this preference only; omitted fields remain unchanged."
+                            },
+                            "n_gpu_layers": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "description": " Null removes this preference only; omitted fields remain unchanged."
+                            },
+                            "flash_attn": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "description": " Null removes this preference only; omitted fields remain unchanged."
+                            },
+                            "offload_kqv": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ],
+                              "description": " Null removes this preference only; omitted fields remain unchanged."
+                            },
+                            "use_mmap": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ],
+                              "description": " Null removes this preference only; omitted fields remain unchanged."
+                            },
+                            "use_mlock": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ],
+                              "description": " Null removes this preference only; omitted fields remain unchanged."
+                            },
+                            "fit_margin_bytes": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "description": " Null removes this preference only; omitted fields remain unchanged."
+                            },
+                            "fit_min_context": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "description": " Null removes this preference only; omitted fields remain unchanged."
+                            },
+                            "op_offload": {
+                              "description": "Per-context native host-operation offload permission. Null inherits the native/application default true. Does not change the process-global threshold. Requires next load; included in planning identity. Older servers ignore a stored preference.",
+                              "type": [
+                                "boolean",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "if_revision"
+                          ],
+                          "maxProperties": 21
+                        },
+                        "calibration_state": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid draft"
+          },
+          "403": {
+            "description": "Insufficient scopes or model ACL"
+          },
+          "409": {
+            "description": "configuration_conflict, engine_busy or calibration_busy"
           }
         }
       }
@@ -1260,7 +1796,7 @@
             "description": "Local extension: provider and verified capabilities"
           }
         },
-        "description": "Model catalog with alfred.profile manufacturer recommendations and alfred.metadata.discovered_controls before load (detected, runtime not yet verified), and alfred.capabilities.controls after load. Controls report support, type, values/range, default, restrictions, dependencies, source, validation and reload lifecycle. Control default_source distinguishes model_preferences from server_default; server_default survives clearing a preference even after administrative capability caching."
+        "description": "Model catalog with alfred.profile manufacturer recommendations and alfred.metadata.discovered_controls before load (detected, runtime not yet verified), and alfred.capabilities.controls after load. Controls report support, type, values/range, default, restrictions, dependencies, source, validation and reload lifecycle. Control default_source distinguishes model_preferences from server_default; server_default survives clearing a preference even after administrative capability caching. Current capability snapshots require executable/environment, weights and template identity plus a valid content digest. Stale snapshots are not exposed as current. alfred.capability_validation distinguishes current_runtime_snapshot from native_allocation_pending; alfred.metadata.inspection_current marks a fresh metadata/template inspection without weight allocation. Private binding, digest and bounded history are excluded from public/admin model JSON."
       },
       "ChatRequest": {
         "type": "object",

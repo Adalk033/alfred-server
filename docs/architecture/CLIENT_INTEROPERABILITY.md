@@ -1,5 +1,16 @@
 # Optional client interoperability — 1.0.16
 
+## Runtime117 continuation
+
+The117 block independently passes nine offline OpenCode generator cases and
+installed V1 static transport with five generated variants, plus two-turn Hermes
+AIAgent static transport with equal history carriers. These are new transport
+checks without native inference. The following116 native results remain
+historical. The macOS2.5.1 variant incident remains unresolved by the Windows V1
+finding; a precise candidate refresh procedure is in CLIENT_SETUP_OPENCODE.md.
+Full client CLI/gateway, tools, compaction, cancellation and model switching
+retain their pending scope until separately exercised on117.
+
 Audit date: 2026-12-16. These integrations are optional and do not become mandatory
 dependencies of the Server test suite. No customary client profile was modified.
 

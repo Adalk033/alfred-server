@@ -4,7 +4,8 @@ No se relicencia código de terceros. CMake fija fuentes y conserva sus licencia
 
 | Proyecto | Commit | Licencia |
 |---|---|---|
-| ggml-org/llama.cpp | 171527522610996f5f0acf12334e185156ca8f44 | MIT, con notices internos |
+| ggml-org/llama.cpp v1.2.0 | 7b923e60af99239b876f33c192b736623ab573cf | MIT, con notices internos |
+| Wuffs (vendorizado por llama.cpp) | vendor/wuffs en el pin anterior | MIT y Apache-2.0; conservar su LICENSE completo |
 | yhirose/cpp-httplib | 197d1247bd7baabf49ebe6b8813a3a3266ecab23 | MIT |
 | nlohmann/json | 55f93686c01528224f448c19128836e7df245f72 | MIT |
 | gabime/spdlog | 79524ddd08a4ec981b7fea76afd08ee05f83755d | MIT; fmt incluido conserva su licencia |

@@ -71,3 +71,12 @@ Resultados nuevos, identidad compilada, pruebas, limitaciones y entrega se
 registran en la continuación117. Ninguna mejora de RAM, VRAM, tasa o contexto
 se deduce únicamente del changelog. No se elimina código de Alfred sin
 equivalencia medida en seguridad, calidad, persistencia, cancelación y rollback.
+
+## Resultado medido y aislamiento final
+
+Ver [A/B y controles](RUNTIME_BENCHMARK_117.md): Qwen4 híbrido conserva una
+regresión de decode cercana al27% con colocación manual equivalente; no se
+atribuye únicamente a Auto. Los tiempos2f no se transfieren al binario final51c.
+El final liga snapshots de capacidades al ejecutable/entorno/pesos/plantilla y
+al digest del contenido, conserva historial privado y re-inspecciona metadatos
+sin asignar pesos. Preview desactiva también el cache de colocación en memoria.

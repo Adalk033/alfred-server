@@ -30,6 +30,8 @@ p.add_argument('server',type=Path)
 p.add_argument('gguf',type=Path)
 p.add_argument('output',type=Path)
 p.add_argument('--backend',choices=['cpu','cuda'],default='cuda')
+p.add_argument('--profile',choices=['auto','manual','performance','long_context'],default='auto')
+p.add_argument('--gpu-layers',type=int,help='Explicit placement input; use with manual to bypass automatic fitting')
 p.add_argument('--context',type=int,required=True)
 p.add_argument('--fill',type=float,nargs='+',required=True)
 p.add_argument('--samples',type=int,default=1)
@@ -56,11 +58,12 @@ a.op_offload=None if a.op_offload=='native' else a.op_offload=='on'
 if a.output.exists() or a.samples<1 or a.seconds<30 or any(not 0<x<1 for x in a.fill):p.error('New output, positive repetitions and valid limits required')
 if any(a.context*x+a.budget>a.context for x in a.fill):p.error('Occupancy plus output reserve exceeds the context')
 a.server,a.gguf=a.server.resolve(strict=True),a.gguf.resolve(strict=True)
-a.profile,a.gpu_layers='auto',0 if a.backend=='cpu' else -1
+a.gpu_layers=(0 if a.backend=='cpu' else -1) if a.gpu_layers is None else a.gpu_layers
+if a.profile=='manual' and a.gpu_layers<0:p.error('Manual requires explicit nonnegative --gpu-layers')
 a.flash_attn=a.flash
 a.context_limit=max(131072,a.context);a.timeout=1200;a.max_tokens=a.budget
 report=dict(schema=1,binary_sha256=sha256(a.server),model=a.gguf.name,context=a.context,
-            parameters=dict(batch=a.batch,ubatch=a.ubatch,cache_k=a.cache_k,cache_v=a.cache_v,
+            parameters=dict(profile=a.profile,gpu_layers=a.gpu_layers,batch=a.batch,ubatch=a.ubatch,cache_k=a.cache_k,cache_v=a.cache_v,
               threads=a.threads,threads_batch=a.threads_batch,flash=a.flash,offload_threshold=a.offload_threshold,op_offload=op_offload_mode),
             seed=1234,temperature=0,generation_budget=a.budget,workload=a.kind,
             requested_reasoning=a.reasoning_effort,requested_thinking=a.thinking,structured=a.json_schema,

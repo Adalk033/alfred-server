@@ -1,5 +1,44 @@
 # OpenCode with Alfred
 
+## Refresh on macOS without changing the customary profile automatically
+
+Record `opencode --version`, the active configuration path and plugin version
+first. The prior macOS2.5.1 incident remains independent of Windows1.19.6;
+finding the Windows V1 mismatch does not resolve the macOS issue.
+
+With the reviewed Alfred generator available, obtain a fresh public catalog
+from the intended Server using an environment-held model-scoped key. Do not
+put a key in command arguments or save response headers:
+
+```sh
+python3 - <<'PY' > public-models.json
+import json, os, urllib.request
+base = os.environ['ALFRED_BASE_URL'].rstrip('/')
+request = urllib.request.Request(base + '/v1/models',
+    headers={'Authorization': 'Bearer ' + os.environ['ALFRED_API_KEY']})
+with urllib.request.urlopen(request, timeout=30) as response:
+    print(json.dumps(json.load(response)))
+PY
+python3 scripts/opencode_models.py alfred --format v2 < public-models.json > alfred-overlay-candidate.json
+```
+
+Use v1 instead for a V1 client. If merging an existing reviewed JSONC candidate,
+add `--base-config candidate-base.jsonc --prune`; the generator refuses literal
+credentials. Check the public model IDs and native effort list against the fresh
+catalog before applying anything. Preserve a backup of the actual active file.
+The commands above only create candidate files. Reconcile the selected provider
+in the active config deliberately, close and restart that OpenCode session so
+the plugin is reloaded, then verify the available variants and inspect the
+parameter received by the temporary Server. A menu selection alone is not proof
+that reasoning_effort was sent. Do not delete global caches or reinstall the
+client as an unverified workaround. Dynamic plugin discovery and a static
+capability overlay must be refreshed together; plugin behavior on macOS2.5.1
+remains pending an actual client trace from that host.
+
+Server117 regression repeats the nine offline generator cases and the installed
+Windows V1 static transport with generated low/medium/high/on/off variants.
+These checks do not certify macOS/V2, GUI menus or every model after the upgrade.
+
 Check `opencode --version` first. The installed Windows 1.19.6 client uses V1;
 `opencode-dynamic-custom-providers-v2@1.0.0` requires OpenCode >=2.0.21 <3.
 Do not copy V2 `providers` configuration into a V1 profile.

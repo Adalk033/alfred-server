@@ -488,6 +488,7 @@ def main():
     parser.add_argument("--continue-on-quality-failure", action="store_true",
                         help="Continue occupancies in the same window; subsequent larger contexts remain deferred")
     parser.add_argument("--skip-error-recovery", action="store_true", help="Skip overflow/cancellation/recovery in throughput-only comparisons")
+    parser.add_argument("--cold-credentials", action="store_true", help="Use a distinct temporary key for each measured request to exclude prefix reuse")
     args = parser.parse_args()
     args.server, args.model_dir, args.output = args.server.resolve(), args.model_dir.resolve(), args.output.resolve()
     args.cache_k, args.cache_v = args.cache_k or args.cache, args.cache_v or args.cache
@@ -576,7 +577,8 @@ def main():
                             prompt, expected, budget, recipe = build_counted_fixture(experiment.count, experiment.context,
                                 occupancy, args.max_tokens, kind)
                             for repetition in range(-1, args.repetitions):
-                                row = experiment.generate(prompt, expected, budget)
+                                key = experiment.key(f"cold context {context} {kind} {repetition}")["key"] if args.cold_credentials else None
+                                row = experiment.generate(prompt, expected, budget, key)
                                 row.update({"case": "context-quality", "model": model, "context_requested": context,
                                     "context_allocated": experiment.context, "fixture": recipe, "native_preflight": budget,
                                     "warmup": repetition == -1, "repetition": repetition})

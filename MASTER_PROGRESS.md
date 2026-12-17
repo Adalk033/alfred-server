@@ -1,5 +1,31 @@
 # Alfred · ejecución del plan maestro y ampliación de Qwen 4
 
+## 17 de diciembre de 2026 · Runtime117 / Desktop12 · PARTIAL
+
+Prevalece la [continuación del runtime](docs/CONTINUATION_1217_RUNTIME_UPGRADE_AND_CONSOLIDATION.md)
+para este bloque. Pin oficial llama.cpp v1.2.0 `7b923e60af99239b876f33c192b736623ab573cf`;
+baseline1579b0254 y binarios/instaladores16/11 preservados con hashes. Auditoría
+Unsloth del tag oficial0.1.935-beta en clon separado, sin copia AGPL ni cambios
+al repositorio habitual. Fuente funcional Server51c43e9, Desktopaae9cb6.
+
+Preview privado de borrador: CAS, validación compartida, selección Registry contra
+el candidato, no_alloc y ninguna escritura de preferencias/catálogo/planes. No
+descarga modelos activos. Desktop12 distingue guardado y borrador y descarta
+respuestas obsoletas. CPU/CUDA finales CTest15/15, preview19 casos, servicios C#5 grupos,
+seguridad18 y TLS36. Registry116→117→116 preserva datos/clave y recupera trabajos
+interrumpidos. Los bancos preliminares mantienen su identidad propia.
+
+QA visual vuelve a BLOCKED con helper42035, cero capturas/inputs. No se declara
+completa la búsqueda de perfiles, LowMemory o checkpoints adaptativos; default0/
+cap256MiB intactos. Las18 fases conservan criterios y pendientes, con aceptación
+independiente de preview API/servicios y baseline reconocida. MTP/DFlash2/especulación
+y8/24h DEFERRED_BY_USER. Sin push, instalación ni cambios en datos habituales.
+Capacidades persistidas ligadas al runtime/digest, historial privado y fallback de
+plantilla fresca verificados. OpenCode CLI y Hermes AIAgent reales pasan en51c.
+**Qwen4 híbrido: regresión de decode~27% en control equivalente**; no recomendar
+como mejora universal. Benchmark2f separado del final51c. Ver informe y entrega.
+
+
 ## 16 de diciembre de 2026 · Server 1.0.16 / Desktop 1.0.11 · Entrega de prueba · PARTIAL
 
 Prevalece el [informe híbrido](docs/CONTINUATION_1216_HYBRID_CONFIGURATION_AND_INFERENCE.md),

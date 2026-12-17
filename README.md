@@ -1,10 +1,35 @@
-# Alfred Server 1.0.16
+# Alfred Server 1.0.17
 
 Alfred Server is a standalone C++20 inference server for GGUF models. It exposes the Chat Completions API under `/v1` and an administration API under `/api/v1`, with persistent Bearer authentication. It runs independently of Desktop, the CLI, PDFium, and client conversation history.
 
 [Connect a Mac and Unsloth Studio over HTTPS](docs/private-network/README.md) · [Troubleshoot connections](docs/private-network/README.md#diagnóstico-rápido)
 
 Extended stability runs of 8 and 24 hours are `DEFERRED_BY_USER` until final consolidation. Existing harnesses remain available; short stability and CPU/CUDA regressions continue. This deferral does not validate prolonged stability or block test installers. See the [resource continuation](docs/CONTINUATION_1214_RESOURCE_OPTIMIZATION.md).
+
+## What's new in 1.0.17
+
+The official llama.cpp v1.2.0 is pinned to
+`7b923e60af99239b876f33c192b736623ab573cf`, with an isolated preserved 1.0.16
+baseline. Template provenance uses the updated native API. Source overrides must
+match the exact pin. No speculative feature is enabled by the dependency update.
+
+An authenticated, revision-checked configuration preview estimates unsaved drafts
+without allocating weights or persisting preferences, catalog state or plans.
+Desktop 1.0.12 negotiates this capability, keeps saved/draft estimates distinct,
+and rejects stale responses. An idle unloaded engine is required.
+See [preview semantics and manual visual QA](docs/architecture/DRAFT_PREVIEW.md)
+and the [runtime continuation](docs/CONTINUATION_1217_RUNTIME_UPGRADE_AND_CONSOLIDATION.md)
+for measured scope, exact identities, preserved failures and remaining criteria.
+Visual QA remains blocked. Automatic placement/Low Memory/adaptive checkpoints
+and unmeasured performance improvements are not claimed complete.
+
+Persisted capability snapshots are bound to the current executable, model and
+template identity and payload digest. Private history is bounded; stale snapshots
+are never advertised as current native capabilities.
+
+**Known regression:** Qwen4 hybrid decode is about27% slower in the controlled
+comparison. Keep the preserved1.0.16 baseline available. See the
+[measured benchmark and limits](docs/architecture/RUNTIME_BENCHMARK_117.md).
 
 ## What's new in 1.0.16
 

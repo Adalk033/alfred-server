@@ -1,5 +1,15 @@
 # Administrative calibration isolation · Server 1.0.15
 
+
+Runtime117 preserves API3/schema6. Environment/binary identity keeps116 records
+historical/stale under117 without deleting them. Upgrade and rollback with the
+same temporary store/key and interrupted-job recovery are exercised separately
+in the runtime continuation. The new [draft preview](DRAFT_PREVIEW.md) resolves
+compatible recommendations against a private candidate without running a
+calibration, writing preferences or promoting historical evidence. More tasks,
+architectures and high-occupancy calibration remain pending.
+
+
 `GET /api/v1/system/status` advertises `calibration_api: 3`, the six
 `calibration_resources`, and `calibration_thread_limit` (logical processors).
 The administrative search client refuses older APIs. It does not PATCH settings

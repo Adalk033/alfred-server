@@ -1,5 +1,13 @@
 # Joint profile selection
 
+
+Server117 shares candidate configuration and Registry application between normal
+activation and unsaved draft preview. Manual precedence and six measured opt-ins
+are unchanged. This adds safe evaluation before saving; it does not complete
+FA/placement selection, measured Low Memory or all task objectives. New runtime
+identity invalidates automatic use of116 evidence. See [draft preview](DRAFT_PREVIEW.md).
+
+
 Server 1.0.15 extends the 1.0.14 opt-in measured selection of `n_batch`, `n_ubatch`,
 `cache_type_k` and `cache_type_v` with `n_threads` and `n_threads_batch`. Existing
 numeric/string preferences retain their behavior. Flash Attention and weight

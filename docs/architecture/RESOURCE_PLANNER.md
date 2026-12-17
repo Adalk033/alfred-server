@@ -1,5 +1,17 @@
 # Planificación de recursos
 
+
+## Runtime117
+
+The current pin is llama.cpp v1.2.0 `7b923e60af99239b876f33c192b736623ab573cf`.
+The1579 pin and numeric studies below remain historical116 evidence. The fitter
+source API is unchanged between these revisions; this alone does not validate
+allocations or performance on the new runtime. [Draft preview](DRAFT_PREVIEW.md)
+uses a private no_alloc plan and compatible candidate Registry resolution,
+without persistent placement callbacks or saved-estimate cache. Existing memory
+reservations, Manual constraints, Performance semantics and cache guards remain.
+
+
 Este documento describe el contrato y las políticas del planificador. Los resultados de cada ejecución se conservan por separado.
 
 El motor conserva llama.cpp `1579b02545274244eb159d204218d8dfab37baf0`. Su biblioteca `llama-common` expone `common_fit_params`, `common_fit_measure` y `common_memory_breakdown_rows` en `common/fit.h`; no es necesario ejecutar llama-server ni trasladar sus argumentos a Alfred por analogía.
