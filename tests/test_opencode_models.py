@@ -10,6 +10,20 @@ def catalog():
    'enable_thinking':{'supported':True},'reasoning_effort':{'supported':True,'values':['none','minimal','low','medium','high','xhigh','max']}}}}}]}
 
 class Overlay(unittest.TestCase):
+ def test_fresh_template_variants_survive_unloaded_native_snapshot(self):
+  row=catalog();meta=row['data'][0]['alfred'];native=copy.deepcopy(meta['capabilities']['controls'])
+  meta['capabilities']=None
+  for control in native.values():control.update(supported=False,native=True,detected=True,validation='template_render_verified')
+  meta['metadata']={'inspection_current':True,'discovered_controls':native}
+  result=overlay(row,'alfred');self.assertEqual({v['id'] for v in result['providers']['alfred']['models']['local/public-fixture']['variants']},
+    {'off','on','none','minimal','low','medium','high','xhigh','max'})
+  v1=overlay(row,'alfred','v1')['provider']['alfred']['models']['local/public-fixture']
+  self.assertTrue(v1['reasoning']);self.assertTrue(v1['variants']['xhigh']['disabled'])
+ def test_unknown_or_stale_template_inspection_cannot_advertise_variants(self):
+  for current in (False,None):
+   row=catalog();meta=row['data'][0]['alfred'];meta['capabilities']=None
+   meta['metadata']={'inspection_current':current,'discovered_controls':{'enable_thinking':{'native':True,'detected':True,'validation':'template_render_verified'}}}
+   self.assertNotIn('variants',overlay(row,'alfred')['providers']['alfred']['models']['local/public-fixture'])
  def test_v2_native_controls_and_default_compatibility(self):
   result=overlay(catalog(),'alfred');model=result['providers']['alfred']['models']['local/public-fixture']
   variants={v['id']:v['body'] for v in model['variants']}

@@ -476,6 +476,18 @@ ModelManager::~ModelManager() {
 LLMConfig ModelManager::baseline_configuration(const json& manifest) const {
     return configured(manifest, inference_.defaults, inference_.cpu_only);
 }
+json ModelManager::capability_identity(const json& manifest) const {
+    if (!inference_.calibration_environment) return nullptr;
+    auto environment = inference_.calibration_environment();
+    if (!environment.is_object() || !environment.contains("binary_sha256") ||
+        !environment["binary_sha256"].is_string() || !is_hex(environment["binary_sha256"].get<std::string>(), 64))
+        return nullptr;
+    // Request defaults and allocation inputs do not establish template support.
+    environment.erase("resources");
+    environment.erase("sampling");
+    return {{"environment", environment}, {"weights_sha256", manifest.at("sha256")},
+        {"template_sha256", manifest.at("metadata").value("template_sha256", json(nullptr))}};
+}
 void ModelManager::apply_calibration(LLMConfig& config, const json& manifest, const json& record) const {
     const auto automatic = manifest.at("resources").value("automatic_parameters", std::vector<std::string>{});
     if (config.load_profile != "manual" && (!config.n_ctx || !automatic.empty())) {
@@ -512,8 +524,12 @@ void ModelManager::activate(const json &manifest) {
         }
     };
     auto metadata = manifest.value("metadata", json::object());
+    const auto current_capability_identity = capability_identity(manifest);
+    const auto inspection_identity = current_capability_identity.is_object()
+        ? json(sha256_text(current_capability_identity.dump())) : json(nullptr);
     if (metadata.value("profile", json::object()).value("registry_version", 0) < 2 ||
-        (metadata.value("architecture", "") == "qwen4exp" && !metadata.contains("mtp_head_marker"))) {
+        (metadata.value("architecture", "") == "qwen4exp" && !metadata.contains("mtp_head_marker")) ||
+        (!inspection_identity.is_null() && metadata.value("runtime_inspection_identity", json(nullptr)) != inspection_identity)) {
         // Upgrade only descriptive metadata from an unchanged approved file.
         // Persistent sampling/resource choices are preserved byte-for-byte.
         try {
@@ -524,6 +540,7 @@ void ModelManager::activate(const json &manifest) {
             const auto total = metadata.value("tensor_count", inspected.at("tensor_count"));
             metadata.update(inspected);
             metadata["tensor_count"] = total;
+            metadata["runtime_inspection_identity"] = inspection_identity;
             auto upgraded = manifest;
             upgraded["metadata"] = metadata;
             store_.put_document("models", manifest.at("admin_id").get<std::string>(), upgraded);
@@ -532,6 +549,8 @@ void ModelManager::activate(const json &manifest) {
             // return its existing controlled error when selected.
         }
     }
+    metadata["runtime_inspection_current"] = !inspection_identity.is_null() &&
+        metadata.value("runtime_inspection_identity", json(nullptr)) == inspection_identity;
     metadata["legacy_default_keys"] = json::array();
     const auto explicit_keys = manifest.value("explicit_default_keys", std::vector<std::string>{});
     const auto stored_defaults = manifest.value("defaults", json::object());
@@ -579,8 +598,12 @@ void ModelManager::activate(const json &manifest) {
                 {"identity", fingerprint}, {"candidate", candidate}, {"checksum", sha256_text(candidate.dump())}});
         };
     }
+    const auto saved_capabilities = manifest.value("capabilities", json(nullptr));
+    const bool compatible_capabilities = !current_capability_identity.is_null() && saved_capabilities.is_object() &&
+        manifest.value("capabilities_identity", json(nullptr)) == current_capability_identity &&
+        manifest.value("capabilities_sha256", std::string{}) == sha256_text(saved_capabilities.dump());
     RegisteredModel registration{manifest["id"].get<std::string>(), config,
-                               manifest.value("capabilities", json(nullptr)),
+                               compatible_capabilities ? saved_capabilities : json(nullptr),
                                manifest.value("revision", uint64_t{1}), std::move(check),
                                metadata,
                                manifest.value("defaults", json::object()),
@@ -900,7 +923,21 @@ void ModelManager::load(const std::string &id) {
                                         {"messages", json::array({{{"role", "user"}, {"content", ""}}})},
                                         {"max_completion_tokens", 1}},
                                        "administration");
-    manifest["capabilities"] = inference_.model(manifest["id"].get<std::string>())["alfred"]["capabilities"];
+    const auto capabilities = inference_.model(manifest["id"].get<std::string>())["alfred"]["capabilities"];
+    const auto identity = capability_identity(manifest);
+    // Preserve bounded historical snapshots without treating them as current.
+    if (manifest.value("capabilities", json(nullptr)).is_object() &&
+        (manifest["capabilities"] != capabilities || manifest.value("capabilities_identity", json(nullptr)) != identity)) {
+        auto history = manifest.value("capability_history", json::array());
+        if (!history.is_array()) history = json::array();
+        history.push_back({{"identity", manifest.value("capabilities_identity", json(nullptr))},
+            {"capabilities", manifest["capabilities"]}});
+        while (history.size() > 4) history.erase(history.begin());
+        manifest["capability_history"] = std::move(history);
+    }
+    manifest["capabilities"] = capabilities;
+    manifest["capabilities_identity"] = identity;
+    manifest["capabilities_sha256"] = sha256_text(capabilities.dump());
     store_.put_document("models", id, manifest);
 }
 void ModelManager::unload(const std::string &id) {

@@ -17,6 +17,15 @@ def model_overlay(row, format='v2'):
     meta = row['alfred']
     caps = meta.get('capabilities') or {}
     controls = caps.get('controls', {})
+    # Fresh native template probes preserve syntax-compatible variants while
+    # weights are unloaded. They never promote historical runtime capabilities.
+    if not caps and meta.get('metadata', {}).get('inspection_current') is True:
+        controls = copy.deepcopy(meta['metadata'].get('discovered_controls', {}))
+        for control in controls.values():
+            control['supported'] = (control.get('native') is True and control.get('detected') is True
+                                    and control.get('validation') == 'template_render_verified')
+        caps = {'controls': controls, 'reasoning': 'effort' if controls.get('reasoning_effort', {}).get('supported')
+                else 'toggle' if controls.get('enable_thinking', {}).get('supported') else 'unavailable'}
     variants = []
     toggle = controls.get('enable_thinking', {}).get('supported') is True
     effort = controls.get('reasoning_effort', {})

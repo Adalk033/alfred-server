@@ -56,6 +56,7 @@ class ModelManager {
     std::string calibrating_model_;
     std::atomic<bool> cancel_calibration_{false};
     json calibration_identity(const json &manifest) const;
+    json capability_identity(const json &manifest) const;
     LLMConfig baseline_configuration(const json &manifest) const;
     json patched_configuration(json manifest, const json &patch) const;
     json calibration_for_manifest(const json &manifest) const;
