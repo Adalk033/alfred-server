@@ -53,7 +53,13 @@ if ($actualCuda) {
 foreach ($dependency in 'llama_cpp','httplib','json','spdlog','sqlitecpp') {
     $source=$null
     $override=[regex]::Match($cache,('(?m)^FETCHCONTENT_SOURCE_DIR_'+$dependency.ToUpper()+':PATH=(.+)\r?$')).Groups[1].Value.Trim()
-    foreach ($candidate in @($override, (Join-Path $repo "out/dependencies/$dependency"), (Join-Path $build "_deps/$dependency-src"))) {
+    $configuredSource=$null
+    if ($dependency -eq 'llama_cpp') {
+        # The native project records the actual source, including per-pin
+        # FetchContent directories when no explicit override was supplied.
+        $configuredSource=[regex]::Match($cache,'(?m)^llama\.cpp_SOURCE_DIR:STATIC=(.+)\r?$').Groups[1].Value.Trim()
+    }
+    foreach ($candidate in @($configuredSource, $override, (Join-Path $repo "out/dependencies/$dependency"), (Join-Path $build "_deps/$dependency-src"))) {
         if ($candidate -and (Test-Path -LiteralPath $candidate)) { $source=(Resolve-Path -LiteralPath $candidate).Path; break }
     }
     if (-not $source) { throw "Faltan las fuentes/licencias del build de $dependency" }
