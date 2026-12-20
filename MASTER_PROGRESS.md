@@ -1,3 +1,16 @@
+## 20 diciembre 2026 · Corrección de acceso Windows · PARTIAL
+
+IMPLEMENTED: ACL privada con SID concreto del usuario y SYSTEM, en lugar de
+OWNER RIGHTS; evita depender del propietario administrativo de cada archivo.
+VALIDATED: regresión aislada falla con la fuente original y pasa corregida;
+token sin privilegios administrativos crea/publica/reabre archivos sintéticos.
+Build CPU nuevo CTest16/16 y Qwen3.5 real 8192, JSON exacto/stop, carga y descarga
+sin token administrativo habilitado PASS; no certifica CUDA ni Muse.
+Recuperación explícita con backup de ACL probada solo sobre fixtures. Perfil
+habitual, instalación y pesos sin modificar. Ver
+[diagnóstico y recuperación](docs/architecture/WINDOWS_DATA_ACCESS.md).
+No transfiere validación a Muse ni a las demás líneas del plan de 18 fases.
+
 ## 20 diciembre 2026 · Continuación PARTIAL
 
 Ver [actualización consolidada](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md). No descargar modelos: instrucción del usuario; Glimmer IQ2_XXS ya descargado, ~10 GB declarados. Nuevas auditorías y pruebas incompletas; no transferir evidencia histórica al binario final.

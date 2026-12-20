@@ -163,8 +163,26 @@ void secure_data_directory(const std::filesystem::path &path) {
     const auto attributes = GetFileAttributesW(path.c_str());
     if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & FILE_ATTRIBUTE_REPARSE_POINT))
         throw std::runtime_error("Unsafe server data directory");
+    // OWNER RIGHTS follows the owner of each child, which can be Administrators
+    // when created with an elevated token. Grant the actual account SID instead
+    // so the same account can reopen its data with its unelevated token.
+    HANDLE token = nullptr;
+    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token))
+        throw std::runtime_error("Cannot identify server data user");
+    DWORD size = 0;
+    GetTokenInformation(token, TokenUser, nullptr, 0, &size);
+    std::vector<unsigned char> user(size);
+    const bool identified = size && GetTokenInformation(token, TokenUser, user.data(), size, &size);
+    CloseHandle(token);
+    if (!identified)
+        throw std::runtime_error("Cannot identify server data user");
+    LPWSTR sid = nullptr;
+    if (!ConvertSidToStringSidW(reinterpret_cast<TOKEN_USER *>(user.data())->User.Sid, &sid))
+        throw std::runtime_error("Cannot identify server data user");
+    const std::wstring acl = L"D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;" + std::wstring(sid) + L")";
+    LocalFree(sid);
     PSECURITY_DESCRIPTOR descriptor = nullptr;
-    if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(L"D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;OW)",
+    if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(acl.c_str(),
                                                               SDDL_REVISION_1, &descriptor, nullptr))
         throw std::runtime_error("Cannot construct private data ACL");
     const bool ok =

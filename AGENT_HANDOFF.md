@@ -1,3 +1,18 @@
+## 20 diciembre 2026 · Acceso Windows
+
+Corrección en `security.cpp`: sustituir OWNER RIGHTS heredable por el SID
+TokenUser explícito más SYSTEM. La ACL anterior podía dejar inaccesibles datos
+propiedad de Administrators desde el token normal. Prueba Windows CTest
+`data_directory_acl`: reproducción negativa con fuente original y positiva con
+corrección, token restringido y archivos sintéticos.
+Build CPU nuevo `out/aclfix1220-cpu`: CTest16/16; Qwen3.5 8192 carga/genera JSON
+exacto/stop/descarga con token normal PASS. Sin validación nueva CUDA o Muse.
+Script opt-in `scripts/repair-data-access.ps1`, backup obligatorio antes de aplicar. No se ha
+reparado el perfil habitual ni instalado un ejecutable. La versión anterior
+puede reimponer la ACL defectuosa; usar código corregido después de reparar.
+Ver [límites y procedimiento](docs/architecture/WINDOWS_DATA_ACCESS.md).
+Muse y las restantes tareas mantienen su estado pendiente anterior.
+
 ## 20 diciembre 2026 · Continuación PARTIAL
 
 Ver [actualización consolidada](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md). No descargar modelos: instrucción del usuario; Glimmer IQ2_XXS ya descargado, ~10 GB declarados. Nuevas auditorías y pruebas incompletas; no transferir evidencia histórica al binario final.

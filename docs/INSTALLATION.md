@@ -29,6 +29,11 @@ Después inicia Alfred Server desde Inicio o ejecuta:
 & $server serve
 
 Datos persistentes: %LOCALAPPDATA%\AlfredServer, fuera del directorio instalado.
+No es necesario ejecutar Server o Desktop como administrador. Si aparece
+`configuration_unavailable: Cannot read server configuration` y la ejecución
+elevada funciona, consultar `architecture/WINDOWS_DATA_ACCESS.md`: las versiones
+anteriores usaban una ACL dependiente del propietario. Conservar los datos y
+usar el ejecutable corregido junto con una reparación explícita del perfil.
 La API escucha por defecto en http://127.0.0.1:8080; Chat Completions en /v1.
 Antes de usar un GGUF existente, añade su carpeta a import_roots en server.json
 o usa --import-root al arrancar; regístralo mediante la API o consola autenticada.

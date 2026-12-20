@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "date": "2026-12-20",
+  "status": "PARTIAL",
+  "scope": "Windows private data ACL correction",
+  "embedded_source_revision": "d658cbb2f53071272e96fa61f3ca3d86982c60f25794be80a2cf6b74d9469f65",
+  "compiled_with_uncommitted_changes": true,
+  "source_sha256": {
+    "tests/test_data_directory_acl.cpp": "f288a5fd8e55da226c209f6189421a9d206fae33a4915062b896fce01deb65c8",
+    "scripts/repair-data-access.ps1": "94218da832bb70936797c5f9d530a640896db31215a4590c7bc4e88b1e03cfb6",
+    "CMakeLists.txt": "cb83f565b44711a5b159d19a49aff9d1a9fc33064fd23fcf071760766736d39f",
+    "src/server/security.cpp": "691d8424c7e35a7b746519df3ad532cb590ba419d5221476018ebd88eb775804"
+  },
+  "runtime_revision": "7b923e60af99239b876f33c192b736623ab573cf",
+  "backend": "cpu",
+  "binary": "out/aclfix1220-cpu/Release/alfred-server.exe",
+  "binary_sha256": "e400ee651e417a7fa2648ae4f894156dee82e7fc63ac2fe9703974d94beae882",
+  "ctest": {
+    "failed": 0,
+    "passed": 16,
+    "configuration": "Release",
+    "report": "out/aclfix1220-cpu/out/aclfix1220-ctest.xml"
+  },
+  "regression": {
+    "original": "FAIL: normal user cannot access Administrators-owned inherited data",
+    "corrected": "PASS",
+    "fixture": "synthetic; AccessCheck with Administrators disabled and Administrators owner; restricted-token file I/O"
+  },
+  "real_inference": {
+    "model": "Qwen3.5-9B-Q5_K_M.gguf",
+    "status": "PASS",
+    "model_sha256": "dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c",
+    "administrator_token": false,
+    "context": 8192,
+    "report": "out/acl-server-smoke-1797803380026651100/report.json",
+    "finish_reason": "stop",
+    "quality": true
+  },
+  "repair_script": {
+    "plan": "PASS",
+    "apply_to_synthetic_fixture": "PASS",
+    "fixture_objects": 5,
+    "content_preserved": "PASS",
+    "backup": "PASS",
+    "broad_sid_rejected": "PASS",
+    "habitual_profile_applied": false,
+    "whatif": "PASS"
+  },
+  "limits": [
+    "No habitual ACL, configuration, database or model changes",
+    "No installation or push",
+    "CUDA build not validated",
+    "Muse load after repair not run",
+    "Sandbox-only ACL test initially failed; normal Windows token test passed"
+  ]
+}

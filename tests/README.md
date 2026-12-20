@@ -2,6 +2,12 @@
 
 CTest ejecuta contratos unitarios y fixtures pequeños sin descargar pesos:
 
+En Windows, `data_directory_acl` verifica acceso a configuración y modelos con
+un token sin Administrators habilitado, herencia privada y publicación de una
+descarga sintética. Incluye el caso de propietario Administrators que fallaba
+con OWNER RIGHTS. No requiere elevar Server ni tocar datos habituales. Consulte
+[causa y recuperación](../docs/architecture/WINDOWS_DATA_ACCESS.md).
+
 ```powershell
 ctest --test-dir <build> -C Release --output-on-failure
 ```

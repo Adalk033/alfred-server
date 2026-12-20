@@ -261,6 +261,12 @@ install(TARGETS alfred-server RUNTIME DESTINATION bin COMPONENT Runtime)
 
 option(ALFRED_BUILD_TESTS "Compilar tests unitarios ligeros" ON)
 if(ALFRED_BUILD_TESTS)
+    if(WIN32)
+        add_executable(test_data_directory_acl tests/test_data_directory_acl.cpp src/server/security.cpp)
+        target_include_directories(test_data_directory_acl PRIVATE include)
+        target_link_libraries(test_data_directory_acl PRIVATE bcrypt advapi32)
+        add_test(NAME data_directory_acl COMMAND test_data_directory_acl ${CMAKE_CURRENT_BINARY_DIR}/test-data-acl)
+    endif()
     # Isolated upstream baseline for draft verification. Never installed or
     # launched by the service.
     add_executable(alfred_spec_probe EXCLUDE_FROM_ALL
