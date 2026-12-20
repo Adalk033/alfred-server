@@ -1,8 +1,12 @@
+## 20 diciembre 2026 · Continuación PARTIAL
+
+Ver [actualización consolidada](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md). No descargar modelos: instrucción del usuario; Glimmer IQ2_XXS ya descargado, ~10 GB declarados. Nuevas auditorías y pruebas incompletas; no transferir evidencia histórica al binario final.
+
 # Alfred · ejecución del plan maestro y ampliación de Qwen 4
 
 ## 17 de diciembre de 2026 · Runtime117 / Desktop12 · PARTIAL
 
-Prevalece la [continuación del runtime](docs/CONTINUATION_1217_RUNTIME_UPGRADE_AND_CONSOLIDATION.md)
+Prevalece la [continuación del runtime](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md)
 para este bloque. Pin oficial llama.cpp v1.2.0 `7b923e60af99239b876f33c192b736623ab573cf`;
 baseline1579b0254 y binarios/instaladores16/11 preservados con hashes. Auditoría
 Unsloth del tag oficial0.1.935-beta en clon separado, sin copia AGPL ni cambios
@@ -32,7 +36,7 @@ Estabilidad corta300s PASS; profiling BLOCKED por ERR_NVGPUCTRPERM.
 
 ## 16 de diciembre de 2026 · Server 1.0.16 / Desktop 1.0.11 · Entrega de prueba · PARTIAL
 
-Prevalece el [informe híbrido](docs/CONTINUATION_1216_HYBRID_CONFIGURATION_AND_INFERENCE.md),
+Prevalece el [informe híbrido](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md),
 que conserva las 18 fases PARTIAL y los pendientes históricos. API de configuración 2:
 quince recursos, Default/Automatic/Manual según soporte real, edición parcial, null
 individual, CAS y preservación de overrides al cambiar perfil. Desktop añade editor
@@ -75,7 +79,7 @@ CLI y Unsloth sin cambios, pin nativo intacto. Los apartados anteriores se manti
 
 ## 15 de diciembre de 2026 · Server 1.0.15 / Desktop 1.0.10 · Consolidación · PARTIAL
 
-Prevalece el [informe de consolidación](docs/CONTINUATION_1215_LONG_CONTEXT_CONSOLIDATION.md). Fuente compilada Server `25a3ccc388534a6ad2a539006fb1a7b24ed2dbabd32ea082294ae1b89d3f6842`, salidas `out/consolidation115-final-{cpu,cuda}`. Referencia de comparación `34339c2` conservada aparte; rollback 1.0.14 `out/joint114-release-*`. No confundir HEAD documental con fuente embebida.
+Prevalece el [informe de consolidación](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md). Fuente compilada Server `25a3ccc388534a6ad2a539006fb1a7b24ed2dbabd32ea082294ae1b89d3f6842`, salidas `out/consolidation115-final-{cpu,cuda}`. Referencia de comparación `34339c2` conservada aparte; rollback 1.0.14 `out/joint114-release-*`. No confundir HEAD documental con fuente embebida.
 
 Calibración API 3: candidatos privados sin PATCH/restauración de preferencias, gate de cola/inferencia, cancelación, desconexión, plazo y recuperación abrupta, CAS de revisión. Esquema 6 mide seis campos, incluidos hilos; dos variables nativas se vinculan por hash al proceso. Cuatro candidatos de hilos verificados en CPU/CUDA, selección efectiva 8/8 tras restart frente a fallback 3/3; coincide con el default nativo de este host y no demuestra un óptimo universal. FA activa desconocida y sin política automática nueva. Reservas, namespace y umbrales Plan Cache intactos.
 
@@ -91,7 +95,7 @@ Todas las 18 fases siguen PARTIAL; se conserva íntegra la historia y sus criter
 
 ## 15 de diciembre de 2026 · Server 1.0.14 · Selección conjunta · PARTIAL
 
-Prevalece el [informe de selección conjunta](docs/CONTINUATION_1215_JOINT_PROFILE_SELECTION.md). Fuente compilada `80e479c991cfaf7a77af3c670a19e76a233d6de36cb955f57273f804fb8c94e2`, binarios `out/joint114-release-{cpu,cuda}`. Opt-in explícito para batch, microbatch y KV, comparación Pareto entre tareas/fixtures/presupuestos compatibles, fallback numérico y precedencia Manual. Búsqueda administrativa acotada a cuatro candidatos; ninguna calibración durante conversaciones normales. Plan Cache mantiene namespace, reservas y umbrales, e incorpora los valores/huella seleccionados a su identidad.
+Prevalece el [informe de selección conjunta](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md). Fuente compilada `80e479c991cfaf7a77af3c670a19e76a233d6de36cb955f57273f804fb8c94e2`, binarios `out/joint114-release-{cpu,cuda}`. Opt-in explícito para batch, microbatch y KV, comparación Pareto entre tareas/fixtures/presupuestos compatibles, fallback numérico y precedencia Manual. Búsqueda administrativa acotada a cuatro candidatos; ninguna calibración durante conversaciones normales. Plan Cache mantiene namespace, reservas y umbrales, e incorpora los valores/huella seleccionados a su identidad.
 
 Pasaron los diez bancos principales: selección real en Llama CPU/CUDA, Inkling y Qwen4 Auto/offload parcial; cuatro candidatos verificados por búsqueda; reinicio, invalidez y preferencias explícitas. Ocho tareas implementadas con fixtures efectivos; las de herramientas y ocupación progresiva siguen pendientes. Se conservan 27 calibraciones completas aceptadas y 11 intentos rechazados en estos bancos, sin reinterpretar los fallos como éxitos. Inkling structured_output valida 256/512 tras agotar 96/192; reasoning valida 512 tras agotar 256. Llama code sigue rechazado con 96/192/256/512. Las tareas nuevas tienen cobertura y límites por familia en el informe.
 
@@ -106,7 +110,7 @@ Fuente de producción `8122a094c38749ac4c9ed709328c3eb304d76b34d139500ae144d479b
 
 Bancos finales: Auto Llama GPU 19 casos, CPU 18; Inkling y Qwen4 con cinco recargas y restart. Todos pasaron. Planificación fría/repetida/restart (ms): Llama 1357/313/304; CPU 912/235/231; Inkling 2205/559/511; Qwen4 19839/424/437. Qwen4 tuvo dos refits legítimos en cinco recargas; conservar máximos/dispersiones, no prometer mejora universal. CTest CPU/CUDA 14/14. Calibration Registry esquema 4 valida cinco muestras frías y un held-out por tarea, con retención 64 y selección por objetivo/contexto compatible. Llama validó short_chat/document_retrieval/structured_output y rechazó code; Inkling validó short_chat/document_retrieval/code y rechazó structured_output; Qwen4 Auto validó las cuatro. No promocionar los rechazos. No hay afinado conjunto de KV/batch/hilos ni política global nueva para Inkling.
 
-Prevalece [el informe automático](docs/CONTINUATION_1214_AUTOMATIC_RESOURCES.md). Instalador generado (no instalado) en `out/installers/20261214-203522-f3ec5e`; manifiesto de 43 archivos verificado. SHA de instalador `637c2dea2180fda8214a37c44d7106e90fee674776ce967bf1f48505a134b44b`. HEAD de empaquetado 556152e, distinto de fuente compilada; solo cambió el banco. QA final 13/13 bancos, seguridad 18/18 y TLS 36/36 por backend, estabilidad CUDA 31/31 en 300.203 s. Contratos nativos CPU/CUDA y generación/restart desde el payload aprobados. Los dos fixtures rechazados se reprodujeron con token_limit de 96; no promocionarlos ni interpretarlos como defecto general del modelo.
+Prevalece [el informe automático](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md). Instalador generado (no instalado) en `out/installers/20261214-203522-f3ec5e`; manifiesto de 43 archivos verificado. SHA de instalador `637c2dea2180fda8214a37c44d7106e90fee674776ce967bf1f48505a134b44b`. HEAD de empaquetado 556152e, distinto de fuente compilada; solo cambió el banco. QA final 13/13 bancos, seguridad 18/18 y TLS 36/36 por backend, estabilidad CUDA 31/31 en 300.203 s. Contratos nativos CPU/CUDA y generación/restart desde el payload aprobados. Los dos fixtures rechazados se reprodujeron con token_limit de 96; no promocionarlos ni interpretarlos como defecto general del modelo.
 
 Desktop 1.0.9 y CLI intactos; Unsloth observado `c7e65d0455`, solo lectura. Sin push/despliegue ni cambios en instalación, pesos, credenciales o red habituales. MTP/DFlash2/especulación y 8/24 h `DEFERRED_BY_USER`, no bloquean esta continuación ni equivalen a estabilidad prolongada. No repetir OpenCode xhigh real ya reportado salvo regresión concreta.
 
@@ -117,24 +121,24 @@ Server 1.0.12 introduce candidatos de colocación reutilizables entre plan y car
 
 Prevalece la política de esta intervención: las pruebas de estabilidad de 8 y 24 horas quedan `DEFERRED_BY_USER` hasta la consolidación final. Se conservan los bancos y comandos; no bloquean fases ni instaladores de prueba, y no constituyen estabilidad prolongada validada. Continúan las pruebas cortas, carga/descarga, liberación de recursos y regresiones CPU/CUDA.
 
-El usuario reporta una sesión real de OpenCode en macOS con Qwen4 xhigh satisfactoria: descubrimiento, variantes, historial de razonamiento, lecturas/herramientas, compactación y continuación. La ruta original de `reasoning_content` se considera validada por ese reporte, no por una ejecución remota nuestra. No se verificaron independientemente los cambios del proyecto. Las tasas mostradas por el cliente no son métricas de decode del servidor. No repetir esta validación sin un cambio relevante. Véase [continuación de recursos](docs/CONTINUATION_1214_RESOURCE_OPTIMIZATION.md).
+El usuario reporta una sesión real de OpenCode en macOS con Qwen4 xhigh satisfactoria: descubrimiento, variantes, historial de razonamiento, lecturas/herramientas, compactación y continuación. La ruta original de `reasoning_content` se considera validada por ese reporte, no por una ejecución remota nuestra. No se verificaron independientemente los cambios del proyecto. Las tasas mostradas por el cliente no son métricas de decode del servidor. No repetir esta validación sin un cambio relevante. Véase [continuación de recursos](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md).
 
 
 ## 14 de diciembre · Server 1.0.11 · PARTIAL
 
-[Continuación del motor, QA, comparación de memoria y estado de las 18 fases](docs/CONTINUATION_1214_ENGINE_OPTIMIZATION.md). Se corrige el historial assistant con reasoning_content mediante las plantillas nativas, se prueban cinco familias con herramientas de varias vueltas y se añaden diagnósticos de rechazo sin contenido. Inkling reproduce una discontinuidad no monótona del cómputo; el experimento de presupuesto fijo identifica la contribución del offload de operaciones sobre pesos host. Las mediciones reales conservan el intercambio entre prefill, decode y TTFT; no se promociona una política automática por una estimación. Todas las fases siguen PARTIAL y los criterios especulativos DEFERRED_BY_USER. Desktop permanece en 1.0.9. Sin push, instalación ni cambios en pesos, credenciales o red habituales.
+[Continuación del motor, QA, comparación de memoria y estado de las 18 fases](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md). Se corrige el historial assistant con reasoning_content mediante las plantillas nativas, se prueban cinco familias con herramientas de varias vueltas y se añaden diagnósticos de rechazo sin contenido. Inkling reproduce una discontinuidad no monótona del cómputo; el experimento de presupuesto fijo identifica la contribución del offload de operaciones sobre pesos host. Las mediciones reales conservan el intercambio entre prefill, decode y TTFT; no se promociona una política automática por una estimación. Todas las fases siguen PARTIAL y los criterios especulativos DEFERRED_BY_USER. Desktop permanece en 1.0.9. Sin push, instalación ni cambios en pesos, credenciales o red habituales.
 
 ## 14 de diciembre · Server 1.0.10 · PARTIAL
 
-[Informe, pruebas, configuración para Mac y rollback](docs/CONTINUATION_1214_INTEROP.md). Código inicial 8451880 y corrección 829086a. CTest CPU y CUDA 14/14 por backend, historial de Auto restaurado e invalidado con los siete modelos. El nuevo instalador de prueba no se instaló. Desktop permanece en 1.0.9. Se corrigió el 503 de Qwen4 y GPT-OSS con techo 16384. Pasaron 14 cargas. Pendientes clientes remotos, revisión de Mistral y Gemma y continuación de Inkling. MTP y DFlash2 siguen aplazados.
+[Informe, pruebas, configuración para Mac y rollback](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md). Código inicial 8451880 y corrección 829086a. CTest CPU y CUDA 14/14 por backend, historial de Auto restaurado e invalidado con los siete modelos. El nuevo instalador de prueba no se instaló. Desktop permanece en 1.0.9. Se corrigió el 503 de Qwen4 y GPT-OSS con techo 16384. Pasaron 14 cargas. Pendientes clientes remotos, revisión de Mistral y Gemma y continuación de Inkling. MTP y DFlash2 siguen aplazados.
 
 ## 13 de diciembre de 2026 · Server 1.0.9 · PARTIAL
 
-[Continuación y evidencia](docs/CONTINUATION_1213_CATALOG.md) de 3f45b6a. CPU Release 14/14 y plugin 1.0.0 con siete modelos. Llama conserva 16384 como referencia tras descargar. Falta repetir con CUDA y capturar solicitudes sintéticas de clientes antes de avanzar a Inkling. Desktop sigue en 1.0.9. Sin despliegue.
+[Continuación y evidencia](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md) de 3f45b6a. CPU Release 14/14 y plugin 1.0.0 con siete modelos. Llama conserva 16384 como referencia tras descargar. Falta repetir con CUDA y capturar solicitudes sintéticas de clientes antes de avanzar a Inkling. Desktop sigue en 1.0.9. Sin despliegue.
 
 ## 13 de diciembre · Descubrimiento y planificación · Server 1.0.8 y Desktop 1.0.9
 
-Estado PARTIAL. Prevalece el [informe de continuidad](docs/CONTINUATION_1213_DISCOVERY.md) sobre resultados anteriores para estos binarios. Server 86eae95 y Desktop 69083dd en main. Sin push, sin modificar instalación, modelos ni credenciales. Conservar las 18 fases. MTP y DFlash2 siguen DEFERRED_BY_USER.
+Estado PARTIAL. Prevalece el [informe de continuidad](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md) sobre resultados anteriores para estos binarios. Server 86eae95 y Desktop 69083dd en main. Sin push, sin modificar instalación, modelos ni credenciales. Conservar las 18 fases. MTP y DFlash2 siguen DEFERRED_BY_USER.
 
 Se actualizaron src/app/llm_engine.cpp, inference_request.cpp, chat_inference.cpp, src/server/{server_config,model_manager,inference_service,model_calibration}.cpp, include/alfred/response_schema.h y ModelsPage en Desktop. Ver tests/context_series.py, tests/discovery_contract.py y tests/structured_contract.py. Los binarios y pruebas vigentes están en out/final-local-cpu y out/final-server-cuda. El empaquetador ahora respeta el destino de CMake. No usar los ejecutables antiguos de Release.
 
@@ -144,18 +148,18 @@ El plugin 1.0.0 pasó cuatro estados en siete modelos. CTest 13/13, seguridad 18
 
 ## 13 de diciembre · Server 1.0.7 y Desktop 1.0.8
 
-Estado PARTIAL. El [informe de inferencia y credenciales](docs/CONTINUATION_1213_CONVENTIONAL.md) actualiza las 18 fases y sustituye los estados anteriores cuando se solapan. Qwen4 y GPT-OSS pasaron una recuperación distribuida al 95 % en Auto F16 con 32768 tokens asignados. Con 65536 explícitos Qwen4 pasó las nueve repeticiones y los calentamientos hasta 62248 tokens. GPT-OSS falló en frío con 62247 y acertó tres veces con prefijo. Al 75 % pasó con presupuesto 512 pero falló con 192 en otra distribución. Siguiente acción en CUDA, fijar la distribución y aislar salida y caché con cargas nuevas de GPT-OSS. Las cuotas por familia y la migración al esquema 4 se documentan en [API Keys](docs/architecture/API_KEYS.md). Las 16 estimaciones hasta 131072 no certifican esas ventanas. Quedan pendientes más repeticiones y tareas, rendimiento por perfil, JSON estricto, pruebas físicas remotas y estabilidad de 8 y 24 horas.
+Estado PARTIAL. El [informe de inferencia y credenciales](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md) actualiza las 18 fases y sustituye los estados anteriores cuando se solapan. Qwen4 y GPT-OSS pasaron una recuperación distribuida al 95 % en Auto F16 con 32768 tokens asignados. Con 65536 explícitos Qwen4 pasó las nueve repeticiones y los calentamientos hasta 62248 tokens. GPT-OSS falló en frío con 62247 y acertó tres veces con prefijo. Al 75 % pasó con presupuesto 512 pero falló con 192 en otra distribución. Siguiente acción en CUDA, fijar la distribución y aislar salida y caché con cargas nuevas de GPT-OSS. Las cuotas por familia y la migración al esquema 4 se documentan en [API Keys](docs/architecture/API_KEYS.md). Las 16 estimaciones hasta 131072 no certifican esas ventanas. Quedan pendientes más repeticiones y tareas, rendimiento por perfil, JSON estricto, pruebas físicas remotas y estabilidad de 8 y 24 horas.
 
 Server incorpora edición por revisión, suspensión, recuperación local y auditoría de claves. Desktop separa API Keys del perfil de conexión. Ver [permisos, recuperación y rollback](docs/architecture/API_KEYS.md). MTP, DFlash2 y los criterios especulativos vinculados quedan DEFERRED_BY_USER. Se conservan evidencias históricas.
 
 ## Estado vigente del 13 de diciembre de 2026
 
-PARTIAL. El [informe de motor](docs/CONTINUATION_1213_ENGINE.md) contiene el estado individual de las 18 fases y prevalece sobre anotaciones históricas. Motor c6c87bf, clientes b61db41 y prueba de presión 6c7c55d. Se verificaron los siete modelos con Auto F16 mediante extracción corta. Qwen3.5 recuperó información con 118393 y 121578 tokens de entrada en el binario final. Inkling Q8 pasó las cuatro ocupaciones. CPU final 168/168 durante una hora. Fase 15 PARTIAL por generación y SSE pendientes desde Studio en macOS. MTP experimental por diferencias en es/en y JSON fallido también en la referencia. DFlash2 y la proyección reducida siguen fuera de producción. Pendientes 8 y 24 horas.
+PARTIAL. El [informe de motor](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md) contiene el estado individual de las 18 fases y prevalece sobre anotaciones históricas. Motor c6c87bf, clientes b61db41 y prueba de presión 6c7c55d. Se verificaron los siete modelos con Auto F16 mediante extracción corta. Qwen3.5 recuperó información con 118393 y 121578 tokens de entrada en el binario final. Inkling Q8 pasó las cuatro ocupaciones. CPU final 168/168 durante una hora. Fase 15 PARTIAL por generación y SSE pendientes desde Studio en macOS. MTP experimental por diferencias en es/en y JSON fallido también en la referencia. DFlash2 y la proyección reducida siguen fuera de producción. Pendientes 8 y 24 horas.
 
 
 ## Ampliación de inferencia y TLS del 12 de diciembre de 2026
 
-El [informe de mediciones y límites](docs/CONTINUATION_1212_TLS.md) actualiza las filas históricas. Estado global PARTIAL. Fase 15 PARTIAL por reporte del usuario para TLS 1.3 desde macOS, salud, catálogo autenticado y conexión de Unsloth Studio. Quedan por confirmar la generación y el streaming desde ese cliente. Ver la [guía reproducible](docs/private-network/README.md).
+El [informe de mediciones y límites](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md) actualiza las filas históricas. Estado global PARTIAL. Fase 15 PARTIAL por reporte del usuario para TLS 1.3 desde macOS, salud, catálogo autenticado y conexión de Unsloth Studio. Quedan por confirmar la generación y el streaming desde ese cliente. Ver la [guía reproducible](docs/private-network/README.md).
 
 | Fases | Cambio y aceptación restante |
 |---|---|
@@ -171,7 +175,7 @@ El [informe de mediciones y límites](docs/CONTINUATION_1212_TLS.md) actualiza l
 
 ## Continuación del 12 de diciembre de 2026
 
-El [informe de ejecución](docs/CONTINUATION_1212.md) amplía el seguimiento de las 18 fases de abajo. Puntos de partida limpios en main, Server 1743394, Desktop fcd98cb, CLI 90ff163. Se mantiene llama.cpp 1579b02545274244eb159d204218d8dfab37baf0 de dc70bcf. Las mediciones de la revisión 74e7f446 son históricas.
+El [informe de ejecución](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md) amplía el seguimiento de las 18 fases de abajo. Puntos de partida limpios en main, Server 1743394, Desktop fcd98cb, CLI 90ff163. Se mantiene llama.cpp 1579b02545274244eb159d204218d8dfab37baf0 de dc70bcf. Las mediciones de la revisión 74e7f446 son históricas.
 
 | Fase | Avance comprobable y aceptación pendiente |
 |---|---|
@@ -379,14 +383,14 @@ Tras 5127286 las compilaciones Release de CPU y CUDA pasaron 12/12 pruebas CTest
 
 ## 12 de diciembre de 2026 · Contexto automático · PARTIAL
 
-[Informe y reproducción](docs/CONTINUATION_1212_CONTEXT.md) y [evidencia](docs/architecture/evidence/context-1212.json). Fases 5–7 y 11–13. Auto ya compara la memoria actual con la calibración corta. En Llama CPU la recomendación antes y después con calibración de 16 384 pasó de 16 384 a 131 072. No se identificó la sesión original. Estimaciones para siete familias y 12/12 recuperaciones exactas al 25 % en cuatro configuraciones manuales de Qwen3.5 e Inkling. Se mantienen abiertos los máximos validados, selección conjunta y estabilidad. El estado agregado permanece PARTIAL.
+[Informe y reproducción](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md) y [evidencia](docs/architecture/evidence/context-1212.json). Fases 5–7 y 11–13. Auto ya compara la memoria actual con la calibración corta. En Llama CPU la recomendación antes y después con calibración de 16 384 pasó de 16 384 a 131 072. No se identificó la sesión original. Estimaciones para siete familias y 12/12 recuperaciones exactas al 25 % en cuatro configuraciones manuales de Qwen3.5 e Inkling. Se mantienen abiertos los máximos validados, selección conjunta y estabilidad. El estado agregado permanece PARTIAL.
 
 ## Consolidación de inferencia del 12 de diciembre de 2026
 
-Server 292eecc y Desktop e9a2869. Fase 7 PARTIAL. Qwen3.5 128000 F16 pasó recuperación distribuida en 15/15 repeticiones, cinco calentamientos y diez controles de error con el binario anterior a la migración de batches. Máximo observado 121578 tokens de entrada. Los binarios nuevos pasaron CTest con la unión aislada y el contrato TLS 28/28 en cada backend. Fase 15 PARTIAL, falta generación desde Studio en macOS. Ver AGENT_HANDOFF.md y docs/CONTINUATION_1213_ENGINE.md.
+Server 292eecc y Desktop e9a2869. Fase 7 PARTIAL. Qwen3.5 128000 F16 pasó recuperación distribuida en 15/15 repeticiones, cinco calentamientos y diez controles de error con el binario anterior a la migración de batches. Máximo observado 121578 tokens de entrada. Los binarios nuevos pasaron CTest con la unión aislada y el contrato TLS 28/28 en cada backend. Fase 15 PARTIAL, falta generación desde Studio en macOS. Ver AGENT_HANDOFF.md y docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md.
 
 El 13 de diciembre, 6017114 incorporó la disponibilidad del controlador y reintentos de colocación ante déficit del grafo combinado. Evidencia de partida en [memoria](docs/architecture/evidence/placement-before-1213.json) y [contexto](docs/architecture/evidence/q35-128k-1213.json). Las fases 5 a 8 y 10 siguen PARTIAL.
 
 La [matriz de MTP](docs/architecture/evidence/mtp-1213.json) con 22 capas y 4096 tokens ejecutó las profundidades 0 a 4. La prueba estricta de JSON falló en todas y cambiaron las respuestas es/en con MTP. La validación de ancla, posición, presupuesto y restauración de dos estados usa trazas sintéticas. Fases 8, 9 y 16 PARTIAL.
 
-502241c y c6c87bf. El registro conserva dos ventanas distintas tras calibrar y se verificó una proyección parcial de la cabeza del auxiliar fuera del servidor. Auto F16 completó la extracción corta de las siete familias con 6017114. Persistía un fallo de carga de Inkling a ventana fija. Ver [informe del 13](docs/CONTINUATION_1213_ENGINE.md) para el reajuste y los binarios finales.
+502241c y c6c87bf. El registro conserva dos ventanas distintas tras calibrar y se verificó una proyección parcial de la cabeza del auxiliar fuera del servidor. Auto F16 completó la extracción corta de las siete familias con 6017114. Persistía un fallo de carga de Inkling a ventana fija. Ver [informe del 13](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md) para el reajuste y los binarios finales.

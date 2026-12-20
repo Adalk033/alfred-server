@@ -2,11 +2,11 @@
 
 ## Entrega 1.0.15 · 15 diciembre 2026
 
-CTest 15/15 CPU y CUDA; 21 grupos QA finales, seguridad 18/18 y TLS 36/36 por backend, persistencia y recuperación/rollback de jobs. Inferencias largas reales, costes de checkpoint y Desktop 1.0.10 se documentan por fuente y alcance en el [informe de consolidación](../CONTINUATION_1215_LONG_CONTEXT_CONSOLIDATION.md). Se conservan TIME_LIMIT y errores de bancos corregidos; no equivalen a fallos semánticos ocultos. Estabilidad corta 31/31 en 300.156 s,8/24h DEFERRED_BY_USER.
+CTest 15/15 CPU y CUDA; 21 grupos QA finales, seguridad 18/18 y TLS 36/36 por backend, persistencia y recuperación/rollback de jobs. Inferencias largas reales, costes de checkpoint y Desktop 1.0.10 se documentan por fuente y alcance en el [informe de consolidación](../CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md). Se conservan TIME_LIMIT y errores de bancos corregidos; no equivalen a fallos semánticos ocultos. Estabilidad corta 31/31 en 300.156 s,8/24h DEFERRED_BY_USER.
 
 ## Entrega 1.0.14 · 15 de diciembre de 2026
 
-CTest 15/15 por backend, diez bancos principales y dieciséis QA finales aprobados. Se suman selección conjunta real en tres familias y CPU, presupuestos versionados, preservación de calibraciones en upgrade/rollback y aplicación medida tras restart. Ver [resultados, fallos preservados y límites](../CONTINUATION_1215_JOINT_PROFILE_SELECTION.md). Estabilidad corta 31/31 en 300.406 s; 8/24 h DEFERRED_BY_USER. La tabla siguiente conserva el seguimiento histórico.
+CTest 15/15 por backend, diez bancos principales y dieciséis QA finales aprobados. Se suman selección conjunta real en tres familias y CPU, presupuestos versionados, preservación de calibraciones en upgrade/rollback y aplicación medida tras restart. Ver [resultados, fallos preservados y límites](../CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md). Estabilidad corta 31/31 en 300.406 s; 8/24 h DEFERRED_BY_USER. La tabla siguiente conserva el seguimiento histórico.
 
 
 Entorno de referencia: Windows, i5-14400F, 16 hilos lógicos, RAM 34112798720 bytes, RTX 5070 12227 MiB/driver 621.01, CUDA 13.5.37/arquitectura 120a, VS 2026 v145, CMake 4.2.3, .NET 11.0.100 y Node 26.13.1. No se cambia la cuantización de los GGUF. Builds manuales, sin instalador o publicación remota.

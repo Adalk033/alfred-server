@@ -4,7 +4,7 @@ Alfred Server is a standalone C++20 inference server for GGUF models. It exposes
 
 [Connect a Mac and Unsloth Studio over HTTPS](docs/private-network/README.md) · [Troubleshoot connections](docs/private-network/README.md#diagnóstico-rápido)
 
-Extended stability runs of 8 and 24 hours are `DEFERRED_BY_USER` until final consolidation. Existing harnesses remain available; short stability and CPU/CUDA regressions continue. This deferral does not validate prolonged stability or block test installers. See the [resource continuation](docs/CONTINUATION_1214_RESOURCE_OPTIMIZATION.md).
+Extended stability runs of 8 and 24 hours are `DEFERRED_BY_USER` until final consolidation. Existing harnesses remain available; short stability and CPU/CUDA regressions continue. This deferral does not validate prolonged stability or block test installers. See the [resource continuation](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md).
 
 ## What's new in 1.0.17
 
@@ -18,7 +18,7 @@ without allocating weights or persisting preferences, catalog state or plans.
 Desktop 1.0.12 negotiates this capability, keeps saved/draft estimates distinct,
 and rejects stale responses. An idle unloaded engine is required.
 See [preview semantics and manual visual QA](docs/architecture/DRAFT_PREVIEW.md)
-and the [runtime continuation](docs/CONTINUATION_1217_RUNTIME_UPGRADE_AND_CONSOLIDATION.md)
+and the [runtime continuation](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md)
 for measured scope, exact identities, preserved failures and remaining criteria.
 Visual QA remains blocked. Automatic placement/Low Memory/adaptive checkpoints
 and unmeasured performance improvements are not claimed complete.
@@ -52,7 +52,7 @@ Equal carriers normalize once; conflicting values, invalid roles/types and unkno
 fields remain errors. Responses keep the canonical `reasoning_content` field.
 
 See the [hybrid configuration contract](docs/architecture/HYBRID_CONFIGURATION.md)
-and [continuation report](docs/CONTINUATION_1216_HYBRID_CONFIGURATION_AND_INFERENCE.md).
+and [continuation report](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md).
 The report distinguishes implemented, validated, experimental and pending criteria;
 all 18 phases remain partial. Installer verification is recorded there when complete.
 
@@ -90,7 +90,7 @@ memory allocations. These studies are not automatically promoted or a validation
 of every window. Checkpoints retain the opt-in default zero and 256 MiB maximum,
 with new nullable capture/restore cost telemetry.
 
-See the [consolidation report, QA, installer and pending criteria](docs/CONTINUATION_1215_LONG_CONTEXT_CONSOLIDATION.md)
+See the [consolidation report, QA, installer and pending criteria](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md)
 and [administrative isolation contract](docs/architecture/CALIBRATION_ISOLATION.md).
 Desktop 1.0.10 adds safe calibration state, cancellation and scope diagnostics; all 18 phases remain partial.
 
@@ -100,7 +100,7 @@ Calibration Registry can jointly select batch, microbatch and compatible KV form
 
 New public fixtures cover multi-turn history, distributed document retrieval, code dataflow and arithmetic. Records distinguish task, fixture version and 96/192/256/512-token budgets, require five cold-prefix measurements plus held-out validation, and preserve rejected quality results in test evidence. Selection compares a Pareto frontier within equivalent conditions and exposes measured provenance. Short fixtures do not validate an entire context window. Threads, Flash Attention, placement search, high occupancy and Desktop controls remain pending.
 
-See the [delivery report, measurements and remaining work](docs/CONTINUATION_1215_JOINT_PROFILE_SELECTION.md) and [selection contract and administrative commands](docs/architecture/JOINT_PROFILE_SELECTION.md). Plan Cache retains its current resource checks, reserves and reconsideration thresholds. Desktop remains at 1.0.9.
+See the [delivery report, measurements and remaining work](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md) and [selection contract and administrative commands](docs/architecture/JOINT_PROFILE_SELECTION.md). Plan Cache retains its current resource checks, reserves and reconsideration thresholds. Desktop remains at 1.0.9.
 
 ## Changes introduced in 1.0.13
 
@@ -108,13 +108,13 @@ Automatic-context loads can reuse a reconstructed placement candidate after unlo
 
 Calibration now distinguishes short chat, synthetic document retrieval, code-literal retrieval and structured output. Five cold-prefix measurements and a separate held-out fixture must pass exact quality checks before a record is eligible. Task selection uses relevant latency, TTFT or decode measurements and preserves explicit resource settings. Joint tuning of KV, batch and threads remains pending evidence; a short fixture does not validate a full context window.
 
-See the [automatic resources report](docs/CONTINUATION_1214_AUTOMATIC_RESOURCES.md) for real-load/restart measurements, quality rejections, rollback and remaining work. Desktop remains at 1.0.9.
+See the [automatic resources report](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md) for real-load/restart measurements, quality rejections, rollback and remaining work. Desktop remains at 1.0.9.
 
 ## Changes introduced in 1.0.12
 
 Actual loads can reuse a bounded, process-local placement candidate for an explicit context in an automatic profile. Every hit rebuilds the no-allocation graph and checks current RAM/VRAM with the existing reserve before allocating; a rejected candidate returns to full fitting. `placement_cache` and `planning_metrics` expose this distinction. The cache is not persistent, does not cover automatic context selection, and does not certify long-context quality.
 
-The optional native planner trace identifies large scheduler inputs and reads exact tensor sizes/shapes from GGUF metadata without recording tensor values or conversations. See the [resource optimization report](docs/CONTINUATION_1214_RESOURCE_OPTIMIZATION.md) for evidence, commands and unfinished work. Experimental offload thresholds remain isolated to diagnostic processes.
+The optional native planner trace identifies large scheduler inputs and reads exact tensor sizes/shapes from GGUF metadata without recording tensor values or conversations. See the [resource optimization report](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md) for evidence, commands and unfinished work. Experimental offload thresholds remain isolated to diagnostic processes.
 
 ## Changes introduced in 1.0.11
 
@@ -122,7 +122,7 @@ Assistant history accepts nullable `reasoning_content` with strict role, type an
 
 Rejected inference requests now produce bounded, structured diagnostics without conversation content or authentication secrets. Administrative status adds the configured source revision, resource queries refresh VRAM after model lifecycle changes, and resource plans expose partial tensor placement so a GPU layer count cannot hide CPU experts.
 
-The [engine optimization report](docs/CONTINUATION_1214_ENGINE_OPTIMIZATION.md) records the Inkling compute-memory discontinuity, controlled scheduler experiments, regression evidence, installers and remaining work. Automatic policies have not been promoted from planning estimates. Desktop remains at 1.0.9; MTP and DFlash2 remain deferred.
+The [engine optimization report](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md) records the Inkling compute-memory discontinuity, controlled scheduler experiments, regression evidence, installers and remaining work. Automatic policies have not been promoted from planning estimates. Desktop remains at 1.0.9; MTP and DFlash2 remain deferred.
 
 ## Changes introduced in 1.0.10
 
@@ -130,7 +130,7 @@ An automatic load now saves one historical slot size per model in the existing l
 
 Clients that reserve space before rendering can use `recommended_output` and `input_with_recommended_output` inside `alfred.context`. The recommendation leaves at least half the window for input. It does not change the hard output limit, the server default or explicit request validation.
 
-[OpenCode V2 and Studio validation](docs/CONTINUATION_1214_INTEROP.md) covers deriving a local model configuration, refreshing discovery and testing synthetic request serialization.
+[OpenCode V2 and Studio validation](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md) covers deriving a local model configuration, refreshing discovery and testing synthetic request serialization.
 
 ## Changes introduced in 1.0.9
 
@@ -147,11 +147,11 @@ The public catalog exposes `alfred.context`. The administrative list exposes the
 - Inkling uses compact sliding-window storage. Planning reports include fit and measurement durations. Repeated idle planning queries can reuse one recent estimate. Loads still perform independent resource checks.
 - On the test RTX 5070, Inkling at 97536 context with F16 and a 1528-token prompt decoded at 58.6 tokens/s with microbatch 32 versus 22.0 with 256. Median time to first token increased from 4.0 to 10.8 seconds. Measure both before changing this setting.
 - For exact JSON extraction with GPT-OSS, use a supported strict schema. At 49136 input tokens the free-form prompt produced extra prose in all four trials. All four schema responses matched the expected values.
-- Structured responses support a bounded subset of strict object and array schemas on compatible native templates. Streaming, tools, custom stops and arbitrary grammars are excluded in this mode. See [compatibility and verification](docs/CONTINUATION_1213_DISCOVERY.md).
+- Structured responses support a bounded subset of strict object and array schemas on compatible native templates. Streaming, tools, custom stops and arbitrary grammars are excluded in this mode. See [compatibility and verification](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md).
 
 ## Previous changes in 1.0.7
 
-- Auto can refit GPU placement for a larger conventional context after an initial successful fit. Qwen4 and GPT-OSS allocated 32,768 tokens on the test RTX 5070. Actual capacity depends on available host and device memory. See the [measurements and limits](docs/CONTINUATION_1213_CONVENTIONAL.md).
+- Auto can refit GPU placement for a larger conventional context after an initial successful fit. Qwen4 and GPT-OSS allocated 32,768 tokens on the test RTX 5070. Actual capacity depends on available host and device memory. See the [measurements and limits](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md).
 - Server migrates the credential database to schema 4 after verifying a backup. Token budgets cover the request, generation, minute, day and month. Rotation preserves quota charges and concurrency. Read the rollback procedure before downgrading.
 - [API key administration](docs/architecture/API_KEYS.md) supports revision-checked edits, suspension, reactivation, recent audit events and offline recovery. Existing keys remain valid. Key writes require a full administrator with all scopes, unrestricted model access and no expiry. Use a second administrator to change your own key.
 - To recover lost access, stop Server and run `alfred-server keys recover --data-dir <absolute-path>` from a private local terminal as the data owner. Check the directory before confirming. Store the new secret securely.
@@ -160,14 +160,14 @@ The public catalog exposes `alfred.context`. The administrative list exposes the
 
 - Automatic GPU placement checks available memory against the driver reading and retries when the model and draft context exceed the available budget.
 - The calibration registry retains separate measurements for different context sizes, up to 64 records per model. Auto favors median latency for short replies. Performance favors generation speed.
-- The [inference validation report](docs/CONTINUATION_1213_ENGINE.md) covers seven model families, long-context retrieval, and experimental multi-token prediction (MTP).
+- The [inference validation report](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md) covers seven model families, long-context retrieval, and experimental multi-token prediction (MTP).
 
 ## Models and context
 
 - The pinned [llama.cpp 1.1.1 revision](https://github.com/ggml-org/llama.cpp/commit/1579b02545274244eb159d204218d8dfab37baf0) supports Qwen4. The catalog groups GGUF shards and checks their integrity.
 - Server checks whether saved calibrations still apply and honors explicit context settings. Running a calibration requires the additional `calibration:manage` permission.
 - Set `resources.prefix_checkpoint_mib` to reserve up to 256 MiB for restoring compatible prefixes. The default is 0. See [validation results and limitations](MASTER_PROGRESS.md).
-- MTP is experimental. Set `resources.mtp_draft_tokens` from 0 to 4. The default is 0 (disabled). With MTP enabled, both the effective batch and microbatch must accommodate the draft depth plus two tokens. DFlash2 is available only in [experimental probes](docs/CONTINUATION_1212_TLS.md).
+- MTP is experimental. Set `resources.mtp_draft_tokens` from 0 to 4. The default is 0 (disabled). With MTP enabled, both the effective batch and microbatch must accommodate the draft depth plus two tokens. DFlash2 is available only in [experimental probes](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md).
 
 New configurations enable automatic fitting. Server preserves valid manual settings. See [model profiles and controls](docs/architecture/MODEL_CONFIGURATIONS.md), [memory and context planning](docs/architecture/RESOURCE_PLANNER.md), and [JSON and SSE metrics](docs/architecture/INFERENCE_TELEMETRY.md).
 

@@ -69,7 +69,7 @@ and null are not a zero-cost measurement. Timing includes allocation/native stat
 IO and synchronization, potentially pending GPU work; it is not isolated DMA time.
 No adaptive checkpoint policy is enabled by adding this instrumentation.
 
-See the [consolidation report](../CONTINUATION_1215_LONG_CONTEXT_CONSOLIDATION.md)
+See the [consolidation report](../CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md)
 for measured scope, failures, pending coverage and exact binary identities.
 
 ## Desktop 1.0.11 y configuración independiente
