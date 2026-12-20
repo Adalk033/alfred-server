@@ -110,6 +110,15 @@ FetchContent_Declare(llama_cpp
     GIT_TAG        ${ALFRED_LLAMA_REVISION} # official llama.cpp v1.2.0
 )
 FetchContent_MakeAvailable(llama_cpp)
+# A requested feature is not evidence that it reached the native runtime.
+# In particular, FindOpenMP can fail its CUDA probe while MSVC supports OpenMP
+# for the CPU backend, silently changing hybrid CPU execution characteristics.
+if(WIN32 AND MSVC AND GGML_OPENMP AND NOT GGML_OPENMP_ENABLED)
+    message(FATAL_ERROR
+        "OpenMP was requested but ggml disabled it. Refusing a silent serial CPU fallback. "
+        "Inspect FindOpenMP C/CXX/CUDA diagnostics and configure the matching toolchain; "
+        "an intentional serial build must explicitly set GGML_OPENMP=OFF.")
+endif()
 find_package(Git REQUIRED)
 execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${llama_cpp_SOURCE_DIR}" rev-parse HEAD
     OUTPUT_VARIABLE ALFRED_LLAMA_ACTUAL_REVISION OUTPUT_STRIP_TRAILING_WHITESPACE

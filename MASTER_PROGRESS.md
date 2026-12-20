@@ -1,3 +1,23 @@
+## 20 diciembre 2026 · Auto Muse / Qwen4 final · PARTIAL
+
+Prevalece [la continuación nueva](docs/CONTINUATION_1220_ACCESS_MUSE_AND_QWEN_RECOVERY.md).
+Autorizado y aplicado solo Muse: Auto/GPU automático/contexto4096, demás valores
+intactos, carga verificada. Qwen4 cinco muestras: final16 17,61; final17 preservado
+11,64; instalado16,41t/s; pesos/KV/prompt/denominadores iguales. OpenMP difiere:
+causalidad no aislada. Held-out falla JSON en ambos finales, sin promoción.
+Nsight Systems obtuvo traza CUDA sin contadores privilegiados. Guardia CMake
+contra OpenMP solicitado/deshabilitado y3 configuraciones verificadas. CTestCUDA
+del build instalado16/16. Auditoría939 por diff/SHA; LiteRT0.21 sin modelo local
+BLOCKED. Se conservan18 fases, pendientes y diferimientos originales.
+
+## 20 diciembre 2026 · Muse texto CUDA8192 · PARTIAL
+
+Muse existente hash verificado: primera carga/inferencia CUDA en Server instalado
+por usuario, perfil aislado sin token administrativo, JSON exacto y stop con low
+PASS. Descarga por API y cierre propios. Una muestra; no promoción ni benchmark
+comparativo. Tools, otros niveles y ventanas, SSE/historial/cancelación y
+multimodal pendientes. Ver [evidencia y límites](docs/architecture/MUSE_GLIMMER_1_5_SUPPORT.md).
+
 ## 20 diciembre 2026 · Corrección de acceso Windows · PARTIAL
 
 IMPLEMENTED: ACL privada con SID concreto del usuario y SYSTEM, en lugar de

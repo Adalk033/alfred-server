@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "status": "PARTIAL",
+  "scope": "controlled end-to-end Qwen4 samples; not Registry promotion",
+  "comparability": {
+    "five_measured_each": true,
+    "same_harness": true,
+    "same_first_shard_hash": true,
+    "same_native_counted_prompt": true,
+    "same_token_denominators": true,
+    "same_weight_and_kv_buffers": true,
+    "same_effective_requested_resources": true,
+    "no_prefix_reuse": true
+  },
+  "runs": [
+    {
+      "report": "out/recovery1220-qwen4-control16.json",
+      "binary_sha256": "ecb32d35376ed9603f464ad89ca6de79f11c750385082df6161cc8fbe46660a4",
+      "source_revision": "ae546cec3daf19e70b0c4d1ea5f49f01e57310d96427ce2bd1a77825508402f4",
+      "openmp_effective": true,
+      "decode_median": 17.61461942954174,
+      "decode_range": [
+        17.53167291508476,
+        17.697939532138253
+      ],
+      "quality_passes": 5,
+      "prompt_tokens": 483,
+      "completion_tokens": 36,
+      "decode_change_vs_final16_percent": 0.0
+    },
+    {
+      "report": "out/recovery1220-qwen4-control17.json",
+      "binary_sha256": "bde33dfc7681bf121b5edbb35094353894bb500022bcdd93498a7f1fdd43685f",
+      "source_revision": "51c43e969060b27316b33a2266beab8e9cc8aad7493f6b42036c298ae184814e",
+      "openmp_effective": false,
+      "decode_median": 11.640278156086817,
+      "decode_range": [
+        10.332578136677967,
+        12.161732392835036
+      ],
+      "quality_passes": 5,
+      "prompt_tokens": 483,
+      "completion_tokens": 36,
+      "decode_change_vs_final16_percent": -33.91694777938413
+    },
+    {
+      "report": "out/recovery1220-qwen4-control-installed.json",
+      "binary_sha256": "ff48286fc1ff61dbb25b21a7ed3ffbc4edf295f6fd20562d743d16579dca7efe",
+      "source_revision": "69d115c606e1f7e2d2b1d33c52b1643c764d3524faa902bafa9e2094eca39cdf",
+      "openmp_effective": true,
+      "decode_median": 16.41176610570946,
+      "decode_range": [
+        15.377822855682206,
+        17.357544343342642
+      ],
+      "quality_passes": 5,
+      "prompt_tokens": 483,
+      "completion_tokens": 36,
+      "decode_change_vs_final16_percent": -6.8287216118615435
+    }
+  ],
+  "heldout": {
+    "report": "out/qwen-final-heldout-1797807137446713700/report.json",
+    "final16": "FAIL JSON format; protocol PASS and stop",
+    "final17": "FAIL JSON format; protocol PASS and stop"
+  },
+  "initial_failed_attempt": {
+    "report": "out/recovery1220-qwen4-final16.json",
+    "reason": "fixture occupancy resolution before inference"
+  },
+  "profiling": {
+    "report": "out/qwen-nsys-1797807375334769200/report.json",
+    "trace": "out/qwen-nsys-1797807375334769200/trace.nsys-rep",
+    "status": "PASS",
+    "counters": "not requested",
+    "scope": "whole isolated process including startup; not isolated decode"
+  },
+  "build_guard": {
+    "source": "CMakeLists.txt",
+    "requested_missing_openmp": "rejected as expected",
+    "effective_openmp": "configure PASS",
+    "intentional_serial": "configure PASS",
+    "new_binary_built_for_guard": false
+  },
+  "limitations": [
+    "No causal attribution from unmatched builds",
+    "OpenMP is a concrete confound, not an isolated proven cause",
+    "Clocks, temperature, background system load not controlled",
+    "Native weights/KV buffers equal; compute buffers differ slightly across runtimes",
+    "Held-out quality failed; no Registry promotion",
+    "Runtime-only probe and directed bisection remain pending"
+  ]
+}

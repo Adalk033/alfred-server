@@ -38,7 +38,15 @@ Reasoning de historial acepta alias reasoning y reasoning_content ya implementad
 
 ## Build y pruebas
 
-Windows de referencia: i5-14400F, RTX5070 12GB, RAM32GB, CUDA13.5/sm120a. Build:
+El flujo habitual del usuario para generar el ejecutable y su instalador es **siempre `.\installer.ps1` desde la raíz del repositorio, sin parámetros ni comandos adicionales**. No pedir al usuario flags, pasos de build/pruebas separados ni ejecución directa de un binario de `out/`. Resolver dentro del flujo de `installer.ps1` los ajustes de compilación, pruebas y empaquetado necesarios. Los builds internos aislados pueden usarse para diagnóstico y pruebas, pero no sustituyen este flujo. Generar el instalador no autoriza ejecutarlo ni instalar automáticamente.
+
+Windows de referencia: i5-14400F, RTX5070 12GB, RAM32GB, CUDA13.5/sm120a. Generación habitual:
+
+```powershell
+.\installer.ps1
+```
+
+Usar un nombre nuevo de directorio para cada cambio nativo. Builds internos de diagnóstico/pruebas:
 
 ```powershell
 ./scripts/build-server.ps1 -Backend cpu -Tests

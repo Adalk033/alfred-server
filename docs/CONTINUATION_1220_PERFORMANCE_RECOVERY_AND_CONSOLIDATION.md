@@ -1,5 +1,11 @@
 # Actualización Alfred · 20 diciembre 2026
 
+Actualización posterior: [acceso, Muse y A/B Qwen4](CONTINUATION_1220_ACCESS_MUSE_AND_QWEN_RECOVERY.md).
+Resuelve acceso de Muse, aplica Auto solo a ese modelo por autorización, añade
+mediciones finales, identifica OpenMP como confusor y obtiene trazas CUDA. Los
+bloqueos descritos debajo se conservan como histórico de su momento, sin cambiar
+los criterios originales de18 fases ni sustituir resultados posteriores.
+
 Estado: PARTIAL. Esta intervención no certifica Server 1.0.18 ni Desktop 1.0.13.
 
 ## Instrucción del usuario sobre modelos

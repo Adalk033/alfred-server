@@ -1,3 +1,29 @@
+## 20 diciembre 2026 · Auto Muse / continuación original
+
+Solo Muse autorizado Auto/GPU−1/contexto4096: CAS1→2 y demás valores intactos,
+carga verificada. Server habitual iniciado por esta tarea en loopback8080,
+PID18612 propio; Muse quedó recargado después de sondas temporales. Sin cambios
+a claves, recursos globales o selección de chat Desktop.
+Prevalece [la continuación nueva](docs/CONTINUATION_1220_ACCESS_MUSE_AND_QWEN_RECOVERY.md).
+Qwen4 control5: final16 17,61; final17 preservado11,64; instalado16,41t/s.
+OpenMP ON/OFF/ON: confusor concreto, causalidad pendiente. Held-out JSON falla
+en ambos finales: conservar negativos, no promoción. Nsight Systems CUDA funciona
+sin sample/ctxsw; traza incluye startup. Guardia CMake contra pérdida silenciosa
+de OpenMP solicitada,3 configuraciones verificadas, sin nuevo binario. CTestCUDA
+instalado16/16. Unsloth939 diff/SHA; LiteRT0.21 sin `.litertlm`, sin descargas.
+Continuar aislamiento OpenMP/runtime, herramientas/ventanas Muse y todo el plan.
+
+## 20 diciembre 2026 · Muse: primera inferencia CUDA
+
+Usuario informa reparación de ACL29 objetos e instalación propia por
+`installer.ps1`. Muse IQ2_XXS nuevo en `models/dl_0dd211f89ea34930`, hash verificado,
+10.740.580.128 bytes. Server instalado SHA ff48286fc1ff61dbb25b21a7ed3ffbc4edf295f6fd20562d743d16579dca7efe:
+carga CUDA/Auto 8192 y generación low JSON exacto/stop PASS, token no administrativo,
+perfil temporal; unload y cierre propios. Una muestra, no promoción Registry.
+Ver [alcance y pendientes](docs/architecture/MUSE_GLIMMER_1_5_SUPPORT.md).
+Esto actualiza el bloqueo histórico de acceso; tools/otros niveles/contextos y
+multimodal no quedan certificados. Perfil habitual sin cambios por el agente.
+
 ## 20 diciembre 2026 · Acceso Windows
 
 Corrección en `security.cpp`: sustituir OWNER RIGHTS heredable por el SID
