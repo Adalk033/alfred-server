@@ -26,6 +26,16 @@ function Add-VcRuntime([string]$VisualStudioRoot, [string]$Payload) {
     foreach ($name in 'msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll') {
         if (-not (Test-Path -LiteralPath (Join-Path $Payload $name))) { throw "Falta runtime $name" }
     }
+    # /openmp imports VCOMP140.DLL. It is a separate redistributable from CRT;
+    # finding it in System32 on the build machine does not make a portable package.
+    # Use only the same x64/version directory selected for CRT, never onecore/x86
+    # or an unrelated globally installed copy.
+    $openmp = @(Get-ChildItem -LiteralPath $candidates[0].Parent.FullName -Directory -Filter 'Microsoft.VC*.OpenMP' |
+        Sort-Object FullName -Descending)
+    if ($openmp.Count -eq 0) { throw 'No se encontró el redistribuible OpenMP x64 junto al CRT seleccionado.' }
+    $openmpDll = Join-Path $openmp[0].FullName 'vcomp140.dll'
+    if (-not (Test-Path -LiteralPath $openmpDll -PathType Leaf)) { throw 'Falta runtime OpenMP vcomp140.dll.' }
+    Copy-Item -LiteralPath $openmpDll -Destination $Payload -Force
 }
 
 function Write-PayloadManifest([string]$Repo, [string]$Payload, [string]$Product, [string]$Version, [hashtable]$Metadata) {
