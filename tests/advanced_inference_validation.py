@@ -145,7 +145,7 @@ def check_metrics(response, preflight):
             raise AssertionError("Invalid engine duration: " + key)
 
 
-def build_counted_fixture(counter, context, occupancy, reserve, kind, fixture_builder=None):
+def build_counted_fixture(counter, context, occupancy, reserve, kind, fixture_builder=None, *, refine_occupancy=False):
     """Fit by native counts, including rendered template; never estimate tokens."""
     target = min(int(context * occupancy), context - reserve)
     if target <= 0:
@@ -177,10 +177,34 @@ def build_counted_fixture(counter, context, occupancy, reserve, kind, fixture_bu
         else:
             high = middle
     prompt, expected, budget = inspect(low)
-    return prompt, expected, budget, {"version": FIXTURE_VERSION, "kind": kind, "filler_lines": low,
+    padding_terms, extra_calls = 0, 0
+    if refine_occupancy and budget['prompt_tokens'] < target:
+        # Whole archive lines are too coarse for small windows. Fill only the
+        # remaining gap with inert reference data, counting every candidate
+        # through the native template/tokenizer. Keep the original default so
+        # historical A/B fixtures do not silently change.
+        if prompt.count('</reference>') != 1:
+            raise ValueError('Occupancy refinement requires one reference boundary')
+        original = prompt
+        gap = target-budget['prompt_tokens']
+        if gap > 256:
+            raise ValueError('Fixture token gap exceeds bounded refinement budget')
+        for terms in range(1, gap+9):
+            candidate = original.replace('</reference>', ' datum'*terms+'\n</reference>')
+            measured = counter(candidate); extra_calls += 1
+            if not measured.get('available'):
+                raise RuntimeError('Native tokenizer unavailable during occupancy refinement')
+            if measured['context_tokens'] != context or measured['output_reserve'] != reserve:
+                raise RuntimeError('Context/reserve changed during occupancy refinement')
+            if budget['prompt_tokens'] < measured['prompt_tokens'] <= target:
+                prompt, budget, padding_terms = candidate, measured, terms
+            if budget['prompt_tokens'] == target:
+                break
+    return prompt, expected, budget, {"version": FIXTURE_VERSION, "refinement": 'native_padding_v1' if refine_occupancy else None, "kind": kind, "filler_lines": low,
+        "padding_terms": padding_terms,
         "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(), "prompt_utf8_bytes": len(prompt.encode()),
         "target_occupancy": occupancy, "actual_prompt_occupancy": budget["prompt_tokens"] / context,
-        "native_tokenizer_calls": len(cache), "expected": expected}
+        "native_tokenizer_calls": len(cache)+extra_calls, "expected": expected}
 
 
 class Experiment:

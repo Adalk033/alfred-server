@@ -88,6 +88,18 @@ class AcceptanceCriteriaTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "differs from native"):
             check_metrics(response, preflight)
 
+    def test_native_refinement_reaches_target_without_altering_answers(self):
+        def counter(prompt):
+            return dict(available=True,context_tokens=10000,output_reserve=512,prompt_tokens=len(prompt)+123)
+        old,expected,old_budget,_=build_counted_fixture(counter,10000,.5,512,'retrieval')
+        prompt,actual,budget,recipe=build_counted_fixture(counter,10000,.5,512,'retrieval',refine_occupancy=True)
+        self.assertEqual(actual,expected)
+        self.assertGreaterEqual(budget['prompt_tokens'],old_budget['prompt_tokens'])
+        self.assertLessEqual(budget['prompt_tokens'],5000)
+        self.assertLess(5000-budget['prompt_tokens'],len(' datum')+1)
+        self.assertGreater(recipe['padding_terms'],0)
+        for value in expected.values():self.assertEqual(prompt.count(value),old.count(value))
+
     def test_windows_reader_lock_retries_without_rewriting_previous_result(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "evidence.json"

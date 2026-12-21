@@ -100,14 +100,14 @@ with tempfile.TemporaryDirectory(prefix='alfred-long115-') as root:
      schema=dict(type='object',properties={k:dict(type='string') for k in ('begin','middle','end')},
                  required=['begin','middle','end'],additionalProperties=False)
      extra=dict(response_format=dict(type='json_schema',json_schema=dict(name='public_retrieval',strict=True,schema=schema)))
-    prompt,expected,preflight,recipe=build_counted_fixture(lambda text:s.count(text,**extra),s.context,fill,a.budget,a.kind,builder)
+    prompt,expected,preflight,recipe=build_counted_fixture(lambda text:s.count(text,**extra),s.context,fill,a.budget,a.kind,builder,refine_occupancy=True)
     if preflight['prompt_tokens']/s.context<fill-.002:raise ValueError('Native occupancy target not reached')
     assert preflight['prompt_tokens']+a.budget<=s.context
     key=s.key(f'cold {fill} {stage} {index}')['key']
     a.timeout=min(1200,max(1,deadline-time.monotonic()))
     pending=dict(stage=stage,quality='NOT_EVALUATED',protocol='RUNNING',native_preflight=preflight,
                  actual_occupancy=preflight['prompt_tokens']/s.context,
-                 prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest())
+                 prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),fixture_recipe=recipe)
     case['runs'].append(pending);save()
     sample=s.generate(prompt,expected,preflight,key=key,**extra)
     metrics=sample.get('engine_metrics',{})

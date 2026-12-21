@@ -6,6 +6,7 @@
 // ============================================================================
 #include "alfred/llm_engine.h"
 #include "alfred/logger.h"
+#include "alfred/inference_trace.h"
 
 #include "llama.h"
 #include "chat.h"
@@ -965,6 +966,7 @@ void LLMEngine::cleanup() {
 }
 
 bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* cancel) {
+    InferenceTraceRange load_trace(InferenceTracePhase::model_load);
     std::unique_lock<std::recursive_mutex> lock(state_mutex_, std::defer_lock);
     if (!cancel) lock.lock();
     else {
@@ -1483,7 +1485,9 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
     };
 
     const auto prefill_start = std::chrono::steady_clock::now();
+    InferenceTraceRange prefill_trace(InferenceTracePhase::prefill);
     auto finish_prefill = [&]() {
+        prefill_trace.finish();
         result.prefill_time_ms = std::chrono::duration<double, std::milli>(
             std::chrono::steady_clock::now() - prefill_start).count();
     };
@@ -1518,6 +1522,7 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
     resource_plan_["prefix_checkpoint_bytes"] = checkpoint_.size();
     resource_plan_["prefix_checkpoint_tokens"] = checkpoint_tokens_;
     const auto decode_start = std::chrono::steady_clock::now();
+    InferenceTraceRange decode_trace(InferenceTracePhase::decode);
     if (mtp) mtp->begin(tokens);
 
     // El sampler nativo de chat incorpora la gramática y sus disparadores.
@@ -1628,6 +1633,7 @@ LLMResult LLMEngine::generate_tokens(std::vector<int32_t> tokens, const DecodedC
     }
 
     auto end = std::chrono::steady_clock::now();
+    decode_trace.finish();
     result.tokens_generated = n_generated;
     result.decode_time_ms = std::chrono::duration<double, std::milli>(end - decode_start).count();
     if (result.decode_time_ms > 0 && n_generated > 0)

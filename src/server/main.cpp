@@ -1,5 +1,6 @@
 #include "alfred/model_manager.h"
 #include "alfred/calibration_policy.h"
+#include "alfred/calibration_environment.h"
 #include "alfred/resource_policy.h"
 #include "alfred/server_api.h"
 #include "alfred/server_security.h"
@@ -154,11 +155,10 @@ int main(int argc, char **argv) {
         const auto binary_sha256 = executable_digest();
         // Backend environment is process-scoped and read once by CUDA. Bind
         // measurements to the startup values, without logging arbitrary env text.
-        alfred::json native_environment = alfred::json::object();
-        for (const auto* name : {"GGML_OP_OFFLOAD_MIN_BATCH", "GGML_CUDA_CUBLAS_COMPUTE_TYPE"}) {
+        const auto native_environment = alfred::native_environment_fingerprint([](const char* name) -> std::optional<std::string> {
             const auto* value = std::getenv(name);
-            native_environment[name] = value ? alfred::json(alfred::sha256_text(value)) : alfred::json(nullptr);
-        }
+            return value ? std::optional<std::string>(value) : std::nullopt;
+        });
         service.calibration_environment = [&config, binary_sha256, native_environment] {
             static const auto hw = alfred::server_hardware();
             const auto &gpu = hw.at("gpu");

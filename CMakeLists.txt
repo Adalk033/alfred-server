@@ -103,6 +103,12 @@ endif()
 # FetchContent necesita un clon sin GIT_SHALLOW para resolver estos commits.
 # Rollback baseline: 1579b02545274244eb159d204218d8dfab37baf0 (v1.1.1).
 set(ALFRED_LLAMA_REVISION 7b923e60af99239b876f33c192b736623ab573cf)
+# FindOpenMP's NVCC/MSVC candidate must reach the host compiler. Passing
+# -openmp directly to NVCC fails on a clean configure and disables ggml's CPU
+# OpenMP too. This selects a candidate; CMake still compiles/links its probe.
+if(MSVC AND ALFRED_CUDA AND NOT DEFINED OpenMP_CUDA_FLAG)
+    set(OpenMP_CUDA_FLAG "-Xcompiler=-openmp")
+endif()
 FetchContent_Declare(llama_cpp
     # Keep sources from earlier pins intact when reusing a build directory.
     SOURCE_DIR    "${CMAKE_BINARY_DIR}/_deps/llama_cpp-${ALFRED_LLAMA_REVISION}-src"
@@ -199,6 +205,16 @@ add_library(alfred_engine STATIC
     src/app/string_utils.cpp src/app/logger.cpp src/app/inference_request.cpp src/app/model_profiles.cpp
 )
 target_include_directories(alfred_engine PUBLIC ${CMAKE_SOURCE_DIR}/include)
+option(ALFRED_INFERENCE_TRACE "Diagnostic fixed-label NVTX inference phase ranges" OFF)
+if(ALFRED_INFERENCE_TRACE)
+    if(NOT ALFRED_CUDA)
+        message(FATAL_ERROR "NVTX diagnostic tracing requires the CUDA toolkit build")
+    endif()
+    find_path(ALFRED_NVTX_INCLUDE_DIR nvtx3/nvToolsExt.h
+        HINTS ${CUDAToolkit_INCLUDE_DIRS} "${ALFRED_CUDA_TOOLKIT_ROOT}/include" REQUIRED)
+    target_include_directories(alfred_engine PRIVATE "${ALFRED_NVTX_INCLUDE_DIR}")
+    target_compile_definitions(alfred_engine PRIVATE ALFRED_INFERENCE_TRACE=1)
+endif()
 target_link_libraries(alfred_engine PUBLIC llama llama-common nlohmann_json::nlohmann_json spdlog::spdlog Threads::Threads)
 if(OpenSSL_FOUND)
     target_link_libraries(alfred_engine PUBLIC OpenSSL::Crypto)
@@ -269,6 +285,11 @@ endif()
 install(TARGETS alfred-server RUNTIME DESTINATION bin COMPONENT Runtime)
 
 option(ALFRED_BUILD_TESTS "Compilar tests unitarios ligeros" ON)
+set(ALFRED_LITERT_API_HEADERS "" CACHE PATH "Optional public LiteRT-LM header checkout for compile-only contract; no backend")
+if(ALFRED_LITERT_API_HEADERS)
+    add_library(litert_api_headers_contract OBJECT EXCLUDE_FROM_ALL tests/litert_api_headers_contract.cpp)
+    target_include_directories(litert_api_headers_contract PRIVATE "${ALFRED_LITERT_API_HEADERS}")
+endif()
 if(ALFRED_BUILD_TESTS)
     if(WIN32)
         add_executable(test_data_directory_acl tests/test_data_directory_acl.cpp src/server/security.cpp)
@@ -315,6 +336,9 @@ if(ALFRED_BUILD_TESTS)
         endif()
     endif()
     enable_testing()
+    add_executable(test_calibration_environment tests/test_calibration_environment.cpp)
+    target_link_libraries(test_calibration_environment PRIVATE alfred_server_store)
+    add_test(NAME calibration_environment COMMAND test_calibration_environment)
     add_executable(test_usage_store tests/test_usage_store.cpp)
     target_link_libraries(test_usage_store PRIVATE alfred_server_store Threads::Threads)
     add_test(NAME usage_store COMMAND test_usage_store ${CMAKE_CURRENT_BINARY_DIR}/test-usage)

@@ -62,3 +62,42 @@ rutas requieren una auditoría de versión/plataforma independiente; no se decla
 efectivas en este Windows. No se ha validado distribución híbrida de pesos con
 TensorRT RTX. Continúan pendientes las APIs concretas de integración, tool use,
 estructurado, liberación y comparación de rendimiento con modelos compatibles.
+
+## Contrato de integración comprobado el 21 de diciembre
+
+El checkout aislado `out/dependencies/litert-lm-0.21`, SHA completo indicado
+arriba, permite avanzar sin pesos ni dependencias binarias. Su API C pública
+`c/engine.h` declara ABI **1.2.0**, distinta de la versión del producto 0.21.0.
+`tests/litert_api_headers_contract.cpp` compila contra esas cabeceras y comprueba
+las firmas de versión, creación de motor/sesión, streaming, cancelación y cierre.
+Compilación MSVC C++20 PASS; no enlaza ni ejecuta LiteRT. El target opcional
+`litert_api_headers_contract`, excluido del build normal, recibe la ruta mediante
+`ALFRED_LITERT_API_HEADERS`. No incorpora el runtime al instalador.
+
+La negociación del futuro adaptador deberá seguir estas puertas, en orden:
+
+| Puerta | Condición exigida | Resultado actual |
+|---|---|---|
+| Formato | Archivo local `.litertlm`, identidad exacta y backend explícito | BLOCKED: no existe modelo local compatible |
+| ABI | Consultar `litert_lm_get_api_version` de la biblioteca cargada; major compatible y símbolos requeridos | Cabeceras comprobadas; biblioteca no cargada |
+| Motor | Crear settings para backend explícito y comprobar cada status; no usar default implícito | Sin ejecución |
+| Especulación | Configuración Off explícita tanto en motor como sesión | DEFERRED_BY_USER; no activar variantes On/Adaptive |
+| Capacidades | Evidencia por modelo/backend de texto, SSE, historial, tools y esquema | Unknown; ninguna capacidad publicada |
+| Disponibilidad | Carga e inferencia integral, cancelación y recuperación correctas | No disponible para producción |
+
+La cabecera exige serializar llamadas que comparten un handle. Los callbacks de
+streaming pueden ejecutarse en hilos de la biblioteca: copiar sus datos a una
+cola acotada y retornar rápidamente; no bloquearlos esperando una operación del
+motor. La única llamada de ese motor permitida desde un callback no final es
+cancelar. Después de cancelar, **la sesión o conversación no se puede reutilizar**;
+solo eliminarla y crear otra. El adaptador debe invalidar su historial nativo y
+reconstruir la siguiente sesión desde el historial autorizado del servidor.
+Leer el error local en el mismo hilo que recibió el status; errores posteriores
+al inicio llegan por el chunk. Cerrar sesiones/conversaciones antes del motor y
+mantener vivo el contexto del callback hasta finalizar el stream.
+
+Estas reglas definen el trabajo de implementación y evitan trasladar la
+semántica de cancelación de llama.cpp a LiteRT. No demuestran soporte de tools,
+JSON Schema, KV cuantizada, colocación híbrida ni niveles de razonamiento.
+La prueba real continúa pendiente por el modelo local; no requiere que el usuario
+descargue pesos mientras siga vigente su restricción.
