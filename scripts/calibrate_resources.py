@@ -64,16 +64,17 @@ def search(api, route, fields, workload, budget=96, limit=4, seconds=600,
     deadline = started + seconds
     model = api(route)
     revision = model['revision']
+    effective_objective = objective or model.get('resources',{}).get('optimization_objective') or 'balanced'
     plan = api(route + '/plan')
     baseline = {name: plan['configuration'][name]['configured'] for name in FIELDS}
-    report = dict(schema=3, workload=workload, generation_budget=budget, optimization_objective=objective or 'balanced',
+    report = dict(schema=3, workload=workload, generation_budget=budget, optimization_objective=effective_objective,
         automatic_parameters=fields, candidate_limit=limit, time_limit_seconds=seconds,
         candidates=[], preferences_modified=False, initial_revision=revision,
         isolation='server_ephemeral_resources',preflight='private no_alloc; estimated, not calibrated',promotion='server verified records only')
     save(report)
     seen=set()
     for row in candidates(baseline, fields, limit, capabilities.get('calibration_thread_limit'),
-                          model.get('metadata',{}).get('architecture'),objective or 'balanced'):
+                          model.get('metadata',{}).get('architecture'),effective_objective):
         if deadline - time.monotonic() < 30:
             report['stopped']='time_limit';break
         entry=dict(resources=row,phase='preflight');report['candidates'].append(entry)

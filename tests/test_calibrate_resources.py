@@ -100,4 +100,26 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(base['cache_type_k'],'q8_0')
 
 
+    def test_search_inherits_stored_objective_unless_explicitly_overridden(self):
+        for requested,expected in [(None,'conservative_quality'),('low_memory','low_memory')]:
+            with self.subTest(requested=requested):
+                previews=[]
+                base=dict(n_batch=512,n_ubatch=64,cache_type_k='q8_0',cache_type_v='q8_0',n_threads=0,n_threads_batch=0)
+                def api(path,body=None,method=None,timeout=None):
+                    if path=='/api/v1/system/status':return dict(calibration_api=3,calibration_selection_api=1,optimization_objectives=['low_memory','conservative_quality'])
+                    if path.endswith('/configuration'):return dict(draft_preview_api=1)
+                    if path.endswith('/plan'):return dict(configuration={k:dict(configured=v) for k,v in base.items()})
+                    if path.endswith('/configuration/preview'):
+                        previews.append(body)
+                        return dict(scope='draft',preferences_persisted=False,allocation_verified=False,status='does_not_fit',host_memory_verified=True)
+                    if path.endswith('/calibration'):return {}
+                    if path=='/model':return dict(revision=7,resources=dict(optimization_objective='conservative_quality'))
+                    self.fail('Unexpected mutation or calibration: '+path)
+                result=search(api,'/model',['n_ubatch','cache_type_k'],'short_chat',limit=1,objective=requested)
+                self.assertEqual(result['optimization_objective'],expected)
+                self.assertEqual(previews[0]['cache_type_k'],'f16' if requested is None else 'q8_0')
+                self.assertEqual(previews[0]['cache_type_v'],'q8_0')
+                self.assertFalse(result['preferences_modified'])
+
+
 if __name__=='__main__':unittest.main()
