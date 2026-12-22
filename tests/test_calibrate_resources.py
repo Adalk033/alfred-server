@@ -11,7 +11,7 @@ class SearchTests(unittest.TestCase):
     def test_pins_and_limit(self):
         baseline=dict(n_batch=512,n_ubatch=64,cache_type_k='f16',cache_type_v='f16')
         rows=candidates(baseline,['n_ubatch'],4)
-        self.assertEqual(len(rows),2)
+        self.assertEqual(len(rows),3)
         self.assertTrue(all(row['n_batch']==512 and row['cache_type_k']=='f16' for row in rows))
         self.assertEqual(len(candidates(baseline,list(FIELDS),2)),2)
         self.assertTrue(all(row['n_ubatch']<=row['n_batch'] for row in candidates(baseline,list(FIELDS))))
@@ -29,6 +29,9 @@ class SearchTests(unittest.TestCase):
             def api(route,body=None,method=None,timeout=None):
                 calls.append((route,body,method))
                 if route=='/api/v1/system/status':return {'calibration_api':3}
+                if route.endswith('/configuration'):return {'draft_preview_api':1}
+                if route.endswith('/configuration/preview'):
+                    return dict(scope='draft',preferences_persisted=False,allocation_verified=False,status='estimated_fit',host_memory_verified=True,effective={k:body[k] for k in FIELDS})
                 if route.endswith('/plan'):
                     return dict(configuration={name:dict(configured=value)
                         for name,value in dict(n_batch=1024,n_ubatch=64,cache_type_k='f16',cache_type_v='f16',n_threads=0,n_threads_batch=0).items()})
@@ -52,6 +55,41 @@ class SearchTests(unittest.TestCase):
         def api(path,*args,**kwargs):
             calls.append(path);return {'calibration_api':1}
         with self.assertRaises(RuntimeError):search(api,'/model',['n_batch'],'short_chat')
+        self.assertEqual(calls,['/api/v1/system/status'])
+
+    def test_joint_candidates_include_coupled_dimensions_without_touching_fixed_fields(self):
+        base=dict(n_batch=512,n_ubatch=64,cache_type_k='f16',cache_type_v='f16',n_threads=0,n_threads_batch=0)
+        rows=candidates(base,['n_ubatch','n_threads'],8,16,'inkling2_loop')
+        self.assertEqual(rows[1]['n_ubatch'],256)
+        self.assertTrue(any(r['n_ubatch']==256 and r['n_threads']==12 for r in rows))
+        self.assertTrue(all(r['n_batch']==512 and r['cache_type_k']=='f16' and r['n_threads_batch']==0 for r in rows))
+        self.assertTrue(all(r['cache_type_k']=='f16' for r in candidates(base,list(FIELDS),8,16,objective='conservative_quality')))
+
+    def test_preflight_rejects_infeasible_and_skips_equivalent_without_calibrating_them(self):
+        calls=[];count=0
+        base=dict(n_batch=512,n_ubatch=64,cache_type_k='f16',cache_type_v='f16',n_threads=0,n_threads_batch=0)
+        def api(path,body=None,method=None,timeout=None):
+            nonlocal count
+            calls.append(path)
+            if path=='/api/v1/system/status':return {'calibration_api':3}
+            if path.endswith('/configuration'):return {'draft_preview_api':1}
+            if path.endswith('/plan'):return {'configuration':{k:{'configured':v} for k,v in base.items()}}
+            if path.endswith('/configuration/preview'):
+                count+=1
+                return dict(scope='draft',preferences_persisted=False,allocation_verified=False,
+                    status='does_not_fit' if count==1 else 'estimated_fit',host_memory_verified=True,effective=base)
+            if path.endswith('/calibration/run'):return {'record':dict(verified_repetitions=5,warmups=1,validation_status='held_out_pass',validation_repetitions=1,quality='exact_match',generation_budget=96,workload='short_chat',resource_inputs=body['resources'],samples=[dict(quality='exact_match',cached_prompt_tokens=0)]*5)}
+            if path.endswith('/calibration'):return {}
+            return {'resources':{},'revision':7}
+        result=search(api,'/model',['n_ubatch'],'short_chat',limit=3)
+        self.assertEqual([c['status'] for c in result['candidates']],['rejected_preflight','verified','equivalent_preflight'])
+        self.assertEqual(calls.count('/model/calibration/run'),1)
+        self.assertFalse(result['preferences_modified'])
+
+    def test_unadvertised_objective_refused_before_accessing_model(self):
+        calls=[]
+        def api(path,*args,**kwargs):calls.append(path);return {'calibration_api':3}
+        with self.assertRaises(RuntimeError):search(api,'/model',['n_ubatch'],'short_chat',objective='low_memory')
         self.assertEqual(calls,['/api/v1/system/status'])
 
 

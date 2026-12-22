@@ -49,5 +49,24 @@ int main() {
     check(!calibration_policy::tool_roundtrip_arguments(calls,expected),"empty call identity rejected");
     calls[0].id="public-call";calls.push_back(calls[0]);
     check(!calibration_policy::tool_roundtrip_arguments(calls,expected),"multiple tool calls rejected");
+    json fast=a, near=a, chained=a;
+    fast["test_id"]="fast";near["test_id"]="near";chained["test_id"]="chained";
+    near["latency_ms_median"]=104;near["allocation"]["allocated_memory"][0]["model_bytes"]=90;
+    chained["latency_ms_median"]=108;chained["allocation"]["allocated_memory"][0]["model_bytes"]=1;
+    std::vector<json> rows={fast,near,chained};
+    std::vector<int> order={0,1,2};
+    do {
+        json pool=json::array();for(int i:order) pool.push_back(rows[i]);
+        check(calibration_policy::select(pool,"balanced","auto",false)["test_id"]=="near","balanced interval anchored to fastest, independent of record order");
+        check(calibration_policy::select(pool,"low_latency","auto",false)["test_id"]=="fast","latency objective independent from memory tie");
+        check(calibration_policy::select(pool,"low_memory","auto",false)["test_id"]=="chained","memory objective preserves separate device axis");
+    } while(std::next_permutation(order.begin(),order.end()));
+    near["prefill_tps_median"]=900;near["decode_tps_median"]=80;near["allocated_context"]=16384;
+    check(calibration_policy::select(json::array({fast,near}),"prompt_throughput","auto",false)["test_id"]=="near","prefill objective");
+    check(calibration_policy::select(json::array({fast,near}),"generation_throughput","auto",false)["test_id"]=="near","decode objective");
+    check(calibration_policy::select(json::array({fast,near}),"max_context","auto",false)["test_id"]=="near","context objective");
+    check(calibration_policy::select(json::array(),"balanced","auto",false).is_null(),"no evidence has no fabricated choice");
+    check(!calibration_policy::conservative_resources({{"cache_type_k","q8_0"}},{"cache_type_k"}),"conservative automatic KV requires F16");
+    check(calibration_policy::conservative_resources({{"cache_type_k","q8_0"}},{"n_ubatch"}),"conservative objective preserves explicit quantization");
     std::cout << "calibration policy PASS\n";
 }

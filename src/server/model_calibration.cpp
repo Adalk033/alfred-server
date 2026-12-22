@@ -23,6 +23,7 @@ json ModelManager::calibration_identity(const json &manifest) const {
     resources.erase("calibration_workload");
     resources.erase("calibration_budget");
     resources.erase("automatic_parameters");
+    resources.erase("optimization_objective"); // Selection policy does not change measured execution.
     auto environment = inference_.calibration_environment ? inference_.calibration_environment() : json(nullptr);
     for (const auto& field : calibration_policy::resource_fields) {
         resources.erase(field);
@@ -46,8 +47,7 @@ json ModelManager::calibration_for_manifest(const json& manifest) const {
     const auto registry = optional_record(store_, "calibrations", id);
     const auto run = optional_record(store_, "calibration-runs", id);
     json selected = nullptr;
-    const bool throughput = manifest.at("resources").value("load_profile", inference_.defaults.load_profile)
-                            == "performance";
+    const auto objective = manifest.at("resources").value("optimization_objective", std::string("balanced"));
     const auto workload = manifest.at("resources").value("calibration_workload", std::string("short_chat"));
     const bool prefill_objective = workload == "document_retrieval" || workload == "long_document_retrieval" || workload == "long_chat";
     const auto budget = manifest.at("resources").value("calibration_budget", 96);
@@ -69,9 +69,8 @@ json ModelManager::calibration_for_manifest(const json& manifest) const {
                 candidate.at("allocated_context").get<int>() > inference_.defaults.context_limit) continue;
             if (context && candidate.at("allocated_context") != context) continue;
             const auto task = candidate.value("workload", std::string("short_chat"));
-            if (task != workload || (candidate.value("measurement_schema", 0) >= 4 &&
-                (candidate.value("validation_status", "") != "held_out_pass" ||
-                 candidate.value("fixture_version", "") != calibration_policy::fixture_version(workload, budget)))) continue;
+            if (task != workload || candidate.value("validation_status", "") != "held_out_pass" ||
+                candidate.value("fixture_version", "") != calibration_policy::fixture_version(workload, budget)) continue;
             if (candidate.value("generation_budget", 96) != budget) continue;
             const auto inputs = candidate.value("resource_inputs", candidate.at("allocation").at("effective"));
             bool compatible = true;
@@ -89,6 +88,7 @@ json ModelManager::calibration_for_manifest(const json& manifest) const {
                 }
             }
             if (!compatible) continue;
+            if (objective == "conservative_quality" && !calibration_policy::conservative_resources(inputs, automatic)) continue;
             if (candidate.value("objective", "") != (workload == "short_chat" ? "short_text_generation" : workload) ||
                 !candidate.contains("latency_ms_median") || !candidate["latency_ms_median"].is_number() ||
                 candidate["latency_ms_median"] <= 0) continue;
@@ -100,35 +100,16 @@ json ModelManager::calibration_for_manifest(const json& manifest) const {
             });
             if (!dominated) frontier.push_back(candidate);
         }
-        for (const auto& candidate : frontier) {
-            bool better = selected.is_null();
-            if (!better) {
-                if (profile == "long_context" && candidate.at("allocated_context") != selected.at("allocated_context"))
-                    better = candidate.at("allocated_context") > selected.at("allocated_context");
-                else if (prefill_objective)
-                    better = candidate.value("ttft_ms_median", 1e30) < selected.value("ttft_ms_median", 1e30);
-                else if (throughput) better = candidate.at("decode_tps_median") > selected.at("decode_tps_median");
-                else {
-                    const double a = candidate.at("latency_ms_median"), b = selected.at("latency_ms_median");
-                    // Prefer a smaller device footprint when latency differs by
-                    // at most 5%; otherwise latency is the Auto tie-break axis.
-                    if (a <= b * 1.05 && b <= a * 1.05)
-                        better = calibration_policy::bytes(candidate,"device") < calibration_policy::bytes(selected,"device") ||
-                            (calibration_policy::bytes(candidate,"device") == calibration_policy::bytes(selected,"device") && a < b);
-                    else better = a < b;
-                }
-            }
-            if (better) selected = candidate;
-        }
+        selected = calibration_policy::select(frontier, objective, profile, prefill_objective);
         if (!selected.is_null()) state = "valid";
     }
     return {{"state", state}, {"record", selected}, {"last_run", run},
             {"workload", workload}, {"available_workloads", calibration_policy::workloads}, {"generation_budget", budget},
             {"automatic_parameters", automatic}, {"eligible_candidates", eligible.size()},
+            {"optimization_objective", objective}, {"available_optimization_objectives", calibration_policy::optimization_objectives},
             {"frontier_candidates", frontier.size()},
             {"selection_scope", "quality-gated Pareto candidates; only explicitly automatic fields may change"},
-            {"selection_criterion", prefill_objective ? "lowest median task TTFT" : throughput ? "highest median task decode rate" :
-                "lowest median task server latency; device bytes preferred within a 5% latency interval"},
+            {"selection_criterion", calibration_policy::selection_criterion(objective, profile, prefill_objective)},
             {"records", registry.is_null() ? json::array() : registry.at("records")}};
 }
 

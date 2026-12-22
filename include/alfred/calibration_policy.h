@@ -2,10 +2,13 @@
 #include "alfred/llm_engine.h"
 #include <algorithm>
 #include <thread>
+#include <tuple>
 
 namespace alfred::calibration_policy {
 inline unsigned thread_limit() { return std::max(1u, std::thread::hardware_concurrency()); }
 inline const std::vector<std::string> resource_fields = {"n_batch", "n_ubatch", "cache_type_k", "cache_type_v", "n_threads", "n_threads_batch"};
+inline const std::vector<std::string> optimization_objectives = {"balanced", "max_context", "low_latency",
+    "generation_throughput", "prompt_throughput", "low_memory", "conservative_quality"};
 inline const std::vector<std::string> workloads = {"short_chat", "document_retrieval", "code", "structured_output",
     "long_chat", "long_document_retrieval", "code_analysis", "reasoning", "tool_roundtrip"};
 inline bool contains(const std::vector<std::string>& values, const std::string& key) {
@@ -62,5 +65,54 @@ inline bool dominates(const json& a, const json& b) {
         a.value("prefill_tps_median",0.0) < b.value("prefill_tps_median",0.0)) return false;
     for (const auto& [x,y] : lower) { if (x > y) return false; strict = strict || x < y; }
     return strict;
+}
+inline bool conservative_resources(const json& inputs, const std::vector<std::string>& automatic) {
+    for (const auto* field : {"cache_type_k", "cache_type_v"})
+        if (contains(automatic, field) && inputs.value(field, json(nullptr)) != "f16") return false;
+    return true; // Explicit KV remains a user constraint, including explicit quantization.
+}
+inline std::string selection_criterion(const std::string& objective, const std::string& profile, bool prompt_task) {
+    if (objective == "max_context" || (objective == "balanced" && profile == "long_context")) return "largest measured allocated context; latency and separate memory tie-breaks";
+    if (objective == "generation_throughput" || (objective == "balanced" && profile == "performance")) return "highest median task decode rate";
+    if (objective == "prompt_throughput") return "highest median task prefill rate; TTFT tie-break";
+    if (objective == "low_latency") return "lowest median task server latency; TTFT tie-break";
+    if (objective == "low_memory") return "lowest device allocation, then host allocation and latency; domains remain separate";
+    if (objective == "balanced" && prompt_task) return "lowest median task TTFT";
+    return "lowest device allocation within 5% of the fastest compatible latency; then host bytes and latency";
+}
+// Inputs are the quality-gated Pareto frontier of one task/budget/identity.
+// The 5% interval is anchored to the global fastest candidate, not to the last
+// record visited: otherwise chained near-ties can select arbitrarily slow rows.
+inline json select(const json& frontier, const std::string& objective, const std::string& profile, bool prompt_task) {
+    if (frontier.empty()) return nullptr;
+    const bool context_first = objective == "max_context" || (objective == "balanced" && profile == "long_context");
+    const bool decode_first = objective == "generation_throughput" || (objective == "balanced" && profile == "performance");
+    int largest = 0;
+    for (const auto& row : frontier) largest = std::max(largest, row.at("allocated_context").get<int>());
+    double fastest = 1e300;
+    for (const auto& row : frontier)
+        if (!context_first || row.at("allocated_context") == largest)
+            fastest = std::min(fastest, row.at("latency_ms_median").get<double>());
+    json chosen = nullptr;
+    using Score = std::tuple<double,double,double,double,std::string>;
+    Score best;
+    for (const auto& row : frontier) {
+        if (context_first && row.at("allocated_context") != largest) continue;
+        const double latency = row.at("latency_ms_median"), ttft = row.value("ttft_ms_median", 1e300);
+        const double device = bytes(row,"device"), host = bytes(row,"host");
+        const auto tie = row.value("resource_inputs", json::object()).dump() + row.dump();
+        Score score;
+        if (objective == "low_memory") score = {device,host,latency,ttft,tie};
+        else if (decode_first) score = {-row.at("decode_tps_median").get<double>(),latency,device,host,tie};
+        else if (objective == "prompt_throughput") score = {-row.value("prefill_tps_median",0.0),ttft,latency,device,tie};
+        else if (objective == "low_latency") score = {latency,ttft,device,host,tie};
+        else if (objective == "balanced" && prompt_task && !context_first) score = {ttft,latency,device,host,tie};
+        else {
+            if (latency > fastest * 1.05) continue;
+            score = {device,host,latency,ttft,tie};
+        }
+        if (chosen.is_null() || score < best) { best = std::move(score); chosen = row; }
+    }
+    return chosen;
 }
 } // namespace alfred::calibration_policy

@@ -364,7 +364,7 @@
             "description": "configuration_conflict or calibration_busy; no mutation."
           }
         },
-        "description": "Persists supported sampling and canonical enable_thinking/reasoning_effort defaults. Null removes the preference and its provenance, restoring the GGUF/family/general default chain. Request overrides never change stored preferences. Native template compatibility is checked without allocating weights and runtime support is revalidated at inference. Server 1.0.15: optional if_revision is a transient compare-and-swap precondition; calibration candidates never mutate preferences. Six opt-in automatic resource fields include n_threads and n_threads_batch. Server 1.0.16 configuration API 2: null removes only the named resource override and its automatic opt-in. preserve_resource_overrides=true keeps independent context/layer overrides during a profile change; omitted/false retains the legacy profile reset. Neither transient flag nor if_revision is persisted. Positive context is a hard constraint; infeasible load returns a resource error without silently shrinking it.",
+        "description": "Persists supported sampling and canonical enable_thinking/reasoning_effort defaults. Null removes the preference and its provenance, restoring the GGUF/family/general default chain. Request overrides never change stored preferences. Native template compatibility is checked without allocating weights and runtime support is revalidated at inference. Server 1.0.15: optional if_revision is a transient compare-and-swap precondition; calibration candidates never mutate preferences. Six opt-in automatic resource fields include n_threads and n_threads_batch. Server 1.0.16 configuration API 2: null removes only the named resource override and its automatic opt-in. preserve_resource_overrides=true keeps independent context/layer overrides during a profile change; omitted/false retains the legacy profile reset. Neither transient flag nor if_revision is persisted. Positive context is a hard constraint; infeasible load returns a resource error without silently shrinking it. Selection API1 supports seven optimization objectives. Changing the objective reuses compatible measurements; measured source/budget/task constraints and explicit values remain required.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -591,6 +591,23 @@
                       "boolean",
                       "null"
                     ]
+                  },
+                  "optimization_objective": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "balanced",
+                      "max_context",
+                      "low_latency",
+                      "generation_throughput",
+                      "prompt_throughput",
+                      "low_memory",
+                      "conservative_quality",
+                      null
+                    ],
+                    "description": "Selection among quality-gated compatible calibrations; null inherits balanced. Does not benchmark conversations or override explicit resource fields. Conservative quality retains F16 for automatically selected KV fields."
                   }
                 }
               }
@@ -1178,7 +1195,7 @@
     "/api/v1/models/{admin_id}/configuration/preview": {
       "post": {
         "summary": "Estimate an unsaved configuration draft without allocating weights or persisting preferences",
-        "description": "Requires models:manage, system:read and model ACL. Idle unloaded engine required; returns 409 during inference or calibration. Reuses settings patch validation, native no_alloc planning and compatible Registry selection. Does not change revision, catalog, history, Plan Cache or credentials. Never unloads a loaded model.",
+        "description": "Requires models:manage, system:read and model ACL. Idle unloaded engine required; returns 409 during inference or calibration. Reuses settings patch validation, native no_alloc planning and compatible Registry selection. Does not change revision, catalog, history, Plan Cache or credentials. Never unloads a loaded model. Selection API1 supports seven optimization objectives. Changing the objective reuses compatible measurements; measured source/budget/task constraints and explicit values remain required.",
         "parameters": [
           {
             "name": "admin_id",
@@ -1417,12 +1434,29 @@
                       "boolean",
                       "null"
                     ]
+                  },
+                  "optimization_objective": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "balanced",
+                      "max_context",
+                      "low_latency",
+                      "generation_throughput",
+                      "prompt_throughput",
+                      "low_memory",
+                      "conservative_quality",
+                      null
+                    ],
+                    "description": "Selection among quality-gated compatible calibrations; null inherits balanced. Does not benchmark conversations or override explicit resource fields. Conservative quality retains F16 for automatically selected KV fields."
                   }
                 },
                 "required": [
                   "if_revision"
                 ],
-                "maxProperties": 21
+                "maxProperties": 22
               }
             }
           }

@@ -516,7 +516,8 @@ void ModelManager::apply_calibration(LLMConfig& config, const json& manifest, co
                 {"workload", measured.value("workload", std::string("short_chat"))},
                 {"fixture_version", measured.value("fixture_version", std::string("legacy_short_identifier_v1"))},
                 {"quality_scope", "verified fixture only; not full-window validation"},
-                {"automatic_parameters", automatic}, {"selection_policy_version", 1},
+                {"automatic_parameters", automatic}, {"selection_policy_version", 2},
+                {"optimization_objective", record.at("optimization_objective")}, {"selection_criterion", record.at("selection_criterion")},
                 {"fallback_resources", calibration_policy::resources(config)}, {"selected_resources", json::object()}};
             const auto inputs = measured.value("resource_inputs", measured.at("allocation").at("effective"));
             json chosen = json::object();
@@ -870,12 +871,14 @@ json ModelManager::configuration(const std::string &id) {
     return {{"admin_id", id}, {"revision", manifest.at("revision")}, {"resources", manifest.at("resources")},
         {"parameters", resource_parameter_schema(inference_.defaults.context_limit, inference_.cpu_only)}, {"defaults", defaults},
         {"configuration", inference_.configuration(manifest.at("id").get<std::string>())},
-        {"lifecycle", "next_load"}, {"configuration_api", 2}, {"draft_preview_api", 1}};
+        {"lifecycle", "next_load"}, {"configuration_api", 2}, {"draft_preview_api", 1},
+        {"calibration_selection_api", 1}, {"optimization_objectives", calibration_policy::optimization_objectives},
+        {"optimization_objective", manifest.at("resources").value("optimization_objective", std::string("balanced"))}};
 }
 json ModelManager::preview(const std::string& id, const json& patch) {
     std::lock_guard lock(mutex_);
     require_no_calibration();
-    valid(patch.is_object() && patch.size() <= 21, "body");
+    valid(patch.is_object() && patch.size() <= 22, "body");
     const auto saved = store_.document("models", id);
     valid(patch.contains("if_revision") && (patch["if_revision"].is_number_unsigned() ||
         (patch["if_revision"].is_number_integer() && patch["if_revision"].get<int64_t>() >= 0)), "if_revision");
@@ -1011,6 +1014,12 @@ json ModelManager::patched_configuration(json manifest, const json& patch) const
         if (name == "if_revision") continue;
         if (name == "automatic_parameters") {
             continue;
+        } else if (name == "optimization_objective") {
+            if (value.is_null()) manifest["resources"].erase(name);
+            else {
+                valid(value.is_string() && calibration_policy::contains(calibration_policy::optimization_objectives, value.get<std::string>()), name.c_str());
+                manifest["resources"][name] = value;
+            }
         } else if (name == "calibration_budget") {
             valid(value.is_number_integer() && (value == 96 || value == 192 || value == 256 || value == 512), name.c_str());
             manifest["resources"][name] = value;

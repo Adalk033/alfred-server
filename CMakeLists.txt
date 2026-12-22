@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 project(AlfredServer
-    VERSION 1.0.18
+    VERSION 1.0.19
     LANGUAGES CXX
     DESCRIPTION "Independent local GGUF inference server"
 )
