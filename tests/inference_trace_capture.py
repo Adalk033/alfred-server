@@ -1,6 +1,7 @@
 """Capture a synthetic inference with fixed phase markers; never a throughput benchmark."""
 import argparse
 import json
+import os
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
@@ -33,6 +34,9 @@ def main():
     report={'scope':'instrumented synthetic trace; profiling overhead, not performance evidence',
         'binary_sha256':sha256(args.server),'gguf_sha256':sha256(args.gguf),
         'harness_sha256':sha256(Path(__file__)),'cuda_graph_granularity':a.graph_granularity,'status':'RUNNING'}
+    if os.name=='nt':
+        import ctypes
+        report['windows_elevated']=bool(ctypes.windll.shell32.IsUserAnAdmin())
     try:
         loaded=e.start(4096)
         report.update(runtime=e.api('/api/v1/system/status'),plan=e.plan,hardware=loaded['hardware'])

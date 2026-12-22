@@ -51,13 +51,21 @@ anfitrión/objetivo x64. Dos configure consecutivos CPU y CUDA PASS, recuperando
 OpenMP ON, trace OFF y tests ON desde caché obsoleta. Son pruebas configure-only;
 los binarios entregados siguen siendo fuente1879fc2, no este HEAD documental.
 [Evidencia del control VS](architecture/evidence/build-vs-reentry-1222.json).
-Correcciones y banco real registrados en ba8bcfd.
+Correcciones y banco real registrados en ba8bcfd. El cliente también hereda
+el objetivo guardado cuando se omite --objective (0832f28, nueve unitarias PASS);
+los bancos GPU previos conservan el hash de su cliente original.
 
 Selección conjunta real: Inkling cinco candidatos y Muse cuatro, cada uno warmup,
 cinco muestras frías y un held-out independiente, calidad exacta. Quince contratos
 por modelo PASS: preview privado, CAS, objetivos, aplicación, Manual, conversación
 sin calibración, persistencia y aplicación tras reinicio. No se importó Registry18.
 [Resultados y recursos efectivos](architecture/evidence/joint-optimization-1222.json).
+
+![Prefill y decode por candidato medido](architecture/evidence/joint-optimization-1222.png)
+
+u=microbatch; h=hilos/hilos de batch. Barras verticales min–max de cinco
+repeticiones, no intervalos de confianza. Paneles con escalas y tareas propias;
+no comparar entre modelos como una clasificación de rendimiento universal.
 
 Inkling: prefill855,87→1491,57t/s, +74,27% dentro de esta cohorte; objetivo prefill
 elige u256/12/8 y menor memoria u64/12/8. Entrada2243 tokens; las longitudes de
@@ -81,8 +89,18 @@ Wrapper out/run_auto119_contexts.ps1 continúa Muse98304/131072 con ocupaciones
 rendimiento. Qwen32768 no llegó a inferir por expansión PowerShell de un array
 unitario de --fill; conservar log negativo. Reintento preparado en
 out/run_auto119_contexts_qwen_retry.ps1 con string[] explícito, ejecutar después
-de Muse, nunca en paralelo. Ambos wrappers restauran SU pausa de Wallpaper Engine
+de Muse, nunca en paralelo. Encadenado por out/run_auto119_followup.ps1;
+primero espera estado terminal y restaurado. Después ejecuta rollback CPU con
+objetivo persistido y re-upgrade, y manifiesto Desktop tras la sesión visual.
+Ambos wrappers restauran SU pausa de Wallpaper Engine
 solo al mismo PID/fecha; verificar restore_required=false antes de terminar.
+
+## Instrumentación CPU en preparación
+
+Contadores Windows por fase en checkout diagnóstico767df72, no paquetes19.
+Analizador schema3 y14 unitarias PASS; compilación/captura real PENDING en
+sesión43922, tras finalizar followup6620. No confundir tiempo de CPU acumulado
+con tiempo fuera de CUDA o GPU; [contrato y límites](architecture/INFERENCE_PHASE_TRACING.md).
 
 ## Bloqueos y pendientes verificables
 
@@ -91,7 +109,8 @@ reintento; alternativa documentada CUA devuelve el mismo error de propietario,
 aunque ambas rutas informadas coinciden. Cero capturas e inputs, sesión temporal
 cerrada. [Evidencia](architecture/evidence/visual-desktop114-1222.json).
 Se aplicó la recuperación de [computer-use SKILL.md](C:/Users/adal_/.codex/plugins/cache/openai-bundled/computer-use/26.1218.42203/skills/computer-use/SKILL.md)
-y sus instrucciones de reintento; no se eludió la comprobación de propietario.
+y su guía de recuperación: “Refresh the app/window selection and retry once;
+report the exact error if recovery fails.” No se eludió la comprobación de propietario.
 Los contratos C# no sustituyen interacción visual.
 
 Hermes: diagnóstico acotado de su log cuenta niveles y códigos permitidos sin

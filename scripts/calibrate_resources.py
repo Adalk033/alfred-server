@@ -150,7 +150,8 @@ def main():
     parser.add_argument('--candidates', type=int, choices=range(1,9), default=8)
     parser.add_argument('--seconds', type=int, choices=range(30,901), default=600)
     parser.add_argument('--activate', action='store_true')
-    parser.add_argument('--objective',choices=('balanced','max_context','low_latency','generation_throughput','prompt_throughput','low_memory','conservative_quality'))
+    parser.add_argument('--objective',choices=('balanced','max_context','low_latency','generation_throughput','prompt_throughput','low_memory','conservative_quality'),
+                        help='Omit to inherit the model objective; saved only with explicit --activate')
     args = parser.parse_args()
     if not re.fullmatch(r'mdl_[a-f0-9]{16}', args.model):
         parser.error('Expected an administrative model identifier')

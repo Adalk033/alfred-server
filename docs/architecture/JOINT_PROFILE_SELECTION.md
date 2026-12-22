@@ -24,6 +24,8 @@ measurements. Private no_alloc preview checks current model-specific weights,
 compute and context buffers, RAM/VRAM reserves and placement. Equivalent effective
 plans/footprints are skipped. A quality failure of the reference stops the search;
 activation requires matching five-sample/held-out metadata and a revision check.
+Omitting the CLI objective inherits the stored model objective; an explicit
+objective becomes a saved preference only when activation is requested.
 No preview writes preferences or a Plan Cache entry.
 
 The six measured opt-ins below remain the supported dimensions. Context and GPU

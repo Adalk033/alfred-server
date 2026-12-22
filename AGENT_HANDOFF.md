@@ -11,13 +11,23 @@ Banco conjunto terminado: Inkling5/Muse4 candidatos, cada registro5 frías+held-
 15 contratos por modelo PASS. Resultados y límites en la continuación vigente.
 Ahora corre out/run_auto119_contexts.ps1 (sesión96815), Muse98304/131072.
 Qwen primer intento NO infirió (--fill unitario expandido); reintento preparado
-out/run_auto119_contexts_qwen_retry.ps1, string[] explícito, ejecutar tras Muse.
+out/run_auto119_contexts_qwen_retry.ps1, string[] explícito. La sesión6620
+espera al estado terminal/restaurado de96815 y lo encadena automáticamente
+(out/run_auto119_followup.ps1, estado out/auto119-followup-state.json).
+Después prueba rollback con objetivo persistido y manifiesto Desktop post-UI.
 Nunca compilar/inferir simultáneamente. Restaurar Wallpaper Engine antes de cerrar:
 revisar ambos estados y restore_required. Guardar todos los fallos de calidad.
 Helper VS corregido: negativo anterior primer configurePASS/segundoFAIL; corregido
 CPU/CUDA dos configurePASS. Binarios siguen1879fc2. QA visual14 BLOCKED con Sky
 (reintento único) y alternativa CUA por mismo error de propiedad. Cero capturas/
 inputs; sesión temporal cerrada. Documentación y SKILL actual leídas completas.
+
+Contadores CPU diagnósticos:767df72 congelado en out/trace119-cpuaccount-source.
+14 unitarias analizador PASS; nativo PENDING. Sesión43922 espera followup6620
+COMPLETE antes de compilar/CTest/capturar con Nsight sin sampling ni permisos
+globales. Estado out/trace119-cpuaccount-suite.json. No ejecutar trabajos extra
+que se solapen. Es un binario instrumental distinto, no el paquete19/1879fc2.
+La prueba de rollback con objetivo aún debe pasar antes de cerrar sus cambios.
 
 ## 22 diciembre 2026 · Recuperación causal / consolidación · PARTIAL
 

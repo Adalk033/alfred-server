@@ -2,8 +2,10 @@
 
 Estado VALIDATED para captura y correlación; PARTIAL para investigación de CPU.
 El build diagnóstico habilita `ALFRED_INFERENCE_TRACE`; el build normal lo deja
-desactivado. Los únicos labels NVTX son `alfred.model_load`, `alfred.prefill` y
-`alfred.decode`. No contienen prompts, tokens, rutas, claves ni identificadores.
+desactivado. Los rangos usan `alfred.model_load`, `alfred.prefill` y
+`alfred.decode`. La extensión diagnóstica Windows agrega cuatro marcas CPU
+numéricas con nombres fijos (sección inferior). Ninguna contiene prompts, tokens,
+rutas, claves ni identificadores.
 
 `tests/inference_trace_capture.py` usa un perfil temporal, pesos existentes,
 entrada sintética y cierre explícito del servidor. Captura CUDA/NVTX sin sampling
@@ -93,3 +95,42 @@ que permitan atribuir funciones CPU. Se conservan la compilación concurrente y
 el overhead de la captura como limitaciones. Es información nueva extraída de
 la misma traza, sin nueva ejecución de inferencia ni cambios de permisos.
 Evidencia compacta: [fases y cobertura](evidence/inference-phases-1222.json).
+
+## Contabilidad CPU por fase · 22 diciembre · EXPERIMENTAL
+
+Fuente diagnóstica congelada767df72; compilación/captura nativa aún pendientes,
+encadenadas después de los bancos de contexto. El analizador schema3 pasa14
+contratos; las cifras anteriores conservan sus binarios y schema2 originales.
+
+[NVIDIA](https://docs.nvidia.com/nsight-systems/InstallationGuide/) documenta
+que sampling CPU y context switches Windows requieren elevación. Las trazas
+actuales no contienen tablas de muestras CPU ni OSRT. No se cambian permisos
+ni políticas del controlador. La nueva ruta usa handles del propio proceso/hilo
+con [GetProcessTimes](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes)
+y [GetThreadTimes](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getthreadtimes).
+No carga un profiler privilegiado ni obtiene stacks.
+
+En builds ALFRED_INFERENCE_TRACE Windows, cada rango toma contadores acumulados
+de usuario/kernel al iniciar y antes de terminar. Emite sus diferencias como
+payload uint64, unidades100ns, en cuatro marcas de nombres fijos:
+alfred.cpu.process.user_100ns, alfred.cpu.process.kernel_100ns,
+alfred.cpu.thread.user_100ns y alfred.cpu.thread.kernel_100ns. Si falla una
+consulta o retrocede el contador, no se inventa un cero. El destructor no repite
+las marcas si finish ya cerró el rango. Builds normales no ejecutan estas llamadas.
+
+El analizador convierte a ns y asocia marcas al rango más interno del mismo
+hilo. Métricas ausentes permanecen null; duplicadas o inválidas se rechazan.
+La contabilidad de proceso suma todos sus hilos, incluidos workers OpenMP y
+trabajo concurrente del propio servidor; puede superar la duración de pared.
+La del hilo lanzador omite los workers. Kernel mode significa CPU del sistema
+operativo, nunca kernels CUDA. Las ventanas de contador difieren ligeramente
+de los límites NVTX por las propias llamadas de medida y dependen de la
+resolución del OS. No sumar contadores, APIs y GPU para obtener latencia ni
+convertirlos en porcentaje de uso exclusivo de decode.
+
+La captura opcional require-cpu-counters exige cuatro métricas observadas y
+CPU de usuario positiva en cada una de las tres fases, más calidad exacta del
+fixture. Registra si el proceso estaba elevado. Todavía no se certifica esa
+captura real: sesión43922 espera a que termine la secuencia6620; estado
+out/trace119-cpuaccount-suite.json. No se instala ni empaqueta este binario
+instrumentado; los instaladores19 siguen correspondiendo a1879fc2.

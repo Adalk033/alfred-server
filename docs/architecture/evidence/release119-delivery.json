@@ -75,5 +75,19 @@
     "Visual QA blocked by window ownership helper; no visual pass.",
     "Follow-up build helper and calibration CLI changes are not the compiled native source identity.",
     "No setup installed; no weights downloaded."
-  ]
+  ],
+  "ctest_logs": {
+    "cpu": {
+      "path": "out/auto119-source/cmake-build-server-cpu/Testing/Temporary/LastTest.log",
+      "sha256": "756b7fcb4c98cad5e00771f5bc5b3f4166b221e01fd8262111d5f0deef4a7cec",
+      "test_passed_lines": 17,
+      "test_failed_lines": 0
+    },
+    "cuda": {
+      "path": "out/auto119-source/cmake-build-server-cuda/Testing/Temporary/LastTest.log",
+      "sha256": "2e6c7d2e11cc160b924a68326f37285210346a37d7f862f472dc125c5915400d",
+      "test_passed_lines": 17,
+      "test_failed_lines": 0
+    }
+  }
 }
