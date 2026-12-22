@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "status": "VALIDATED_CONFIGURE_ONLY",
+  "scope": "Installer build helper recovers a synthetic stale cache; not a new binary build",
+  "results": [
+    {
+      "backend": "cpu",
+      "status": "PASS",
+      "effective": {
+        "openmp": "ON",
+        "trace": "OFF",
+        "tests": "ON",
+        "cxx_flags": "-openmp"
+      },
+      "source": "out\\installer-cache-cpu1222\\build-cache-contract.json",
+      "source_sha256": "22dad531d8413c6b365d700e1ca06b0ee277bc12552198feef141157c0cf551f"
+    },
+    {
+      "backend": "cuda",
+      "status": "PASS",
+      "effective": {
+        "openmp": "ON",
+        "trace": "OFF",
+        "tests": "ON",
+        "cxx_flags": "-openmp",
+        "cuda_flags": "-Xcompiler=-openmp"
+      },
+      "source": "out\\installer-cache-cuda1222\\build-cache-contract.json",
+      "source_sha256": "027815ba2ce5ab7cf1e7789ab23378e7ee56e145d116442395bd9c97a55f1c35"
+    }
+  ],
+  "build_helper_sha256": "6fc1edc799870c54f0f1cb4d64c1097ca841479946afa598c50adf350cc79f32",
+  "contract_sha256": "edb8c39dc2c4ca527a52c867587443d057e63a8b308d7dd6f64bb34362172785"
+}

@@ -49,6 +49,11 @@ $devShell=Join-Path $VisualStudioRoot 'Common7\Tools\Launch-VsDevShell.ps1'
 if(-not (Test-Path -LiteralPath $devShell)){throw 'Configure VisualStudioRoot for the installed VS toolchain.'}
 & $devShell -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
 $arguments=@('-S',$repo,'-B',$BuildDirectory,'-G','Visual Studio 18 2026','-A','x64',"-DCMAKE_GENERATOR_INSTANCE=$VisualStudioRoot")
+# Installer builds must not inherit an OpenMP-off experiment, a stale compiler
+# probe, or diagnostic tracing from an existing CMake cache. Diagnostic A/B and
+# NVTX builds use isolated direct CMake configurations instead.
+$arguments+=@('-UOpenMP_*','-DGGML_OPENMP:BOOL=ON','-DALFRED_INFERENCE_TRACE:BOOL=OFF')
+if($Tests){$arguments+='-DALFRED_BUILD_TESTS:BOOL=ON'}
 # Do not reuse an old benchmark/baseline executable output redirect.
 $arguments+="-DCMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE:PATH=$(Join-Path $BuildDirectory 'Release')"
 if($Backend -eq 'cuda'){
