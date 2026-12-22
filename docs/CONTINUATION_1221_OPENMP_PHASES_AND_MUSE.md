@@ -41,6 +41,9 @@ históricos de otros fixtures permanecen vigentes. No hubo promoción Registry.
 Puertas previas: CPU1,88–7,40%, GPU1–2%, temperatura46,36–48,97°C. Telemetría
 continua conserva frecuencias, potencia y carga; no se fijaron relojes ni se
 modificaron permisos. Es telemetría global de dispositivo, no de decode exclusivo.
+Las frecuencias y temperaturas registradas son GPU; no hay medición validada
+de frecuencia o temperatura CPU. Frío significa credencial nueva y prefijo
+sin caché, con el modelo ya cargado; no se vacía la caché de archivos del sistema.
 Evidencia versionada: [control OpenMP](architecture/evidence/openmp-ab-1221.json).
 Detalle local: `out/openmp-ab-final1221.json` y su directorio de telemetría.
 
@@ -60,6 +63,13 @@ Qwen/configuración/binario; el estado público unknown se conserva.
 Ver [metodología, medidas y límites](architecture/INFERENCE_PHASE_TRACING.md).
 No se presentan porcentajes de una traza global como decode. Sampling/stacks CPU
 no están certificados; no se solicitaron permisos globales ni contadores GPU.
+
+Reanálisis22: schema2 del analizador añade uniones de intervalos y SHA del
+SQLite/código; nueve contratos PASS. Decode tiene304,390ms de cobertura host
+en APIs CUDA,140,711ms de ella en sincronización y2004,518ms fuera de APIs.
+Ese resto no es CPU ocupada/exclusiva. Unión GPU de kernels/copias95,634ms,
+sin sumar grafos ni convertirla en porcentaje global. Ver
+[evidencia nueva](architecture/evidence/inference-phases-1222.json).
 
 ## Muse, Desktop y clientes
 
@@ -84,6 +94,16 @@ WinUI Release y contrato C#7/7 contra payload CPU18 PASS. QA visual sigue BLOCKE
 por error de propiedad de ventana del helper; cero capturas/inputs. Véase
 [preview y comprobaciones](architecture/DRAFT_PREVIEW.md).
 
+Repetición22 sobre el mismo payload18: low SSE y medium/high/xhigh
+convencionales pasan historial multivuelta, ambos alias, rechazo de conflictos,
+llamada sintética y dos continuaciones. Cada esfuerzo se observa como
+`template_render_verified`; no demuestra un ranking de calidad ni presupuestos
+independientes. [Evidencia funcional](architecture/evidence/muse-functional-final18-1222.json).
+Las ventanas inferiores4096/16384 también pasan warmup, una muestra fría y
+held-out JSON Schema, con entradas2048/8192 respectivamente. Son comprobaciones
+funcionales, no cohortes de cinco muestras ni promoción:
+[ventanas inferiores](architecture/evidence/muse-lower-windows-1222.json).
+
 El barrido Muse de microbatch tuvo dos candidatos con calidad aprobada pero se
 detuvo por carga externa antes del tercero. Contadores Windows identificaron
 webwallpaper64 y DWM, sin Alfred activo. Se conservó el ERROR y se inició otra
@@ -102,13 +122,83 @@ ni se promueve una recomendación estable. Se usa u128 como entrada experimental
 de la siguiente fase, no como óptimo general. Evidencia:
 `out/muse-microbatch-final18-quiet1221/summary.json`.
 
-Suite secuencial pendiente/en ejecución: `out/muse-consolidation-suite1221-r2.json`,
-bancos de hilos, KV, colocación Manual con margen y capacidad F16/Auto. Su finally
-restaura la reproducción si el mismo proceso sigue activo. No ejecutar otros
-bancos o compilaciones a la vez. La comparación de capacidad usa16384 tokens
+Los barridos de hilos, KV y colocación Manual terminaron con cinco muestras
+frías y held-out por candidato. Evidencia compacta y límites:
+[recursos Muse](architecture/evidence/muse-resource-1221.json). A8192, u128 y
+F16, doce hilos de decode y ocho de batch midieron7,78t/s frente6,93 con ocho;
+la base repetida midió7,02. Todos conservaron40 capas y la calidad del fixture.
+Es una selección experimental por latencia de esa tarea, sin modificar perfiles.
+
+El barrido KV mantuvo controles, pero Auto movió más pesos a GPU: F16 usó
+416MiB de buffers de contexto GPU, Q8/Q8 unos225MiB y Q4/Q4 unos121MiB.
+Estos son buffers KV, no ahorro total de VRAM; no demuestran equivalencia de
+calidad general ni habilitan Low Memory por defecto. Colocación Manual32/36/40
+capas también pasó el fixture y conserva el intercambio de tensores RAM/VRAM.
+
+La suite `out/muse-consolidation-suite1221-r2.json` se interrumpió después de
+aprobar32768 y65536 completos y cinco muestras frías de98304. El held-out de
+98304 quedó RUNNING: no se considera aprobado en ese banco. La reanudación es
+del22 de diciembre y conserva los nombres de evidencia de la serie original.
+El proceso Wallpaper original
+terminó; la sesión antigua registra ORIGINAL_PROCESS_ENDED. La reanudación
+`out/muse-capacity-resume1221.json` completó la progresión y registró
+RESTORED_PLAYBACK/restore_required=false para su propio PID.
+No ejecutar otros bancos o compilaciones a la vez. La comparación usa16384 tokens
 de entrada fijos,5 muestras frías y held-out, más un held-out al50% de las
 ventanas mayores. Una asignación131072 no se declara certificación de131072
 tokens usados ni se salta un fallo de calidad para continuar.
+
+La reanudación terminó con JSON exacto, corrección independiente y `stop`
+también en una entrada real de65536 tokens con ventana131072 asignada.
+Evidencia reconciliada: [capacidad Muse](architecture/evidence/muse-capacity-1222.json).
+
+| Ventana asignada | Entrada fija | Capas GPU en muestras | Prefill mediano (t/s) | Decode mediano (t/s) | Entrada held-out adicional |
+|---|---:|---:|---:|---:|---:|
+| 32768 | 16384 | 35 | 317,43 | 5,37 | 16384 |
+| 65536 | 16384 | 31 | 271,86 | 4,48 | 32768 |
+| 98304 | 16384 | 27 | 234,03 | 3,68 | 49152 |
+| 131072 | 16384 | 25 | 221,90 | 3,47 | 65536 |
+
+Cinco muestras frías y held-out fijo por ventana;31 solicitudes completadas
+contando calentamientos y held-out de ocupación, más una solicitud interrumpida
+conservada. Las salidas medidas son73 tokens salvo81 en131072: tasas derivadas
+de sus contadores nativos, sin igualar latencias brutas. Auto cambia la colocación
+al crecer KV, por lo que la diferencia no se atribuye exclusivamente al contexto.
+Calidad limitada al fixture distribuido; no certifica131072 tokens de entrada.
+
+`tests/capacity_evidence_summary.py` reúne bancos inmutables y sondas reanudadas:
+rechaza cambios de ejecutable/runtime/pesos/plantilla/controles, cohortes frías
+parciales, entradas distintas y caché reutilizada. Conserva cualquier fallo y
+no mezcla los tiempos de la sonda nueva con los originales. Señala por separado
+si el held-out conserva la configuración efectiva de las cinco muestras frías.
+En98304, las muestras originales usan27 capas y las sondas reanudadas28: calidad
+del contexto con Auto, sin validación promocionable de la configuración original.
+Siete contratos
+negativos y de reanudación PASS. Esto no promueve registros de calibración.
+
+## Inkling: hallazgo de microbatch convertido en comparación real
+
+Mismo payload025d10e5…, GGUF existente IQ1_S17a7ff34…, contexto8192,
+entrada4096, F16, hilos8/8, seed1234, temperatura0 y presupuesto512.
+Manual usa `n_gpu_layers=99` como entrada de colocación, no como número de
+capas residentes. Los bytes de pesos GPU/host y KV son iguales en todos los
+candidatos; solo crece el buffer de cómputo con microbatch.35 solicitudes PASS,
+incluyendo cinco frías y held-out por candidato; base repetida estable.
+
+| Candidato | Prefill mediano (t/s) | Decode mediano (t/s) | HTTP mediano (ms) | Tokens de salida |
+|---|---:|---:|---:|---:|
+| b512/u64 | 865,96 | 98,25 | 6370,36 | 158 |
+| b512/u128 | 1033,95 | 98,46 | 5539,76 | 154 |
+| b512/u256 | 1434,64 | 97,65 | 4523,24 | 158 |
+| b1024/u256 | 1461,45 | 97,79 | 4510,60 | 158 |
+| Base repetida | 868,70 | 98,40 | 6334,93 | 158 |
+
+u256 frenteu64: prefill+65,67%, HTTP−29,00%, salida158 en ambos; decode
+permanece alrededor98t/s. Cómputo GPU crece de103266816 a413067264 bytes.
+u128 cambia longitud de salida, por lo que su latencia no se atribuye solo a
+velocidad. Evidencia y límites: [Inkling](architecture/evidence/inkling-microbatch-1222.json).
+No se modifica el perfil habitual ni se copia código Studio/AGPL; tampoco se
+fijan frecuencias del controlador ni se promueve Registry.
 
 ## Entrega y criterios pendientes
 
@@ -118,8 +208,25 @@ Desktop candidato771d272…. Paquetes iniciales sin OpenMP se descartan como ent
 se conservaron y regeneraron. Payload CPU: JSON e inferencia/reinicio PASS;
 Registry16→18→16 preserva clave/base/preferencias/registros y recupera trabajo
 interrumpido PASS. Ver artefactos locales `out/final18-*-r2*`,
-`out/final18-registry-rollback-cpu.json`. Verificación final del último paquete
-Desktop y consolidación de manifests siguen pendientes al cerrar los bancos.
+`out/final18-registry-rollback-cpu.json`. Últimos tres paquetes verificados PASS:
+46 archivos CUDA,41 CPU y595 Desktop; Desktop vuelve a pasar después de abrirlo
+en la sesión temporal. [Identidades de entrega](architecture/evidence/release118-delivery.json).
+
+IMPLEMENTED/VALIDATED_CONFIGURE_ONLY: el helper llamado por `installer.ps1`
+fija OpenMP ON, trazas OFF y tests ON cuando se solicitan; renueva las sondas
+OpenMP para evitar heredar flags obsoletos. Contrato con compilador real CPU y
+CUDA parte de caché sintética OFF/traceON/testsOFF/flags inválidos: ambos PASS,
+CUDA detecta `-Xcompiler=-openmp`. [Evidencia](architecture/evidence/installer-cache-1222.json).
+Commit local1ab9cf8. Ese endurecimiento posterior es de la receta de compilación; los binarios
+verificados siguen compilados desde414882fb, con código nativo idéntico al árbol
+actual y OpenMP efectivo ya verificado. No se atribuyen mediciones a otro hash.
+
+QA visual22 con skill26.1215.71434, dos modelos y perfil temporal: BLOCKED por
+propiedad de ventana, dos intentos, cero capturas/inputs. Sesión cerrada; el
+cierre de Desktop deja vivo al Server hasta su cierre explícito PASS. Ver
+[evidencia del bloqueo](architecture/evidence/desktop-visual-1222.json).
+Todos los wrappers de benchmarks nuevos registran restauración de Wallpaper
+Engine y restore_required=false al terminar. No quedan bancos en ejecución.
 
 La identidad de calibración incorpora controles allowlisted de OpenMP/grafos
 CUDA con valores hash, capturados al arranque: contrato C++ PASS, sin variables

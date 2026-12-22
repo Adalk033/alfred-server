@@ -1,0 +1,495 @@
+{
+  "schema": 1,
+  "status": "COMPLETE_NOT_PROMOTED",
+  "iteration_status": "PARTIAL",
+  "promotion": false,
+  "cold_scope": "fresh credential and zero prefix cache; model loaded; OS file cache not flushed",
+  "windows": [
+    {
+      "context": 32768,
+      "fixed_held_out": [
+        {
+          "source": "out\\muse-capacity-final18-1221\\32768-fixed-input.json",
+          "prompt_tokens": 16384,
+          "prompt_sha256": "cc612967b184f735544e65655a6528e9fe61e9b87a054013a63b5049f4798cdb",
+          "effective_matches_cold": true
+        }
+      ],
+      "high_occupancy": [],
+      "failures": [],
+      "cold_source": "out\\muse-capacity-final18-1221\\32768-fixed-input.json",
+      "cold_sample_count": 5,
+      "configuration_matched_held_out": true,
+      "fixed_prompt_sha256": "8e7d77ce14d3a9a52c68d612f85005c12665521487d17127ffd99f04078576e6",
+      "medians": {
+        "prompt_per_second": 317.4330583540403,
+        "predicted_per_second": 5.367768544055725,
+        "first_token_ms": 51680.1195
+      },
+      "completion_tokens": [
+        73
+      ],
+      "status": "PASS"
+    },
+    {
+      "context": 65536,
+      "fixed_held_out": [
+        {
+          "source": "out\\muse-capacity-final18-1221\\65536-fixed-input.json",
+          "prompt_tokens": 16384,
+          "prompt_sha256": "cc612967b184f735544e65655a6528e9fe61e9b87a054013a63b5049f4798cdb",
+          "effective_matches_cold": true
+        }
+      ],
+      "high_occupancy": [
+        {
+          "source": "out\\muse-capacity-final18-1221\\65536-high-occupancy.json",
+          "prompt_tokens": 32768,
+          "prompt_sha256": "0943059922983e3ec385f93840503b41b720b6d4aa22a63df9766b945078d0e2"
+        }
+      ],
+      "failures": [],
+      "cold_source": "out\\muse-capacity-final18-1221\\65536-fixed-input.json",
+      "cold_sample_count": 5,
+      "configuration_matched_held_out": true,
+      "fixed_prompt_sha256": "8e7d77ce14d3a9a52c68d612f85005c12665521487d17127ffd99f04078576e6",
+      "medians": {
+        "prompt_per_second": 271.864634403744,
+        "predicted_per_second": 4.479286502920642,
+        "first_token_ms": 60331.0502
+      },
+      "completion_tokens": [
+        73
+      ],
+      "status": "PASS"
+    },
+    {
+      "context": 98304,
+      "fixed_held_out": [
+        {
+          "source": "out\\muse-capacity-98304-fixed-heldout-resume1221.json",
+          "prompt_tokens": 16384,
+          "prompt_sha256": "cc612967b184f735544e65655a6528e9fe61e9b87a054013a63b5049f4798cdb",
+          "effective_matches_cold": false
+        }
+      ],
+      "high_occupancy": [
+        {
+          "source": "out\\muse-capacity-98304-high-occupancy-resume1221.json",
+          "prompt_tokens": 49152,
+          "prompt_sha256": "49ad6ceae82e2b3d518f29b844d46c100f2039e3900d56997bb9647a79881006"
+        }
+      ],
+      "failures": [],
+      "cold_source": "out\\muse-capacity-final18-1221\\98304-fixed-input.json",
+      "cold_sample_count": 5,
+      "configuration_matched_held_out": false,
+      "fixed_prompt_sha256": "8e7d77ce14d3a9a52c68d612f85005c12665521487d17127ffd99f04078576e6",
+      "medians": {
+        "prompt_per_second": 234.02678189407976,
+        "predicted_per_second": 3.684446479649681,
+        "first_token_ms": 70066.5966
+      },
+      "completion_tokens": [
+        73
+      ],
+      "status": "PASS"
+    },
+    {
+      "context": 131072,
+      "fixed_held_out": [
+        {
+          "source": "out\\muse-capacity-131072-resume1221\\131072-fixed-input.json",
+          "prompt_tokens": 16384,
+          "prompt_sha256": "cc612967b184f735544e65655a6528e9fe61e9b87a054013a63b5049f4798cdb",
+          "effective_matches_cold": true
+        }
+      ],
+      "high_occupancy": [
+        {
+          "source": "out\\muse-capacity-131072-resume1221\\131072-high-occupancy.json",
+          "prompt_tokens": 65536,
+          "prompt_sha256": "cb249d19568b75000bfaef1d2bae713d4933df88abb81cb40b7297f2b9803897"
+        }
+      ],
+      "failures": [],
+      "cold_source": "out\\muse-capacity-131072-resume1221\\131072-fixed-input.json",
+      "cold_sample_count": 5,
+      "configuration_matched_held_out": true,
+      "fixed_prompt_sha256": "8e7d77ce14d3a9a52c68d612f85005c12665521487d17127ffd99f04078576e6",
+      "medians": {
+        "prompt_per_second": 221.89687069084866,
+        "predicted_per_second": 3.473899412161752,
+        "first_token_ms": 73884.7618
+      },
+      "completion_tokens": [
+        81
+      ],
+      "status": "PASS"
+    }
+  ],
+  "sources": [
+    {
+      "path": "out\\muse-capacity-final18-1221\\32768-fixed-input.json",
+      "sha256": "b1b614df8682cead58ccdd043aa470b66424719a00303742b3f97d5962c996e1",
+      "raw_status": "PASS",
+      "context": 32768,
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 32768,
+        "n_gpu_layers": 35,
+        "n_threads": 12,
+        "n_threads_batch": 8,
+        "n_ubatch": 128,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "allocated_memory": [
+        {
+          "compute_bytes": 117081088,
+          "context_bytes": 1140850688,
+          "free_bytes": 2431217664,
+          "kind": "device",
+          "model_bytes": 7215761152,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 30415872,
+          "context_bytes": 603979776,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 3511680768,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ]
+    },
+    {
+      "path": "out\\muse-capacity-final18-1221\\65536-fixed-input.json",
+      "sha256": "4d473ee548ca46bcaee59e3da53cec06e2d9e1291bf51b59f9c91eaa945b7339",
+      "raw_status": "PASS",
+      "context": 65536,
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 65536,
+        "n_gpu_layers": 31,
+        "n_threads": 12,
+        "n_threads_batch": 8,
+        "n_ubatch": 128,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "allocated_memory": [
+        {
+          "compute_bytes": 147850240,
+          "context_bytes": 2013265920,
+          "free_bytes": 2041040896,
+          "kind": "device",
+          "model_bytes": 6524225280,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 47193088,
+          "context_bytes": 1476395008,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 4203216640,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ]
+    },
+    {
+      "path": "out\\muse-capacity-final18-1221\\65536-high-occupancy.json",
+      "sha256": "1aa48213a748f350b276db2dddaeae9950ee210c9451024cc5cb631e813fc0cc",
+      "raw_status": "PASS",
+      "context": 65536,
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 65536,
+        "n_gpu_layers": 31,
+        "n_threads": 12,
+        "n_threads_batch": 8,
+        "n_ubatch": 128,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "allocated_memory": [
+        {
+          "compute_bytes": 147850240,
+          "context_bytes": 2013265920,
+          "free_bytes": 2012844032,
+          "kind": "device",
+          "model_bytes": 6524225280,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 47193088,
+          "context_bytes": 1476395008,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 4203216640,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ]
+    },
+    {
+      "path": "out\\muse-capacity-final18-1221\\98304-fixed-input.json",
+      "sha256": "c99394db046aaa8650f5efa373b6c2f0d9787fcac272f0c0affedb5a5ef6c757",
+      "raw_status": "in_progress",
+      "context": 98304,
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 98304,
+        "n_gpu_layers": 27,
+        "n_threads": 12,
+        "n_threads_batch": 8,
+        "n_ubatch": 128,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "allocated_memory": [
+        {
+          "compute_bytes": 166724608,
+          "context_bytes": 2617245696,
+          "free_bytes": 2137042944,
+          "kind": "device",
+          "model_bytes": 5774542592,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 63970304,
+          "context_bytes": 2617245696,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 4952899328,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ],
+      "interrupted_held_out": true
+    },
+    {
+      "path": "out\\muse-capacity-98304-fixed-heldout-resume1221.json",
+      "sha256": "77bb4060a6ff58282e947a607e202d2d2f64f5af3e21dd1c85fa822a5ab1bb2c",
+      "raw_status": "PASS",
+      "context": 98304,
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 98304,
+        "n_gpu_layers": 28,
+        "n_threads": 12,
+        "n_threads_batch": 8,
+        "n_ubatch": 128,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "allocated_memory": [
+        {
+          "compute_bytes": 166724608,
+          "context_bytes": 2717908992,
+          "free_bytes": 2084528128,
+          "kind": "device",
+          "model_bytes": 5982769920,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 63970304,
+          "context_bytes": 2516582400,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 4744672000,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ]
+    },
+    {
+      "path": "out\\muse-capacity-98304-high-occupancy-resume1221.json",
+      "sha256": "99d24f4c64180138766f2bc2fc4e0976e6fa4ed7e18e365884d76e752fe3ca68",
+      "raw_status": "PASS",
+      "context": 98304,
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 98304,
+        "n_gpu_layers": 28,
+        "n_threads": 12,
+        "n_threads_batch": 8,
+        "n_ubatch": 128,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "allocated_memory": [
+        {
+          "compute_bytes": 166724608,
+          "context_bytes": 2717908992,
+          "free_bytes": 2117070848,
+          "kind": "device",
+          "model_bytes": 5982769920,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 63970304,
+          "context_bytes": 2516582400,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 4744672000,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ]
+    },
+    {
+      "path": "out\\muse-capacity-131072-resume1221\\131072-fixed-input.json",
+      "sha256": "d23ea2214c26950d8c7535a437c5beb1083767ff2ddea5a8f2c1ee44788572f7",
+      "raw_status": "PASS",
+      "context": 131072,
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 131072,
+        "n_gpu_layers": 25,
+        "n_threads": 12,
+        "n_threads_batch": 8,
+        "n_ubatch": 128,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "allocated_memory": [
+        {
+          "compute_bytes": 217056256,
+          "context_bytes": 3221225472,
+          "free_bytes": 2237263872,
+          "kind": "device",
+          "model_bytes": 5358087936,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 80747520,
+          "context_bytes": 3758096384,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 5369353984,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ]
+    },
+    {
+      "path": "out\\muse-capacity-131072-resume1221\\131072-high-occupancy.json",
+      "sha256": "ab36c3b5dc8e82b7601da9ce0adcb09b0136cee14156aa1dfdf1910c6028680e",
+      "raw_status": "PASS",
+      "context": 131072,
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 131072,
+        "n_gpu_layers": 25,
+        "n_threads": 12,
+        "n_threads_batch": 8,
+        "n_ubatch": 128,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "allocated_memory": [
+        {
+          "compute_bytes": 217056256,
+          "context_bytes": 3221225472,
+          "free_bytes": 2152263680,
+          "kind": "device",
+          "model_bytes": 5358087936,
+          "name": "CUDA0",
+          "total_bytes": 12792365056
+        },
+        {
+          "compute_bytes": 80747520,
+          "context_bytes": 3758096384,
+          "free_bytes": null,
+          "kind": "host",
+          "model_bytes": 5369353984,
+          "name": "Host",
+          "total_bytes": null
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Five cold samples describe a fixed 16384-token input, not the full window.",
+    "High occupancy has one independent quality probe, not general quality certification.",
+    "Resumed probes have separate allocations; their timings are never pooled.",
+    "Context quality across Auto placements does not validate a single configuration for Registry.",
+    "An interrupted raw bank remains interrupted; no raw evidence is rewritten."
+  ],
+  "identity": {
+    "binary_sha256": "025d10e5f8a1da759c70dc6383a4c7a296a6e1f72a1c55729ae9a1a7a560a0a7",
+    "model_sha256": "e47bd96abd79f277b86a73869b8cdcd29236b8a3a292940aff608cf5ea921339",
+    "compiled_source": "414882fb091882991eabffee4de9dd308e807db4c8c71dc426d82d59bc89476e",
+    "llama_commit": "7b923e60a",
+    "backend": "cuda",
+    "template_sha256": "ea996e9c9830d740c1527fbd51a3dd88ef2633bbfce9a6e969b2d617af5f5be3"
+  },
+  "reconciliation_harness_sha256": "6983b0b1398f647a9bcfb87fa390a681ea4147d0d54afd8354489ce3ee99d900",
+  "generated_at_utc": "2026-12-22T17:06:05.108200+00:00"
+}

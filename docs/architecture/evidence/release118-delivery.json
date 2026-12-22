@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "status": "CANDIDATE_VERIFIED_PAYLOADS",
+  "iteration_status": "PARTIAL",
+  "native_compiled_source": "414882fb091882991eabffee4de9dd308e807db4c8c71dc426d82d59bc89476e",
+  "binary_sha256": {
+    "cpu": "2bee51eb5df8894aeeddafb5dc0059485344c9cbaaa5e33e95fa3abbc8e80948",
+    "cuda": "025d10e5f8a1da759c70dc6383a4c7a296a6e1f72a1c55729ae9a1a7a560a0a7"
+  },
+  "llama_revision": "7b923e60af99239b876f33c192b736623ab573cf",
+  "packages": [
+    {
+      "status": "PASS",
+      "product": "Alfred Server",
+      "version": "1.0.18",
+      "source_commit": "414882fb091882991eabffee4de9dd308e807db4c8c71dc426d82d59bc89476e",
+      "files": 46,
+      "manifest_sha256": "965c2b9da28df80aeedc311098c6fd1b8578081b27a19d4fa464ac6904785fb2",
+      "setup": "H:\\Projects\\Alfreds\\alfred-server\\out\\final18-source\\out\\installers\\20261221-113543-575ee4\\Alfred-Server-v1.0.18-win-x64-cuda-sm120a-setup.exe",
+      "setup_sha256": "f873f1e27f585f7f90ebe90180df082ed5e5cf7ec42040056fbca9479c2db53b",
+      "metadata": {
+        "backend": "cuda",
+        "cuda_architecture": "120a",
+        "weights_included": false,
+        "packager_sha256": "8b5cc036d1cc0e2cf955810de6d8a7047a6bd54e2709c95ff043d0333cc2c6ad"
+      }
+    },
+    {
+      "status": "PASS",
+      "product": "Alfred Server",
+      "version": "1.0.18",
+      "source_commit": "414882fb091882991eabffee4de9dd308e807db4c8c71dc426d82d59bc89476e",
+      "files": 41,
+      "manifest_sha256": "1bb4f64ba23d1a0905b01e20fb1e47854d60b60f32759dbce7c3ade7c5894f2d",
+      "setup": "H:\\Projects\\Alfreds\\alfred-server\\out\\final18-source\\out\\installers\\20261221-113553-c0c8ea\\Alfred-Server-v1.0.18-win-x64-cpu-setup.exe",
+      "setup_sha256": "bee8092be3430d429f3fc0324d21592c740f7d0bf8c46679d731946b24710bf0",
+      "metadata": {
+        "cuda_architecture": "75;86;89;120",
+        "packager_sha256": "8b5cc036d1cc0e2cf955810de6d8a7047a6bd54e2709c95ff043d0333cc2c6ad",
+        "weights_included": false,
+        "backend": "cpu"
+      }
+    },
+    {
+      "status": "PASS",
+      "product": "Alfred Desktop",
+      "version": "1.0.13",
+      "source_commit": "771d272e99f98134b138a1e225271f0ef6e75b6c6cb35aa0908fc66661f63e67",
+      "files": 595,
+      "manifest_sha256": "3cc680427ce198f5d7ba8005a55cc81784f277f424e56831110760b6e490aa0c",
+      "setup": "H:\\Projects\\Alfreds\\alfred-desktop\\out\\installers\\20261221-115849-522695\\Alfred-Desktop-v1.0.13-win-x64-setup.exe",
+      "setup_sha256": "1d6a6dad3d984b9ab8644be8d7b66df4b3f681efe123fd89f5c210fc86ca3cc7",
+      "metadata": {
+        "embedded_server": false,
+        "self_contained": true,
+        "framework": "net11.0-windows10.0.19041.0"
+      }
+    }
+  ],
+  "validations": {
+    "cpu_ctest": "17/17",
+    "cuda_ctest": "17/17",
+    "desktop_services": "7/7",
+    "packaged_cpu_inference_restart": "PASS",
+    "packaged_cuda_muse_inference_restart": "PASS",
+    "registry_16_18_16_rollback": "PASS",
+    "muse_four_efforts_history_synthetic_tools": "PASS",
+    "muse_largest_allocated_context": 131072,
+    "muse_largest_actual_input": 65536,
+    "desktop_visual": "BLOCKED_TOOL_WINDOW_OWNERSHIP",
+    "installer_stale_cache": "CPU/CUDA configure-only PASS"
+  },
+  "source_evidence": [
+    "out/final18-cpu-payload-runtime-r2.json",
+    "out/final18-cuda-muse-payload-runtime-r2.json",
+    "out/final18-registry-rollback-cpu.json",
+    "out/resource-target-1797875892063570700/report.json"
+  ],
+  "playback_restoration": {
+    "state": "PLAY_COMMAND_ACCEPTED_SAME_PROCESS",
+    "command_exit_code": 0,
+    "restore_required": false,
+    "source": "out/wallpaper-final-restore1222-r2.json"
+  },
+  "limitations": [
+    "Compiled native source and documentary HEAD are different identities.",
+    "Later build-helper hardening was validated configure-only; these verified binaries remain the builds from414882fb.",
+    "No installer was executed, no automatic install or push.",
+    "All18 phases remain partial; MTP/DFlash2 and8/24-hour stability remain deferred by user."
+  ]
+}

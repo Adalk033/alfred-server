@@ -4,6 +4,7 @@ from pathlib import Path
 parser=argparse.ArgumentParser();parser.add_argument('--server',type=Path,required=True);parser.add_argument('--desktop',type=Path,required=True)
 parser.add_argument('--contract',type=Path,required=True);parser.add_argument('--info',type=Path,required=True);parser.add_argument('--stop-file',type=Path,required=True)
 parser.add_argument('--gguf',type=Path)
+parser.add_argument('--second-gguf',type=Path,help='Existing secondary model for editing resources independently of the selected chat')
 parser.add_argument('--key-catalog',type=int,choices=range(501),metavar='0..500',default=0)
 parser.add_argument('--key-reader',action='store_true',help='Connect as a model reader without credential access')
 parser.add_argument('--offline-client',action='store_true',help='Stop only this temporary server before opening Desktop')
@@ -16,9 +17,18 @@ base=f'http://127.0.0.1:{port}';model='local/visual-model';weights=(args.gguf or
 def api(route,body=None):
     request=urllib.request.Request(base+route,data=None if body is None else json.dumps(body).encode(),headers={'Authorization':'Bearer '+admin['key'],'Content-Type':'application/json'})
     with urllib.request.urlopen(request,timeout=180) as response:return json.load(response)
+models={model:weights}
+if args.second_gguf:
+    second=args.second_gguf.resolve(strict=True)
+    if second==weights:parser.error('Secondary model must be a distinct existing file')
+    models['local/visual-secondary']=second
+command=[str(args.server.resolve()),'serve','--data-dir',str(root/'server'),'--port',str(port),'--backend',args.backend,'--offline']
+for model_id,path in models.items():command+=['--model',model_id+'='+str(path)]
 log=open(str(args.info)+'.log','w',encoding='utf8');desktop=None
-server=subprocess.Popen([str(args.server.resolve()),'serve','--data-dir',str(root/'server'),'--port',str(port),'--backend',args.backend,'--offline','--model',model+'='+str(weights)],env=env,stdout=log,stderr=log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+server=subprocess.Popen(command,env=env,stdout=log,stderr=log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
 report={'isolated_profile':True,'original_profile_used':False,'base_url':base,'server_pid':server.pid,'root':str(root),'cases':[]}
+report['registered_models']={model_id:path.name for model_id,path in models.items()}
+report['initial_chat_model']=model
 try:
     for _ in range(600):
         try:api('/v1/models');break

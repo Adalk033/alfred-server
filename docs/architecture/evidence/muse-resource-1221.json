@@ -1,0 +1,1602 @@
+{
+  "schema": 1,
+  "status": "EXPERIMENTAL",
+  "iteration_status": "PARTIAL",
+  "scope": "one host; Muse existing IQ2_XXS; 8192 allocated/4096 input; synthetic JSON retrieval low",
+  "native_compiled_source": "414882fb091882991eabffee4de9dd308e807db4c8c71dc426d82d59bc89476e",
+  "cohorts": {
+    "threads": {
+      "evidence": "out\\muse-threads-final18-1221\\summary.json",
+      "binary_sha256": "025d10e5f8a1da759c70dc6383a4c7a296a6e1f72a1c55729ae9a1a7a560a0a7",
+      "gguf_sha256": "e47bd96abd79f277b86a73869b8cdcd29236b8a3a292940aff608cf5ea921339",
+      "harness_sha256": "950da4a1d17d821584c5001d6e5405682e9180c9b58bba86cc330ba22bf78f36",
+      "bank_sha256": "f8a62c3713ab1673d5b5dc2d403eb73264e2c559d9ce387b44bdb913d23cdf87",
+      "criteria": {
+        "context": 8192,
+        "occupancy": 0.5,
+        "seed": 1234,
+        "temperature": 0,
+        "reasoning_effort": "low",
+        "json_schema": true,
+        "generation_budget": 512,
+        "cold_samples": 5,
+        "held_out": true,
+        "order": [
+          "baseline",
+          "threads4",
+          "threads6",
+          "threads12",
+          "baseline-recheck"
+        ],
+        "baseline_recheck": true,
+        "promotion": false,
+        "continue_other_candidates_after_rejection": true
+      },
+      "candidates": [
+        {
+          "name": "baseline",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 128,
+            "threads": 8,
+            "threads_batch": 8,
+            "cache_k": "f16",
+            "cache_v": "f16",
+            "gpu_layers": -1
+          },
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 40,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 379.7071519714653,
+            "predicted_per_second": 6.929221810279985,
+            "first_token_ms": 10851.3985
+          },
+          "http_ms_median": 21850.264400000015,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 5.62685093780849,
+            "gpu_temperature_c": 44.65,
+            "gpu_utilization_percent": 6.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 2702093056,
+              "context_bytes": 109051904,
+              "compute_bytes": 17832960
+            },
+            "device": {
+              "model_bytes": 8025348864,
+              "context_bytes": 327155712,
+              "compute_bytes": 117081088
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        },
+        {
+          "name": "threads4",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 128,
+            "threads": 4,
+            "threads_batch": 8,
+            "cache_k": "f16",
+            "cache_v": "f16",
+            "gpu_layers": -1
+          },
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 40,
+            "n_threads": 4,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 380.4042337356665,
+            "predicted_per_second": 5.391961932748755,
+            "first_token_ms": 10826.3167
+          },
+          "http_ms_median": 24943.38289999996,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 12.32741617357002,
+            "gpu_temperature_c": 45.47,
+            "gpu_utilization_percent": 4.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 2702093056,
+              "context_bytes": 109051904,
+              "compute_bytes": 17832960
+            },
+            "device": {
+              "model_bytes": 8025348864,
+              "context_bytes": 327155712,
+              "compute_bytes": 117081088
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        },
+        {
+          "name": "threads6",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 128,
+            "threads": 6,
+            "threads_batch": 8,
+            "cache_k": "f16",
+            "cache_v": "f16",
+            "gpu_layers": -1
+          },
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 40,
+            "n_threads": 6,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 387.3604878079043,
+            "predicted_per_second": 6.398146665692577,
+            "first_token_ms": 10632.3847
+          },
+          "http_ms_median": 22567.808900000273,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 6.8359375,
+            "gpu_temperature_c": 40.89,
+            "gpu_utilization_percent": 4.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 2702093056,
+              "context_bytes": 109051904,
+              "compute_bytes": 17832960
+            },
+            "device": {
+              "model_bytes": 8025348864,
+              "context_bytes": 327155712,
+              "compute_bytes": 117081088
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        },
+        {
+          "name": "threads12",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 128,
+            "threads": 12,
+            "threads_batch": 8,
+            "cache_k": "f16",
+            "cache_v": "f16",
+            "gpu_layers": -1
+          },
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 40,
+            "n_threads": 12,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 384.8058146413314,
+            "predicted_per_second": 7.784841007272792,
+            "first_token_ms": 10713.4652
+          },
+          "http_ms_median": 20471.478800000114,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 15.059055118110237,
+            "gpu_temperature_c": 45.79,
+            "gpu_utilization_percent": 6.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 2702093056,
+              "context_bytes": 109051904,
+              "compute_bytes": 17832960
+            },
+            "device": {
+              "model_bytes": 8025348864,
+              "context_bytes": 327155712,
+              "compute_bytes": 117081088
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        },
+        {
+          "name": "baseline-recheck",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 128,
+            "threads": 8,
+            "threads_batch": 8,
+            "cache_k": "f16",
+            "cache_v": "f16",
+            "gpu_layers": -1
+          },
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 40,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 385.13570622374885,
+            "predicted_per_second": 7.021219789123207,
+            "first_token_ms": 10697.2754
+          },
+          "http_ms_median": 21495.178500000293,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 14.85543369890329,
+            "gpu_temperature_c": 42.71,
+            "gpu_utilization_percent": 5.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 2702093056,
+              "context_bytes": 109051904,
+              "compute_bytes": 17832960
+            },
+            "device": {
+              "model_bytes": 8025348864,
+              "context_bytes": 327155712,
+              "compute_bytes": 117081088
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        }
+      ],
+      "baseline_effective_equal": true
+    },
+    "kv": {
+      "evidence": "out\\muse-kv-final18-1221\\summary.json",
+      "binary_sha256": "025d10e5f8a1da759c70dc6383a4c7a296a6e1f72a1c55729ae9a1a7a560a0a7",
+      "gguf_sha256": "e47bd96abd79f277b86a73869b8cdcd29236b8a3a292940aff608cf5ea921339",
+      "harness_sha256": "950da4a1d17d821584c5001d6e5405682e9180c9b58bba86cc330ba22bf78f36",
+      "bank_sha256": "f8a62c3713ab1673d5b5dc2d403eb73264e2c559d9ce387b44bdb913d23cdf87",
+      "criteria": {
+        "context": 8192,
+        "occupancy": 0.5,
+        "seed": 1234,
+        "temperature": 0,
+        "reasoning_effort": "low",
+        "json_schema": true,
+        "generation_budget": 512,
+        "cold_samples": 5,
+        "held_out": true,
+        "order": [
+          "baseline",
+          "k-q8",
+          "kv-q8",
+          "kv-q4",
+          "baseline-recheck"
+        ],
+        "baseline_recheck": true,
+        "promotion": false,
+        "continue_other_candidates_after_rejection": true
+      },
+      "candidates": [
+        {
+          "name": "baseline",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 128,
+            "threads": 12,
+            "threads_batch": 8,
+            "cache_k": "f16",
+            "cache_v": "f16",
+            "gpu_layers": -1
+          },
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 40,
+            "n_threads": 12,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 347.2307613494761,
+            "predicted_per_second": 6.880431784031503,
+            "first_token_ms": 11849.38
+          },
+          "http_ms_median": 23024.444600000606,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 6.889564336372847,
+            "gpu_temperature_c": 44.3,
+            "gpu_utilization_percent": 5.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 2702093056,
+              "context_bytes": 109051904,
+              "compute_bytes": 17832960
+            },
+            "device": {
+              "model_bytes": 8025348864,
+              "context_bytes": 327155712,
+              "compute_bytes": 117081088
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        },
+        {
+          "name": "k-q8",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 128,
+            "threads": 12,
+            "threads_batch": 8,
+            "cache_k": "q8_0",
+            "cache_v": "f16",
+            "gpu_layers": -1
+          },
+          "effective": {
+            "cache_type_k": "q8_0",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 41,
+            "n_threads": 12,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 370.5332760864247,
+            "predicted_per_second": 8.297949312500705,
+            "first_token_ms": 11108.6893
+          },
+          "http_ms_median": 20402.959900000496,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 15.66147859922179,
+            "gpu_temperature_c": 45.56,
+            "gpu_utilization_percent": 6.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 2551666432,
+              "context_bytes": 77856768,
+              "compute_bytes": 17832960
+            },
+            "device": {
+              "model_bytes": 8175775488,
+              "context_bytes": 259537920,
+              "compute_bytes": 117081088
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        },
+        {
+          "name": "kv-q8",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 128,
+            "threads": 12,
+            "threads_batch": 8,
+            "cache_k": "q8_0",
+            "cache_v": "q8_0",
+            "gpu_layers": -1
+          },
+          "effective": {
+            "cache_type_k": "q8_0",
+            "cache_type_v": "q8_0",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 41,
+            "n_threads": 12,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 373.46632624822,
+            "predicted_per_second": 8.215649114382755,
+            "first_token_ms": 11020.8755
+          },
+          "http_ms_median": 20170.377200000075,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 17.159763313609467,
+            "gpu_temperature_c": 42.74,
+            "gpu_utilization_percent": 5.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 2551666432,
+              "context_bytes": 54460416,
+              "compute_bytes": 17832960
+            },
+            "device": {
+              "model_bytes": 8175775488,
+              "context_bytes": 181565440,
+              "compute_bytes": 117081088
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        },
+        {
+          "name": "kv-q4",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 128,
+            "threads": 12,
+            "threads_batch": 8,
+            "cache_k": "q4_0",
+            "cache_v": "q4_0",
+            "gpu_layers": -1
+          },
+          "effective": {
+            "cache_type_k": "q4_0",
+            "cache_type_v": "q4_0",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 42,
+            "n_threads": 12,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 396.84222103600155,
+            "predicted_per_second": 8.714389174927017,
+            "first_token_ms": 10373.6046
+          },
+          "http_ms_median": 20494.84670000038,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            89
+          ],
+          "precondition": {
+            "cpu_busy_percent": 18.547595682041216,
+            "gpu_temperature_c": 43.17,
+            "gpu_utilization_percent": 5.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 2391655168,
+              "context_bytes": 26853376,
+              "compute_bytes": 17832960
+            },
+            "device": {
+              "model_bytes": 8335786752,
+              "context_bytes": 100110848,
+              "compute_bytes": 117081088
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        },
+        {
+          "name": "baseline-recheck",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 128,
+            "threads": 12,
+            "threads_batch": 8,
+            "cache_k": "f16",
+            "cache_v": "f16",
+            "gpu_layers": -1
+          },
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 40,
+            "n_threads": 12,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 376.18526485072846,
+            "predicted_per_second": 7.521606507472262,
+            "first_token_ms": 10947.5219
+          },
+          "http_ms_median": 20858.294799999385,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 9.108910891089108,
+            "gpu_temperature_c": 46.12,
+            "gpu_utilization_percent": 4.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 2702093056,
+              "context_bytes": 109051904,
+              "compute_bytes": 17832960
+            },
+            "device": {
+              "model_bytes": 8025348864,
+              "context_bytes": 327155712,
+              "compute_bytes": 117081088
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        }
+      ],
+      "baseline_effective_equal": true
+    },
+    "placement": {
+      "evidence": "out\\muse-placement-final18-1221\\summary.json",
+      "binary_sha256": "025d10e5f8a1da759c70dc6383a4c7a296a6e1f72a1c55729ae9a1a7a560a0a7",
+      "gguf_sha256": "e47bd96abd79f277b86a73869b8cdcd29236b8a3a292940aff608cf5ea921339",
+      "harness_sha256": "950da4a1d17d821584c5001d6e5405682e9180c9b58bba86cc330ba22bf78f36",
+      "bank_sha256": "f8a62c3713ab1673d5b5dc2d403eb73264e2c559d9ce387b44bdb913d23cdf87",
+      "criteria": {
+        "context": 8192,
+        "occupancy": 0.5,
+        "seed": 1234,
+        "temperature": 0,
+        "reasoning_effort": "low",
+        "json_schema": true,
+        "generation_budget": 512,
+        "cold_samples": 5,
+        "held_out": true,
+        "order": [
+          "baseline",
+          "layers-minus4",
+          "layers-plus4",
+          "baseline-recheck"
+        ],
+        "baseline_recheck": true,
+        "promotion": false,
+        "continue_other_candidates_after_rejection": true
+      },
+      "candidates": [
+        {
+          "name": "baseline",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 128,
+            "threads": 12,
+            "threads_batch": 8,
+            "cache_k": "f16",
+            "cache_v": "f16",
+            "gpu_layers": 36
+          },
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 36,
+            "n_threads": 12,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 319.02202303423127,
+            "predicted_per_second": 6.1062909041646805,
+            "first_token_ms": 12887.7357
+          },
+          "http_ms_median": 25576.653500000248,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 16.482412060301506,
+            "gpu_temperature_c": 42.0,
+            "gpu_utilization_percent": 5.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 3332526848,
+              "context_bytes": 142606336,
+              "compute_bytes": 17832960
+            },
+            "device": {
+              "model_bytes": 7394915072,
+              "context_bytes": 293601280,
+              "compute_bytes": 117081088
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        },
+        {
+          "name": "layers-minus4",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 128,
+            "threads": 12,
+            "threads_batch": 8,
+            "cache_k": "f16",
+            "cache_v": "f16",
+            "gpu_layers": 32
+          },
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 32,
+            "n_threads": 12,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 289.0479220143061,
+            "predicted_per_second": 5.543528408712154,
+            "first_token_ms": 14227.4168
+          },
+          "http_ms_median": 27942.956999999296,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 4.618473895582329,
+            "gpu_temperature_c": 44.22,
+            "gpu_utilization_percent": 2.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 4036602624,
+              "context_bytes": 176160768,
+              "compute_bytes": 17832960
+            },
+            "device": {
+              "model_bytes": 6690839296,
+              "context_bytes": 260046848,
+              "compute_bytes": 117081088
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        },
+        {
+          "name": "layers-plus4",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 128,
+            "threads": 12,
+            "threads_batch": 8,
+            "cache_k": "f16",
+            "cache_v": "f16",
+            "gpu_layers": 40
+          },
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 40,
+            "n_threads": 12,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 421.8899843173523,
+            "predicted_per_second": 8.572509932324321,
+            "first_token_ms": 9756.3902
+          },
+          "http_ms_median": 18601.64530000111,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 4.780487804878049,
+            "gpu_temperature_c": 39.98,
+            "gpu_utilization_percent": 1.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 2702093056,
+              "context_bytes": 109051904,
+              "compute_bytes": 17832960
+            },
+            "device": {
+              "model_bytes": 8025348864,
+              "context_bytes": 327155712,
+              "compute_bytes": 117081088
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        },
+        {
+          "name": "baseline-recheck",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 128,
+            "threads": 12,
+            "threads_batch": 8,
+            "cache_k": "f16",
+            "cache_v": "f16",
+            "gpu_layers": 36
+          },
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 36,
+            "n_threads": 12,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 353.61877142427085,
+            "predicted_per_second": 6.917378179691204,
+            "first_token_ms": 11632.5276
+          },
+          "http_ms_median": 22580.3820000001,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 5.893909626719057,
+            "gpu_temperature_c": 47.35,
+            "gpu_utilization_percent": 2.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 3332526848,
+              "context_bytes": 142606336,
+              "compute_bytes": 17832960
+            },
+            "device": {
+              "model_bytes": 7394915072,
+              "context_bytes": 293601280,
+              "compute_bytes": 117081088
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        }
+      ],
+      "baseline_effective_equal": true
+    },
+    "microbatch": {
+      "evidence": "out\\muse-microbatch-final18-quiet1221\\summary.json",
+      "binary_sha256": "025d10e5f8a1da759c70dc6383a4c7a296a6e1f72a1c55729ae9a1a7a560a0a7",
+      "gguf_sha256": "e47bd96abd79f277b86a73869b8cdcd29236b8a3a292940aff608cf5ea921339",
+      "harness_sha256": "950da4a1d17d821584c5001d6e5405682e9180c9b58bba86cc330ba22bf78f36",
+      "bank_sha256": "f8a62c3713ab1673d5b5dc2d403eb73264e2c559d9ce387b44bdb913d23cdf87",
+      "criteria": {
+        "context": 8192,
+        "occupancy": 0.5,
+        "seed": 1234,
+        "temperature": 0,
+        "reasoning_effort": "low",
+        "json_schema": true,
+        "generation_budget": 512,
+        "cold_samples": 5,
+        "held_out": true,
+        "order": [
+          "baseline",
+          "u128",
+          "u256",
+          "b1024-u256",
+          "baseline-recheck"
+        ],
+        "baseline_recheck": true,
+        "promotion": false,
+        "continue_other_candidates_after_rejection": true
+      },
+      "candidates": [
+        {
+          "name": "baseline",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 64,
+            "threads": 8,
+            "threads_batch": 8,
+            "cache_k": "f16",
+            "cache_v": "f16",
+            "gpu_layers": -1
+          },
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 41,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 64,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 253.00308047310241,
+            "predicted_per_second": 8.374114352013345,
+            "first_token_ms": 16221.4137
+          },
+          "http_ms_median": 25298.051700000542,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 19.04296875,
+            "gpu_temperature_c": 43.57,
+            "gpu_utilization_percent": 4.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 2551666432,
+              "context_bytes": 100663296,
+              "compute_bytes": 8916480
+            },
+            "device": {
+              "model_bytes": 8175775488,
+              "context_bytes": 335544320,
+              "compute_bytes": 73292288
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        },
+        {
+          "name": "u128",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 128,
+            "threads": 8,
+            "threads_batch": 8,
+            "cache_k": "f16",
+            "cache_v": "f16",
+            "gpu_layers": -1
+          },
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 41,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 439.79277685889434,
+            "predicted_per_second": 8.391985861093884,
+            "first_token_ms": 9365.8412
+          },
+          "http_ms_median": 18362.311599999884,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 2.4925224327018944,
+            "gpu_temperature_c": 44.73,
+            "gpu_utilization_percent": 1.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 2551666432,
+              "context_bytes": 100663296,
+              "compute_bytes": 17832960
+            },
+            "device": {
+              "model_bytes": 8175775488,
+              "context_bytes": 335544320,
+              "compute_bytes": 117081088
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        },
+        {
+          "name": "u256",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 256,
+            "threads": 8,
+            "threads_batch": 8,
+            "cache_k": "f16",
+            "cache_v": "f16",
+            "gpu_layers": -1
+          },
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 39,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 573.1446070009978,
+            "predicted_per_second": 6.458198950393112,
+            "first_token_ms": 7258.7549
+          },
+          "http_ms_median": 18975.78600000088,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 4.532019704433497,
+            "gpu_temperature_c": 43.31,
+            "gpu_utilization_percent": 2.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 2852519680,
+              "context_bytes": 117440512,
+              "compute_bytes": 35665920
+            },
+            "device": {
+              "model_bytes": 7874922240,
+              "context_bytes": 318767104,
+              "compute_bytes": 234162176
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        },
+        {
+          "name": "b1024-u256",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 1024,
+            "ubatch": 256,
+            "threads": 8,
+            "threads_batch": 8,
+            "cache_k": "f16",
+            "cache_v": "f16",
+            "gpu_layers": -1
+          },
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 1024,
+            "n_ctx": 8192,
+            "n_gpu_layers": 39,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 584.5016921866251,
+            "predicted_per_second": 6.4755003533919115,
+            "first_token_ms": 7117.4772
+          },
+          "http_ms_median": 18722.91689999929,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 15.123456790123457,
+            "gpu_temperature_c": 43.99,
+            "gpu_utilization_percent": 4.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 2852519680,
+              "context_bytes": 117440512,
+              "compute_bytes": 35665920
+            },
+            "device": {
+              "model_bytes": 7874922240,
+              "context_bytes": 318767104,
+              "compute_bytes": 234162176
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        },
+        {
+          "name": "baseline-recheck",
+          "status": "ACCEPTED",
+          "resources": {
+            "batch": 512,
+            "ubatch": 64,
+            "threads": 8,
+            "threads_batch": 8,
+            "cache_k": "f16",
+            "cache_v": "f16",
+            "gpu_layers": -1
+          },
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 40,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 64,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          },
+          "medians": {
+            "prompt_per_second": 213.7172228949584,
+            "predicted_per_second": 6.808449522361286,
+            "first_token_ms": 19213.6504
+          },
+          "http_ms_median": 30270.698399999674,
+          "prompt_sha256": [
+            "c0f61331423132cafe1cb9e93a87170dd2c5cf23955958aa2834ccc9b1da5db1"
+          ],
+          "prompt_tokens": [
+            4096
+          ],
+          "completion_tokens": [
+            76
+          ],
+          "precondition": {
+            "cpu_busy_percent": 8.49609375,
+            "gpu_temperature_c": 42.0,
+            "gpu_utilization_percent": 4.0
+          },
+          "error_type": null,
+          "buffers": {
+            "host": {
+              "model_bytes": 2702093056,
+              "context_bytes": 109051904,
+              "compute_bytes": 8916480
+            },
+            "device": {
+              "model_bytes": 8025348864,
+              "context_bytes": 327155712,
+              "compute_bytes": 73292288
+            }
+          },
+          "quality_protocol": {
+            "warmup": {
+              "count": 1,
+              "all_pass": true
+            },
+            "measurement": {
+              "count": 5,
+              "all_pass": true
+            },
+            "held_out": {
+              "count": 1,
+              "all_pass": true
+            }
+          }
+        }
+      ],
+      "baseline_effective_equal": false
+    }
+  },
+  "limitations": [
+    "No Registry promotion or usual profile changes.",
+    "Auto placement varies with available memory; compare effective allocations, not only requested knobs.",
+    "Mapped host tensor bytes are not peak RSS; context bytes are not total VRAM.",
+    "Passing a synthetic fixture does not establish general quantized-KV quality equivalence.",
+    "Capacity progression is a separate experiment, not certified by these 8192 cases."
+  ]
+}

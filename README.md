@@ -12,6 +12,9 @@ Windows CUDA builds detect OpenMP using the NVCC host-compiler flag and reject
 requested support that is not effective. Installers now bundle the matching x64
 OpenMP redistributable alongside CRT. CPU/CUDA CTest pass17/17; packaged inference,
 restart and Registry rollback pass in isolated profiles. No automatic installation.
+The installer build helper renews stale OpenMP probes and explicitly enables
+OpenMP/tests while disabling diagnostic tracing; real CPU/CUDA configure contracts
+pass from contradictory synthetic caches. The user workflow stays `./installer.ps1`.
 
 A same-source, same-runtime, same-library Qwen4 control measures17.49 tokens/s
 with OpenMP and12.34 without it. The candidate measures17.62 versus17.60 for
@@ -20,8 +23,11 @@ this does not certify every model or long-context workload. See the
 [controlled evidence, identities and pending work](docs/CONTINUATION_1221_OPENMP_PHASES_AND_MUSE.md).
 
 Diagnostic-only NVTX scopes separate model load, prefill and decode. Normal
-builds leave tracing disabled. Muse consolidation and resource tuning continue;
-the iteration and all18 phases remain partial.
+builds leave tracing disabled. Muse's bounded progression passes allocated
+windows through131072, with independent retrieval quality through65536 input
+tokens; this does not certify the full window or promote Registry. Resource
+tuning retains Auto placement changes. The iteration and all18 phases remain
+partial; see the linked continuation for identities and limits.
 
 ## What's new in 1.0.17
 

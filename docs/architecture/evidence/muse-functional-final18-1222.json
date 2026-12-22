@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "status": "VALIDATED_BOUNDED_FUNCTIONAL",
+  "iteration_status": "PARTIAL",
+  "scope": "Existing Muse GGUF; final18; four native reasoning efforts; synthetic multi-turn and tools",
+  "harness_sha256": "53a2346f364427b911c03eddb4ca2d206c2190255a6827bed6dcbdcc7df6c2ad",
+  "cases": [
+    {
+      "effort": "low",
+      "status": "PASS",
+      "transport": "SSE",
+      "source": "out\\muse-final18-history-low1221.json",
+      "source_sha256": "693131ab214d97931612161e94fb3bada970e0c0fee88f8a1eddd68be7af15d6",
+      "control": {
+        "administrative_constraint": null,
+        "context_recreation_required": false,
+        "effective": "low",
+        "lifecycle": "request",
+        "modification_reason": null,
+        "reason": "Template effort controls are not independent token budgets",
+        "recommended": null,
+        "reload_required": false,
+        "requested": "low",
+        "runtime_supported": true,
+        "source": "request",
+        "supported": true,
+        "verification": "template_render_verified"
+      },
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 8192,
+        "n_gpu_layers": 42,
+        "n_threads": 8,
+        "n_threads_batch": 8,
+        "n_ubatch": 256,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "alias_normalization": {
+        "equal_native_counts": [
+          172,
+          172,
+          172
+        ],
+        "conflict_rejected": true,
+        "unknown_rejected": true
+      },
+      "reasoning_history_exact": true,
+      "tool_call_count": 1,
+      "synthetic_tool_followup_exact": true,
+      "third_turn_exact": true
+    },
+    {
+      "effort": "medium",
+      "status": "PASS",
+      "transport": "conventional",
+      "source": "out\\muse-final18-history-medium1221.json",
+      "source_sha256": "cb06e4353cf994be3de77346b1e13652269415379399a37748b6790f20001147",
+      "control": {
+        "administrative_constraint": null,
+        "context_recreation_required": false,
+        "effective": "medium",
+        "lifecycle": "request",
+        "modification_reason": null,
+        "reason": "Template effort controls are not independent token budgets",
+        "recommended": null,
+        "reload_required": false,
+        "requested": "medium",
+        "runtime_supported": true,
+        "source": "request",
+        "supported": true,
+        "verification": "template_render_verified"
+      },
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 8192,
+        "n_gpu_layers": 42,
+        "n_threads": 8,
+        "n_threads_batch": 8,
+        "n_ubatch": 256,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "alias_normalization": {
+        "equal_native_counts": [
+          172,
+          172,
+          172
+        ],
+        "conflict_rejected": true,
+        "unknown_rejected": true
+      },
+      "reasoning_history_exact": true,
+      "tool_call_count": 1,
+      "synthetic_tool_followup_exact": true,
+      "third_turn_exact": true
+    },
+    {
+      "effort": "high",
+      "status": "PASS",
+      "transport": "conventional",
+      "source": "out\\muse-final18-history-high1221.json",
+      "source_sha256": "17ebafbdd2fcba452078ce72aedf79b58234428cf43d372d3dc127638f9032c8",
+      "control": {
+        "administrative_constraint": null,
+        "context_recreation_required": false,
+        "effective": "high",
+        "lifecycle": "request",
+        "modification_reason": null,
+        "reason": "Template effort controls are not independent token budgets",
+        "recommended": null,
+        "reload_required": false,
+        "requested": "high",
+        "runtime_supported": true,
+        "source": "request",
+        "supported": true,
+        "verification": "template_render_verified"
+      },
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 8192,
+        "n_gpu_layers": 42,
+        "n_threads": 8,
+        "n_threads_batch": 8,
+        "n_ubatch": 256,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "alias_normalization": {
+        "equal_native_counts": [
+          172,
+          172,
+          172
+        ],
+        "conflict_rejected": true,
+        "unknown_rejected": true
+      },
+      "reasoning_history_exact": true,
+      "tool_call_count": 1,
+      "synthetic_tool_followup_exact": true,
+      "third_turn_exact": true
+    },
+    {
+      "effort": "xhigh",
+      "status": "PASS",
+      "transport": "conventional",
+      "source": "out\\muse-final18-history-xhigh1221.json",
+      "source_sha256": "8027bb8539619dacfd7d79e8a5f111852cc7f8a49aeb474ba289312d7b283f34",
+      "control": {
+        "administrative_constraint": null,
+        "context_recreation_required": false,
+        "effective": "xhigh",
+        "lifecycle": "request",
+        "modification_reason": null,
+        "reason": "Template effort controls are not independent token budgets",
+        "recommended": null,
+        "reload_required": false,
+        "requested": "xhigh",
+        "runtime_supported": true,
+        "source": "request",
+        "supported": true,
+        "verification": "template_render_verified"
+      },
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 8192,
+        "n_gpu_layers": 42,
+        "n_threads": 8,
+        "n_threads_batch": 8,
+        "n_ubatch": 256,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "alias_normalization": {
+        "equal_native_counts": [
+          172,
+          172,
+          172
+        ],
+        "conflict_rejected": true,
+        "unknown_rejected": true
+      },
+      "reasoning_history_exact": true,
+      "tool_call_count": 1,
+      "synthetic_tool_followup_exact": true,
+      "third_turn_exact": true
+    }
+  ],
+  "limitations": [
+    "Functional checks, not performance or general semantic quality benchmarks.",
+    "Tool responses are synthetic; no external tool is executed.",
+    "Effort controls are verified template inputs, not independent token budgets or evidence of quality ranking.",
+    "Low is SSE; medium/high/xhigh use conventional responses.",
+    "This does not certify OpenCode xhigh, Hermes CLI/gateway, vision or video."
+  ],
+  "binary_sha256": "025d10e5f8a1da759c70dc6383a4c7a296a6e1f72a1c55729ae9a1a7a560a0a7",
+  "model_sha256": "e47bd96abd79f277b86a73869b8cdcd29236b8a3a292940aff608cf5ea921339",
+  "compiled_source": "414882fb091882991eabffee4de9dd308e807db4c8c71dc426d82d59bc89476e"
+}

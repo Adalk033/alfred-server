@@ -1,3 +1,27 @@
+## 22 diciembre 2026 · Capacidad Muse y análisis temporal · PARTIAL
+
+Mismo candidato CUDA025d10e5…: ventanas32768/65536/98304/131072,
+cinco muestras frías con entrada fija16384 y held-out por ventana. Entradas
+held-out adicionales32768/49152/65536 PASS; mayor entrada real65536, no131072.
+31 solicitudes completadas, interrupción original conservada. Auto cambia
+capas y la reanudación98304 no coincide en colocación con la cohorte original:
+no promoción Registry. [Evidencia](docs/architecture/evidence/muse-capacity-1222.json).
+Reconciliador nuevo y siete contratos PASS. Nsight schema2 mide uniones de
+intervalos sin doble conteo; nueve contratos PASS, commit6a7e0ea. No convierte
+tiempo fuera de CUDA en CPU ocupada. Paquetes CPU/CUDA18 y Desktop13 r2:
+verificación completa PASS. Continúan QA visual y criterios de las18 fases.
+
+Muse cuatro esfuerzos nativos, low SSE y medium/high/xhigh convencionales,
+historial y herramientas sintéticas PASS sobre025d10e5…; también4096/16384
+con una muestra fría y held-out. Inkling IQ1_S:35 respuestas exactas, pesos/KV
+sin cambios; u256 frenteu64 mejora prefill65,67% y reduce HTTP29%, decode~98t/s.
+Se conserva el mayor buffer de cómputo y no se promueven preferencias.
+Helper de instalador endurecido contra caché OpenMP/trace/tests obsoleta:
+contrato real configure-only CPU/CUDA PASS. Binarios verificados siguen414882fb.
+QA visual repetida con dos modelos: helper vuelve a fallar propiedad de ventana,
+cero capturas/inputs; sesión cerrada y payload595 archivos verificado después.
+[Entrega y límites](docs/architecture/evidence/release118-delivery.json).
+
 ## 21 diciembre 2026 · OpenMP causal / candidatos18 y13 · PARTIAL
 
 Ver [continuación21](docs/CONTINUATION_1221_OPENMP_PHASES_AND_MUSE.md).

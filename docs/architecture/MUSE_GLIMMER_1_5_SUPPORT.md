@@ -118,3 +118,30 @@ pasa JSON Schema low con Muse a4096 antes y después de reiniciar. PATH limitado
 a payload/Windows; inspección del proceso propio comprueba OpenMP y cuBLAS desde
 el directorio del paquete. Evidencia `out/final18-cuda-muse-payload-runtime-r2.json`.
 Esto no transfiere automáticamente las ventanas de la tabla al candidato18.
+
+## Recursos medidos del candidato18
+
+Con el mismo ejecutable025d10e5…, pesos e47bd96a… y plantilla ea996e9c…,
+los barridos a8192/entrada4096 completaron cinco muestras frías más held-out
+por candidato. No cambiaron preferencias habituales ni promovieron Registry.
+Ver [evidencia de recursos](evidence/muse-resource-1221.json).
+
+- Microbatch128 frente64 conservó41 capas en la comparación inicial quieta:
+  prefill439,79 frente253,00t/s, decode8,39 frente8,37 y HTTP18,36 frente25,30s.
+  La base repetida cargó40 capas: no permite declarar un óptimo estable de Auto.
+- En el siguiente barrido, todos con40 capas, doce hilos de decode midieron
+  7,78t/s frente6,93 con ocho, base repetida7,02; batch threads permaneció8.
+- F16/Q8/Q4 conservaron el fixture, pero cambiaron la colocación Auto.
+  Los buffers KV GPU fueron416/225/121MiB para F16/F16, Q8/Q8 y Q4/Q4.
+  No son la memoria total ni certifican equivalencia general de cuantización.
+- Colocación Manual32/36/40 conservó el fixture. Sus buffers de pesos,
+  contexto y cómputo quedan separados; host mapeado no equivale a RSS pico.
+
+La progresión de capacidad usa F16 y no hereda las cuantizaciones o el perfil
+Manual experimentales. Carga de ventana, entrada realmente usada, calidad y
+velocidad se registran por separado. La progresión del mismo payload terminó
+con cinco muestras frías de entrada16384 en ventanas32768/65536/98304/131072,
+y held-out de32768/49152/65536 tokens en las tres mayores. Todos pasan JSON
+exacto y `stop`; la reanudación98304 usó28 capas frente27 originales y no
+certifica esa configuración exacta para Registry. Mayor entrada real validada
+en este banco:65536, no131072. Ver [evidencia y asignaciones](evidence/muse-capacity-1222.json).

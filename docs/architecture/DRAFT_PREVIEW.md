@@ -94,3 +94,23 @@ y correspondían a la instalación aunque el PID ejecutaba el build. Cero captur
 e inputs, por lo que **QA visual permanece BLOCKED**. La sesión temporal se cerró;
 cerrar Desktop dejó vivo su Server hasta el cierre explícito del harness (PASS).
 No se alteraron perfiles ni instalación habituales.
+
+## Reintento visual del22 de diciembre
+
+Mismo Desktop candidato771d272, Server payload18 y perfil nuevo; el helper de
+sesión admite `--second-gguf` y registró Muse e Inkling, con Muse seleccionado
+para chat. Se identificó una sola ventana nueva respecto del inventario previo.
+El [skill computer-use](C:/Users/adal_/.codex/plugins/cache/openai-bundled/computer-use/26.1215.71434/skills/computer-use/SKILL.md)
+remite a [Recovery](C:/Users/adal_/.codex/plugins/cache/openai-bundled/computer-use/26.1215.71434/docs/guidance.md):
+«Refresh the app/window selection and retry once; report the exact error if recovery fails».
+Se aplicaron la selección inicial y ese único reintento documentado; ambos
+devolvieron `window id 2688828 no longer belongs to…`, mostrando la misma ruta
+instalada como propietario esperado y actual pese al PID de nuestro payload.
+Es un bloqueo del helper, no evidencia de fallo funcional del editor.
+
+Cero capturas y cero inputs. La sesión temporal se cerró; Server siguió vivo
+tras cerrar su Desktop y se detuvo después explícitamente. El paquete Desktop
+conservó sus595 archivos y hashes al verificarlo después de la sesión.
+La versión del runtime del helper no está expuesta por su API; la versión
+anterior identifica el skill leído. QA visual permanece BLOCKED y los siete
+contratos C# conservan su alcance. [Metadatos del intento](evidence/desktop-visual-1222.json).

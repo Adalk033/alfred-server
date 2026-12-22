@@ -1,4 +1,4 @@
-## 21 diciembre 2026 · Recuperación causal / consolidación · PARTIAL
+## 22 diciembre 2026 · Recuperación causal / consolidación · PARTIAL
 
 Prevalece [la continuación del21](docs/CONTINUATION_1221_OPENMP_PHASES_AND_MUSE.md).
 A/B misma fuente/pin/DLLs: OpenMP ON17,49/OFF12,34t/s; candidato18 17,62,
@@ -7,22 +7,56 @@ sin pérdida adicional demostrada; no extrapolar ni promover Registry.
 Fuente compilada414882fb…, CPU2bee51eb…/CUDA025d10e5…, CTest17/17 ambos.
 VCOMP140 local incorporado al instalador; payloads/reinicio y rollback PASS.
 Nsight por fases y nodos, FA observada solo en la configuración trazada.
-Muse pruebas funcionales hasta32768; tuning quieto en ejecución tras abortar
-cohorte por Wallpaper Engine. Archivo de restauración vivo:
-out/wallpaper-quiet-muse1221.json; wrapper out/run_quiet_muse1221.ps1 restaura
-playback en finally solo al mismo PID. No dejar la reproducción pausada al cerrar.
+Muse: barridos de microbatch, hilos, KV y colocación Manual terminados;
+evidencia versionada docs/architecture/evidence/muse-resource-1221.json.
+La cohorte inicial abortada por Wallpaper Engine se conserva. No dejar la
+reproducción pausada al cerrar; cada wrapper registra SU sesión y PID.
 Barrido quieto completo: baseline41 capas253prefill/8,37decode, u128 con41
 capas439,79/8,39 y latencia18,36s frente25,30s. u256/b1024-u256 cargan39
 capas; base repetida carga40: deriva de memoria/colocación, no promoción.
-Ahora sigue out/run_muse_consolidation1221-r2.ps1, estado vivo en
-out/muse-consolidation-suite1221-r2.json; este wrapper tiene SU PROPIA
-restauración de Wallpaper Engine y puede estar pausándolo aunque el anterior
-ya indique RESTORED_PLAYBACK. Fases THREADS/KV/PLACEMENT/CAPACITY, una sola
-inferencia a la vez. Intento anterior out/muse-consolidation-suite1221.json
-ERROR antes de iniciar bancos por guard de proceso, conservado; r2 usa PID
-conocido y margen de4 capas en la colocación Manual experimental.
-Contextos mayores, tuning completo y todos los pendientes18 fases continúan.
+La suite r2 se interrumpió en held-out98304, después de cinco muestras frías
+PASS y32768/65536 completos (incluye entrada32768 en65536). PID16636 terminó:
+estado antiguo ORIGINAL_PROCESS_ENDED/restore_required=false.
+out/resume_muse_capacity1221.ps1 terminó COMPLETE_NOT_PROMOTED, estado en
+out/muse-capacity-resume1221.json: RESTORED_PLAYBACK/restore_required=false.
+131072 asignados y held-out de65536 tokens PASS;20 muestras frías/31 solicitudes
+completas en cuatro ventanas, original interrumpido inmutable. Ver evidencia
+docs/architecture/evidence/muse-capacity-1222.json. Cold98304 usa27 capas,
+held-out reanudado28: calidad por contexto Auto, sin promoción de configuración.
+out/final18_muse_functionals1221.py terminó PASS: low SSE y medium/high/xhigh,
+historial/herramientas sintéticas sobre final18. Evidencia versionada
+muse-functional-final18-1222.json. Ventanas inferiores4096/16384 PASS,
+una muestra fría+warmup+held-out cada una; muse-lower-windows-1222.json.
+Inkling Manual99, pesos/KV idénticos:35 solicitudes PASS, base repetida estable.
+u256 frente64:1434,64 frente865,96prefill, HTTP−29%, decode~98t/s;
+crece cómputo GPU103→413MB. No aplicar al perfil habitual ni promover Registry.
+Ver inkling-microbatch-1222.json. Suites y playback finalmente restaurados;
+restore_required=false. NO quedan bancos ni compilaciones en ejecución.
+Durante benchmarks no iniciar inferencias o compilaciones paralelas. Reconciliador versionado
+tests/capacity_evidence_summary.py y siete contratos PASS conservan interrupción,
+rechazos e identidades; no mezclan latencias de sondas reanudadas.
+Todos los pendientes18 fases continúan; no promoción de Registry. Nsight schema2
+y nueve contratos PASS, commit6a7e0ea, evidencia inference-phases-1222.json.
+Paquetes CPU/CUDA18 y Desktop13 r2 verificados completos (595 archivos Desktop):
+out/delivery1222-package-verification-r2.json PASS; setups no ejecutados.
 Desktop771d272: WinUI/servicios7 PASS, QA visual BLOCKED; no instalar ni push.
+QA repetida con skill computer-use26.1215.71434: selección nueva y un reintento
+devuelven owner mismatch con ambas rutas idénticas, cero capturas/inputs.
+Sesión cerrada, separación Desktop/Server PASS. desktop-visual-1222.json.
+Helper de UI admite segundo GGUF para edición independiente del modelo del chat.
+build-server.ps1 (commit1ab9cf8) fija OpenMP ON/trace OFF/tests ON y borra sondas OpenMP antiguas.
+Contrato real de configuración CPU/CUDA desde caché sintética contradictoria PASS,
+installer-cache-1222.json. No recompila binarios: receta posterior, nativo actual
+idéntico a414882fb; conservar atribución de medidas a CPU2bee/CUDA025d.
+Entrega verificada release118-delivery.json; no instalar automáticamente.
+Restauración final confirmada al mismo PID/fecha: comando play exit0,
+out/wallpaper-final-restore1222-r2.json. r1 fue diagnóstico inválido al comparar
+fecha JSON convertida por PowerShell con texto; se conserva sin usar como prueba.
+Siguiente trabajo nativo: Low Memory opt-in y selección conjunta, amortización/
+política adaptativa de checkpoints, Registry por tarea/herramientas, Plan Cache,
+Model Manager y matriz de seguridad/roles/TLS. OpenCode V1 xhigh y Hermes
+CLI/gateway pendientes; LiteRT real sigue BLOCKED sin modelo local compatible.
+No repetir auditorías completas ni cerrar18 fases con estas pruebas acotadas.
 
 ## 20 diciembre 2026 · Auto Muse / continuación original
 

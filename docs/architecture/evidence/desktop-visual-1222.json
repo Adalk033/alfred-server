@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "status": "BLOCKED_TOOL_WINDOW_OWNERSHIP",
+  "iteration_status": "PARTIAL",
+  "skill_version": "26.1215.71434",
+  "helper_runtime_version": "not exposed by the documented API",
+  "desktop_source": "771d272e99f98134b138a1e225271f0ef6e75b6c6cb35aa0908fc66661f63e67",
+  "attempts": 2,
+  "screenshots": 0,
+  "inputs": 0,
+  "isolated_profile": true,
+  "original_profile_used": false,
+  "registered_models": {
+    "local/visual-model": "Muse-Glimmer-1.5-30B-UD-IQ2_XXS.gguf",
+    "local/visual-secondary": "Inkling-2-Mini-UD-IQ1_S.gguf"
+  },
+  "session_closed": true,
+  "closing_desktop_leaves_server_alive": "PASS",
+  "error": "window id 2688828 no longer belongs to C:\\Users\\adal_\\AppData\\Local\\Programs\\Alfred Desktop\\Alfred.Desktop.exe; current owner is C:\\Users\\adal_\\AppData\\Local\\Programs\\Alfred Desktop\\Alfred.Desktop.exe",
+  "actual_candidate_process_id": 25340,
+  "source": "out/visual-final13-1222.json",
+  "source_sha256": "f1cf5c93793a9b74974bec7438c60cdf1c884ddd701a775e852db968c221366b"
+}

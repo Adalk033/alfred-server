@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "status": "VALIDATED_BOUNDED_FUNCTIONAL",
+  "iteration_status": "PARTIAL",
+  "promotion": false,
+  "scope": "Final18 lower windows; one warmup, one cold and one held-out each; no performance promotion",
+  "windows": [
+    {
+      "context": 4096,
+      "binary_sha256": "025d10e5f8a1da759c70dc6383a4c7a296a6e1f72a1c55729ae9a1a7a560a0a7",
+      "model_identity": {
+        "sha256": "e47bd96abd79f277b86a73869b8cdcd29236b8a3a292940aff608cf5ea921339",
+        "hash_kind": "file_sha256",
+        "metadata": {
+          "architecture": "muse-glimmer",
+          "quantization": "IQ2_XXS - 2.0625 bpw",
+          "template_sha256": "ea996e9c9830d740c1527fbd51a3dd88ef2633bbfce9a6e969b2d617af5f5be3",
+          "native_context_length": 1048576
+        }
+      },
+      "runtime_identity": {
+        "version": "1.0.18",
+        "source_revision": "414882fb091882991eabffee4de9dd308e807db4c8c71dc426d82d59bc89476e",
+        "binary_sha256": "025d10e5f8a1da759c70dc6383a4c7a296a6e1f72a1c55729ae9a1a7a560a0a7",
+        "llama_commit": "7b923e60a",
+        "backend": "cuda"
+      },
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 4096,
+        "n_gpu_layers": 44,
+        "n_threads": 12,
+        "n_threads_batch": 8,
+        "n_ubatch": 128,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "input_tokens": [
+        2048
+      ],
+      "stages": [
+        "warmup",
+        "measurement",
+        "held_out"
+      ],
+      "source": "out\\muse-small-context-4096-final18-1222.json",
+      "source_sha256": "b079fee31a1f9957e5555129038f869fed94a627ba2fa6598305d9834bb43e05"
+    },
+    {
+      "context": 16384,
+      "binary_sha256": "025d10e5f8a1da759c70dc6383a4c7a296a6e1f72a1c55729ae9a1a7a560a0a7",
+      "model_identity": {
+        "sha256": "e47bd96abd79f277b86a73869b8cdcd29236b8a3a292940aff608cf5ea921339",
+        "hash_kind": "file_sha256",
+        "metadata": {
+          "architecture": "muse-glimmer",
+          "quantization": "IQ2_XXS - 2.0625 bpw",
+          "template_sha256": "ea996e9c9830d740c1527fbd51a3dd88ef2633bbfce9a6e969b2d617af5f5be3",
+          "native_context_length": 1048576
+        }
+      },
+      "runtime_identity": {
+        "version": "1.0.18",
+        "source_revision": "414882fb091882991eabffee4de9dd308e807db4c8c71dc426d82d59bc89476e",
+        "binary_sha256": "025d10e5f8a1da759c70dc6383a4c7a296a6e1f72a1c55729ae9a1a7a560a0a7",
+        "llama_commit": "7b923e60a",
+        "backend": "cuda"
+      },
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 16384,
+        "n_gpu_layers": 41,
+        "n_threads": 12,
+        "n_threads_batch": 8,
+        "n_ubatch": 128,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "input_tokens": [
+        8192
+      ],
+      "stages": [
+        "warmup",
+        "measurement",
+        "held_out"
+      ],
+      "source": "out\\muse-small-context-16384-final18-1222.json",
+      "source_sha256": "a5451f8a55379495993d9af34391b727b87f13cb0382d3a1a6905e5b6a775684"
+    }
+  ]
+}

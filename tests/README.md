@@ -23,9 +23,29 @@ la progresión ante cualquier fallo. Conserva F16, contexto solicitado, presupue
 y controles. Esto distingue capacidad asignada, calidad acotada y rendimiento;
 no certifica toda la ventana ni calidad general.
 
+`capacity_evidence_summary.py --bank <json> [--bank <json> ...] --output <nuevo.json>`
+reconcilia bancos inmutables tras interrupciones. Requiere cinco muestras frías
+del mismo banco, calentamiento y held-out completo; acepta una sonda held-out
+reanudada sin mezclar sus tiempos. Conserva fallos y asignaciones por origen,
+rechaza cambios de identidad/controles/prompt y no promueve Registry. Señala
+si el held-out reanudado cambió la colocación Auto; su calidad en ese contexto
+no certifica la configuración original para Registry. Sus siete
+contratos se ejecutan con unittest y no necesitan GPU ni pesos.
+
 `test_installer_runtime.ps1` comprueba CRT/OpenMP de versión/arquitectura iguales
 y rechazo si falta el redistribuible correspondiente. `package_manifest_contract.py`
 verifica manifests/hashes de paquetes generados sin ejecutar el setup ni instalar.
+
+`build_cache_contract.ps1` configura con compilador real sobre un directorio
+nuevo en `out/`, con dependencias locales referenciadas desde otra caché.
+Siembra OpenMP OFF, flags inválidos, trace ON y tests OFF; verifica que el helper
+usado por `installer.ps1` renueva las sondas y solicita ON/OFF/ON respectivamente.
+Es configuración solamente, sin afirmar build/CTest ni tocar cachés habituales.
+Las pruebas internas no añaden comandos al flujo habitual del usuario.
+
+`ui_session.py --second-gguf <existente>` registra un segundo modelo en la sesión
+temporal para comprobar el editor por modelo conservando el modelo del chat.
+No carga pesos automáticamente ni modifica el perfil habitual.
 
 CTest ejecuta contratos unitarios y fixtures pequeños sin descargar pesos:
 
