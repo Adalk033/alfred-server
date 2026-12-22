@@ -14,6 +14,7 @@ def main():
     p.add_argument('--nsys',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True,help='New evidence directory')
     p.add_argument('--graph-granularity',choices=('graph','node'),default='node')
+    p.add_argument('--require-cpu-counters',action='store_true',help='Require observed Windows CPU accounting in all three phases')
     a=p.parse_args()
     a.output=a.output.resolve();a.output.mkdir(exist_ok=False)
     args=SimpleNamespace(server=a.server.resolve(strict=True),gguf=a.gguf.resolve(strict=True),
@@ -59,6 +60,17 @@ def main():
     import sys
     subprocess.run([sys.executable,str(analyzer),str(a.output/'trace.sqlite'),
         '--output',str(a.output/'phases.json')],check=True,timeout=60)
+    if a.require_cpu_counters:
+        phases=json.loads((a.output/'phases.json').read_text())['phases']
+        accounting={name:[p['host_cpu_accounting'] for p in phases if p['phase']==name]
+                    for name in ('alfred.model_load','alfred.prefill','alfred.decode')}
+        complete=all(len(rows)==1 and rows[0]['status']=='observed' and
+                     rows[0]['counters_ns']['process_user_ns']>0 for rows in accounting.values())
+        report.update(cpu_accounting_required=True,cpu_accounting_complete=complete,phase_accounting=accounting)
+        if not complete:report['status']='CPU_ACCOUNTING_MISSING'
+        elif report.get('quality',{}).get('status')!='PASS':report['status']='QUALITY_FAILED'
+        (a.output/'report.json').write_text(json.dumps(report,indent=2),encoding='utf8')
+        if report['status']!='CAPTURED':raise RuntimeError('Required phase CPU accounting or quality gate failed; evidence preserved')
     print('CAPTURED_AND_ANALYZED',a.output,flush=True)
 
 

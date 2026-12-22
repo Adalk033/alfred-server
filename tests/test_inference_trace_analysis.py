@@ -70,4 +70,45 @@ class PhaseAttribution(unittest.TestCase):
         self.assertEqual(result['host_synchronization_api_union_ns'],4)
         self.assertEqual(result['host_range_outside_cuda_api_ns'],6)
 
+    def cpu_marks(self, values, at=19, thread=16777217):
+        if 'uint64Value' not in {r[1] for r in self.db.execute('PRAGMA table_info(NVTX_EVENTS)')}:
+            self.db.execute('ALTER TABLE NVTX_EVENTS ADD COLUMN uint64Value INTEGER')
+        for name,value in values.items():
+            self.db.execute('INSERT INTO NVTX_EVENTS(start,text,globalTid,uint64Value) VALUES(?,?,?,?)',
+                            (at,name,thread,value))
+
+    def test_old_trace_cpu_time_stays_unknown_instead_of_becoming_a_gap_estimate(self):
+        for p in analysis.analyze(self.db)['phases']:
+            self.assertEqual(p['host_cpu_accounting']['status'],'unknown')
+            self.assertTrue(all(v is None for v in p['host_cpu_accounting']['counters_ns'].values()))
+
+    def test_cpu_counters_convert_units_and_may_exceed_wall_time(self):
+        self.cpu_marks({name:i+1 for i,name in enumerate(analysis.CPU_COUNTERS)})
+        result=analysis.analyze(self.db)['phases'][1]['host_cpu_accounting']
+        self.assertEqual(result['status'],'observed')
+        self.assertEqual(list(result['counters_ns'].values()),[100,200,300,400])
+        self.assertGreater(result['counters_ns']['process_user_ns'],10)
+
+    def test_partial_cpu_counters_preserve_missing_as_unknown(self):
+        self.cpu_marks({'alfred.cpu.process.user_100ns':0})
+        result=analysis.analyze(self.db)['phases'][1]['host_cpu_accounting']
+        self.assertEqual(result['status'],'partial')
+        self.assertEqual(result['counters_ns']['process_user_ns'],0)
+        self.assertIsNone(result['counters_ns']['launch_thread_user_ns'])
+
+    def test_duplicate_and_invalid_cpu_payloads_are_rejected_without_summing(self):
+        self.cpu_marks({'alfred.cpu.process.user_100ns':3,'alfred.cpu.process.kernel_100ns':-1})
+        self.cpu_marks({'alfred.cpu.process.user_100ns':4,'alfred.cpu.thread.user_100ns':'invalid'})
+        result=analysis.analyze(self.db)['phases'][1]['host_cpu_accounting']
+        self.assertEqual(result['status'],'unknown')
+        self.assertEqual(len(result['rejected_metrics']),3)
+
+    def test_cpu_marks_follow_their_thread_and_innermost_range(self):
+        self.cpu_marks({'alfred.cpu.process.user_100ns':7},thread=33554433)
+        self.db.execute("INSERT INTO NVTX_EVENTS(start,end,text,globalTid) VALUES(11,19,'alfred.prefill',16777217)")
+        self.cpu_marks({'alfred.cpu.process.user_100ns':9},at=18)
+        phases=analysis.analyze(self.db)['phases']
+        self.assertEqual(phases[1]['host_cpu_accounting']['status'],'unknown')
+        self.assertEqual(phases[2]['host_cpu_accounting']['counters_ns']['process_user_ns'],900)
+
 if __name__=='__main__': unittest.main()

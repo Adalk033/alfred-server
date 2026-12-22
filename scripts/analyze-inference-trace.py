@@ -8,6 +8,12 @@ from pathlib import Path
 
 PHASES = {'alfred.model_load', 'alfred.prefill', 'alfred.decode'}
 SYNC_APIS = ('cudaStreamSynchronize', 'cudaEventSynchronize', 'cudaDeviceSynchronize', 'cudaThreadSynchronize')
+CPU_COUNTERS = {
+    'alfred.cpu.process.user_100ns': 'process_user_ns',
+    'alfred.cpu.process.kernel_100ns': 'process_kernel_mode_ns',
+    'alfred.cpu.thread.user_100ns': 'launch_thread_user_ns',
+    'alfred.cpu.thread.kernel_100ns': 'launch_thread_kernel_mode_ns',
+}
 
 
 def interval_union_ns(intervals):
@@ -39,10 +45,30 @@ def analyze(connection):
             phases.append(dict(phase=name, start_ns=event['start'], end_ns=event['end'],
                 thread=event['globalTid'], api=collections.defaultdict(lambda: [0, 0]),
                 host_api_intervals=[], host_sync_intervals=[], kernel_intervals=[], copy_intervals=[],
+                cpu_counters={}, ambiguous_cpu_counters=set(),
                 graphs=[0, 0],
                 kernels=collections.defaultdict(lambda: [0, 0]), copies=collections.defaultdict(lambda: [0, 0, 0])))
     if not phases:
         raise ValueError('No fixed Alfred phase ranges: cannot infer decode from a global trace')
+    # Numeric fixed-label marks emitted before the range is popped. Old traces
+    # lack these counters: never infer CPU execution from time outside APIs.
+    nvtx_columns = {row['name'] for row in connection.execute('PRAGMA table_info(NVTX_EVENTS)')}
+    if 'uint64Value' in nvtx_columns:
+        for event in connection.execute('SELECT start,text,textId,globalTid,uint64Value FROM NVTX_EVENTS'):
+            metric = CPU_COUNTERS.get(event['text'] or strings.get(event['textId']))
+            if metric is None:
+                continue
+            matches = [p for p in phases if p['thread'] == event['globalTid'] and
+                       p['start_ns'] <= event['start'] < p['end_ns']]
+            if not matches:
+                continue
+            phase = min(matches, key=lambda p: p['end_ns'] - p['start_ns'])
+            value = event['uint64Value']
+            if metric in phase['cpu_counters'] or not isinstance(value, int) or not 0 <= value <= 2**64-1:
+                phase['ambiguous_cpu_counters'].add(metric)
+                phase['cpu_counters'].pop(metric, None)
+            elif metric not in phase['ambiguous_cpu_counters']:
+                phase['cpu_counters'][metric] = value * 100
     correlations = {}
     for api in connection.execute('SELECT start,end,globalTid,correlationId,nameId FROM CUPTI_ACTIVITY_KIND_RUNTIME'):
         matches = [p for p in phases if p['thread'] == api['globalTid'] and p['start_ns'] <= api['start'] < p['end_ns']]
@@ -88,6 +114,11 @@ def analyze(connection):
     for phase in phases:
         host_union = interval_union_ns(phase['host_api_intervals'])
         result.append(dict(phase=phase['phase'], cpu_range_ns=phase['end_ns']-phase['start_ns'],
+            host_cpu_accounting=dict(
+                status='observed' if len(phase['cpu_counters']) == len(CPU_COUNTERS) else
+                       'partial' if phase['cpu_counters'] else 'unknown',
+                counters_ns={name:phase['cpu_counters'].get(name) for name in CPU_COUNTERS.values()},
+                rejected_metrics=sorted(phase['ambiguous_cpu_counters'])),
             timeline_coverage=dict(
                 host_cuda_api_union_ns=host_union,
                 host_synchronization_api_union_ns=interval_union_ns(phase['host_sync_intervals']),
@@ -101,11 +132,15 @@ def analyze(connection):
             cuda_api={k:dict(calls=v[0], host_duration_ns=v[1]) for k,v in phase['api'].items()},
             kernels={k:dict(instances=v[0], gpu_duration_sum_ns=v[1]) for k,v in phase['kernels'].items()},
             copies={k:dict(events=v[0], gpu_duration_sum_ns=v[1], bytes=v[2]) for k,v in phase['copies'].items()}))
-    return dict(schema=2, attribution='same-thread CUDA runtime launch correlation within fixed NVTX range',
+    return dict(schema=3, attribution='same-thread CUDA runtime launch correlation within fixed NVTX range',
         phases=result, unattributed=dict(unmatched), limitations=[
             'GPU activities are attributed by launch correlation even when execution crosses a CPU phase boundary.',
             'GPU duration sums can overlap and are not wall-clock latency or PCIe bandwidth.',
             'Host API coverage is clipped to its NVTX range. Time outside APIs is not CPU busy or CPU-exclusive time.',
+            'CPU counters, when present, are Windows cumulative accounting deltas sampled inside the phase; their resolution is OS-dependent.',
+            'Process CPU time includes all process threads and can exceed phase wall time; launch-thread time omits OpenMP workers.',
+            'Kernel-mode CPU accounting is host OS time, not CUDA kernel execution. Counters do not attribute functions or exclude concurrent process work.',
+            'CPU counter windows differ slightly from NVTX boundaries due to measurement calls; do not sum them with GPU or API durations.',
             'Synchronization API duration includes host/driver execution and waiting; it is not pure GPU wait time.',
             'GPU interval unions include correlated work beyond the host range and are not device utilization or decode percentages.',
             'Graph ranges and their node activities overlap: never add graph duration to kernel/copy duration.',
