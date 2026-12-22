@@ -1,3 +1,18 @@
+## 22 diciembre2026 · Selección automática19/14 · PARTIAL
+
+[Continuación vigente](docs/CONTINUATION_1222_JOINT_AUTOMATIC_OPTIMIZATION.md).
+Siete objetivos, desempate equilibrado determinista, búsqueda acotada con preview
+privado y preset Desktop Auto que conserva Manual. Fuente nativa1879fc2,
+Desktopaba7823. CPU/CUDA17/17, nueve contratos C#, payloads/reinicio/rollback PASS;
+instaladores verificados, sin instalar. [Entrega](docs/architecture/evidence/release119-delivery.json).
+Inkling5/Muse4 registros nuevos con5 frías+held-out,15 contratos reales por modelo
+PASS. Auto aplica selección y la conserva tras reinicio. Muse prefill mejora pero
+decode empeora y cambia colocación: objetivo explícito, sin mejora universal.
+[Evidencia](docs/architecture/evidence/joint-optimization-1222.json).
+Ocupaciones altas en ejecución; QA visual BLOCKED por helper de propiedad con dos
+APIs. No cierra las18 fases ni transfiere mediciones de18 a19. Continúan pendientes
+multidimensionales, Low Memory físico, clientes completos y checkpoints.
+
 ## 22 diciembre 2026 · Capacidad Muse y análisis temporal · PARTIAL
 
 Mismo candidato CUDA025d10e5…: ventanas32768/65536/98304/131072,

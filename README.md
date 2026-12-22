@@ -1,4 +1,17 @@
-# Alfred Server 1.0.18 candidate
+# Alfred Server 1.0.19 candidate
+
+Selection API1 adds seven explicit optimization objectives over compatible,
+quality-gated calibrations. Joint administrative search considers coupled
+microbatch/thread/KV candidates, checks private no_alloc plans before measurement,
+and omits infeasible or equivalent work. Ordinary conversations never calibrate.
+Individual Manual preferences remain constraints. Conservative selection uses
+F16 for automatic KV fields; explicit KV choices remain unchanged.
+
+Balanced selection anchors its5% latency interval to the fastest compatible
+candidate, avoiding order-dependent chains of progressively slower records.
+CPU/CUDA CTest17/17, final payload checks and GPU integration results are tracked
+in the [current continuation](docs/CONTINUATION_1222_JOINT_AUTOMATIC_OPTIMIZATION.md).
+All18 phases remain partial; a selected measured candidate is not a global optimum.
 
 Alfred Server is a standalone C++20 inference server for GGUF models. It exposes the Chat Completions API under `/v1` and an administration API under `/api/v1`, with persistent Bearer authentication. It runs independently of Desktop, the CLI, PDFium, and client conversation history.
 

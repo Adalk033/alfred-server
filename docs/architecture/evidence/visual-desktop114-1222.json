@@ -1,0 +1,14 @@
+{
+  "status": "BLOCKED",
+  "desktop_source": "aba78235ba25ed07c4b3e6aacb9e19408e690ed802b0b2d2620c3f330d6d4925",
+  "methods": [
+    "Sky documented window selection, fresh inventory and one retry",
+    "CUA documented listWindows/getApp(windowId) alternative"
+  ],
+  "error": "Window no longer belongs to requested owner; returned current owner path identical to requested path",
+  "captures": 0,
+  "inputs": 0,
+  "usual_profiles_modified": false,
+  "temporary_session_closed": true,
+  "scope": "Actual visual interactions remain unvalidated; C# contracts are separate evidence."
+}

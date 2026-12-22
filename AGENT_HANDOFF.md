@@ -1,3 +1,24 @@
+## 22 diciembre2026 · Nueva iteración19/14 en ejecución · PARTIAL
+
+Prevalece docs/CONTINUATION_1222_JOINT_AUTOMATIC_OPTIMIZATION.md.
+Server fuente1879fc2, versión19, CPU/CUDA17/17 e instaladores generados.
+Desktop fuenteaba7823, versión14, paquete final143059-9071e0, nueve contratos
+contra CPU19 PASS. CPU payload/reinicio y rollback18→19→18 PASS. Tres manifests PASS.
+Cambios: siete objetivos de Registry, desempate5% determinista, filtro conservador,
+búsqueda conjunta acotada con preflight privado y deduplicación; preset Desktop
+Auto que mantiene Manual. No importar datos18 como calibraciones19.
+Banco conjunto terminado: Inkling5/Muse4 candidatos, cada registro5 frías+held-out,
+15 contratos por modelo PASS. Resultados y límites en la continuación vigente.
+Ahora corre out/run_auto119_contexts.ps1 (sesión96815), Muse98304/131072.
+Qwen primer intento NO infirió (--fill unitario expandido); reintento preparado
+out/run_auto119_contexts_qwen_retry.ps1, string[] explícito, ejecutar tras Muse.
+Nunca compilar/inferir simultáneamente. Restaurar Wallpaper Engine antes de cerrar:
+revisar ambos estados y restore_required. Guardar todos los fallos de calidad.
+Helper VS corregido: negativo anterior primer configurePASS/segundoFAIL; corregido
+CPU/CUDA dos configurePASS. Binarios siguen1879fc2. QA visual14 BLOCKED con Sky
+(reintento único) y alternativa CUA por mismo error de propiedad. Cero capturas/
+inputs; sesión temporal cerrada. Documentación y SKILL actual leídas completas.
+
 ## 22 diciembre 2026 · Recuperación causal / consolidación · PARTIAL
 
 Prevalece [la continuación del21](docs/CONTINUATION_1221_OPENMP_PHASES_AND_MUSE.md).

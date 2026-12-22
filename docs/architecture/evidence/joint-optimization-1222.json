@@ -1,0 +1,895 @@
+{
+  "status": "VALIDATED_SCOPED",
+  "source_commit": "1879fc2b826ee94b1899a6cc99ad92684dfca9f5f4c61aced1328c377b29175e",
+  "models": {
+    "inkling": {
+      "status": "PASS",
+      "binary_sha256": "897ab549d6c57d72fd55f71a2e930bc8f75639cd959228396d6dde6d9c3f7f09",
+      "gguf_sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db",
+      "harness_sha256": "275541e9f32aabc1a65dd6226fb31e6537649f53426335c4aa7ab737185f53ae",
+      "search_harness_sha256": "1993b846c5a9fce3c6866fad9acf47c7fb210ae2ca9d442e9010f613c3bf1bc4",
+      "workload": "long_document_retrieval",
+      "cases": [
+        {
+          "case": "objective capability negotiated",
+          "status": "PASS"
+        },
+        {
+          "case": "invalid objective rejected without mutation",
+          "status": "PASS"
+        },
+        {
+          "case": "private search preserves preferences and revision",
+          "status": "PASS"
+        },
+        {
+          "case": "several independently verified candidates",
+          "status": "PASS"
+        },
+        {
+          "case": "each candidate five cold plus independent held-out",
+          "status": "PASS"
+        },
+        {
+          "case": "prompt objective selects best measured compatible prefill",
+          "status": "PASS"
+        },
+        {
+          "case": "activation preserves fixed context batch and KV",
+          "status": "PASS"
+        },
+        {
+          "case": "load applies measured joint fields",
+          "status": "PASS"
+        },
+        {
+          "case": "independent ordinary inference after applying selection",
+          "status": "PASS"
+        },
+        {
+          "case": "ordinary inference never starts calibration",
+          "status": "PASS"
+        },
+        {
+          "case": "objective change reuses same compatible records",
+          "status": "PASS"
+        },
+        {
+          "case": "individual Manual removes automatic opt-in",
+          "status": "PASS"
+        },
+        {
+          "case": "Manual microbatch preserved in Auto profile",
+          "status": "PASS"
+        },
+        {
+          "case": "calibration selected after process restart",
+          "status": "PASS"
+        },
+        {
+          "case": "restarted load preserves measured selection",
+          "status": "PASS"
+        }
+      ],
+      "planning": {
+        "before_restart_ms": 748.2499,
+        "after_restart_ms": 481.3646,
+        "before": {
+          "age_seconds": null,
+          "candidate_found": true,
+          "capacity": 8,
+          "eligible": true,
+          "hit": false,
+          "lookup_ms": 0.0815,
+          "persistence_status": "saved_candidate",
+          "persistent": true,
+          "reason": "invalid_or_incompatible_metadata",
+          "rejected": true,
+          "revalidated": false,
+          "scope": "auto_or_explicit_placement; no_alloc gate before allocation",
+          "source": "persistent",
+          "ttl_seconds": 900,
+          "validation_ms": 0.0001
+        },
+        "after": {
+          "age_seconds": 4,
+          "candidate_found": true,
+          "capacity": 8,
+          "eligible": true,
+          "hit": true,
+          "lookup_ms": 0.127,
+          "persistence_status": "available",
+          "persistent": true,
+          "reason": "revalidated",
+          "rejected": false,
+          "revalidated": true,
+          "scope": "auto_or_explicit_placement; no_alloc gate before allocation",
+          "source": "persistent",
+          "ttl_seconds": 900,
+          "validation_ms": 422.2101
+        }
+      },
+      "post_selection_quality": {
+        "quality": {
+          "status": "PASS",
+          "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+          "exact_values": true,
+          "json_parse_error": null,
+          "visible_content": true,
+          "finish_reason": "stop",
+          "expected": {
+            "begin": "ORION-7146",
+            "middle": "VEGA-2083",
+            "end": "LYRA-9651"
+          }
+        },
+        "protocol": "PASS"
+      },
+      "records": [
+        {
+          "resource_inputs": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "n_batch": 512,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 64
+          },
+          "measurement_schema": 6,
+          "workload": "long_document_retrieval",
+          "fixture_version": "public_long_document_retrieval_v3_budget_512",
+          "validation_fixture": "held_out_public_long_document_retrieval_v3_budget_512",
+          "generation_budget": 512,
+          "seed": 42,
+          "temperature": 0,
+          "warmups": 1,
+          "verified_repetitions": 5,
+          "validation_repetitions": 1,
+          "validation_status": "held_out_pass",
+          "quality": "exact_match",
+          "allocated_context": 8192,
+          "validated_max_context_length": null,
+          "prefill_tps_median": 855.8745100996055,
+          "decode_tps_median": 98.22565308663843,
+          "latency_ms_median": 4217.6658,
+          "placement": [
+            {
+              "compute_bytes": 103266816,
+              "context_bytes": 481984512,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0"
+            },
+            {
+              "compute_bytes": 4819744,
+              "context_bytes": 0,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host"
+            }
+          ],
+          "scope": "task-specific fixture; not full-window or universal quality validation",
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": -1,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 64,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          }
+        },
+        {
+          "resource_inputs": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "n_batch": 512,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256
+          },
+          "measurement_schema": 6,
+          "workload": "long_document_retrieval",
+          "fixture_version": "public_long_document_retrieval_v3_budget_512",
+          "validation_fixture": "held_out_public_long_document_retrieval_v3_budget_512",
+          "generation_budget": 512,
+          "seed": 42,
+          "temperature": 0,
+          "warmups": 1,
+          "verified_repetitions": 5,
+          "validation_repetitions": 1,
+          "validation_status": "held_out_pass",
+          "quality": "exact_match",
+          "allocated_context": 8192,
+          "validated_max_context_length": null,
+          "prefill_tps_median": 1466.9332129440932,
+          "decode_tps_median": 97.79401477159034,
+          "latency_ms_median": 3141.6707,
+          "placement": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 481984512,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0"
+            },
+            {
+              "compute_bytes": 19278880,
+              "context_bytes": 0,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host"
+            }
+          ],
+          "scope": "task-specific fixture; not full-window or universal quality validation",
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": -1,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          }
+        },
+        {
+          "resource_inputs": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "n_batch": 512,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 128
+          },
+          "measurement_schema": 6,
+          "workload": "long_document_retrieval",
+          "fixture_version": "public_long_document_retrieval_v3_budget_512",
+          "validation_fixture": "held_out_public_long_document_retrieval_v3_budget_512",
+          "generation_budget": 512,
+          "seed": 42,
+          "temperature": 0,
+          "warmups": 1,
+          "verified_repetitions": 5,
+          "validation_repetitions": 1,
+          "validation_status": "held_out_pass",
+          "quality": "exact_match",
+          "allocated_context": 8192,
+          "validated_max_context_length": null,
+          "prefill_tps_median": 1057.4221227228181,
+          "decode_tps_median": 100.13509014200342,
+          "latency_ms_median": 3747.9161,
+          "placement": [
+            {
+              "compute_bytes": 206533632,
+              "context_bytes": 481984512,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0"
+            },
+            {
+              "compute_bytes": 9639456,
+              "context_bytes": 0,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host"
+            }
+          ],
+          "scope": "task-specific fixture; not full-window or universal quality validation",
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": -1,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          }
+        },
+        {
+          "resource_inputs": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "n_batch": 512,
+            "n_threads": 12,
+            "n_threads_batch": 8,
+            "n_ubatch": 64
+          },
+          "measurement_schema": 6,
+          "workload": "long_document_retrieval",
+          "fixture_version": "public_long_document_retrieval_v3_budget_512",
+          "validation_fixture": "held_out_public_long_document_retrieval_v3_budget_512",
+          "generation_budget": 512,
+          "seed": 42,
+          "temperature": 0,
+          "warmups": 1,
+          "verified_repetitions": 5,
+          "validation_repetitions": 1,
+          "validation_status": "held_out_pass",
+          "quality": "exact_match",
+          "allocated_context": 8192,
+          "validated_max_context_length": null,
+          "prefill_tps_median": 885.0379500958547,
+          "decode_tps_median": 98.90801031410145,
+          "latency_ms_median": 4139.8826,
+          "placement": [
+            {
+              "compute_bytes": 103266816,
+              "context_bytes": 481984512,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0"
+            },
+            {
+              "compute_bytes": 4819744,
+              "context_bytes": 0,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host"
+            }
+          ],
+          "scope": "task-specific fixture; not full-window or universal quality validation",
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": -1,
+            "n_threads": 12,
+            "n_threads_batch": 8,
+            "n_ubatch": 64,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          }
+        },
+        {
+          "resource_inputs": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "n_batch": 512,
+            "n_threads": 12,
+            "n_threads_batch": 8,
+            "n_ubatch": 256
+          },
+          "measurement_schema": 6,
+          "workload": "long_document_retrieval",
+          "fixture_version": "public_long_document_retrieval_v3_budget_512",
+          "validation_fixture": "held_out_public_long_document_retrieval_v3_budget_512",
+          "generation_budget": 512,
+          "seed": 42,
+          "temperature": 0,
+          "warmups": 1,
+          "verified_repetitions": 5,
+          "validation_repetitions": 1,
+          "validation_status": "held_out_pass",
+          "quality": "exact_match",
+          "allocated_context": 8192,
+          "validated_max_context_length": null,
+          "prefill_tps_median": 1491.569804402864,
+          "decode_tps_median": 98.7655426511424,
+          "latency_ms_median": 3165.5839,
+          "placement": [
+            {
+              "compute_bytes": 413067264,
+              "context_bytes": 481984512,
+              "kind": "device",
+              "model_bytes": 7506305152,
+              "name": "CUDA0"
+            },
+            {
+              "compute_bytes": 19278880,
+              "context_bytes": 0,
+              "kind": "host",
+              "model_bytes": 246053376,
+              "name": "Host"
+            }
+          ],
+          "scope": "task-specific fixture; not full-window or universal quality validation",
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": -1,
+            "n_threads": 12,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          }
+        }
+      ],
+      "prompt_throughput": {
+        "selected_resources": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "n_batch": 512,
+          "n_threads": 12,
+          "n_threads_batch": 8,
+          "n_ubatch": 256
+        },
+        "eligible_candidates": 5,
+        "frontier_candidates": 4
+      },
+      "low_memory": {
+        "selected_resources": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "n_batch": 512,
+          "n_threads": 12,
+          "n_threads_batch": 8,
+          "n_ubatch": 64
+        },
+        "eligible_candidates": 5,
+        "frontier_candidates": 4
+      }
+    },
+    "muse": {
+      "status": "PASS",
+      "binary_sha256": "897ab549d6c57d72fd55f71a2e930bc8f75639cd959228396d6dde6d9c3f7f09",
+      "gguf_sha256": "e47bd96abd79f277b86a73869b8cdcd29236b8a3a292940aff608cf5ea921339",
+      "harness_sha256": "275541e9f32aabc1a65dd6226fb31e6537649f53426335c4aa7ab737185f53ae",
+      "search_harness_sha256": "1993b846c5a9fce3c6866fad9acf47c7fb210ae2ca9d442e9010f613c3bf1bc4",
+      "workload": "structured_output",
+      "cases": [
+        {
+          "case": "objective capability negotiated",
+          "status": "PASS"
+        },
+        {
+          "case": "invalid objective rejected without mutation",
+          "status": "PASS"
+        },
+        {
+          "case": "private search preserves preferences and revision",
+          "status": "PASS"
+        },
+        {
+          "case": "several independently verified candidates",
+          "status": "PASS"
+        },
+        {
+          "case": "each candidate five cold plus independent held-out",
+          "status": "PASS"
+        },
+        {
+          "case": "prompt objective selects best measured compatible prefill",
+          "status": "PASS"
+        },
+        {
+          "case": "activation preserves fixed context batch and KV",
+          "status": "PASS"
+        },
+        {
+          "case": "load applies measured joint fields",
+          "status": "PASS"
+        },
+        {
+          "case": "independent ordinary inference after applying selection",
+          "status": "PASS"
+        },
+        {
+          "case": "ordinary inference never starts calibration",
+          "status": "PASS"
+        },
+        {
+          "case": "objective change reuses same compatible records",
+          "status": "PASS"
+        },
+        {
+          "case": "individual Manual removes automatic opt-in",
+          "status": "PASS"
+        },
+        {
+          "case": "Manual microbatch preserved in Auto profile",
+          "status": "PASS"
+        },
+        {
+          "case": "calibration selected after process restart",
+          "status": "PASS"
+        },
+        {
+          "case": "restarted load preserves measured selection",
+          "status": "PASS"
+        }
+      ],
+      "planning": {
+        "before_restart_ms": 6198.5574,
+        "after_restart_ms": 424.5602,
+        "before": {
+          "age_seconds": null,
+          "candidate_found": true,
+          "capacity": 8,
+          "eligible": true,
+          "hit": false,
+          "lookup_ms": 0.0905,
+          "persistence_status": "saved_candidate",
+          "persistent": true,
+          "reason": "invalid_or_incompatible_metadata",
+          "rejected": true,
+          "revalidated": false,
+          "scope": "auto_or_explicit_placement; no_alloc gate before allocation",
+          "source": "persistent",
+          "ttl_seconds": 900,
+          "validation_ms": 0.0001
+        },
+        "after": {
+          "age_seconds": 5,
+          "candidate_found": true,
+          "capacity": 8,
+          "eligible": true,
+          "hit": true,
+          "lookup_ms": 0.112,
+          "persistence_status": "available",
+          "persistent": true,
+          "reason": "revalidated",
+          "rejected": false,
+          "revalidated": true,
+          "scope": "auto_or_explicit_placement; no_alloc gate before allocation",
+          "source": "persistent",
+          "ttl_seconds": 900,
+          "validation_ms": 371.3788
+        }
+      },
+      "post_selection_quality": {
+        "quality": {
+          "status": "PASS",
+          "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+          "exact_values": true,
+          "json_parse_error": null,
+          "visible_content": true,
+          "finish_reason": "stop",
+          "expected": {
+            "begin": "ORION-7146",
+            "middle": "VEGA-2083",
+            "end": "LYRA-9651"
+          }
+        },
+        "protocol": "PASS"
+      },
+      "records": [
+        {
+          "resource_inputs": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "n_batch": 512,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 64
+          },
+          "measurement_schema": 6,
+          "workload": "structured_output",
+          "fixture_version": "public_structured_output_v3_budget_512",
+          "validation_fixture": "held_out_public_structured_output_v3_budget_512",
+          "generation_budget": 512,
+          "seed": 42,
+          "temperature": 0,
+          "warmups": 1,
+          "verified_repetitions": 5,
+          "validation_repetitions": 1,
+          "validation_status": "held_out_pass",
+          "quality": "exact_match",
+          "allocated_context": 8192,
+          "validated_max_context_length": null,
+          "prefill_tps_median": 246.63884110750706,
+          "decode_tps_median": 10.350634257800468,
+          "latency_ms_median": 7777.2175,
+          "placement": [
+            {
+              "compute_bytes": 73292288,
+              "context_bytes": 335544320,
+              "kind": "device",
+              "model_bytes": 8175775488,
+              "name": "CUDA0"
+            },
+            {
+              "compute_bytes": 8916480,
+              "context_bytes": 100663296,
+              "kind": "host",
+              "model_bytes": 2551666432,
+              "name": "Host"
+            }
+          ],
+          "scope": "task-specific fixture; not full-window or universal quality validation",
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 41,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 64,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          }
+        },
+        {
+          "resource_inputs": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "n_batch": 512,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 128
+          },
+          "measurement_schema": 6,
+          "workload": "structured_output",
+          "fixture_version": "public_structured_output_v3_budget_512",
+          "validation_fixture": "held_out_public_structured_output_v3_budget_512",
+          "generation_budget": 512,
+          "seed": 42,
+          "temperature": 0,
+          "warmups": 1,
+          "verified_repetitions": 5,
+          "validation_repetitions": 1,
+          "validation_status": "held_out_pass",
+          "quality": "exact_match",
+          "allocated_context": 8192,
+          "validated_max_context_length": null,
+          "prefill_tps_median": 364.30865978338414,
+          "decode_tps_median": 9.299635886133068,
+          "latency_ms_median": 8285.1342,
+          "placement": [
+            {
+              "compute_bytes": 117081088,
+              "context_bytes": 335544320,
+              "kind": "device",
+              "model_bytes": 8175775488,
+              "name": "CUDA0"
+            },
+            {
+              "compute_bytes": 17832960,
+              "context_bytes": 100663296,
+              "kind": "host",
+              "model_bytes": 2551666432,
+              "name": "Host"
+            }
+          ],
+          "scope": "task-specific fixture; not full-window or universal quality validation",
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 41,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 128,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          }
+        },
+        {
+          "resource_inputs": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "n_batch": 512,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256
+          },
+          "measurement_schema": 6,
+          "workload": "structured_output",
+          "fixture_version": "public_structured_output_v3_budget_512",
+          "validation_fixture": "held_out_public_structured_output_v3_budget_512",
+          "generation_budget": 512,
+          "seed": 42,
+          "temperature": 0,
+          "warmups": 1,
+          "verified_repetitions": 5,
+          "validation_repetitions": 1,
+          "validation_status": "held_out_pass",
+          "quality": "exact_match",
+          "allocated_context": 8192,
+          "validated_max_context_length": null,
+          "prefill_tps_median": 727.2757497174015,
+          "decode_tps_median": 8.710191399154805,
+          "latency_ms_median": 8059.4343,
+          "placement": [
+            {
+              "compute_bytes": 234162176,
+              "context_bytes": 327155712,
+              "kind": "device",
+              "model_bytes": 8025348864,
+              "name": "CUDA0"
+            },
+            {
+              "compute_bytes": 35665920,
+              "context_bytes": 109051904,
+              "kind": "host",
+              "model_bytes": 2702093056,
+              "name": "Host"
+            }
+          ],
+          "scope": "task-specific fixture; not full-window or universal quality validation",
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 40,
+            "n_threads": 8,
+            "n_threads_batch": 8,
+            "n_ubatch": 256,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          }
+        },
+        {
+          "resource_inputs": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "n_batch": 512,
+            "n_threads": 12,
+            "n_threads_batch": 8,
+            "n_ubatch": 64
+          },
+          "measurement_schema": 6,
+          "workload": "structured_output",
+          "fixture_version": "public_structured_output_v3_budget_512",
+          "validation_fixture": "held_out_public_structured_output_v3_budget_512",
+          "generation_budget": 512,
+          "seed": 42,
+          "temperature": 0,
+          "warmups": 1,
+          "verified_repetitions": 5,
+          "validation_repetitions": 1,
+          "validation_status": "held_out_pass",
+          "quality": "exact_match",
+          "allocated_context": 8192,
+          "validated_max_context_length": null,
+          "prefill_tps_median": 246.22422190683636,
+          "decode_tps_median": 10.235650874351876,
+          "latency_ms_median": 7814.269,
+          "placement": [
+            {
+              "compute_bytes": 73292288,
+              "context_bytes": 335544320,
+              "kind": "device",
+              "model_bytes": 8175775488,
+              "name": "CUDA0"
+            },
+            {
+              "compute_bytes": 8916480,
+              "context_bytes": 100663296,
+              "kind": "host",
+              "model_bytes": 2551666432,
+              "name": "Host"
+            }
+          ],
+          "scope": "task-specific fixture; not full-window or universal quality validation",
+          "effective": {
+            "cache_type_k": "f16",
+            "cache_type_v": "f16",
+            "flash_attn": -1,
+            "mtp_draft_tokens": 0,
+            "n_batch": 512,
+            "n_ctx": 8192,
+            "n_gpu_layers": 41,
+            "n_threads": 12,
+            "n_threads_batch": 8,
+            "n_ubatch": 64,
+            "offload_kqv": true,
+            "op_offload": true,
+            "parallel_slots": 1,
+            "use_mlock": false,
+            "use_mmap": true
+          }
+        }
+      ],
+      "prompt_throughput": {
+        "selected_resources": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "n_batch": 512,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 256
+        },
+        "eligible_candidates": 4,
+        "frontier_candidates": 3
+      },
+      "low_memory": {
+        "selected_resources": {
+          "cache_type_k": "f16",
+          "cache_type_v": "f16",
+          "n_batch": 512,
+          "n_threads": 8,
+          "n_threads_batch": 8,
+          "n_ubatch": 64
+        },
+        "eligible_candidates": 4,
+        "frontier_candidates": 3
+      }
+    }
+  },
+  "limitations": [
+    "Bounded measured resource search, not a global optimum or all-dimensional search.",
+    "Context 8192; no full-window quality certification.",
+    "Automatic placement may change between candidates: not a causal microbatch-only comparison.",
+    "Generation lengths may differ: HTTP time is not exclusively resource speed.",
+    "Planning times are single observations, not a causal optimization benchmark.",
+    "No historical Registry rows imported; habitual preferences unchanged."
+  ],
+  "telemetry": {
+    "scope": "Entire joint suite, including load, pauses and planning; no phase-exclusive attribution",
+    "samples": 2933,
+    "global_driver_settings_modified": false,
+    "wallpaper_playback_restored": true,
+    "ranges": {
+      "temperature.gpu": {
+        "minimum": 41.15,
+        "maximum": 63.88
+      },
+      "clocks.current.sm [MHz]": {
+        "minimum": 277.0,
+        "maximum": 2730.0
+      },
+      "clocks.current.memory [MHz]": {
+        "minimum": 14001.0,
+        "maximum": 14001.0
+      },
+      "utilization.gpu [%]": {
+        "minimum": 1.0,
+        "maximum": 100.0
+      },
+      "memory.used [MiB]": {
+        "minimum": 2460.0,
+        "maximum": 10911.0
+      },
+      "power.draw [W]": {
+        "minimum": 29.99,
+        "maximum": 168.87
+      }
+    }
+  }
+}

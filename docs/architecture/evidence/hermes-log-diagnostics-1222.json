@@ -1,0 +1,19 @@
+{
+  "scope": "bounded local diagnostics only; no message/tool/auth content retained",
+  "exists": true,
+  "levels": {
+    "INFO": 1470,
+    "WARNING": 31,
+    "ERROR": 32
+  },
+  "diagnostics": {
+    "invalid_request_error": 26
+  },
+  "tail_limit_bytes": 1048576,
+  "status": "DIAGNOSTIC_ONLY",
+  "limitations": [
+    "Bounded last 1MiB; counts are not independent failure counts.",
+    "No raw message/tool/auth content retained.",
+    "No root cause or full CLI/gateway compatibility established."
+  ]
+}

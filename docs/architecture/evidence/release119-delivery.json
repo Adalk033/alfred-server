@@ -1,0 +1,79 @@
+{
+  "scope": "offline payload/manifest verification; setups never executed",
+  "packages": [
+    {
+      "status": "PASS",
+      "product": "Alfred Server",
+      "version": "1.0.19",
+      "source_commit": "1879fc2b826ee94b1899a6cc99ad92684dfca9f5f4c61aced1328c377b29175e",
+      "files": 41,
+      "manifest_sha256": "a608d2ba7b724a1887f5262fc9d32160d9984d69f2317d31559778703825290d",
+      "setup": "H:\\Projects\\Alfreds\\alfred-server\\out\\auto119-source\\out\\installers\\20261222-142551-c2a790\\Alfred-Server-v1.0.19-win-x64-cpu-setup.exe",
+      "setup_sha256": "60efd23995b4dcad9771591df41d22c051aca81a8fb319e1046f929c974027f9",
+      "metadata": {
+        "packager_sha256": "8b5cc036d1cc0e2cf955810de6d8a7047a6bd54e2709c95ff043d0333cc2c6ad",
+        "cuda_architecture": "75;86;89;120",
+        "backend": "cpu",
+        "weights_included": false
+      }
+    },
+    {
+      "status": "PASS",
+      "product": "Alfred Server",
+      "version": "1.0.19",
+      "source_commit": "1879fc2b826ee94b1899a6cc99ad92684dfca9f5f4c61aced1328c377b29175e",
+      "files": 46,
+      "manifest_sha256": "c92ad122393396369192f2de1dde88cfec57be2b9118ed7d6a03dcaf871e34f9",
+      "setup": "H:\\Projects\\Alfreds\\alfred-server\\out\\auto119-source\\out\\installers\\20261222-143127-3641f7\\Alfred-Server-v1.0.19-win-x64-cuda-sm120a-setup.exe",
+      "setup_sha256": "a2e0e2e0930a70d2bee64eb1fa2f4a4b9d2ff7d40749d7292a307c46cf3fe087",
+      "metadata": {
+        "backend": "cuda",
+        "weights_included": false,
+        "packager_sha256": "8b5cc036d1cc0e2cf955810de6d8a7047a6bd54e2709c95ff043d0333cc2c6ad",
+        "cuda_architecture": "120a"
+      }
+    },
+    {
+      "status": "PASS",
+      "product": "Alfred Desktop",
+      "version": "1.0.14",
+      "source_commit": "aba78235ba25ed07c4b3e6aacb9e19408e690ed802b0b2d2620c3f330d6d4925",
+      "files": 595,
+      "manifest_sha256": "b35b7287a2660385e903f3c2792fe882f30f031a585e58f492bdbfa37ed560b2",
+      "setup": "H:\\Projects\\Alfreds\\alfred-desktop\\out\\installers\\20261222-143059-9071e0\\Alfred-Desktop-v1.0.14-win-x64-setup.exe",
+      "setup_sha256": "8bf1bbe80724854a5cf3a93fb5e2042b2d5ffcdc0e4eb95847279335784b55e7",
+      "metadata": {
+        "framework": "net11.0-windows10.0.19041.0",
+        "embedded_server": false,
+        "self_contained": true
+      }
+    }
+  ],
+  "status": "VALIDATED_SCOPED",
+  "cpu_ctest": {
+    "passed": 17,
+    "total": 17
+  },
+  "cuda_ctest": {
+    "passed": 17,
+    "total": 17
+  },
+  "desktop_contract_cases": 9,
+  "server_binary_source": "1879fc2b826ee94b1899a6cc99ad92684dfca9f5f4c61aced1328c377b29175e",
+  "binary_sha256": {
+    "cpu": "bf7ac574a190f4383d5ccbf891a1c16656ab3ab110c9aec35759701cda3d27fe",
+    "cuda": "897ab549d6c57d72fd55f71a2e930bc8f75639cd959228396d6dde6d9c3f7f09"
+  },
+  "tests": {
+    "cpu_payload": "PASS",
+    "cuda_muse_payload": "PASS",
+    "restart": "PASS",
+    "cpu_18_19_18_same_database": "PASS"
+  },
+  "limits": [
+    "Rollback did not persist the new optimization objective preference first.",
+    "Visual QA blocked by window ownership helper; no visual pass.",
+    "Follow-up build helper and calibration CLI changes are not the compiled native source identity.",
+    "No setup installed; no weights downloaded."
+  ]
+}

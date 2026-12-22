@@ -1,5 +1,39 @@
 # Joint profile selection
 
+## Server119: bounded joint search and explicit objectives
+
+Selection API1 advertises `optimization_objectives` in status/configuration and
+accepts `optimization_objective` in a revision-checked settings PATCH or private
+preview. Values: balanced, max_context, low_latency, generation_throughput,
+prompt_throughput, low_memory, conservative_quality. Null inherits balanced.
+Objective changes reuse compatible measurements rather than changing execution
+identity. A new binary still invalidates previous binaries' records.
+
+The native selector works over the same-task/budget/fixture quality-gated Pareto
+frontier. Balanced memory tie-breaking uses one interval anchored to the fastest
+compatible latency, independent of record ordering. Low Memory orders device
+bytes, then host bytes and latency; it does not sum RAM and VRAM into a capacity.
+Conservative quality admits only F16 for opted-in KV fields; explicit quantized
+KV stays a constraint. Every selectable record requires held-out and the current
+fixture, including historical measurement schemas. Manual still bypasses application.
+
+The administrative client proposes at most eight coupled candidates. Inkling's
+architecture prioritizes256 as a hypothesis; other architectures prioritize128.
+These are candidate priorities, never fixed global defaults or imported historical
+measurements. Private no_alloc preview checks current model-specific weights,
+compute and context buffers, RAM/VRAM reserves and placement. Equivalent effective
+plans/footprints are skipped. A quality failure of the reference stops the search;
+activation requires matching five-sample/held-out metadata and a revision check.
+No preview writes preferences or a Plan Cache entry.
+
+The six measured opt-ins below remain the supported dimensions. Context and GPU
+fit retain their native policies; FA and operation offload are preserved constraints,
+not newly measured dimensions. The selected input parameters and observed allocation
+must be inspected separately when available memory or placement differs.
+See [current evidence and pending scope](../CONTINUATION_1222_JOINT_AUTOMATIC_OPTIMIZATION.md).
+
+
+## Historical Server117 and earlier contracts
 
 Server117 shares candidate configuration and Registry application between normal
 activation and unsaved draft preview. Manual precedence and six measured opt-ins

@@ -54,3 +54,24 @@ Fuentes: [release939](https://github.com/unslothai/unsloth/releases/tag/v0.1.939
 [diff oficial](https://github.com/unslothai/unsloth/compare/v0.1.935-beta...v0.1.939-beta)
 y commits inspeccionados en el clon aislado. La documentación935 sigue vigente
 para el alcance anterior; esta revisión no la sustituye íntegramente.
+
+## Conversión funcional de hallazgos · 22 diciembre
+
+Server19 incorpora la hipótesis de microbatch como prioridad de búsqueda opt-in,
+no como valor universal: arquitectura Inkling2_loop prioriza256, las otras128.
+No copia implementación Studio ni habilita marcadores ausentes del pin. El
+preview privado deduplica colocaciones efectivas y mantiene reservas; el Registry
+exige cinco muestras frías y held-out por candidato. Un objetivo explícito separa
+prefill, decode, latencia y memoria en vez de adoptar una configuración por nombre.
+
+En el nuevo binario1879fc2/897ab549…, Inkling produce cinco registros de calidad
+exacta y selecciona256/12/8 para prefill:855,87→1491,57t/s dentro de su cohorte.
+Muse evidencia el caso negativo:256 mejora prefill pero pierde decode y mueve
+pesos a RAM. Menor memoria selecciona64. Es evidencia propia y acotada de Alfred,
+no una transferencia de porcentajes ni de heurísticas del fork.
+[Resultados, identidades y límites](evidence/joint-optimization-1222.json).
+
+La telemetría disponible corresponde a toda la ejecución, incluidas carga y
+planificación. No atribuye frecuencias o utilización exclusivamente a decode ni
+permite afirmar que un keep-alive mejore Qwen4 híbrido. No se modificaron políticas
+globales del controlador; keep-alive, EcoQoS y caché de expertos siguen sin promover.

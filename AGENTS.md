@@ -4,7 +4,7 @@
 
 Leer README.md, MASTER_PROGRESS.md, AGENT_HANDOFF.md y docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md. Este último consolida los quince informes anteriores: consultar el histórico por fecha e identidad, no trasladar mediciones entre binarios. El plan original tiene 18 fases; preservar sus criterios y resultados negativos. Estado vigente PARTIAL.
 
-Continuación vigente de la ejecución: docs/CONTINUATION_1221_OPENMP_PHASES_AND_MUSE.md.
+Continuación vigente de la ejecución: docs/CONTINUATION_1222_JOINT_AUTOMATIC_OPTIMIZATION.md.
 Conservar la comparación causal OpenMP y sus identidades; los candidatos18/13
 no cierran las18 fases. Restaurar cualquier pausa temporal de Wallpaper Engine
 registrada por los wrappers de benchmark antes de dar por terminada la tarea.

@@ -1,0 +1,44 @@
+{
+  "status": "VALIDATED_CONFIGURE_ONLY",
+  "negative": {
+    "scope": "Frozen pre-fix build helper, two configurations in the same PowerShell process",
+    "first_configure": "PASS",
+    "second_configure": "FAILED",
+    "error_type": "RuntimeException",
+    "reason": "CMake configure failed: 1"
+  },
+  "positive": {
+    "cpu": {
+      "status": "PASS",
+      "scope": "Real compiler configuration over a synthetic stale cache; no binary or inference validation",
+      "backend": "cpu",
+      "effective": {
+        "openmp": "ON",
+        "trace": "OFF",
+        "tests": "ON",
+        "cxx_flags": "-openmp"
+      },
+      "repeated_same_process_configure": "PASS"
+    },
+    "cuda": {
+      "status": "PASS",
+      "scope": "Real compiler configuration over a synthetic stale cache; no binary or inference validation",
+      "backend": "cuda",
+      "effective": {
+        "openmp": "ON",
+        "trace": "OFF",
+        "tests": "ON",
+        "cxx_flags": "-openmp",
+        "cuda_flags": "-Xcompiler=-openmp"
+      },
+      "repeated_same_process_configure": "PASS"
+    }
+  },
+  "helper_source_commit": "ba8bcfd",
+  "limits": [
+    "No new native binary produced by these configure-only tests.",
+    "Existing CPU/CUDA packages compiled from 1879fc2; do not relabel with later commits."
+  ],
+  "scripts/build-server.ps1_sha256": "5ec01debfe24f16cb5be2e289b1801532323609800f31e68423e335a6d819583",
+  "tests/build_cache_contract.ps1_sha256": "8d17377335983c7f365c36903056b06448ab3b6d988830b081a5a99ad22e7538"
+}

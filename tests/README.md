@@ -118,3 +118,20 @@ La prueba usa una clave distinta por petición. Exige JSON exacto, fin normal, a
 El parámetro `--layers 12` fija el perfil manual. Sin ese parámetro se estima la colocación automáticamente. Para probar capacidad de recuperación usar `advanced_inference_validation.py` con `--mtp-draft-tokens 3` y sin `--skip-error-recovery`. El objetivo de compilación opcional `alfred_spec_probe` ejecuta el ejemplo de llama.cpp mediante `tests/mtp_probe.py`. Es una medida independiente, sin el contrato de Server. Consultar [resultados y limitaciones](../docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md).
 
 `cancelled_context_contract.py --server <CUDAexe> --model-dir <pesos-existentes> --output out/cancelled-context.json` prueba por defecto Qwen a contexto128000: siembra estado previo, construye un prompt largo con conteo nativo, desconecta SSE y exige cero retenido/capacidad completa tanto en contabilidad como en el snapshot vivo. Espera la liberación del lease después del settlement y comprueba recuperación. No genera el prompt largo completo ni certifica su calidad; verifica invalidación. Admite `--model inkling --context 16384 --cache q8_0` para el segundo GGUF. Conserva el fallo y sigue probando recuperación cuando el snapshot no coincide. Las salidas deben ser nuevas.
+
+### Selección conjunta y objetivos (Server1.0.19)
+
+`joint_optimization_contract.py --help` describe el banco opt-in con un GGUF
+existente y perfil temporal. Requiere capacidad Selection API1, contexto8192,
+F16, batch512, presupuesto512 y especulación desactivada. La búsqueda privada
+solo varía microbatch/hilos y registra warmup, cinco muestras frías y held-out
+por candidato antes de activar mediante CAS. Comprueba que se aplican las
+mediciones, precedencia Manual, reutilización al cambiar objetivo, conversación
+sin calibración y aplicación después de reiniciar. No ejecutar junto con otro
+banco GPU o compilaciones. No certifica ventana completa ni óptimo global;
+Auto puede cambiar colocación al variar el buffer de cómputo. Los artefactos
+crudos permanecen en out; publicar solo identidades y métricas permitidas.
+
+El contrato `build_cache_contract.ps1` configura dos veces en el mismo proceso
+para detectar la reinicialización de VS que invalidaba las sondas OpenMP.
+Es configure-only: no sustituye CTest ni certifica un ejecutable nuevo.
