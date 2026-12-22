@@ -92,5 +92,12 @@ class SearchTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):search(api,'/model',['n_ubatch'],'short_chat',objective='low_memory')
         self.assertEqual(calls,['/api/v1/system/status'])
 
+    def test_conservative_search_can_start_from_quantized_fallback_without_changing_manual_kv(self):
+        base=dict(n_batch=512,n_ubatch=64,cache_type_k='q8_0',cache_type_v='q8_0',n_threads=0,n_threads_batch=0)
+        rows=candidates(base,['n_ubatch','cache_type_k'],8,16,objective='conservative_quality')
+        self.assertTrue(rows)
+        self.assertTrue(all(r['cache_type_k']=='f16' and r['cache_type_v']=='q8_0' for r in rows))
+        self.assertEqual(base['cache_type_k'],'q8_0')
+
 
 if __name__=='__main__':unittest.main()

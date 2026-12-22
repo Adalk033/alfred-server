@@ -47,7 +47,12 @@ if($OfflineDependencies -and -not $selectedSource){throw "Offline build needs ll
 if($selectedSource){Write-Host "llama.cpp source: $selectedSource ($pin)"}
 $devShell=Join-Path $VisualStudioRoot 'Common7\Tools\Launch-VsDevShell.ps1'
 if(-not (Test-Path -LiteralPath $devShell)){throw 'Configure VisualStudioRoot for the installed VS toolchain.'}
-& $devShell -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
+$requestedVs=[IO.Path]::GetFullPath($VisualStudioRoot).TrimEnd('\','/')
+$activeVs=if($env:VSINSTALLDIR){[IO.Path]::GetFullPath($env:VSINSTALLDIR).TrimEnd('\','/')}else{''}
+$matchingShell=$env:VSCMD_VER -and $requestedVs.Equals($activeVs,[StringComparison]::OrdinalIgnoreCase) -and
+    $env:VSCMD_ARG_TGT_ARCH -in @('x64','amd64') -and $env:VSCMD_ARG_HOST_ARCH -in @('x64','amd64')
+if(-not $matchingShell){& $devShell -Arch amd64 -HostArch amd64 -SkipAutomaticLocation}
+else{Write-Host 'Reusing the matching x64 Visual Studio environment.'}
 $arguments=@('-S',$repo,'-B',$BuildDirectory,'-G','Visual Studio 18 2026','-A','x64',"-DCMAKE_GENERATOR_INSTANCE=$VisualStudioRoot")
 # Installer builds must not inherit an OpenMP-off experiment, a stale compiler
 # probe, or diagnostic tracing from an existing CMake cache. Diagnostic A/B and

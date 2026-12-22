@@ -40,7 +40,9 @@ def candidates(baseline, fields, limit=8, thread_limit=None, architecture=None, 
     for changes in variants:
         row = dict(baseline)
         row.update({name:value for name,value in changes.items() if name in fields})
-        if objective=='conservative_quality' and any(name in fields and row[name]!='f16' for name in ('cache_type_k','cache_type_v')):continue
+        if objective=='conservative_quality':
+            for name in ('cache_type_k','cache_type_v'):
+                if name in fields:row[name]='f16'
         if row['n_ubatch'] > row['n_batch']:continue
         if thread_limit and any(row.get(name,0)>thread_limit for name in ('n_threads','n_threads_batch')):continue
         if row not in result:result.append(row)

@@ -53,6 +53,13 @@ try {
   $report.effective.cuda_flags=Read-Cache 'OpenMP_CUDA_FLAGS'
   if($report.effective.cuda_flags -ne '-Xcompiler=-openmp'){throw 'CUDA did not detect the effective host OpenMP flag'}
  }
+ # A second installer invocation from the same PowerShell process must remain
+ # valid after the first initialized VS; do not test only fresh environments.
+ & (Join-Path $repo 'scripts/build-server.ps1') @arguments
+ $repeated=Get-Content -LiteralPath (Join-Path $build 'CMakeCache.txt') -Raw
+ if($repeated -notmatch '(?m)^GGML_OPENMP:BOOL=ON\r?$' -or
+    ($Backend -eq 'cuda' -and $repeated -notmatch '(?m)^OpenMP_CUDA_FLAGS:STRING=-Xcompiler=-openmp\r?$')){throw 'Repeated configure lost OpenMP'}
+ $report.repeated_same_process_configure='PASS'
  $report.status='PASS'
 } catch {$report.status='FAIL';$report.error_type=$_.Exception.GetType().Name;throw}
 finally {$report | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $build 'build-cache-contract.json') -Encoding UTF8}
