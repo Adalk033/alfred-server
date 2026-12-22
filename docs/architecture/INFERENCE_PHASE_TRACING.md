@@ -15,8 +15,9 @@ de grafo no se pueden sumar a los de kernels que ya los incluyen.
 Asigna APIs al rango del mismo hilo y actividades GPU mediante correlación de
 lanzamiento y proceso. Una actividad asíncrona que termina en otra fase conserva
 la fase donde se lanzó. Lo no correlacionado queda explícitamente sin atribuir.
-Cinco contratos verifican cruce asíncrono, aislamiento de proceso, rechazo de
-trazas sin rangos, grafos separados y Flash Attention observada o unknown.
+Nueve contratos verifican cruce asíncrono, aislamiento de proceso, rechazo de
+trazas sin rangos, grafos separados, Flash Attention observada o unknown,
+intervalos solapados, clipping host, unión de nodos y sincronización como subconjunto.
 
 ## Qwen4 híbrido medido
 
@@ -64,3 +65,31 @@ No se cambiaron permisos del driver ni configuración global. El help local de
 Nsight indica que context switches process-tree/system-wide requieren admin;
 esa captura no se solicitó. El análisis de stacks CPU y estabilidad prolongada
 no queda certificado por estas trazas.
+
+## Reanálisis de intervalos · 22 de diciembre
+
+El analizador schema2 conserva la captura original y genera `phases-r2.json`.
+Registra SHA-256 tanto del SQLite como del analizador. Las uniones cuentan cada
+intervalo una sola vez aunque se solapen kernels/copias; nunca añaden encima
+el rango agregado del grafo. La cobertura de APIs host se recorta al rango
+NVTX; la actividad GPU mantiene su atribución por lanzamiento asíncrono.
+
+| Fase | Unión APIs CUDA host (ms) | De ella, APIs de sincronización (ms) | Resto del rango host (ms) | Unión GPU kernels o copias (ms) |
+|---|---:|---:|---:|---:|
+| Carga | 1087,482 | 32,841 | 4725,974 | 1000,669 |
+| Prefill | 6215,055 | 445,031 | 860,971 | 2507,564 |
+| Decode | 304,390 | 140,711 | 2004,518 | 95,634 |
+
+El resto host **no es CPU ocupada ni tiempo CPU exclusivo**: puede incluir
+trabajo de Alfred/llama.cpp, otros waits y planificación del sistema. Del mismo
+modo, la duración de una API de sincronización incluye ejecución host/driver y
+espera; no mide únicamente espera GPU. Las uniones GPU pueden cruzar el fin
+del rango host y no son utilización de dispositivo ni porcentajes de decode.
+No se suman las columnas host/GPU para reconstruir latencia.
+
+La separación muestra dónde seguir investigando: las APIs CUDA concentran gran
+parte del rango host de prefill; decode deja2004,518ms fuera de ellas sin stacks
+que permitan atribuir funciones CPU. Se conservan la compilación concurrente y
+el overhead de la captura como limitaciones. Es información nueva extraída de
+la misma traza, sin nueva ejecución de inferencia ni cambios de permisos.
+Evidencia compacta: [fases y cobertura](evidence/inference-phases-1222.json).

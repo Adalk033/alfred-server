@@ -45,5 +45,29 @@ class PhaseAttribution(unittest.TestCase):
         self.assertIsNone(analysis.analyze(self.db)['phases'][1]['flash_attention_kernel_observed'])
         self.db.execute("UPDATE StringIds SET value='flash_attn_ext_vec<float>' WHERE id=2")
         self.assertTrue(analysis.analyze(self.db)['phases'][1]['flash_attention_kernel_observed'])
+    def test_overlap_union_preserves_gaps_and_rejects_invalid_intervals(self):
+        self.assertEqual(analysis.interval_union_ns([(0,4),(2,6),(3,4),(9,12),(12,14)]),11)
+        self.assertEqual(analysis.interval_union_ns([]),0)
+        with self.assertRaises(ValueError): analysis.interval_union_ns([(4,3)])
+    def test_host_coverage_is_clipped_and_gpu_coverage_follows_async_launch(self):
+        self.db.execute('INSERT INTO CUPTI_ACTIVITY_KIND_RUNTIME VALUES(8,15,16777217,9,1)')
+        result=analysis.analyze(self.db)['phases']
+        self.assertEqual(result[0]['timeline_coverage']['host_cuda_api_union_ns'],3)
+        self.assertEqual(result[0]['timeline_coverage']['host_range_outside_cuda_api_ns'],7)
+        self.assertEqual(result[0]['timeline_coverage']['attributed_copy_gpu_union_ns'],10)
+        self.assertEqual(result[1]['timeline_coverage']['attributed_kernel_gpu_union_ns'],9)
+    def test_node_coverage_never_adds_overlapping_graph_ranges(self):
+        self.db.execute('CREATE TABLE CUPTI_ACTIVITY_KIND_GRAPH_TRACE(start INTEGER,end INTEGER,globalPid INTEGER,correlationId INTEGER)')
+        self.db.execute('INSERT INTO CUPTI_ACTIVITY_KIND_GRAPH_TRACE VALUES(20,35,16777216,8)')
+        self.db.execute('INSERT INTO CUPTI_ACTIVITY_KIND_MEMCPY VALUES(25,32,16777216,8,1024,1)')
+        result=analysis.analyze(self.db)['phases'][1]['timeline_coverage']
+        self.assertEqual(result['attributed_kernel_or_copy_gpu_union_ns'],11)
+    def test_host_synchronization_coverage_is_a_subset_not_an_additional_duration(self):
+        self.db.execute("INSERT INTO StringIds VALUES(3,'cudaStreamSynchronize_ptsz')")
+        self.db.execute('INSERT INTO CUPTI_ACTIVITY_KIND_RUNTIME VALUES(12,16,16777217,9,3)')
+        result=analysis.analyze(self.db)['phases'][1]['timeline_coverage']
+        self.assertEqual(result['host_cuda_api_union_ns'],4)
+        self.assertEqual(result['host_synchronization_api_union_ns'],4)
+        self.assertEqual(result['host_range_outside_cuda_api_ns'],6)
 
 if __name__=='__main__': unittest.main()
