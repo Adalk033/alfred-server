@@ -1,3 +1,29 @@
+## 21 diciembre 2026 · Recuperación causal / consolidación · PARTIAL
+
+Prevalece [la continuación del21](docs/CONTINUATION_1221_OPENMP_PHASES_AND_MUSE.md).
+A/B misma fuente/pin/DLLs: OpenMP ON17,49/OFF12,34t/s; candidato18 17,62,
+baseline16 17,60.48 respuestas y12 held-out PASS. Causa aislada para ese control,
+sin pérdida adicional demostrada; no extrapolar ni promover Registry.
+Fuente compilada414882fb…, CPU2bee51eb…/CUDA025d10e5…, CTest17/17 ambos.
+VCOMP140 local incorporado al instalador; payloads/reinicio y rollback PASS.
+Nsight por fases y nodos, FA observada solo en la configuración trazada.
+Muse pruebas funcionales hasta32768; tuning quieto en ejecución tras abortar
+cohorte por Wallpaper Engine. Archivo de restauración vivo:
+out/wallpaper-quiet-muse1221.json; wrapper out/run_quiet_muse1221.ps1 restaura
+playback en finally solo al mismo PID. No dejar la reproducción pausada al cerrar.
+Barrido quieto completo: baseline41 capas253prefill/8,37decode, u128 con41
+capas439,79/8,39 y latencia18,36s frente25,30s. u256/b1024-u256 cargan39
+capas; base repetida carga40: deriva de memoria/colocación, no promoción.
+Ahora sigue out/run_muse_consolidation1221-r2.ps1, estado vivo en
+out/muse-consolidation-suite1221-r2.json; este wrapper tiene SU PROPIA
+restauración de Wallpaper Engine y puede estar pausándolo aunque el anterior
+ya indique RESTORED_PLAYBACK. Fases THREADS/KV/PLACEMENT/CAPACITY, una sola
+inferencia a la vez. Intento anterior out/muse-consolidation-suite1221.json
+ERROR antes de iniciar bancos por guard de proceso, conservado; r2 usa PID
+conocido y margen de4 capas en la colocación Manual experimental.
+Contextos mayores, tuning completo y todos los pendientes18 fases continúan.
+Desktop771d272: WinUI/servicios7 PASS, QA visual BLOCKED; no instalar ni push.
+
 ## 20 diciembre 2026 · Auto Muse / continuación original
 
 Solo Muse autorizado Auto/GPU−1/contexto4096: CAS1→2 y demás valores intactos,

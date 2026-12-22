@@ -71,3 +71,26 @@ Falló la captura y una recuperación; cero capturas y cero inputs. Estado BLOCK
 
 No cambiar el escalado global del equipo mediante automatización. Conservar
 capturas y resultados por escenario antes de promover los criterios visuales.
+
+## Configuración independiente del modelo del chat · 21 de diciembre
+
+Desktop `ce0d2ff` añade «Configurar recursos» a cada modelo instalado. El editor
+obtiene el `admin_id` de ese modelo y conserva la selección del chat. Borrador,
+preview y plan guardado quedan ligados al modelo y al identificador de conexión,
+además de la URL; cambiar a otra conexión con la misma URL invalida el borrador.
+Si el servidor no soporta esta API, no se aplica un fallback al modelo del chat.
+Las respuestas atrasadas se descartan al abrir otro editor.
+
+VALIDATED: compilación WinUI Release y siete casos del contrato C# contra API
+CPU temporal, incluyendo edición explícita con chat seleccionado distinto,
+preview sin escritura, CAS sin retry, resets independientes, permisos y rechazo
+de cambios de conexión/modelo. Evidencia local:
+`out/resource-target-1797872066445245400/report.json`.
+
+La nueva sesión visual aislada arrancó Desktop y Server propios. El helper volvió
+a fallar, incluso después de renovar la selección una vez, con
+`window id 460286 no longer belongs to ...`; ambas rutas del error eran iguales
+y correspondían a la instalación aunque el PID ejecutaba el build. Cero capturas
+e inputs, por lo que **QA visual permanece BLOCKED**. La sesión temporal se cerró;
+cerrar Desktop dejó vivo su Server hasta el cierre explícito del harness (PASS).
+No se alteraron perfiles ni instalación habituales.

@@ -7,6 +7,9 @@ import tempfile
 import time
 from pathlib import Path
 from advanced_inference_validation import Experiment, fixture, sha256
+from windows_runtime_inspection import loaded_runtime_paths
+
+
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('server',type=Path)
@@ -30,6 +33,12 @@ with tempfile.TemporaryDirectory(prefix='alfred-payload117-') as root:
     s.env['PATH']=os.pathsep.join(map(str,(a.server.parent,windows/'System32',windows)))
     try:
         s.start(4096)
+        if os.name=='nt':
+            modules=loaded_runtime_paths(s.process.pid)
+            assert modules.get('vcomp140.dll')==(a.server.parent/'vcomp140.dll').resolve(), 'OpenMP was not loaded from payload'
+            for name,path in modules.items():
+                assert path==(a.server.parent/name).resolve(), 'Runtime resolved outside payload: '+name
+            r['loaded_app_local_runtimes']={name:sha256(path) for name,path in modules.items()}
         r['identity']={k:v for k,v in s.api('/api/v1/system/status').items()
                        if k in ('version','source_revision','binary_sha256','llama_commit','pinned_native_source_revision')}
         for stage in ('initial','restart'):

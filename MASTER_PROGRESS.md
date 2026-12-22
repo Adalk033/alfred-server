@@ -1,3 +1,15 @@
+## 21 diciembre 2026 · OpenMP causal / candidatos18 y13 · PARTIAL
+
+Ver [continuación21](docs/CONTINUATION_1221_OPENMP_PHASES_AND_MUSE.md).
+Qwen4 A/B misma fuente/pin/DLLs: ON17,49/OFF12,34t/s; candidato18 17,62
+frente a16 17,60.30 muestras frías y12 held-out PASS, sin promoción ni
+extrapolación. Corrección de detección CUDA OpenMP y redistribución VCOMP140.
+CPU/CUDA17/17, payloads/reinicio y rollback16→18→16 PASS. Nsight separa
+carga/prefill/decode, captura nodos y observa FA solo en esa configuración.
+Muse funcional hasta32768; ajuste medido y ventanas mayores en curso.
+Desktop13 edita por modelo sin cambiar chat, WinUI/contratos7 PASS;
+QA visual BLOCKED. Las18 fases y sus pendientes/diferimientos se conservan.
+
 ## 20 diciembre 2026 · Auto Muse / Qwen4 final · PARTIAL
 
 Prevalece [la continuación nueva](docs/CONTINUATION_1220_ACCESS_MUSE_AND_QWEN_RECOVERY.md).

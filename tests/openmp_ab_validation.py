@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from advanced_inference_validation import Experiment, atomic_write_evidence, build_counted_fixture, sha256
+from windows_runtime_inspection import loaded_runtime_paths
 
 
 def cpu_times():
@@ -32,16 +33,24 @@ def main():
     parser.add_argument('--on',type=Path,required=True)
     parser.add_argument('--off',type=Path,required=True)
     parser.add_argument('--baseline',type=Path,required=True)
+    parser.add_argument('--final',type=Path,help='Optional new production candidate, measured separately from the same-source pair')
     parser.add_argument('--gguf',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--samples',type=int,default=5)
     args=parser.parse_args()
     if args.output.exists() or args.samples<5: parser.error('New output and at least five cold samples required')
     binaries={k:getattr(args,k).resolve(strict=True) for k in ('on','off','baseline')}
+    if args.final:binaries['final']=args.final.resolve(strict=True)
+    runtime_files={label:{file.name.lower():sha256(file) for file in binary.parent.glob('*.dll')}
+        for label,binary in binaries.items()}
+    if not runtime_files['on'] or any(files!=runtime_files['on'] for files in runtime_files.values()):
+        raise AssertionError('Stage the same app-local runtime DLLs for every binary before comparison')
     model=args.gguf.resolve(strict=True)
     state=args.output.with_suffix('').resolve();state.mkdir()
     report={'schema':1,'status':'RUNNING','harness_sha256':sha256(Path(__file__)),
         'fixture_harness_sha256':sha256(Path(__file__).with_name('advanced_inference_validation.py')),
+        'runtime_inspector_sha256':sha256(Path(__file__).with_name('windows_runtime_inspection.py')),
+        'common_runtime_libraries_sha256':runtime_files['on'],
         'scope':'identical-source OpenMP availability A/B; separate old-runtime baseline',
         'criteria':{'quality':'exact JSON values and stop','promotion':'none; exploratory administrative evidence',
             'comparison':'same source/runtime for on/off, same weights/KV/fixture/token denominators required',
@@ -49,6 +58,7 @@ def main():
             'context':4096,'gpu_layers':12,'batch':512,'ubatch':64,'cache_k':'f16','cache_v':'f16',
             'seed':1234,'temperature':0,'output_budget':512,'speculation':False,
             'heldout':['unconstrained JSON','JSON Schema strings without enumerated answers']},'blocks':[]}
+    if args.final:report['criteria']['order'].append('final')
     def save(): atomic_write_evidence(args.output,report)
     save()
     files=sorted(model.parent.glob(model.name.split('-00001-of-')[0]+'-*.gguf'))
@@ -82,7 +92,14 @@ def main():
                 loaded=e.start(4096)
                 block.update(runtime=e.api('/api/v1/system/status'),plan=e.plan,hardware=loaded['hardware'])
                 block['openmp_effective']='OPENMP = 1' in loaded['hardware']['engine']['system_info']
-                if label!='baseline' and block['openmp_effective']!=(label=='on'):
+                modules=loaded_runtime_paths(e.process.pid)
+                if block['openmp_effective'] and 'vcomp140.dll' not in modules:
+                    raise AssertionError('OpenMP runtime module missing')
+                for name,path in modules.items():
+                    if path!=(binaries[label].parent/name).resolve():
+                        raise AssertionError('Runtime loaded outside controlled directory: '+name)
+                block['loaded_app_local_runtimes']={name:sha256(path) for name,path in modules.items()}
+                if label!='baseline' and block['openmp_effective']!=(label in ('on','final')):
                     raise AssertionError('Observed OpenMP does not match variant')
                 prompt,expected,counted,recipe=build_counted_fixture(e.count,4096,.125,512,'retrieval')
                 block['fixture']=recipe
@@ -122,14 +139,14 @@ def main():
                 try:e.api(e.route+'/unload',{},timeout=20)
                 except Exception:pass
                 e.stop()
-        source={b['runtime']['source_revision'] for b in report['blocks'] if b['label']!='baseline'}
+        source={b['runtime']['source_revision'] for b in report['blocks'] if b['label'] in ('on','off')}
         runtime={b['runtime']['llama_commit'] for b in report['blocks'] if b['label']!='baseline'}
         if len(source)!=1 or len(runtime)!=1:raise AssertionError('On/off compiled source or runtime pin differs')
         blocks=report['blocks']
         if len({b['fixture']['prompt_sha256'] for b in blocks})!=1:raise AssertionError('Native-counted prompts differ')
         placements=[[(m['name'],m['model_bytes'],m['context_bytes']) for m in b['plan']['allocated_memory']] for b in blocks]
         if any(p!=placements[0] for p in placements):raise AssertionError('Weights or KV placement differs')
-        ab_compute=[[(m['name'],m['compute_bytes']) for m in b['plan']['allocated_memory']] for b in blocks if b['label']!='baseline']
+        ab_compute=[[(m['name'],m['compute_bytes']) for m in b['plan']['allocated_memory']] for b in blocks if b['label'] in ('on','off')]
         if any(p!=ab_compute[0] for p in ab_compute):raise AssertionError('On/off compute buffers differ')
         fields=('n_ctx','n_gpu_layers','n_batch','n_ubatch','n_threads','n_threads_batch','cache_type_k','cache_type_v','flash_attn','op_offload')
         for field in fields:
@@ -155,6 +172,9 @@ def main():
         off=report['summary']['off']['predicted_per_second']['median']
         baseline=report['summary']['baseline']['predicted_per_second']['median']
         report['summary']['decode_change_percent']={'on_vs_off':100*(on/off-1),'on_vs_baseline16':100*(on/baseline-1)}
+        if args.final:
+            final=report['summary']['final']['predicted_per_second']['median']
+            report['summary']['decode_change_percent'].update(final_vs_on=100*(final/on-1),final_vs_baseline16=100*(final/baseline-1))
         report['status']='COMPLETE_NOT_PROMOTED'
     except Exception as error:
         report['status']='ERROR';report['error_type']=type(error).__name__

@@ -1,5 +1,9 @@
 # Actualización Alfred · 20 diciembre 2026
 
+Continuación vigente: [21 de diciembre, OpenMP causal, fases y Muse](CONTINUATION_1221_OPENMP_PHASES_AND_MUSE.md).
+Los resultados conservados debajo son históricos y no sustituyen las nuevas
+identidades, mediciones ni pendientes.
+
 Actualización posterior: [acceso, Muse y A/B Qwen4](CONTINUATION_1220_ACCESS_MUSE_AND_QWEN_RECOVERY.md).
 Resuelve acceso de Muse, aplica Auto solo a ese modelo por autorización, añade
 mediciones finales, identifica OpenMP como confusor y obtiene trazas CUDA. Los

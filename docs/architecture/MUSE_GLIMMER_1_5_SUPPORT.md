@@ -73,3 +73,48 @@ Auto/capas−1/contexto4096. Los demás valores configurados no cambiaron; carga
 real verificada con microbatch256 intacto. Muse quedó recargado al terminar
 las sondas Qwen4. Evidencia: `out/muse-auto-applied-20261220-164518.json`.
 Sin cambios a la selección de chat Desktop ni a los recursos globales.
+
+## Consolidación funcional del 21 de diciembre · PARTIAL
+
+Se conserva el mismo GGUF y SHA-256. Con el binario instalado `ff48286f…`,
+`reasoning_history_contract.py` pasa low por SSE reenviando ambos alias iguales,
+y medium/high/xhigh por respuesta convencional. Verifica historial aritmético
+multivuelta, rechazo de portadores conflictivos y una llamada `synthetic_clock`
+con resultado sintético y continuación. No ejecuta herramientas externas ni
+guarda razonamiento. Evidencias locales: `out/muse-next-history-low-sse.json`,
+`out/muse-next-history-{medium,high,xhigh}.json`. Los niveles se corresponden con
+los controles detectados de la plantilla; esto no demuestra una diferencia de
+calidad entre niveles.
+
+El banco de JSON Schema usa strings libres, sin enumerar las respuestas en el
+esquema, e identificadores públicos distribuidos en el documento. Un held-out
+incluye una corrección posterior que debe prevalecer sobre un dato obsoleto.
+
+| Contexto solicitado y asignado | Entrada real | Calentamiento | Muestra fría | Held-out |
+|---|---:|---|---|---|
+| 4096 | 2048 | PASS | PASS | PASS |
+| 8192 | 4096 | PASS | PASS | PASS |
+| 16384 | 8192 | PASS | PASS | PASS |
+| 32768 | 16384 | PASS | PASS | PASS |
+
+Cada PASS exige JSON exacto y terminación `stop`, además de aritmética coherente
+de contadores nativos. Evidencias `out/muse-schema-{4096,8192,16384,32768}-functional-1221.json`.
+Son pruebas de calidad con una repetición fría, realizadas mientras compilaba
+CUDA: **sus tiempos no son benchmarks**, no promueven el Registry ni certifican
+toda la ventana. Continúan la progresión a65536 y superiores, las mediciones
+sin carga externa, tuning y clientes reales. No se deduce soporte multimodal.
+
+OpenCode1.19.6 real, overlay V1 generado, perfil temporal y herramientas denegadas:
+low/medium/high devuelven `READY`, HTTP200, salida visible y esfuerzos correctos
+en el wire. El banco solicitó además xhigh y falla su criterio de cobertura:
+el generador V1 ya lo deshabilita porque este SDK omite ese valor. Se conserva
+`out/muse-opencode-real-1221.json` y su log de fallo, sin convertir tres casos
+correctos en validación de los cuatro. La API nativa xhigh PASS no certifica
+xhigh desde ese cliente. V2/macOS no se probaron.
+
+El payload CUDA candidato18, binario
+`025d10e5f8a1da759c70dc6383a4c7a296a6e1f72a1c55729ae9a1a7a560a0a7`,
+pasa JSON Schema low con Muse a4096 antes y después de reiniciar. PATH limitado
+a payload/Windows; inspección del proceso propio comprueba OpenMP y cuBLAS desde
+el directorio del paquete. Evidencia `out/final18-cuda-muse-payload-runtime-r2.json`.
+Esto no transfiere automáticamente las ventanas de la tabla al candidato18.

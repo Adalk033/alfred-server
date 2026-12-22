@@ -1,10 +1,27 @@
-# Alfred Server 1.0.17
+# Alfred Server 1.0.18 candidate
 
 Alfred Server is a standalone C++20 inference server for GGUF models. It exposes the Chat Completions API under `/v1` and an administration API under `/api/v1`, with persistent Bearer authentication. It runs independently of Desktop, the CLI, PDFium, and client conversation history.
 
 [Connect a Mac and Unsloth Studio over HTTPS](docs/private-network/README.md) · [Troubleshoot connections](docs/private-network/README.md#diagnóstico-rápido)
 
 Extended stability runs of 8 and 24 hours are `DEFERRED_BY_USER` until final consolidation. Existing harnesses remain available; short stability and CPU/CUDA regressions continue. This deferral does not validate prolonged stability or block test installers. See the [resource continuation](docs/CONTINUATION_1220_PERFORMANCE_RECOVERY_AND_CONSOLIDATION.md).
+
+## What's new in 1.0.18 candidate
+
+Windows CUDA builds detect OpenMP using the NVCC host-compiler flag and reject
+requested support that is not effective. Installers now bundle the matching x64
+OpenMP redistributable alongside CRT. CPU/CUDA CTest pass17/17; packaged inference,
+restart and Registry rollback pass in isolated profiles. No automatic installation.
+
+A same-source, same-runtime, same-library Qwen4 control measures17.49 tokens/s
+with OpenMP and12.34 without it. The candidate measures17.62 versus17.60 for
+the preserved1.0.16 baseline. New short held-out and JSON Schema checks pass;
+this does not certify every model or long-context workload. See the
+[controlled evidence, identities and pending work](docs/CONTINUATION_1221_OPENMP_PHASES_AND_MUSE.md).
+
+Diagnostic-only NVTX scopes separate model load, prefill and decode. Normal
+builds leave tracing disabled. Muse consolidation and resource tuning continue;
+the iteration and all18 phases remain partial.
 
 ## What's new in 1.0.17
 
@@ -27,8 +44,9 @@ Persisted capability snapshots are bound to the current executable, model and
 template identity and payload digest. Private history is bounded; stale snapshots
 are never advertised as current native capabilities.
 
-**Known regression:** Qwen4 hybrid decode is about27% slower in the controlled
-comparison. Keep the preserved1.0.16 baseline available. See the
+**Historical1.0.17 regression:** Qwen4 hybrid decode was about27% slower in the
+recorded comparison. The candidate18 control above isolates missing OpenMP;
+keep the preserved1.0.16 baseline available. See the
 [measured benchmark and limits](docs/architecture/RUNTIME_BENCHMARK_117.md).
 
 ## What's new in 1.0.16

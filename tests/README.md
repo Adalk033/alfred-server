@@ -1,5 +1,32 @@
 # Pruebas del servidor
 
+`openmp_ab_validation.py` ejecuta el control Windows de disponibilidad OpenMP con
+fuente/pin idénticos, orden ON/OFF/OFF/ON y referencias separadas16/final. Requiere
+las mismas DLLs locales para todos los ejecutables y verifica módulos cargados,
+buffers, configuración completa, tokens, cinco credenciales frías y held-out
+con/sin esquema. No promueve Registry. `windows_runtime_inspection.py` examina
+solo módulos del hijo propio; `payload_runtime_contract.py` usa esa inspección
+para rechazar un OpenMP/cuBLAS resuelto fuera del payload.
+
+`resource_candidate_sweep.py` compara microbatch/batch, hilos, KV o colocación
+con pesos locales, cinco muestras frías y held-out, más repetición final de la
+base. Las puertas de reposo CPU/GPU rechazan mediciones con actividad externa;
+no cierra aplicaciones ni cambia controladores/perfiles. Auto puede variar
+colocación por memoria: los buffers efectivos se conservan y no se atribuye una
+diferencia solo al microbatch si también cambia la distribución. Los candidatos
+rechazados y fallos de reposo se conservan. Ningún ganador se aplica al usuario.
+
+`context_capacity_progression.py` requiere tuning completo y ambas bases
+aprobadas. Compara ventanas32768/65536/98304/131072 con entrada fija16384,
+cinco muestras y held-out. Añade un held-out al50% de cada ventana mayor; detiene
+la progresión ante cualquier fallo. Conserva F16, contexto solicitado, presupuesto
+y controles. Esto distingue capacidad asignada, calidad acotada y rendimiento;
+no certifica toda la ventana ni calidad general.
+
+`test_installer_runtime.ps1` comprueba CRT/OpenMP de versión/arquitectura iguales
+y rechazo si falta el redistribuible correspondiente. `package_manifest_contract.py`
+verifica manifests/hashes de paquetes generados sin ejecutar el setup ni instalar.
+
 CTest ejecuta contratos unitarios y fixtures pequeños sin descargar pesos:
 
 En Windows, `data_directory_acl` verifica acceso a configuración y modelos con
