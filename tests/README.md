@@ -186,3 +186,27 @@ crudos permanecen en out; publicar solo identidades y métricas permitidas.
 El contrato `build_cache_contract.ps1` configura dos veces en el mismo proceso
 para detectar la reinicialización de VS que invalidaba las sondas OpenMP.
 Es configure-only: no sustituye CTest ni certifica un ejecutable nuevo.
+
+### Identidad de ejecución y presión física (Server1.0.20 candidato)
+
+`registry_pressure_contract.py --help` exige hashes de todos los shards y del
+modelo nativo antes de reservar VRAM. Usa únicamente pesos existentes, contexto
+8192, F16, batch512 e hilos8/8. Crea registros temporales con cinco muestras frías
+y held-out; después compara base, presión propia y recuperación. La reserva CUDA
+se toca y sincroniza, y se libera incluso si falla la prueba. Ejecutar de forma
+serial, sin otro banco GPU ni compilación.
+
+`--expect safe --pressure-mib 512 --candidates 1` exige que la selección medida
+se ejerza al menos una vez y que nunca se etiquete como medida una ejecución
+distinta. No exige un fallback si la distribución medida todavía cabe.
+`--expect safe --pressure-mib 1024 --candidates 3 --require-fallback` exige además
+un microbatch calibrado diferente del valor configurado y la aplicación real de
+ese valor de respaldo bajo presión. Si no se produce esa condición, el banco
+falla: no certifica el fallback por haber recibido una respuesta correcta.
+
+La comparación Python independiente incluye efectivos, buffers por nombre y
+dominio, patrones ordenados, tensor split y presupuesto de checkpoints. No usa
+memoria libre ni tiempos como identidad estática. Contrato de regresión:
+`python -m unittest discover -s tests -p test_measured_execution_identity.py -v`.
+Esto verifica el observador, no sustituye una ejecución real del banco ni
+certifica memoria residente WDDM, Flash Attention activa o calidad general.
