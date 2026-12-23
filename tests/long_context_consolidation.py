@@ -52,6 +52,7 @@ p.add_argument('--json-schema',action='store_true')
 p.add_argument('--budget',type=int,default=512)
 p.add_argument('--seconds',type=int,default=1800)
 p.add_argument('--kind',choices=['retrieval','code','instructions'],default='retrieval')
+p.add_argument('--optimization-objective',help='Opt in on the temporary model only; negotiate Selection API before allocating')
 a=p.parse_args()
 op_offload_mode=a.op_offload
 a.op_offload=None if a.op_offload=='native' else a.op_offload=='on'
@@ -74,6 +75,8 @@ report=dict(schema=2,binary_sha256=sha256(a.server),model=a.gguf.name,context=a.
             directed_held_out_only=a.only_held_out,
             eligibility='EXPLORATORY_NOT_PROMOTED',repetitions_required_for_promotion=5,
             wall_limit_seconds=a.seconds,cases=[],status='in_progress')
+if a.optimization_objective is not None:
+ report['parameters']['optimization_objective']=a.optimization_objective
 def save():atomic_write_evidence(a.output,report)
 started=time.monotonic();deadline=started+a.seconds
 with tempfile.TemporaryDirectory(prefix='alfred-long115-') as root:

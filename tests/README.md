@@ -1,5 +1,20 @@
 # Pruebas del servidor
 
+`physical_vram_pressure_contract.py` es un banco opt-in de presión física CUDA:
+verifica todos los hashes GGUF antes de reservar, limita su reserva propia
+a256/512/1024MiB, toca el buffer y sincroniza, y exige3GiB libres antes de
+empezar la presión. Compara base/presión/recuperación con procesos nativos
+nuevos, contexto8192/F16 constantes, calentamiento+5 frías+held-out. Libera
+la reserva y cierra sus hijos/monitor en finally. Usa un cudart local existente;
+no cambia clocks, controlador, reservas de Alfred ni perfiles habituales.
+Los picos OS son de la vida del proceso de cada cohorte, incluidos carga y
+solicitudes; no son picos por solicitud ni bytes lógicos de buffers. El objetivo
+low_memory se guarda solo en el modelo temporal mediante Selection API y CAS
+if_revision. Con Registry vacío y parámetros explícitos mide Auto/fallback;
+no demuestra una política Low Memory calibrada ni una optimización global.
+`long_context_consolidation.py --optimization-objective <objetivo>` negocia esa
+preferencia antes de la primera asignación y conserva los demás recursos.
+
 `reasoning_history_contract.py --reasoning-effort <valor> --history-alias both
 --require-reasoning-history` exige esfuerzo nativo verificado, razonamiento real
 en memoria y respuestas exactas43/53. Comprueba aliases, rechazos sin filtrar

@@ -291,6 +291,19 @@ class Experiment:
         records = self.api("/api/v1/models")["data"]
         record = next(item for item in records if item["id"] == self.model_id)
         self.route = "/api/v1/models/" + record["admin_id"]
+        objective = getattr(self.args, "optimization_objective", None)
+        if objective is not None:
+            status = self.api('/api/v1/system/status')
+            if status.get('calibration_selection_api') != 1 or objective not in status.get('optimization_objectives', []):
+                raise RuntimeError('Requested optimization objective is not negotiated')
+            before = self.api(self.route)
+            request = urllib.request.Request(self.base+self.route+'/settings',
+                json.dumps(dict(optimization_objective=objective,if_revision=before['revision'])).encode(),
+                {'Authorization':'Bearer '+self.admin,'Content-Type':'application/json'},method='PATCH')
+            with urllib.request.urlopen(request,timeout=self.args.timeout) as response:json.load(response)
+            after = self.api(self.route)
+            assert all(after['resources'][k] == v for k,v in before['resources'].items() if k != 'optimization_objective'), 'Objective opt-in changed other preferences'
+            self.observations['optimization_objective'] = objective
         if getattr(self.args,"op_offload",None) is not None:
             request=urllib.request.Request(self.base+self.route+"/settings",
                 json.dumps({"op_offload":self.args.op_offload}).encode(),

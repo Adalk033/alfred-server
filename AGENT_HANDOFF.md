@@ -1,3 +1,35 @@
+## 23 diciembre13:40 · Presión física Qwen en ejecución
+
+Commit75b5ed7 conserva Muse funcional/contexto y clientes reales, incluido Hermes
+CLI/gateway dos turnos PASS. Después se añadió banco experimental de presión
+VRAM física: tests/physical_vram_pressure_contract.py y opt-in de objetivo
+temporal en advanced_inference_validation/long_context_consolidation.
+
+AHORA SOLO sesión56209: physical_vram_pressure_contract.py, resultado
+out/auto119-physical-qwen512-r2/summary.json. Qwen2 shards a3279790/419b9385,
+identidad nativa c25afa8c, binario897/source1879; hashes completos verificados
+antes de cualquier CUDA. Cudart13 local, reserva propia512MiB tocada/sincronizada,
+sin cambio global, misma instancia holder durante las tres cohortes. Contexto8192,
+F16,b512/u256,hilos8/8, presupuesto512, input4096,5 frías+warmup+held-out.
+
+Base PASS7 respuestas: seis76 tokens y held-out108; stops/cached0/JSON exactos.
+Presión ya comenzó. Luego recuperación libera buffer antes de arrancar un tercer
+proceso nativo nuevo. Misma preferencia temporal low_memory, Registry vacío;
+no implica ranking calibrado/Low Memory completo. Native controls observados
+Qwen: enable_thinking=true; low solo solicitado, no esfuerzo nativo afirmado.
+No editar bancos activos ni lanzar inferencia/build concurrente. NVML interno
+muestrea200ms en gpu.csv, global/no exclusivo de decode; clocks sin bloqueo.
+
+Primer intento out/auto119-physical-qwen512 falló antes de inferencia por CAS
+expected_revision (el endpoint exige if_revision); corregido. No se reservó
+buffer de presión; finally liberó lo propio. Monitor externo84594 terminado
+con Ctrl-C y sesión86694 recogida. Conservar negativo. No Wallpaper pausado.
+
+Al terminar recoger sesión, verificar reservation_released_finally y estados,
+comparar identidades/entradas/configuración, curar memoria OS separada de buffers
+y VRAM, conservar cualquier fallo. No promover Registry ni atribuir velocidades
+solo a presión si cambian colocación/longitud/frecuencias. Pendientes18 preservados.
+
 ## 23 diciembre13:30 · Funcional y clientes consolidados · PARTIAL
 
 No sesiones de ejecución vivas. Muse131, funcional4 esfuerzos, OpenCode y Hermes
