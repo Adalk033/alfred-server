@@ -1,5 +1,17 @@
 {
   "status": "BLOCKED",
+  "updated_helper_retry_1223": {
+    "status": "BLOCKED",
+    "skill_version": "26.1218.51550",
+    "method": "Fresh Node kernel, documented Sky window2 inventory/get_window, fresh inventory and exactly one retry",
+    "error": "window id 394238 no longer belongs to C:\\Users\\adal_\\AppData\\Local\\Programs\\Alfred Desktop\\Alfred.Desktop.exe; current owner is C:\\Users\\adal_\\AppData\\Local\\Programs\\Alfred Desktop\\Alfred.Desktop.exe",
+    "captures": 0,
+    "inputs": 0,
+    "registered_existing_models": ["Muse-Glimmer-1.5-30B-UD-IQ2_XXS.gguf", "Inkling-2-Mini-UD-IQ1_S.gguf"],
+    "temporary_session_closed": true,
+    "closing_desktop_leaves_server_alive": "PASS",
+    "usual_profiles_modified": false
+  },
   "desktop_source": "aba78235ba25ed07c4b3e6aacb9e19408e690ed802b0b2d2620c3f330d6d4925",
   "methods": [
     "Sky documented window selection, fresh inventory and one retry",

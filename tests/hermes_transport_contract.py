@@ -3,6 +3,7 @@ import argparse,json,os,subprocess,tempfile,threading,urllib.request,urllib.erro
 from contextlib import ExitStack
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from advanced_inference_validation import sha256,atomic_write_evidence
 
 def main():
  p=argparse.ArgumentParser(description=__doc__)
@@ -13,7 +14,8 @@ def main():
  if a.output.exists():p.error('New output required')
  if bool(a.server)!=bool(a.gguf):p.error('--server and --gguf must be used together')
  experiment=None
- report=dict(scope='installed AIAgent component, not full CLI or inference',usual_profile_modified=False,requests=[])
+ report=dict(scope='installed AIAgent component, not full CLI or inference',usual_profile_modified=False,requests=[],
+  status='RUNNING',harness_sha256=sha256(Path(__file__)),agent_source_sha256=sha256(a.source/'run_agent.py'))
  class Handler(BaseHTTPRequestHandler):
   def log_message(self,*args):pass
   def do_POST(self):
@@ -54,7 +56,7 @@ def main():
    model='public-fixture'
    if a.server:
     from types import SimpleNamespace
-    from advanced_inference_validation import Experiment,sha256
+    from advanced_inference_validation import Experiment
     settings=SimpleNamespace(server=a.server.resolve(strict=True),gguf=a.gguf.resolve(strict=True),backend='cuda',profile='auto',gpu_layers=-1,batch=512,ubatch=256,threads=0,threads_batch=0,flash_attn=-1,cache_k='f16',cache_v='f16',context_limit=8192,timeout=240,max_tokens=512,thinking='on',reasoning_effort='low')
     experiment=Experiment(settings,root/'server','hermes-public-fixture')
     cleanup.callback(experiment.stop)
@@ -62,7 +64,7 @@ def main():
     model=experiment.model_id
     inference_key=experiment.api('/api/v1/keys',dict(name='Hermes temporary inference fixture',scopes=['inference:execute'],allowed_models=[model],concurrency=1,rpm=20),expected=201)['key']
     experiment.secrets.append(inference_key)
-    report.update(scope='installed AIAgent component with real isolated Server inference; not full CLI',binary_sha256=sha256(settings.server),runtime_identity=experiment.api('/api/v1/system/status'),plan=experiment.plan)
+    report.update(scope='installed AIAgent component with real isolated Server inference; not full CLI',binary_sha256=sha256(settings.server),model_sha256=sha256(settings.gguf),runtime_identity=experiment.api('/api/v1/system/status'),plan=experiment.plan)
    # Guard every Python socket connection before importing production code.
    script='''import sys,socket,json,threading,asyncio
 sys.path.insert(0,sys.argv[1])
@@ -95,9 +97,10 @@ second=agent.run_conversation('Again return exactly READY as the complete visibl
 verdict=[]
 for result in (first,second):
  visible=result.get('final_response') or ''
- verdict.append(dict(result_fields=sorted(result),visible_characters=len(visible),visible_exact=isinstance(visible,str) and visible.strip()=='READY'))
+ verdict.append(dict(result_fields=sorted(result),visible_characters=len(visible),visible_exact=isinstance(visible,str) and visible.strip()=='READY',
+  completed=result.get('completed') is True,failed=result.get('failed') is True,partial=result.get('partial') is True,interrupted=result.get('interrupted') is True))
 print('PUBLIC_RESULT_METADATA '+json.dumps(verdict))
-assert all(row['visible_exact'] for row in verdict),'Visible response did not match'
+assert all(row['visible_exact'] and row['completed'] and not (row['failed'] or row['partial'] or row['interrupted']) for row in verdict),'Visible response or completion contract did not match'
 print('PUBLIC_FIXTURE_PASS')
 '''
    child=root/'probe.py';child.write_text(script)
@@ -112,9 +115,12 @@ print('PUBLIC_FIXTURE_PASS')
     report['exception_frames']=[dict(module=Path(file).name,line=int(line),function=function) for file,line,function in re.findall(r'File "([^"]+)", line (\d+), in ([A-Za-z_<>.]+)',run.stderr)][-12:]
     report['missing_attributes']=re.findall(r"'([A-Za-z_0-9.]+)' object has no attribute '([A-Za-z_0-9]+)'",run.stderr)
    report['status']='PASS' if run.returncode==0 and len(report['requests'])>=2 and all(r['tools_count']==0 for r in report['requests']) and any(any(r['aliases_equal']) for r in report['requests']) else 'FAIL'
+ except Exception as error:
+  report.update(status='FAIL',error_type=type(error).__name__)
+  raise
  finally:
   if experiment is not None:experiment.stop()
-  server.shutdown();server.server_close();a.output.write_text(json.dumps(report,indent=2)+'\n')
+  server.shutdown();server.server_close();atomic_write_evidence(a.output,report)
  print(json.dumps(report,indent=2))
  if report['status']!='PASS':raise SystemExit(1)
 if __name__=='__main__':main()

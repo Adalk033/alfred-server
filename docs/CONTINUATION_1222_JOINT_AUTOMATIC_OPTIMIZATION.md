@@ -195,3 +195,81 @@ manifiesto original595 archivos PASS. No se cambió instalación ni helper.
 
 Tras Muse131 siguen sus bancos funcionales sobre19 y clientes reales; las pruebas
 funcionales18 no se convierten en certificación19. La iteración conserva PARTIAL.
+
+## Cierre de la sonda Muse131072 ·23 diciembre05:51 UTC
+
+Las cuatro ocupaciones50/75/90/95% PASS: entradas nativas65536/98304/117964/124518,
+JSON exacto, stop y prefijo cacheado0. Mismo binario897ab549/source1879fc2,
+GGUF e47bd96a, b512/u256, hilos8/8, F16 y29 GPU layers Auto. Presupuesto512,
+esfuerzo low nativo, timeout1200. El toggle thinking no está verificado
+independientemente: el control enviado es reasoning_effort=low.
+
+Son cuatro held-out dirigidos, sin cinco repeticiones ni promoción Registry.
+Prefill345,34→286,75t/s y decode2,09→1,30t/s entre las entradas extremas;
+la longitud cambia y esos valores no constituyen A/B de una optimización.
+FA efectiva permanece unknown. Wrapper cerrado exit0, restore_required=false,
+sin Wallpaper al inicio. [Evidencia curada](architecture/evidence/muse-context131119-1222.json).
+
+Banco funcional19 low: primer intento conservado FAIL por combinar Schema con
+SSE, combinación que el contrato rechaza400. Se corrigió el banco para usar
+Schema convencional, manteniendo el ciclo historial/tools en SSE. Reintento PASS:
+43→53, aliases equivalentes/conflicto rechazado, herramienta sintética sin ejecutar,
+historial14:00, Schema entero43 y liberación VRAM observada. No se modificó el
+contrato del servidor para admitir una combinación no soportada. Medium/high/xhigh
+en ejecución en serie en ese momento; resultados posteriores debajo.
+
+## Consolidación23 diciembre13:30 · funcional y clientes reales
+
+Muse8192/19 pasa low SSE y medium/high/xhigh convencionales:24 generaciones
+con las comprobaciones descritas, esfuerzo nativo efectivo verificado por plantilla,
+razonamiento real en memoria e historial mediante ambos alias. Schema se prueba
+sin streaming en los cuatro ciclos. Banco endurecido contra falsos PASS por
+excepciones sin mensaje o finish=length. Identidades y casos completos en
+[muse-functional119-1223.json](architecture/evidence/muse-functional119-1223.json).
+No son mediciones frías de rendimiento ni calidad general de razonamiento.
+
+OpenCode instalado1.19.6 V1: high/low/medium reales PASS, una petición200 SSE
+por variante y evento visible exacto READY. Overlay del generador de producción,
+perfiles XDG temporales; se descartan variables OPENCODE heredadas. El cliente
+envió max_tokens8192; no atribuirle el presupuesto512 del helper de arranque.
+xhigh permanece deshabilitado enV1; macOS/V2/herramientas siguen pendientes.
+
+Hermes source3158e077 limpio: componente AIAgent dos turnos PASS con completed=true,
+failed/partial/interrupted=false, READY exacto y aliases iguales. Prueba completa
+nueva de CLI/gateway también PASS:32768, low enviado, dos resultados CLI exit0,
+misma sesión reanudada, historial con ambos alias iguales y cero herramientas.
+CLI omite max_tokens: usa default Server; no es benchmark de presupuesto512.
+Dos sondeos auxiliares /api/show devolvieron404; las dos inferencias devolvieron200.
+
+Gateway temporal en primer plano/sessions-only, perfil privado y puertos loopback
+acotados. Lanzador conserva su ruta real para el re-exec nativo; no se cambia
+Hermes instalado ni se copia código AGPL. windows_elevated=false, cierre del
+árbol Popen propio exit0 y comprobación posterior de cero procesos del banco.
+Esto valida texto multivuelta en el CLI/gateway Windows instalado, no todos los
+workflows, herramientas ni configuraciones. [Clientes y límites](architecture/evidence/client-integration119-1223.json).
+
+Se conservan negativos: import local sha256 del primer banco componente;
+intentos CLI con argv0 ficticio (incluidos authorization y FileNotFoundError,
+sin inferencia Alfred); y r5 con RuntimeError previo a identidad/inferencia cuya
+causa no quedó establecida. No convertirlos en regresiones del modelo ni borrar
+el fallo r5 porque r6 pasó. r6 conserva hashes propios y metadatos de controles.
+
+QA visual r5 con skill26.1218.51550 sigue BLOCKED: selección Sky window2 nueva,
+captura falla y refresh/retry único repite owner mismatch con rutas idénticas.
+0 capturas/inputs; contrato cerrar Desktop sin apagar Server PASS y después
+ambos procesos temporales cerrados,
+payload original595 archivos PASS después. No se instala ni elude el guard.
+La [guía actualizada](C:/Users/adal_/.codex/plugins/cache/openai-bundled/computer-use/26.1218.51550/skills/computer-use/SKILL.md)
+remite a recuperación: “Refresh the app/window selection and retry once; report
+the exact error if recovery fails.” [Estado visual](architecture/evidence/visual-desktop114-1222.json).
+
+No hubo cambios nativos funcionales nuevos después de1879fc2 ni Desktop después
+deaba7823. Se conservan los instaladores19/14, sus hashes y CTest CPU/CUDA17/17;
+esta ampliación de bancos no justifica inventar otra versión o trasladar resultados
+a un ejecutable distinto. Flujo del usuario permanece exclusivamente installer.ps1.
+
+Estado global PARTIAL. Selección conjunta acotada implementada/medida; todavía
+pendientes búsqueda de todas las dimensiones soportadas, Low Memory físico,
+checkpoints adaptativos/amortización, FA observable pública, Model Manager y
+seguridad/segundo host. LiteRT real BLOCKED sin pesos compatibles locales; API
+compile-only preservada. MTP/DFlash2/especulación y estabilidad8/24h DEFERRED_BY_USER.

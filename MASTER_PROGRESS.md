@@ -1,3 +1,24 @@
+## 23 diciembre · Muse131072 y Qwen19 · PARTIAL
+
+Muse19 funcional8192: low SSE y medium/high/xhigh convencional PASS,24 generaciones
+con respuestas exactas, herramientas sintéticas sin ejecutar, historial/aliases,
+JSON Schema y stop. [Evidencia funcional](docs/architecture/evidence/muse-functional119-1223.json).
+OpenCode1.19.6 V1 low/medium/high real PASS. Hermes AIAgent dos turnos completos
+PASS y CLI/gateway real dos turnos/reanudación PASS, contexto32768, elevado=false,
+sin herramientas y con aliases iguales. Gateway propio cerrado y cero hijos
+del banco tras la prueba. [Clientes](docs/architecture/evidence/client-integration119-1223.json).
+No certifica workflows arbitrarios, macOS, herramientas de clientes ni todas sus
+variantes. Desktop14 QA visual sigue BLOCKED con Computer Use actualizado;
+0 capturas/inputs, sesión cerrada y manifiesto595 archivos PASS después.
+
+Muse131072 pasa50/75/90/95%, con entradas65536/98304/117964/124518, JSON exacto,
+stop/cache0; cuatro held-out dirigidos, sin promoción Registry. Auto29 capas,
+u256/8/8, F16. [Evidencia](docs/architecture/evidence/muse-context131119-1222.json).
+Qwen19 completa sus diez sondas32/64/96/128K y17 contratos reales de selección
+conjunta; preservar cambios de patrones y pesos CPU al comparar candidatos.
+No certifica toda tarea/contexto ni completa las18 fases. Pruebas18 conservan
+su identidad histórica y no se transfieren a19.
+
 ## 22 diciembre22:19 · Contabilidad CPU real y rollback de objetivo
 
 Diagnóstico767df72: build CUDA limpio y17/17, captura Nsight sin elevación,

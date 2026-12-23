@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import urllib.request
 from pathlib import Path
-from advanced_inference_validation import Experiment, sha256
+from advanced_inference_validation import Experiment, sha256, atomic_write_evidence
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('server', type=Path)
@@ -16,6 +16,7 @@ p.add_argument('--backend', default='cuda', choices=['cpu', 'cuda'])
 p.add_argument('--sse', action='store_true', help='Assemble real SSE reasoning and tool deltas before replaying history')
 p.add_argument('--reasoning-effort', help='Explicit model-native effort for the entire multi-turn cycle')
 p.add_argument('--history-alias',choices=['canonical','alias','both'],default='canonical',help='Replay native assistant reasoning through an explicit carrier contract')
+p.add_argument('--require-reasoning-history',action='store_true',help='Require a nonempty native reasoning carrier before replaying history')
 a = p.parse_args()
 if a.output.exists():
     raise FileExistsError(a.output)
@@ -25,7 +26,10 @@ a.batch, a.ubatch, a.threads, a.threads_batch = 512, 256, 0, 0
 a.timeout, a.max_tokens, a.thinking = 300, 1024, 'on'
 a.cache_k = a.cache_v = 'f16'
 report = dict(binary=sha256(a.server), weights=sha256(a.gguf), model=a.gguf.name,
-              commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(), cases={})
+              harness_source_head=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+              harness_sha256=sha256(Path(__file__)),
+              transport_harness_sha256=sha256(Path(__file__).with_name('advanced_inference_validation.py')),
+              streaming=a.sse,require_reasoning_history=a.require_reasoning_history,status='RUNNING',cases={})
 with tempfile.TemporaryDirectory() as root:
     s = Experiment(a, Path(root)/'server', 'history')
     def chat(body):
@@ -95,7 +99,14 @@ with tempfile.TemporaryDirectory() as root:
             messages = [dict(role='user', content='What is 25 + 18? Reply only with the number.')]
             first = chat(s.body('', messages=messages))
             report['configuration'] = first.get('alfred',{}).get('configuration')
+            if a.reasoning_effort is not None:
+                control=(report['configuration'] or {}).get('reasoning_effort',{})
+                assert control.get('effective')==a.reasoning_effort and control.get('runtime_supported') is True and control.get('verification')=='template_render_verified', 'Native effort was not verified in request configuration'
             msg = first['choices'][0]['message']
+            report['cases']['initial_arithmetic']=dict(exact=(msg.get('content') or '').strip()=='43',
+                finish=first['choices'][0]['finish_reason'],reasoning_present=bool(msg.get('reasoning_content')))
+            if a.require_reasoning_history:
+                assert msg.get('reasoning_content'), 'Native reasoning history not produced by the fixture'
             messages += [msg, dict(role='user', content='Add ten to that result. Reply only with the number.')]
             second = chat(s.body('', messages=messages))
             report['cases']['reasoning_followup'] = dict(reasoning_present=bool(msg.get('reasoning_content')),
@@ -126,9 +137,10 @@ with tempfile.TemporaryDirectory() as root:
                 message = choice['message']
                 calls = message.get('tool_calls', [])
                 assert choice['finish_reason'] == 'tool_calls' and calls
+                assert len(calls)==1, 'Fixture requires exactly one synthetic tool call'
                 assert len({c['id'] for c in calls}) == len(calls)
                 for c in calls:
-                    assert c['function']['name'] == 'synthetic_clock' and isinstance(json.loads(c['function']['arguments']), dict)
+                    assert c['function']['name'] == 'synthetic_clock' and json.loads(c['function']['arguments']) == {}
                 messages.append(message)
                 messages += [dict(role='tool', tool_call_id=c['id'], content='14:00') for c in calls]
                 final = chat(s.body('', messages=messages, tools=[definition], tool_choice='none'))
@@ -138,7 +150,15 @@ with tempfile.TemporaryDirectory() as root:
                 messages += [msg, dict(role='user', content='Repeat only the time you just received.')]
                 third = chat(s.body('', messages=messages, tools=[definition], tool_choice='none'))
                 report['cases']['third_turn'] = dict(finish=third['choices'][0]['finish_reason'],
-                    time_present='14:00' in (third['choices'][0]['message'].get('content') or ''), usage=third['usage'])
+                    time_present='14:00' in (third['choices'][0]['message'].get('content') or ''),
+                    exact=(third['choices'][0]['message'].get('content') or '').strip()=='14:00',usage=third['usage'])
+            schema=dict(type='object',properties=dict(answer=dict(type='integer')),required=['answer'],additionalProperties=False)
+            # Strict structured output is a non-streaming Server contract. The
+            # history/tool cycle above still exercises SSE when requested.
+            structured=s.api('/v1/chat/completions',s.body('What is 25 + 18? Return JSON with answer as an integer.',
+                response_format=dict(type='json_schema',json_schema=dict(name='public_arithmetic',strict=True,schema=schema))))
+            report['cases']['json_schema']=dict(streaming=False,exact=json.loads(structured['choices'][0]['message'].get('content') or '')==dict(answer=43),
+                finish=structured['choices'][0]['finish_reason'],usage=structured['usage'])
             bad = s.api('/v1/chat/completions', s.body('', messages=[dict(role='user', content='PRIVATE_SENTINEL',
                 reasoning_content='PRIVATE_SENTINEL')]), expected=400)
             assert bad['error']['param'] == 'messages.reasoning_content'
@@ -160,11 +180,18 @@ with tempfile.TemporaryDirectory() as root:
                 assert unloaded_gpu['vram_free_mb'] > loaded_gpu['vram_free_mb'] + 128, 'VRAM snapshot did not refresh after unload'
     except Exception as exc:
         report['error'] = s.redact(str(exc))[:500]
+        report['error_type']=type(exc).__name__
     finally:
         s.stop()
-        a.output.write_text(json.dumps(report, indent=2)+'\n')
-failed = bool(report.get('error')) or any(case.get('exact') is False or case.get('time_present') is False
+        atomic_write_evidence(a.output,report)
+failed = 'error' in report or any(case.get('exact') is False or case.get('time_present') is False
                                         for case in report['cases'].values())
+if not a.baseline:
+    required=['initial_arithmetic','reasoning_followup','json_schema']
+    if report.get('capabilities',{}).get('tool_calls'):required+=['tool_followup','third_turn']
+    failed |= any(report['cases'].get(name,{}).get('finish')!='stop' for name in required)
+report['status']='FAIL' if failed else 'PASS'
+atomic_write_evidence(a.output,report)
 print(json.dumps(dict(output=str(a.output), status='FAIL' if failed else 'PASS', error=report.get('error'))))
 if failed:
     raise SystemExit(1)

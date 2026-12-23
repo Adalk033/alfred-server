@@ -160,5 +160,35 @@
       }
     ],
     "status": "PASS"
+  },
+  "desktop_post_updated_helper_manifest": {
+    "scope": "offline payload/manifest verification; setups never executed",
+    "packages": [
+      {
+        "status": "PASS",
+        "product": "Alfred Desktop",
+        "version": "1.0.14",
+        "source_commit": "aba78235ba25ed07c4b3e6aacb9e19408e690ed802b0b2d2620c3f330d6d4925",
+        "files": 595,
+        "manifest_sha256": "b35b7287a2660385e903f3c2792fe882f30f031a585e58f492bdbfa37ed560b2",
+        "setup": "H:\\Projects\\Alfreds\\alfred-desktop\\out\\installers\\20261222-143059-9071e0\\Alfred-Desktop-v1.0.14-win-x64-setup.exe",
+        "setup_sha256": "8bf1bbe80724854a5cf3a93fb5e2042b2d5ffcdc0e4eb95847279335784b55e7",
+        "metadata": {
+          "framework": "net11.0-windows10.0.19041.0",
+          "embedded_server": false,
+          "self_contained": true
+        }
+      }
+    ],
+    "status": "PASS"
+  },
+  "additional_validation_1223": {
+    "functional_binary_source": "1879fc2b826ee94b1899a6cc99ad92684dfca9f5f4c61aced1328c377b29175e",
+    "muse_context": "muse-context131119-1222.json",
+    "muse_functional": "muse-functional119-1223.json",
+    "installed_clients": "client-integration119-1223.json",
+    "visual": "visual-desktop114-1222.json",
+    "scope": "Evidence belongs to the unchanged existing payloads; no setup executed or new production binary claimed",
+    "iteration_status": "PARTIAL"
   }
 }

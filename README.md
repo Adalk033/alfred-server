@@ -13,6 +13,14 @@ CPU/CUDA CTest17/17, final payload checks and GPU integration results are tracke
 in the [current continuation](docs/CONTINUATION_1222_JOINT_AUTOMATIC_OPTIMIZATION.md).
 All18 phases remain partial; a selected measured candidate is not a global optimum.
 
+New candidate19 directed retrieval probes reach124518 input tokens in a131072
+window on both Qwen4 and the existing Muse GGUF. Each occupancy has one held-out
+response, with exact structured values, normal termination and no cached prefix.
+These are bounded quality observations, not Registry promotion or certification
+of every workload in that window. Placement/configuration cohorts remain separate;
+see [Qwen](docs/architecture/evidence/qwen-context119-1222.json) and
+[Muse](docs/architecture/evidence/muse-context131119-1222.json).
+
 Alfred Server is a standalone C++20 inference server for GGUF models. It exposes the Chat Completions API under `/v1` and an administration API under `/api/v1`, with persistent Bearer authentication. It runs independently of Desktop, the CLI, PDFium, and client conversation history.
 
 [Connect a Mac and Unsloth Studio over HTTPS](docs/private-network/README.md) · [Troubleshoot connections](docs/private-network/README.md#diagnóstico-rápido)

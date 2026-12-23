@@ -4,6 +4,7 @@ import urllib.request,urllib.error
 from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
+from advanced_inference_validation import sha256,atomic_write_evidence
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--client',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
 p.add_argument('--shape',choices=['v1','v2'],default='v1')
@@ -18,7 +19,8 @@ a=p.parse_args()
 if a.output.exists():p.error('New output required')
 if bool(a.server)!=bool(a.gguf) or a.server and not (a.generated and a.canonical):p.error('Real inference requires --server, --gguf, --generated and --canonical')
 experiment=None
-report=dict(fixture='loopback static response; no inference',usual_profile_modified=False,shape=a.shape,requests=[],runs=[])
+report=dict(fixture='loopback static response; no inference',usual_profile_modified=False,shape=a.shape,requests=[],runs=[],
+ status='RUNNING',harness_sha256=sha256(Path(__file__)),client_sha256=sha256(a.client))
 class Handler(BaseHTTPRequestHandler):
  def log_message(self,*unused):pass
  def do_GET(self):
@@ -59,7 +61,7 @@ server=ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=serv
 try:
  with ExitStack() as cleanup:
   root=cleanup.enter_context(tempfile.TemporaryDirectory(prefix='alfred-opencode-wire-'))
-  root=Path(root);env={k:v for k,v in os.environ.items() if not k.endswith('API_KEY') and not k.endswith('AUTH_TOKEN')}
+  root=Path(root);env={k:v for k,v in os.environ.items() if not k.endswith('API_KEY') and not k.endswith('AUTH_TOKEN') and not k.startswith('OPENCODE_')}
   for key,name in [('XDG_CONFIG_HOME','config'),('XDG_DATA_HOME','data'),('XDG_CACHE_HOME','cache'),('XDG_STATE_HOME','state')]:
    folder=root/name;folder.mkdir();env[key]=str(folder)
   env.update(OPENCODE_DISABLE_MODELS_FETCH='true',OPENCODE_DISABLE_DEFAULT_PLUGINS='true',OPENCODE_DISABLE_FREE_MODELS='true',ALFRED_WIRE_KEY='public-fixture-only')
@@ -72,7 +74,7 @@ try:
    experiment.start(16384)
    native_row=experiment.api('/v1/models/'+experiment.model_id)
    inference_key=experiment.api('/api/v1/keys',dict(name='OpenCode temporary inference fixture',scopes=['inference:execute'],allowed_models=[experiment.model_id],concurrency=1,rpm=20),expected=201)['key'];experiment.secrets.append(inference_key)
-   report.update(fixture='isolated real Server and installed OpenCode CLI',binary_sha256=sha256(settings.server),runtime_identity=experiment.api('/api/v1/system/status'),plan=experiment.plan)
+   report.update(fixture='isolated real Server and installed OpenCode CLI',binary_sha256=sha256(settings.server),model_sha256=sha256(settings.gguf),runtime_identity=experiment.api('/api/v1/system/status'),plan=experiment.plan)
   common=dict(limit=dict(context=8192,output=256))
   if a.shape=='v1':
    common.update(name='Public fixture',reasoning=True,variants={'high':{'reasoningEffort':'high'},'on':{'enable_thinking':True},'extra_on':{'extraBody':{'enable_thinking':True}}})
@@ -131,6 +133,9 @@ try:
   assert report['runs'],'No eligible variants exercised'
   if a.variants:assert set(a.variants)<={run['variant'] for run in report['runs']},'Requested variant is disabled or unavailable'
  report['status']='PASS' if a.canonical else 'OBSERVED'
+except Exception as error:
+ report.update(status='FAIL',error_type=type(error).__name__)
+ raise
 finally:
- server.shutdown();server.server_close();a.output.write_text(json.dumps(report,indent=2)+'\n')
+ server.shutdown();server.server_close();atomic_write_evidence(a.output,report)
 print(json.dumps(report,indent=2))

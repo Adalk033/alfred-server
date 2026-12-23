@@ -1,5 +1,31 @@
 # Pruebas del servidor
 
+`reasoning_history_contract.py --reasoning-effort <valor> --history-alias both
+--require-reasoning-history` exige esfuerzo nativo verificado, razonamiento real
+en memoria y respuestas exactas43/53. Comprueba aliases, rechazos sin filtrar
+contenido privado, una llamada sintética (nunca ejecutada), historial14:00,
+JSON Schema entero43 y terminación normal. `--sse` aplica al ciclo de historial
+y herramientas; Schema se prueba convencionalmente porque el contrato prohíbe
+combinarlo con streaming. Guarda hashes del banco/transporte y un veredicto
+atómico explícito; una excepción sin mensaje sigue siendo FAIL.
+
+Los bancos `opencode_transport_contract.py` y `hermes_transport_contract.py`
+registran hashes de pesos/cliente o entrada del agente, además del ejecutable
+Server y del banco. Su modo real es opt-in con `--server/--gguf`, perfiles
+temporales y modelos existentes. Un fallo del banco se conserva como FAIL.
+Hermes prueba el componente AIAgent, no el CLI/gateway completo. OpenCode
+descarta variables OPENCODE heredadas para que no cambien el perfil temporal.
+
+`hermes_cli_gateway_contract.py` comprueba el CLI instalado y un gateway propio
+en primer plano, solo sesiones. Usa un HERMES_HOME temporal, dos puertos loopback,
+safe-mode, toolsets vacíos y bloqueo adicional de solicitudes con herramientas.
+Dos invocaciones CLI deben producir un único resultado exacto READY y reanudar
+la misma sesión. Conserva la ruta real del lanzador para que el re-exec de Hermes
+mantenga el guard de red. En Windows cierra el árbol de su Popen propio, incluidos
+los intérpretes hijos del venv; nunca descubre ni detiene un gateway habitual.
+Los metadatos públicos excluyen tickets, claves, sesión y razonamiento. Registra
+elevación y errores de arranque por separado de las inferencias.
+
 `openmp_ab_validation.py` ejecuta el control Windows de disponibilidad OpenMP con
 fuente/pin idénticos, orden ON/OFF/OFF/ON y referencias separadas16/final. Requiere
 las mismas DLLs locales para todos los ejecutables y verifica módulos cargados,

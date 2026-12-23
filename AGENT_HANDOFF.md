@@ -1,3 +1,75 @@
+## 23 diciembre13:30 · Funcional y clientes consolidados · PARTIAL
+
+No sesiones de ejecución vivas. Muse131, funcional4 esfuerzos, OpenCode y Hermes
+terminaron. Bancos y evidencia nuevos consolidados en esta actualización.
+Runtime funcional/source1879fc2 y binarioCUDA897ab549 permanecen; no confundir
+HEAD documental con fuente de los payloads19/14. CPU/CUDA17/17 originales.
+
+Muse131072:4 held-out PASS a65536/98304/117964/124518, u256/8/8 F16 Auto29.
+Wrapper cerrado, restore_required=false. Evidencia muse-context131119-1222.json.
+Funcional8192:24 generaciones PASS, low SSE y medium/high/xhigh convencionales,
+esfuerzo nativo verificado, historial/aliases/tools sintéticos/JSON Schema/stop.
+Datos muse-functional119-1223.json; Schema+SSE inicial400 preservado como banco
+inválido, contrato no modificado. No razonamiento privado guardado ni KV en disco.
+
+OpenCode1.19.6 V1 real high/low/medium PASS, SSE exactoREADY; xhighV1 deshabilitado.
+Hermes3158e077 limpio: AIAgent r3-strict dos turnos PASS, completed=true y
+failed/partial/interrupted=false. Full CLI/gateway r6 REAL PASS, contexto32768,
+dos200, misma sesión reanudada, ambos alias iguales, tools0, elevado=false.
+Gateway propio tree-stop exit0, CIM posterior0 procesos del banco. Se usa guard
+loopback heredado al re-exec, safe-mode, HERMES_HOME privado y sesiones-only.
+Datos client-integration119-1223.json. No representa todos los workflows/tools.
+
+Conservar negativos CLI: r1/r2 authorization con fixture no validado; r3/r4
+FileNotFoundError porque argv0='hermes' no era un script real. Lanzador corregido
+conserva su propia ruta y argumentos/env al re-exec. r5 RuntimeError antes de
+identidad/inferencia, causa no establecida: PREINFERENCE_FAILURE_UNRESOLVED,
+no borrar ni adjudicarlo a Muse. r6 pasó; no demuestra causa del fallo r5.
+Primer componente falló por import local sha256, corregido y preservado en log.
+
+QA visual r5 con Computer Use26.1218.51550 vuelve a owner mismatch idéntico;
+refresh+retry único,0 capturas/inputs. Sesión10966 cerrada, ambos procesos propios
+terminados. Manifiesto Desktop post-r5 PASS595 y release119 actualizado.
+Nada instalado/push/descargado; perfiles habituales y checkout Hermes intactos.
+
+Siguientes prioridades independientes: búsqueda conjunta más allá de6 dimensiones,
+Low Memory físico opt-in medido, checkpoints/amortización, FA pública observada,
+Model Manager y seguridad/segundo host. LiteRT real BLOCKED sin modelo local
+compatible. Todas18 fases PARTIAL; MTP/DFlash2/8-24h DEFERRED_BY_USER.
+Pruebas funcionales/clientes de18 mantienen su identidad; no trasladar cifras.
+
+## 23 diciembre00:03 · Muse funcional completo; OpenCode PASS; Hermes activo
+
+Muse131072 terminó exit0:50/75/90/95 PASS con entradas65536/98304/117964/124518,
+stop/cache0/JSON exacto. Binario897/source1879, GGUF e47, u256/8/8, F16, Auto29.
+Evidencia muse-context131119-1222.json; son cuatro sondas dirigidas, no promoción.
+Wrapper COMPLETE, restore_required=false, sin Wallpaper inicial. Sesión23607 recogida.
+
+Muse19 funcional8192 completo: low SSE r2, medium/high/xhigh convencionales PASS.
+Banco ahora verifica esfuerzo nativo template_render_verified, razonamiento real
+en memoria,43→53, aliases equivalentes/conflicto rechazado, llamada sintética
+única/args{}, historial14:00, Schema entero43 y stop/liberación VRAM/privacidad.
+Primer low conservado FAIL: banco mezcló Schema+SSE, contrato lo rechaza400.
+Reintento separa Schema convencional, manteniendo SSE en historia/tools.
+Datos curados muse-functional119-1223.json; no guardar razonamiento privado.
+
+OpenCode instalado1.19.6 real PASS, variantes V1 low/medium/high, un200 SSE y
+respuesta visible exacta READY por variante. Perfil XDG temporal, generador real;
+xhigh sigue deshabilitado enV1. out/auto119-opencode-muse-real.json.
+
+AHORA solo sesión68242 Hermes AIAgent con inferencia Muse19 real, salida
+out/auto119-hermes-muse-real-r2.json/log. Componente, NO CLI/gateway completo.
+Primero falló antes de inferir por import sha256 local antes de asignación,
+corregido; log negativo out/auto119-hermes-muse-real.log. No tocar banco activo.
+Source Hermes3158e077 limpio, OpenAI2.54/httpx0.28.1, venv local existente.
+
+Cambios actuales aún sin commit: bancos funcionales/clientes, README/testsREADME,
+evidencia131/funcional y progreso. Falta recoger Hermes, curar clientes, actualizar
+continuación/entrega/handoff y commit.14 unitarias transporte PASS. Binarios e
+instaladores siguen1879fc2/aba7823; no hay cambios nativos que justifiquen rebuild.
+Ninguna instalación/push/descarga/perfil habitual modificado. QA visual continúa
+BLOCKED según r3/r4 anterior; todas18 fases PARTIAL y diferimientos preservados.
+
 ## 22 diciembre23:28 · Qwen completo; Muse131072 activo
 
 Qwen19: búsqueda conjunta6 candidatos, warmup+5 frías+held-out cada uno,
