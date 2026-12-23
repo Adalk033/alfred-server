@@ -191,7 +191,8 @@
           "decode_tps_min": 95.65567081955436,
           "decode_tps_max": 100.41736871315076,
           "latency_ms_min": 4163.7819,
-          "latency_ms_max": 4404.1801
+          "latency_ms_max": 4404.1801,
+          "tensor_placement_overrides": []
         },
         {
           "resource_inputs": {
@@ -258,7 +259,8 @@
           "decode_tps_min": 95.28805548031814,
           "decode_tps_max": 97.99023757082722,
           "latency_ms_min": 3082.73,
-          "latency_ms_max": 3801.0809
+          "latency_ms_max": 3801.0809,
+          "tensor_placement_overrides": []
         },
         {
           "resource_inputs": {
@@ -325,7 +327,8 @@
           "decode_tps_min": 98.43598727048973,
           "decode_tps_max": 100.75006779228417,
           "latency_ms_min": 3644.6755,
-          "latency_ms_max": 3760.5545
+          "latency_ms_max": 3760.5545,
+          "tensor_placement_overrides": []
         },
         {
           "resource_inputs": {
@@ -392,7 +395,8 @@
           "decode_tps_min": 97.49318970709291,
           "decode_tps_max": 101.15060272311456,
           "latency_ms_min": 4016.6054,
-          "latency_ms_max": 4254.5239
+          "latency_ms_max": 4254.5239,
+          "tensor_placement_overrides": []
         },
         {
           "resource_inputs": {
@@ -459,7 +463,8 @@
           "decode_tps_min": 92.40420238242139,
           "decode_tps_max": 100.58605172330611,
           "latency_ms_min": 3032.0692,
-          "latency_ms_max": 3756.0622
+          "latency_ms_max": 3756.0622,
+          "tensor_placement_overrides": []
         }
       ],
       "prompt_throughput": {
@@ -676,7 +681,8 @@
           "decode_tps_min": 10.298439319486466,
           "decode_tps_max": 10.43107935807995,
           "latency_ms_min": 7284.3764,
-          "latency_ms_max": 7842.3809
+          "latency_ms_max": 7842.3809,
+          "tensor_placement_overrides": []
         },
         {
           "resource_inputs": {
@@ -743,7 +749,8 @@
           "decode_tps_min": 9.176598983718062,
           "decode_tps_max": 10.098738408879022,
           "latency_ms_min": 7745.5298,
-          "latency_ms_max": 8443.8347
+          "latency_ms_max": 8443.8347,
+          "tensor_placement_overrides": []
         },
         {
           "resource_inputs": {
@@ -810,7 +817,8 @@
           "decode_tps_min": 8.489532296198574,
           "decode_tps_max": 9.457265538420069,
           "latency_ms_min": 7934.4802,
-          "latency_ms_max": 8852.7125
+          "latency_ms_max": 8852.7125,
+          "tensor_placement_overrides": []
         },
         {
           "resource_inputs": {
@@ -877,7 +885,8 @@
           "decode_tps_min": 10.124032152927583,
           "decode_tps_max": 11.312768878752578,
           "latency_ms_min": 7214.3025,
-          "latency_ms_max": 7924.6182
+          "latency_ms_max": 7924.6182,
+          "tensor_placement_overrides": []
         }
       ],
       "prompt_throughput": {

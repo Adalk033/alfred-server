@@ -10,5 +10,24 @@
   "inputs": 0,
   "usual_profiles_modified": false,
   "temporary_session_closed": true,
-  "scope": "Actual visual interactions remain unvalidated; C# contracts are separate evidence."
+  "scope": "Actual visual interactions remain unvalidated; C# contracts are separate evidence.",
+  "fresh_retry_after_restart": {
+    "status": "BLOCKED",
+    "methods": [
+      "Sky selection from fresh window inventory",
+      "One fresh selection retry using window id"
+    ],
+    "captures": 0,
+    "inputs": 0,
+    "process_executable_location": "validated installer payload",
+    "helper_owner_location": "installed Desktop path",
+    "temporary_session_closed": true
+  },
+  "unique_copy_attempt": {
+    "status": "INVALID_FIXTURE",
+    "executable_bytes_identical": true,
+    "installation_and_helper_unchanged": true,
+    "observation": "Copy with renamed apphost exited before a targetable window; no product regression or visual validation inferred.",
+    "temporary_session_closed": true
+  }
 }

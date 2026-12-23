@@ -166,3 +166,32 @@ LiteRT conserva auditoría/API compile-only; prueba real BLOCKED sin modelo loca
 compatible. No descargar pesos ni habilitar backend de producción. MTP/DFlash2,
 especulación y estabilidad8/24h DEFERRED_BY_USER. Checkpoints default0/cap256MiB;
 op_offload y reservas conservados. No instalar, push ni modificar perfiles habituales.
+
+## Actualización23:28 · Qwen y Muse
+
+Qwen19: seis candidatos medidos con5 frías+held-out,17 contratos reales PASS.
+u256/12/8 elige prefill y menor VRAM; no significa menor RAM física. Entrada2654
+y salida33 constantes. Prefill702,27→1429,21t/s, HTTP4267,90→2344,44ms. Todos
+informan42 GPU layers, pero u256 cambia patrones y mueve176,93MiB de pesos a
+CPU. Buffers GPU totales bajan15,68MiB y host sube185,23MiB. No es un A/B
+exclusivo de microbatch; host mapeado no equivale a RAM residente ni pico.
+[Evidencia](architecture/evidence/joint-qwen4-1222.json).
+
+Progresión Qwen32/64/96/128K PASS:32/64 al50% (u64/8/8),96/128 al50/75/90/95
+(u256/12/8). Diez sondas exactas, stop/cache0, entrada máxima124518. Validación
+nueva a cada ventana; no se transfieren scores de8K ni se promueve Registry con
+una sonda. [Resultados](architecture/evidence/qwen-context119-1222.json).
+
+Muse98304:95% reanudado PASS,93388 tokens,31 capas. Wallpaper propio terminó;
+no se actuó sobre otro. Actual131072: sesión23607, b512/u256, hilos8/8, F16,
+low y presupuesto512; Auto29 capas.50% PASS,75% activo. No otros bancos vivos.
+Schema2 guarda hashes del banco/transporte y distingue timeout del cliente de
+calidad;14 unitarias PASS. Los bancos Qwen schema1 se conservan sin relabelar.
+
+Visual r3 tras reinicio sigue BLOCKED con owner instalado frente a proceso real
+del payload. Copia idéntica con apphost renombrado r4 terminó sin ventana:
+INVALID_FIXTURE, no fallo producto. Cero capturas/inputs, sesiones cerradas y
+manifiesto original595 archivos PASS. No se cambió instalación ni helper.
+
+Tras Muse131 siguen sus bancos funcionales sobre19 y clientes reales; las pruebas
+funcionales18 no se convierten en certificación19. La iteración conserva PARTIAL.

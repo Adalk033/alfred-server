@@ -1058,7 +1058,8 @@
     "Process accounting sums all threads, includes the launch thread and may exceed phase wall time.",
     "CPU kernel-mode time is not CUDA kernel time. No function stacks or exact CPU-exclusive attribution.",
     "Windows accounting resolution is OS-dependent; the 100ns storage unit is not an accuracy guarantee.",
-    "Diagnostic binary is not included in the production installers; those retain source1879fc2."
+    "Diagnostic binary is not included in the production installers; those retain source1879fc2.",
+    "Process and launch-thread accounting also include in-process Nsight/CUPTI instrumentation work; not isolated model CPU cost."
   ],
   "model_identity": {
     "sha256": "c25afa8cdfb8d2f6efd8165a889bc5f9999699bb204f6c287cd139c79dfbaa2a",

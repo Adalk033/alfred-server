@@ -62,7 +62,10 @@ a.gpu_layers=(0 if a.backend=='cpu' else -1) if a.gpu_layers is None else a.gpu_
 if a.profile=='manual' and a.gpu_layers<0:p.error('Manual requires explicit nonnegative --gpu-layers')
 a.flash_attn=a.flash
 a.context_limit=max(131072,a.context);a.timeout=1200;a.max_tokens=a.budget
-report=dict(schema=1,binary_sha256=sha256(a.server),model=a.gguf.name,context=a.context,
+report=dict(schema=2,binary_sha256=sha256(a.server),model=a.gguf.name,context=a.context,
+            harness_sha256=sha256(Path(__file__)),
+            transport_harness_sha256=sha256(Path(__file__).with_name('advanced_inference_validation.py')),
+            request_timeout_seconds=1200,
             parameters=dict(profile=a.profile,gpu_layers=a.gpu_layers,batch=a.batch,ubatch=a.ubatch,cache_k=a.cache_k,cache_v=a.cache_v,
               threads=a.threads,threads_batch=a.threads_batch,flash=a.flash,offload_threshold=a.offload_threshold,op_offload=op_offload_mode),
             seed=1234,temperature=0,generation_budget=a.budget,workload=a.kind,
@@ -106,6 +109,7 @@ with tempfile.TemporaryDirectory(prefix='alfred-long115-') as root:
     key=s.key(f'cold {fill} {stage} {index}')['key']
     a.timeout=min(1200,max(1,deadline-time.monotonic()))
     pending=dict(stage=stage,quality='NOT_EVALUATED',protocol='RUNNING',native_preflight=preflight,
+                 request_timeout_seconds=a.timeout,
                  actual_occupancy=preflight['prompt_tokens']/s.context,
                  prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),fixture_recipe=recipe)
     case['runs'].append(pending);save()
@@ -123,15 +127,18 @@ with tempfile.TemporaryDirectory(prefix='alfred-long115-') as root:
     row['format_valid']=sample['quality'].get('json_parse_error') is None if sample['quality'].get('exact_values') is not None else None
     row['expected_values_present']=all(value in visible for value in expected.values()) if isinstance(visible,str) else None
     if sample.get('error'):
-     try:
-      problem=json.loads(sample['error']);row['http_status']=problem.get('http_status')
-      code=problem.get('body',{}).get('error',{}).get('code')
-      row['error_code']=code if isinstance(code,str) and re.fullmatch(r'[a-z0-9_]{1,64}',code) else 'unknown_error'
-     except (ValueError,TypeError,AttributeError):row['error_code']='protocol_verification_failed'
+     row['protocol_error_type']=sample.get('error_type')
+     if sample.get('error_kind')=='request_timeout':row['error_code']='client_request_timeout'
+     else:
+      try:
+       problem=json.loads(sample['error']);row['http_status']=problem.get('http_status')
+       code=problem.get('body',{}).get('error',{}).get('code')
+       row['error_code']=code if isinstance(code,str) and re.fullmatch(r'[a-z0-9_]{1,64}',code) else 'unknown_error'
+      except (ValueError,TypeError,AttributeError):row['error_code']='protocol_verification_failed'
     pending.update(row)
     if row['protocol']!='PASS' or row['quality']!='PASS' or metrics.get('cached_prompt_tokens')!=0:
-     case['failure_category']='wall_limit' if time.monotonic()>=deadline else 'protocol' if row['protocol']!='PASS' else 'quality' if row['quality']!='PASS' else 'unexpected_prefix_reuse'
-     case['status']='TIME_LIMIT' if case['failure_category']=='wall_limit' else 'FAIL';report['status']=case['status'];save();break
+     case['failure_category']='wall_limit' if time.monotonic()>=deadline else 'request_timeout' if row.get('error_code')=='client_request_timeout' else 'protocol' if row['protocol']!='PASS' else 'quality' if row['quality']!='PASS' else 'unexpected_prefix_reuse'
+     case['status']='TIME_LIMIT' if case['failure_category'] in ('wall_limit','request_timeout') else 'FAIL';report['status']=case['status'];save();break
     case['status']='PASS';save()
     print(a.gguf.name,a.context,fill,stage,row['quality'],flush=True)
    if case.get('status')!='PASS':break

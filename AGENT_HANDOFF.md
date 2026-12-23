@@ -1,3 +1,45 @@
+## 22 diciembre23:28 · Qwen completo; Muse131072 activo
+
+Qwen19: búsqueda conjunta6 candidatos, warmup+5 frías+held-out cada uno,
+17/17 contratos reales PASS, incluido layout/buffers/overrides tras reiniciar.
+Candidato prefill y VRAM: b512/u256, hilos12/8, F16, contexto8192.
+2654→33 tokens constantes. Prefill702,27→1429,21t/s; HTTP4267,90→2344,44ms.
+No aislar microbatch: mismos42 GPU layers, pero cambian patrones de expertos y
+185524224 bytes de pesos pasan a host. VRAM total -16440064; host +194225664.
+Host incluye mapas/buffers, no pico físico. Evidencia joint-qwen4-1222.json.
+
+Progresión Qwen32/64/96/128K completa como sondas dirigidas:32/64 al50% con
+u64/8/8;96/128 al50/75/90/95 con u256/12/8. Diez respuestas exactas, stop,
+cache0; mayor entrada124518. No son cinco frías de ventana completa. Datos
+qwen-context119-1222.json. No hay sesiones Qwen vivas.
+
+Muse98304 reanudado95% PASS a93388 tokens con31 capas; antes27. Cohorte
+independiente. Wallpaper9244 terminó durante la prueba; verificado sin nuevas
+instancias al cerrar. Ninguna pausa propia queda pendiente.
+
+AHORA SOLO sesión23607, out/run_auto119_quality_window.ps1, Model=muse,
+WindowTokens131072, Fill50/75/90/95, OutputTag=muse-131072-tuned-recovery,
+Microbatch256, ThreadCount8/Batch8, WallSeconds7200. Usa candidato experimental
+de prefill8K, sin trasladar puntuaciones ni certificación. KVF16, b512, low,
+presupuesto512, requesttimeout1200, especulación0; Auto eligió29 GPU layers.
+Estado out/auto119-muse-131072-tuned-recovery-suite.json, restore_required=false
+(no Wallpaper al inicio). Ya50% PASS;75% activo al23:28. No compilar/inferir
+simultáneamente ni editar bancos activos. No hay otros trabajos encadenados.
+
+Bancos ahora schema2: hashes del banco/transporte y timeout tipado como TIME_LIMIT,
+no fallo semántico;14 unitarias aceptación PASS. Cambios realizados DESPUÉS de
+Qwen128 y ANTES de Muse131. No modificar identidades históricas schema1.
+
+QA visual: reintento fresco r3 mismo owner mismatch (helper dice instalado; CIM
+confirma proceso del payload). Refresh/retry único falló. Copia binaria idéntica
+con apphost renombrado r4 salió sin ventana: INVALID_FIXTURE, no fallo producto.
+Ambas sesiones cerradas,0 capturas/inputs. Manifiesto original595 PASS después.
+Seguir BLOCKED; no eludir guard ni tocar instalación. Nada visual está certificado.
+
+Después de terminar Muse: curar resultados; faltan bancos funcionales Muse19
+streaming/historial/tools/JSON y4 esfuerzos, más OpenCode/Hermes sobre ese binario.
+Evidencia18 se conserva por separado, no transferirla. MTP/DFlash2/8-24h aplazados.
+
 ## 22 diciembre22:23 · CPU diagnóstico validado; Muse95 en curso
 
 CPU trace767df72 limpio, binariof0de6e6f…, CUDA17/17 CTest y captura real PASS,

@@ -353,6 +353,10 @@ class Experiment:
             row["protocol_status"] = "PASS"
         except Exception as error:
             row["error"] = self.redact(str(error))
+            row["error_type"] = type(error).__name__
+            timeout = isinstance(error, TimeoutError) or (
+                isinstance(error, urllib.error.URLError) and isinstance(error.reason, TimeoutError))
+            row["error_kind"] = "request_timeout" if timeout else "protocol"
         row.setdefault("client_http_ms", (time.perf_counter() - began) * 1000)
         return row
 

@@ -4,6 +4,7 @@ from argparse import Namespace
 from pathlib import Path
 import tempfile
 import unittest
+import urllib.error
 from unittest.mock import Mock, patch
 from sustained_decode import verify_drafts
 
@@ -12,6 +13,22 @@ from advanced_inference_validation import (EXPECTED, EvidenceWriteError, Experim
 
 
 class AcceptanceCriteriaTests(unittest.TestCase):
+    def test_transport_timeout_is_not_a_model_quality_failure(self):
+        for error in (TimeoutError('private-test-token'),
+                      urllib.error.URLError(TimeoutError('private-test-token')),
+                      AssertionError('private-test-token')):
+            with self.subTest(error=type(error).__name__):
+                experiment=object.__new__(Experiment)
+                experiment.api=Mock(side_effect=error)
+                experiment.body=Mock(return_value={})
+                experiment.redact=lambda value:value.replace('private-test-token','[redacted]')
+                row=experiment.generate('public fixture',EXPECTED,{})
+                self.assertEqual(row['protocol_status'],'FAIL')
+                self.assertEqual(row['quality']['status'],'NOT_EVALUATED')
+                self.assertEqual(row['error_type'],type(error).__name__)
+                self.assertEqual(row['error_kind'],'protocol' if isinstance(error,AssertionError) else 'request_timeout')
+                self.assertNotIn('private-test-token',row['error'])
+
     def test_draft_accounting_requires_evidence(self):
         self.assertTrue(verify_drafts(None, 0, 128))
         self.assertFalse(verify_drafts(None, 3, 128))

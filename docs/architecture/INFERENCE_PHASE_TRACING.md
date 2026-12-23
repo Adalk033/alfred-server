@@ -163,3 +163,7 @@ no se identifican funciones ni se demuestra que page faults, copias o un operado
 concreto expliquen todo el trabajo. Stacks y causalidad por operación siguen PARTIAL.
 
 [Evidencia, contadores separados y límites](evidence/inference-cpu-accounting-1222.json).
+
+La contabilidad incluye también trabajo de instrumentación Nsight/CUPTI dentro
+del proceso y del hilo interceptado. No aísla coste CPU del modelo; no atribuir
+todo el agregado a llama.cpp ni usarlo como medición sin profiler.
