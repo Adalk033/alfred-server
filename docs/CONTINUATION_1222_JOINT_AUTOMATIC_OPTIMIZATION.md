@@ -273,3 +273,50 @@ pendientes búsqueda de todas las dimensiones soportadas, Low Memory físico,
 checkpoints adaptativos/amortización, FA observable pública, Model Manager y
 seguridad/segundo host. LiteRT real BLOCKED sin pesos compatibles locales; API
 compile-only preservada. MTP/DFlash2/especulación y estabilidad8/24h DEFERRED_BY_USER.
+
+## Presión física Qwen ·23 diciembre · IMPLEMENTED/VALIDATED acotado
+
+Banco0716d47, mismo runtime funcional1879fc2/binario897ab549 y ambos shards
+verificados antes de reservar. Base/presión/recuperación usan un proceso nativo
+nuevo por cohorte, contexto8192, F16, b512/u256, hilos8/8, input4096, seed1234,
+temperatura0 y presupuesto512. Qwen envía enable_thinking=true; low es solicitado,
+no un esfuerzo nativo verificado. Objetivo low_memory guardado solo en registros
+temporales, pero sin automatic_parameters/calibraciones compatibles: prueba
+planificación Auto, no efectividad de ranking Registry ni política Low Memory nueva.
+
+Reserva CUDA propia536870912 bytes, tocada y sincronizada, con delta driver
+exacto536870912. No se cambia la reserva de Alfred ni el controlador. Veintiuna
+respuestas PASS: warmup+5 frías+held-out por estado; stop/cache0/JSON exactos.
+Los cinco outputs medidos son76 tokens en cada estado; held-out108. Al terminar
+el driver vuelve a11571036160 bytes libres, igual que antes de la reserva, y
+reservation_released_finally=true. Ninguna pausa Wallpaper propia.
+
+| Estado | Pesos device lógicos MiB | Pesos host lógicos MiB | Pico working set OS MiB |
+|---|---:|---:|---:|
+| Base |8477,61|13360,58|11460,19|
+| Presión512MiB |8092,67|13745,52|11433,28|
+| Recuperación |8477,61|13360,58|11459,52|
+
+Todos reportan42 GPU layers; los patrones cambian y384,9375MiB de pesos pasan
+a CPU bajo presión, recuperándose el layout original después. No deducir RAM
+residente de bytes host. Solo hay un pico OS por proceso/cohorte, incluyendo
+carga y las siete solicitudes; cinco inferencias frías no son cinco picos de
+procesos independientes. No se demuestra una reducción reproducible de RAM.
+Residencia WDDM continua y pico físico GPU por proceso siguen sin observar.
+
+Prefill mediano1137,77/1065,24/1181,13t/s; decode70,13/66,84/71,79t/s;
+HTTP4714,44/5004,48/4559,82ms. Observaciones de estas cohortes, no mejora causal.
+NVML1190 muestras globales41,77–60,52°C, SM322–2730MHz, memoria14001MHz.
+No clocks fijados ni porcentajes exclusivos de decode. Buffers KV/cómputo y
+recursos fijos se conservan. FA efectiva unknown; sin promoción Registry.
+
+Primer banco rechazado400 antes de inferir, por expected_revision donde
+preferencias exige if_revision; no se reservó presión. Reconciliador conserva
+ese negativo como NOT_EVALUATED, sin llamarlo fallo del modelo. Seis contratos
+del reconciliador y quince del transporte/aceptación PASS, incluido preview
+sin escritura. [Evidencia reproducible](architecture/evidence/physical-vram-qwen119-1223.json).
+
+Low Memory global sigue PARTIAL. La variación de colocación con mismos42 layers
+motiva revisar la identidad de ejecución del Registry: comparar buffers/patrones
+y no solo escalares effective durante promoción y uso. No se presupone el
+resultado de esa revisión ni se transfieren estas mediciones a otro binario.

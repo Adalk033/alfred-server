@@ -243,6 +243,8 @@ class Experiment:
         return value
 
     def start(self, context, *, plan_only=False):
+        if plan_only and getattr(self.args, 'optimization_objective', None) is not None:
+            raise ValueError('Objective preference opt-in requires a real-load bank; private previews must not write preferences')
         self.state.mkdir()
         bootstrap = subprocess.check_output([str(self.args.server), "keys", "bootstrap", "--data-dir", str(self.state)],
                                             env=self.env, text=True)
@@ -302,6 +304,7 @@ class Experiment:
                 {'Authorization':'Bearer '+self.admin,'Content-Type':'application/json'},method='PATCH')
             with urllib.request.urlopen(request,timeout=self.args.timeout) as response:json.load(response)
             after = self.api(self.route)
+            assert after['resources'].get('optimization_objective') == objective, 'Objective preference was not retained'
             assert all(after['resources'][k] == v for k,v in before['resources'].items() if k != 'optimization_objective'), 'Objective opt-in changed other preferences'
             self.observations['optimization_objective'] = objective
         if getattr(self.args,"op_offload",None) is not None:

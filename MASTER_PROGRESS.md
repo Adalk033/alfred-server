@@ -1,5 +1,14 @@
 ## 23 diciembre · Muse131072 y Qwen19 · PARTIAL
 
+Presión física Qwen: banco0716d47 valida base/512MiB propios/recuperación,
+21 respuestas exactas, contexto8192/F16 fijo. Auto mueve384,9375MiB de pesos
+a host y restaura layout al liberar; todos42 layers. Picos OS separados de
+bytes lógicos, un proceso por estado, sin afirmación de ahorro RAM reproducible.
+Reserva liberada y driver vuelve a memoria inicial. Goal temporal sin ranking
+Registry activo; Low Memory continúa PARTIAL. [Evidencia](docs/architecture/evidence/physical-vram-qwen119-1223.json).
+Reconciliación6 y aceptación/transporte15 contratos PASS. Revisión siguiente:
+Registry debe distinguir inputs iguales de ejecución efectiva con otro layout.
+
 Muse19 funcional8192: low SSE y medium/high/xhigh convencional PASS,24 generaciones
 con respuestas exactas, herramientas sintéticas sin ejecutar, historial/aliases,
 JSON Schema y stop. [Evidencia funcional](docs/architecture/evidence/muse-functional119-1223.json).

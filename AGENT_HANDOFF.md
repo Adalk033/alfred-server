@@ -1,3 +1,38 @@
+## 23 diciembre · Presión física completada; revisar Registry
+
+Sesión56209 terminada exit0 y recogida. Tres cohortes PASS,21 respuestas:
+input4096, cinco muestras76 tokens y held-out108 en cada estado. Contexto8192,
+F16,b512/u256,8/8 sin cambios.512MiB CUDA propios tocados/sincronizados,
+delta driver exacto536870912. Finalmente reserva liberada, driver vuelve a
+11571036160 bytes libres. Monitor interno terminado, ningún Wallpaper pausado.
+
+Base/presión/recuperación pesos GPU8889418624/8485782400/8889418624;
+host14009585664/14413221888/14009585664.42 layers en todos, patrones distintos
+en presión y recuperación exacta:384,9375MiB se trasladan temporalmente a CPU.
+Picos WS OS12016877568/11988660224/12016173056, uno por proceso/cohorte,
+no cinco picos independientes ni ahorro RAM demostrado. Native control real
+enable_thinking=true; low solo solicitado. NVML1190 global,41,77–60,52C,
+SM322–2730MHz; no atribuir mediciones exclusivas de decode ni speedup causal.
+
+Evidencia physical-vram-qwen119-1223.json, reconciliador reproducible nuevo
+tests/physical_pressure_evidence.py con6 contratos PASS. Transporte/aceptación15
+PASS, nueva guardia impide opt-in objetivo con plan_only antes de escrituras.
+Banco medido exacto0716d47; esos dos guards posteriores no se adjudican al
+harness histórico, cuyo hash queda en el raw. Primer400CAS preservado sin
+inferencia ni reserva física. No trabajo vivo ni cambios nativos hasta aquí.
+
+SIGUIENTE revisión ya iniciada: ModelManager::apply_calibration solo pasa
+fingerprint/inputs; make_plan copia calibration_evidence sin comparar layout
+esperado. model_calibration.cpp compara únicamente allocation.effective entre
+muestras/held-out. Revisar y reproducir bajo presión CON Registry activado antes
+de corregir: el banco terminado usa objetivo temporal sin automatic_parameters
+ni registros y no certifica selección Registry. Mismos42 layers pueden ocultar
+otro reparto expertCPU. Fuente se ha leído; todavía no declarar bug reproducido.
+
+Reconciliador/evidencia/guard/docs consolidados en esta actualización;
+75b5ed7 (Muse/clientes) y0716d47 (banco físico) ya guardados. Payloads permanecen
+1879/aba, CPU/CUDA17/17.18 fases PARTIAL y diferimientos preservados.
+
 ## 23 diciembre13:40 · Presión física Qwen en ejecución
 
 Commit75b5ed7 conserva Muse funcional/contexto y clientes reales, incluido Hermes

@@ -13,6 +13,14 @@ from advanced_inference_validation import (EXPECTED, EvidenceWriteError, Experim
 
 
 class AcceptanceCriteriaTests(unittest.TestCase):
+    def test_private_plan_cannot_opt_in_by_writing_preferences(self):
+        experiment=object.__new__(Experiment)
+        experiment.args=Namespace(optimization_objective='low_memory')
+        experiment.state=Mock();experiment.api=Mock()
+        with self.assertRaises(ValueError):experiment.start(8192,plan_only=True)
+        experiment.state.mkdir.assert_not_called()
+        experiment.api.assert_not_called()
+
     def test_transport_timeout_is_not_a_model_quality_failure(self):
         for error in (TimeoutError('private-test-token'),
                       urllib.error.URLError(TimeoutError('private-test-token')),

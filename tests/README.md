@@ -2,8 +2,8 @@
 
 `physical_vram_pressure_contract.py` es un banco opt-in de presión física CUDA:
 verifica todos los hashes GGUF antes de reservar, limita su reserva propia
-a256/512/1024MiB, toca el buffer y sincroniza, y exige3GiB libres antes de
-empezar la presión. Compara base/presión/recuperación con procesos nativos
+a256/512/1024MiB, toca el buffer y sincroniza, y exige dejar3GiB libres tras
+la reserva. Compara base/presión/recuperación con procesos nativos
 nuevos, contexto8192/F16 constantes, calentamiento+5 frías+held-out. Libera
 la reserva y cierra sus hijos/monitor en finally. Usa un cudart local existente;
 no cambia clocks, controlador, reservas de Alfred ni perfiles habituales.
@@ -14,6 +14,16 @@ if_revision. Con Registry vacío y parámetros explícitos mide Auto/fallback;
 no demuestra una política Low Memory calibrada ni una optimización global.
 `long_context_consolidation.py --optimization-objective <objetivo>` negocia esa
 preferencia antes de la primera asignación y conserva los demás recursos.
+La opción se rechaza con `Experiment.start(plan_only=True)` antes de cualquier
+escritura: un preview privado no configura preferencias por PATCH.
+
+`physical_pressure_evidence.py --bank-dir <banco> --rejected-bank-dir <rechazado>
+--output <nuevo>` reconcilia identidades, muestras, entradas y liberación física;
+el segundo banco es opcional. Conserva unknown si no hay pico OS, distingue un
+pico de proceso de cinco muestras de inferencia y mantiene negativos previos a
+inferencia sin inventar fallos de calidad. Sus seis contratos sintéticos rechazan
+mezclas de shards/fuente/entradas/KV/batch, prefijos calientes, truncamiento y
+reservas sin liberación/confirmación. Ninguno ejecuta GPU ni simula mediciones.
 
 `reasoning_history_contract.py --reasoning-effort <valor> --history-alias both
 --require-reasoning-history` exige esfuerzo nativo verificado, razonamiento real
