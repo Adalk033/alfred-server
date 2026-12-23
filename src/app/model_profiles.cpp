@@ -277,7 +277,7 @@ void resolve_model_request(InferenceRequest &request, const json &caps, const js
 
 json describe_load_configuration(const LLMConfig &config, const json &plan,
                                  const json &preferences, bool cpu_only) {
-    const json configured = {{"n_ctx", config.n_ctx}, {"n_gpu_layers", config.n_gpu_layers},
+    json configured = {{"n_ctx", config.n_ctx}, {"n_gpu_layers", config.n_gpu_layers},
         {"n_batch", config.n_batch}, {"n_ubatch", config.n_ubatch},
         {"n_threads", config.n_threads}, {"n_threads_batch", config.n_threads_batch},
         {"flash_attn", config.flash_attn}, {"cache_type_k", config.cache_type_k},
@@ -285,6 +285,8 @@ json describe_load_configuration(const LLMConfig &config, const json &plan,
         {"use_mmap", config.use_mmap}, {"use_mlock", config.use_mlock},
         {"offload_kqv", config.offload_kqv}, {"op_offload", config.op_offload}, {"load_profile", config.load_profile},
         {"fit_margin_bytes", config.fit_margin_bytes}, {"fit_min_context", config.fit_min_context}};
+    if (plan.is_object() && plan.contains("calibration_fallback_resources"))
+        configured.update(plan.at("calibration_fallback_resources"));
     const auto planned = plan.is_object() ? plan.value("effective", json::object()) : json::object();
     const bool allocated = plan.is_object() && plan.value("allocation_verified", false);
     const auto status = plan.is_object() ? plan.value("status", std::string{}) : std::string{};
@@ -357,15 +359,24 @@ json describe_load_configuration(const LLMConfig &config, const json &plan,
             {"context_recreation_required", recreate}, {"lifecycle", "load"}};
         const auto opted = preferences.value("automatic_parameters", std::vector<std::string>{});
         if (std::find(opted.begin(), opted.end(), key) != opted.end()) {
-            const auto evidence = config.calibration_evidence;
+            const auto evidence = plan.is_object() ? plan.value("calibration_evidence",config.calibration_evidence) : config.calibration_evidence;
             const auto chosen = evidence.is_object() ? evidence.value("selected_resources", json::object()) : json::object();
-            const bool measured = chosen.contains(key);
+            const auto execution = evidence.is_object() ? evidence.value("execution_verification",json::object()) : json::object();
+            const bool unverified = allocated && evidence.is_object() &&
+                (!execution.is_object() || execution.value("matches_measurement",json(nullptr)) != true);
+            const bool measured = chosen.contains(key) && !unverified;
             trace[key]["automatic_requested"] = true;
             trace[key]["selection_source"] = measured ? "measured_calibration" : "configured_fallback";
             trace[key]["recommendation_source"] = measured ? "quality_gated_held_out_calibration" : "unavailable";
             trace[key]["recommended"] = measured ? chosen[key] : json(nullptr);
             trace[key]["reason"] = config.load_profile == "manual" ? "Manual profile retains the configured value" : measured ? "Joint measured selection for the administrator-selected workload and budget" :
                 "No compatible quality-gated calibration; retaining the configured fallback";
+            if (unverified && chosen.contains(key)) {
+                trace[key]["selection_source"] = "calibration_candidate_unverified";
+                trace[key]["reason"] = "Historical candidate supplied inputs, but the allocated execution is not verified against its measurement";
+            } else if (evidence.is_object() && evidence.value("selection_state", "") == "configured_fallback") {
+                trace[key]["reason"] = "Measured execution could not be revalidated; retaining the configured numeric fallback";
+            }
             if (evidence.is_object()) trace[key]["fallback"] = evidence.value("fallback_resources", json::object()).value(key,json(nullptr));
         }
         if (!measured_fit && plan.is_object() && plan.contains("reason"))

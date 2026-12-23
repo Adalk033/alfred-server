@@ -286,6 +286,7 @@ int main(int argc, char **argv) {
                      value["scheduler"] = service.scheduler_status();
                      value["calibration_api"] = 3;
                      value["calibration_selection_api"] = 1;
+                     value["calibration_execution_api"] = 1;
                      value["optimization_objectives"] = alfred::calibration_policy::optimization_objectives;
                      value["model_configuration_api"] = 2;
                      value["resource_parameters"] = alfred::resource_parameter_schema(config["resources"]["context_limit"].get<int>(), service.cpu_only);

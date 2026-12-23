@@ -1,4 +1,14 @@
-# Alfred Server 1.0.19 candidate
+# Alfred Server 1.0.20 candidate
+
+Execution-aware calibration stores a complete static allocation contract across
+five cold samples and held-out validation. Compatible measured placements are
+replayed through a private no_alloc graph and current RAM/VRAM admission gates.
+Unusable measured executions retain configured numeric fallbacks; only explicitly
+automatic fields may change. Actual allocations are verified separately from
+estimates. Candidate20 validation is pending; candidate19 measurements below keep
+their original executable identities.
+
+## 1.0.19 candidate evidence
 
 Selection API1 adds seven explicit optimization objectives over compatible,
 quality-gated calibrations. Joint administrative search considers coupled

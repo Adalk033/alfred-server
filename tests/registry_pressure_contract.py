@@ -1,6 +1,6 @@
 """Isolated real Registry execution-provenance test under bounded owned VRAM pressure.
 
-Calibrates exactly one input candidate in a temporary profile; never promotes a
+Calibrates up to three bounded candidates in a temporary profile; never promotes a
 usual model, downloads weights, executes tools or persists reasoning/KV state.
 """
 import argparse,json,subprocess,sys,tempfile,urllib.request
@@ -20,6 +20,9 @@ def main():
  p.add_argument('--expected-file-sha256',nargs='+',required=True)
  p.add_argument('--expected-model-sha256',required=True)
  p.add_argument('--expect',choices=['gap','safe'],default='gap')
+ p.add_argument('--pressure-mib',type=int,choices=[512,1024],default=512)
+ p.add_argument('--candidates',type=int,choices=[1,3],default=1)
+ p.add_argument('--require-fallback',action='store_true',help='Require a distinct calibrated microbatch and observed numeric fallback under pressure')
  a=p.parse_args()
  if a.output.exists():p.error('New output required')
  a.server=a.server.resolve(strict=True);a.gguf=a.gguf.resolve(strict=True);a.cudart=a.cudart.resolve(strict=True)
@@ -35,14 +38,14 @@ def main():
  report=dict(status='RUNNING',expected=a.expect,binary_sha256=sha256(a.server),weight_files=files,
   harness_sha256=sha256(Path(__file__)),transport_sha256=sha256(Path(__file__).with_name('advanced_inference_validation.py')),
   allocator_sha256=sha256(Path(__file__).with_name('physical_vram_pressure_contract.py')),
-  usual_profiles_modified=False,pressure_mib=512,cases=[])
+  usual_profiles_modified=False,pressure_mib=a.pressure_mib,cases=[])
  def save():atomic_write_evidence(a.output,report)
  save()
  try:
   with ExitStack() as cleanup:
    root=Path(cleanup.enter_context(tempfile.TemporaryDirectory(prefix='alfred-registry-pressure-')))
    holder=OwnedCudaAllocation(a.cudart);cleanup.callback(holder.close)
-   settings=SimpleNamespace(server=a.server,gguf=a.gguf,backend='cuda',profile='auto',gpu_layers=-1,batch=512,ubatch=256,
+   settings=SimpleNamespace(server=a.server,gguf=a.gguf,backend='cuda',profile='auto',gpu_layers=-1,batch=512,ubatch=64 if a.candidates>1 else 256,
     threads=8,threads_batch=8,flash_attn=-1,cache_k='f16',cache_v='f16',context_limit=131072,timeout=240,max_tokens=512,thinking='on',reasoning_effort='low')
    s=Experiment(settings,root/'server','registry-pressure');cleanup.callback(s.stop)
    s.env.pop('GGML_OP_OFFLOAD_MIN_BATCH',None)
@@ -53,29 +56,34 @@ def main():
    try:
     s.start(8192,plan_only=True)
     report['runtime_identity']=api('/api/v1/system/status')
+    if a.expect=='safe':assert report['runtime_identity'].get('calibration_execution_api')==1,'Execution verification API not negotiated'
     model=api(s.route)
     assert model['sha256']==a.expected_model_sha256,'Native shard identity changed'
-    report['search']=search(api,s.route,['n_ubatch'],'long_document_retrieval',512,1,600,
-     activate=True,save=lambda value:(report.update(search=value),save()),objective='low_memory')
+    report['search']=search(api,s.route,['n_ubatch'],'long_document_retrieval',512,a.candidates,900,
+     activate=True,save=lambda value:(report.update(search=value),save()),objective='prompt_throughput' if a.candidates>1 else 'low_memory')
     selected=api(s.route+'/calibration')
     assert selected['state']=='valid' and selected['record']['verified_repetitions']==5 and selected['record']['validation_status']=='held_out_pass'
     record=selected['record'];report['measured_record']=record;save()
+    if a.require_fallback:assert record['resource_inputs']['n_ubatch']!=settings.ubatch,'Distinct calibrated inputs required for numeric fallback validation'
     api(s.route+'/unload',{})
     preferences=api(s.route)['resources']
     prompt,expected=fixture(60,'retrieval')
     for state in ['baseline','pressure','recovery']:
-     if state=='pressure':report['physical_reservation']=holder.reserve(512*1048576);save()
+     if state=='pressure':report['physical_reservation']=holder.reserve(a.pressure_mib*1048576);save()
      if state=='recovery':holder.release();report['released_before_recovery']=True
      api(s.route+'/load',{})
      plan=api(s.route+'/plan');trace=plan['configuration']['n_ubatch'];registry=api(s.route+'/calibration')
      assert plan['allocation_verified'] and plan['effective']['n_ctx']==8192
-     assert all(plan['effective'][k]==v for k,v in dict(n_batch=512,n_ubatch=256,n_threads=8,n_threads_batch=8,cache_type_k='f16',cache_type_v='f16').items())
+     assert all(plan['effective'][k]==v for k,v in dict(n_batch=512,n_threads=8,n_threads_batch=8,cache_type_k='f16',cache_type_v='f16').items())
+     expected_ubatch=settings.ubatch if trace['selection_source']=='configured_fallback' else record['resource_inputs']['n_ubatch']
+     assert plan['effective']['n_ubatch']==expected_ubatch,'Selected or fallback inputs were not actually applied'
      assert api(s.route)['resources']==preferences,'Pressure changed saved preferences'
      matches=measured_execution_matches(record,plan)
      row=dict(state=state,registry_state=registry['state'],measured_execution_matches=matches,
       scalar_effective_matches=record['allocation']['effective']==plan['effective'],configuration=trace,plan=plan,
       measured_claim_with_drift=not matches and trace['selection_source']=='measured_calibration')
      report['cases'].append(row);save()
+     if a.expect=='safe':assert plan['calibration_evidence']['execution_verification']['matches_measurement'] is matches,'Runtime execution verification disagrees with independent observation'
      s.context=8192;s.native_options={}
      controls=api('/v1/models/'+s.model_id)['alfred']['capabilities']['controls']
      if controls.get('enable_thinking',{}).get('supported'):s.native_options['enable_thinking']=True
@@ -86,13 +94,14 @@ def main():
      api(s.route+'/unload',{})
      print(state+' match='+str(matches)+' source='+trace['selection_source'],flush=True)
     baseline,pressure,recovery=report['cases']
-    assert baseline['measured_execution_matches'] and recovery['measured_execution_matches'],'Baseline/recovery execution did not match measured candidate'
-    assert not pressure['measured_execution_matches'],'Pressure did not produce a different execution'
+    report['causal_pressure_bracket_verified']=baseline['measured_execution_matches'] and recovery['measured_execution_matches'] and not pressure['measured_execution_matches']
     if a.expect=='gap':
-     assert pressure['measured_claim_with_drift'],'Execution-provenance gap not reproduced'
+     assert any(row['measured_claim_with_drift'] for row in report['cases']),'Execution-provenance gap not reproduced'
      report['status']='REPRODUCED_EXECUTION_PROVENANCE_GAP'
     else:
-     assert not pressure['measured_claim_with_drift'] and baseline['configuration']['selection_source']=='measured_calibration','Current execution still mislabelled or calibration not exercised'
+     assert not any(row['measured_claim_with_drift'] for row in report['cases']),'Current execution still mislabelled'
+     assert any(row['measured_execution_matches'] and row['configuration']['selection_source']=='measured_calibration' for row in report['cases']),'Verified measured selection was never exercised'
+     if a.require_fallback:assert pressure['configuration']['selection_source']=='configured_fallback','Physical pressure did not exercise numeric fallback'
      report['status']='PASS'
    finally:
     try:api(s.route+'/unload',{})

@@ -831,7 +831,7 @@
         "description": "Requires system:read",
         "responses": {
           "200": {
-            "description": "Version, uptime, process and local inference state; calibration_api=3, calibration_resources (six fields), calibration_thread_limit; state calibrating hides experimental allocation."
+            "description": "Version, uptime, process and local inference state; calibration_api=3, calibration_execution_api=1, calibration_resources (six fields), calibration_thread_limit; state calibrating hides experimental allocation."
           }
         }
       }
@@ -1075,7 +1075,7 @@
         },
         "responses": {
           "200": {
-            "description": "One warmup, five cold measured samples and independent held-out validation passed; measurement_schema=6 with six configured inputs. Does not validate the full window."
+            "description": "One warmup, five cold measured samples and independent held-out validation passed; measurement_schema=7 with six configured inputs and complete static execution identity across five samples and held-out. Does not validate the full window."
           },
           "403": {
             "description": "Requires calibration:manage, system:read, models:manage, inference:execute and model ACL."
@@ -2487,7 +2487,7 @@
               "object",
               "null"
             ],
-            "description": "Compatible measured record fingerprint, workload, fixture, quality scope, automatic fields, selected resources and numeric fallbacks. Only explicitly automatic batch/microbatch/KV fields may change; explicit context/resources remain constraints. Not full-window quality validation."
+            "description": "Historical measured record, full expected static execution, selected/fallback resources and execution_verification. Estimated matches are not allocated matches. Infeasible measured placement uses numeric fallbacks for explicitly automatic fields; actual mismatches withdraw measured provenance. Not request quality, timing, physical residency or active FA validation."
           },
           "model_weights_load_ms": {
             "type": "number",
@@ -2498,6 +2498,20 @@
             "type": "number",
             "minimum": 0,
             "description": "llama_init_from_model elapsed time, including native graph and context allocation."
+          },
+          "tensor_split": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            "maxItems": 1024,
+            "description": "Runtime-generated tensor split inputs used for exact placement replay; no active per-tensor residency getter."
+          },
+          "calibration_fallback_resources": {
+            "type": "object",
+            "description": "Configured values restored only for opted-in automatic dimensions before a single real allocation; fixed Manual preferences stay unchanged."
           }
         }
       },

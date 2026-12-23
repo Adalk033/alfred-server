@@ -14,6 +14,32 @@ template<class F> static void rejected(F work) {
 int main(int argc, char **argv) {
     try {
         if (argc != 2) throw std::runtime_error("Expected llama template directory");
+        {
+            LLMConfig selected;
+            selected.load_profile="auto";selected.n_ctx=8192;selected.n_batch=512;selected.n_ubatch=64;
+            selected.calibration_evidence={{"selected_resources",{{"n_ubatch",64}}},{"fallback_resources",{{"n_ubatch",128}}},
+                {"selection_state","selected"},{"execution_verification",{{"matches_measurement",true}}}};
+            json plan={{"status","allocated"},{"allocation_verified",true},
+                {"effective",{{"n_ctx",8192},{"n_batch",512},{"n_ubatch",64}}},
+                {"calibration_evidence",selected.calibration_evidence}};
+            const json preferences={{"n_ctx",8192},{"automatic_parameters",json::array({"n_ubatch"})}};
+            auto trace=describe_load_configuration(selected,plan,preferences,false);
+            check(trace["n_ubatch"]["selection_source"]=="measured_calibration","Matching actual execution retains measured provenance");
+            plan["calibration_evidence"]["execution_verification"]["matches_measurement"]=false;
+            trace=describe_load_configuration(selected,plan,preferences,false);
+            check(trace["n_ubatch"]["selection_source"]=="calibration_candidate_unverified" &&
+                  trace["n_ubatch"]["recommended"].is_null() && trace["n_ubatch"]["effective"]==64,
+                  "Actual execution mismatch withdraws recommendation without inventing effective values");
+            plan["calibration_evidence"]["selection_state"]="configured_fallback";
+            plan["calibration_evidence"]["selected_resources"]=json::object();
+            plan["calibration_fallback_resources"]={{"n_ubatch",128}};
+            plan["effective"]["n_ubatch"]=128;
+            trace=describe_load_configuration(selected,plan,preferences,false);
+            check(trace["n_ubatch"]["selection_source"]=="configured_fallback" &&
+                  trace["n_ubatch"]["configured"]==128 && trace["n_ubatch"]["effective"]==128 &&
+                  trace["n_ctx"]["configured"]==8192 && trace["n_batch"]["configured"]==512,
+                  "Numeric fallback trace restores only opted-in values and preserves fixed fields");
+        }
         const json body = {{"model", "local/test"}, {"messages", json::array({{{"role", "user"}, {"content", "Hello."}}})}};
         const json inkling = {{"architecture", "inkling2_loop"}, {"name", "Inkling-2-Mini"}};
         const json qwen = {{"architecture", "qwen35"}, {"name", "Qwen3.5-9B"}};

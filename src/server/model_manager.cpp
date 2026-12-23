@@ -1,5 +1,6 @@
 #include "alfred/model_manager.h"
 #include "alfred/calibration_policy.h"
+#include "alfred/calibration_execution.h"
 #include "alfred/server_security.h"
 #include "alfred/model_profiles.h"
 #include "alfred/resource_policy.h"
@@ -518,7 +519,8 @@ void ModelManager::apply_calibration(LLMConfig& config, const json& manifest, co
                 {"quality_scope", "verified fixture only; not full-window validation"},
                 {"automatic_parameters", automatic}, {"selection_policy_version", 2},
                 {"optimization_objective", record.at("optimization_objective")}, {"selection_criterion", record.at("selection_criterion")},
-                {"fallback_resources", calibration_policy::resources(config)}, {"selected_resources", json::object()}};
+                {"fallback_resources", calibration_policy::resources(config)}, {"selected_resources", json::object()},
+                {"selection_state","selected"},{"expected_execution", measured.value("execution_contract",json(nullptr))}};
             const auto inputs = measured.value("resource_inputs", measured.at("allocation").at("effective"));
             json chosen = json::object();
             for (const auto& field : automatic) if (inputs.contains(field)) chosen[field] = inputs.at(field);
@@ -591,6 +593,8 @@ void ModelManager::activate(const json &manifest) {
         identity["revision"] = manifest.value("revision", uint64_t{1});
         identity["requested_context"] = config.n_ctx;
         identity["calibration_created_at"] = selected_calibration;
+        identity["calibration_record_fingerprint"] = config.calibration_evidence.is_object()
+            ? config.calibration_evidence.value("record_fingerprint", json(nullptr)) : json(nullptr);
         identity["planning_policy"] = 2;
         config.placement_identity = sha256_text(identity.dump());
         const auto fingerprint = config.placement_identity;
@@ -873,6 +877,7 @@ json ModelManager::configuration(const std::string &id) {
         {"configuration", inference_.configuration(manifest.at("id").get<std::string>())},
         {"lifecycle", "next_load"}, {"configuration_api", 2}, {"draft_preview_api", 1},
         {"calibration_selection_api", 1}, {"optimization_objectives", calibration_policy::optimization_objectives},
+        {"calibration_execution_api",1},
         {"optimization_objective", manifest.at("resources").value("optimization_objective", std::string("balanced"))}};
 }
 json ModelManager::preview(const std::string& id, const json& patch) {

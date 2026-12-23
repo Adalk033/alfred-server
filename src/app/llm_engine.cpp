@@ -7,6 +7,8 @@
 #include "alfred/llm_engine.h"
 #include "alfred/logger.h"
 #include "alfred/inference_trace.h"
+#include "alfred/calibration_execution.h"
+#include "alfred/calibration_policy.h"
 
 #include "llama.h"
 #include "chat.h"
@@ -387,6 +389,7 @@ PlannedLoad measure_placement(const LLMConfig& config, uint64_t placement_adjust
     plan.report["native_context_length"] = native;
     plan.report["estimated_fit_context_length"] = estimated;
     plan.report["estimated_memory"] = memory_rows(rows);
+    plan.report["tensor_split"] = plan.split;
     plan.report["mtp_draft_tokens_requested"] = config.mtp_draft_tokens;
     plan.report["speculative_mode_requested"] = config.mtp_draft_tokens ? "mtp" : "disabled";
     plan.report["flash_attention_active"] = nullptr;
@@ -675,7 +678,7 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
     }
     const double validation_ms = std::chrono::duration<double,std::milli>(
         std::chrono::steady_clock::now() - validation_start).count();
-    const bool cache_hit = replay.has_value();
+    bool cache_hit = replay.has_value();
     auto plan = replay ? std::move(*replay) : explicit_context || config.load_profile == "manual"
         ? prepare_load_candidate(config, observed) : search_current_memory(config, observed);
     const bool measured = !explicit_context && config.calibrated_context >= config.fit_min_context &&
@@ -714,6 +717,78 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
     auto& report = plan.report;
     if (cache_hit && measured) comparison = {{"allocated_context_length", config.calibrated_context},
         {"status", "compatible_cached_selection"}, {"selected", plan.context.n_ctx == unsigned(config.calibrated_context)}};
+    report["calibration_evidence"] = config.load_profile == "manual" ? json(nullptr) : config.calibration_evidence;
+    if (config.load_profile != "manual" && config.calibration_evidence.is_object() &&
+        config.calibration_evidence.value("selection_state", "selected") == "selected") {
+        const auto expected = config.calibration_evidence.value("expected_execution", json(nullptr));
+        bool execution_matches = expected.is_object() && calibration_execution::contract(report, true) == expected;
+        std::string rejection = expected.is_object() ? "measured_execution_changed" : "measured_execution_unavailable";
+        // Replay exact runtime-generated placement metadata, not just the six
+        // tunable inputs. A larger automatically chosen context is never shrunk
+        // merely to recover old timing evidence.
+        if (!execution_matches && expected.is_object() && expected.contains("effective") &&
+            expected.at("effective").is_object() && expected.at("effective").contains("n_ctx") &&
+            expected.at("effective").at("n_ctx") == plan.context.n_ctx) {
+            try {
+                const std::string seed_identity = "measured_execution";
+                auto entry = decode_placement({{"schema_version",2},{"identity",seed_identity},
+                    {"created",placement_now()},{"context",expected.at("effective").at("n_ctx")},
+                    {"layers",expected.at("effective").at("n_gpu_layers")},
+                    {"split",expected.at("tensor_split")},{"overrides",expected.at("tensor_placement_overrides")},
+                    {"device_free",observed ? json(*observed) : json(nullptr)}, {"ram_free",ram.value_or(0)}}, seed_identity, config);
+                auto probe = config;
+                probe.n_ctx = entry.seed.context;
+                auto checked = measure_placement(probe, 0, observed, &entry.seed);
+                if (checked.report["status"] == "estimated_fit" && checked.report.value("host_memory_verified",false) &&
+                    calibration_execution::contract(checked.report, true) == expected) {
+                    checked.report["requested_context_length"] = config.n_ctx;
+                    const json replaced = {{"status",report.at("status")},{"effective",report.at("effective")},
+                        {"estimated_memory",report.value("estimated_memory",json::array())},
+                        {"tensor_placement_overrides",report.value("tensor_placement_overrides",json::array())}};
+                    plan = std::move(checked);
+                    report["calibration_evidence"] = config.calibration_evidence;
+                    report["calibration_evidence"]["placement_replayed"] = true;
+                    report["calibration_evidence"]["replaced_native_plan"] = replaced;
+                    execution_matches = true;
+                    cache_hit = false;
+                    cached.reset();
+                    cache_source = "calibration_registry";
+                    cache_reason = "measured_placement_revalidated";
+                } else rejection = "measured_placement_rejected_by_current_graph_or_memory";
+            } catch (const std::exception&) { rejection = "measured_placement_metadata_not_replayable"; }
+        }
+        if (!execution_matches) {
+            auto fallback = config;
+            json restored = json::object();
+            const auto previous = config.calibration_evidence.value("fallback_resources",json::object());
+            for (const auto& field : config.calibration_evidence.value("automatic_parameters",std::vector<std::string>{}))
+                if (calibration_policy::contains(calibration_policy::resource_fields,field) && previous.contains(field)) restored[field] = previous.at(field);
+            calibration_policy::apply(fallback, restored);
+            fallback.calibrated_context = 0;
+            fallback.calibration_evidence["selection_state"] = "configured_fallback";
+            fallback.calibration_evidence["rejection_reason"] = rejection;
+            fallback.calibration_evidence["rejected_selected_resources"] = fallback.calibration_evidence.value("selected_resources",json::object());
+            fallback.calibration_evidence["selected_resources"] = json::object();
+            fallback.calibration_evidence["rejected_plan"] = {{"status",report.at("status")},
+                {"effective",report.at("effective")},{"estimated_memory",report.value("estimated_memory",json::array())},
+                {"tensor_placement_overrides",report.value("tensor_placement_overrides",json::array())}};
+            // Do not publish a fallback plan in the namespace of the rejected
+            // measured inputs. The previous compatible candidate stays intact.
+            fallback.placement_cache_enabled = false;
+            fallback.read_placement_candidate = {};
+            fallback.write_placement_candidate = {};
+            const auto discarded = fit_timing;
+            auto numeric = prepare_load_plan(fallback); // At most one fallback; selected state is now cleared.
+            numeric.report["calibration_fallback_resources"] = restored;
+            auto& metrics = numeric.report["planning_metrics"];
+            metrics["fit_calls"] = metrics.value("fit_calls",0) + discarded.fits;
+            metrics["measure_calls"] = metrics.value("measure_calls",0) + discarded.measurements;
+            metrics["fit_ms"] = metrics.value("fit_ms",0.0) + discarded.fit_ms;
+            metrics["measure_ms"] = metrics.value("measure_ms",0.0) + discarded.measure_ms;
+            numeric.report["planning_metrics"]["total_ms"] = std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count();
+            return numeric;
+        }
+    }
     std::string persistence_status = config.write_placement_candidate ? "available" : "unavailable";
     if (!identity.empty() && report["status"] == "estimated_fit" && report.value("host_memory_verified", false)) {
         PlacementCacheEntry entry = cache_hit ? *cached : PlacementCacheEntry{
@@ -743,7 +818,6 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
         {"measure_calls", fit_timing.measurements}, {"measure_ms", fit_timing.measure_ms},
         {"total_ms", std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count()}};
     report["calibration_candidate"] = comparison;
-    report["calibration_evidence"] = config.calibration_evidence;
     report["administrative_context_limit"] = config.context_limit;
     report["runtime_max_context_length"] = nullptr;
     report["validated_max_context_length"] = nullptr; // A short calibration does not validate full occupancy.
@@ -755,6 +829,7 @@ PlannedLoad prepare_load_plan(const LLMConfig& config) {
         selected_record ? "measured_profile_fit" :
         measured && fresh > config.calibrated_context ? "larger_current_fit" :
         chosen == report["native_context_length"] ? "native_fit" : "memory_and_placement";
+    calibration_execution::annotate(report);
     return plan;
 }
 } // namespace
@@ -965,7 +1040,8 @@ void LLMEngine::cleanup() {
     }
 }
 
-bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* cancel) {
+bool LLMEngine::load_model(const LLMConfig& requested_config, const std::atomic<bool>* cancel) {
+    auto config = requested_config;
     InferenceTraceRange load_trace(InferenceTracePhase::model_load);
     std::unique_lock<std::recursive_mutex> lock(state_mutex_, std::defer_lock);
     if (!cancel) lock.lock();
@@ -1014,6 +1090,15 @@ bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* can
     try {
         planned.emplace(prepare_load_plan(config));
         resource_plan_ = planned->report;
+        if (resource_plan_.contains("calibration_fallback_resources")) {
+            calibration_policy::apply(config,resource_plan_.at("calibration_fallback_resources"));
+            config.calibrated_context = 0;
+            config.calibration_evidence = resource_plan_.at("calibration_evidence");
+            config.placement_cache_enabled = false;
+            config.read_placement_candidate = {};
+            config.write_placement_candidate = {};
+            config_ = config;
+        }
         resource_plan_["planning_time_ms"] = std::chrono::duration<double, std::milli>(
             std::chrono::steady_clock::now() - planning_start).count();
         if (resource_plan_["status"] != "estimated_fit") {
@@ -1149,6 +1234,7 @@ bool LLMEngine::load_model(const LLMConfig& config, const std::atomic<bool>* can
     resource_plan_["effective"]["parallel_slots"] = llama_n_seq_max(ctx_);
     resource_plan_["parallel_slots"] = llama_n_seq_max(ctx_);
     resource_plan_["model_load_time_ms"] = ms;
+    calibration_execution::annotate(resource_plan_);
 
     model_name_ = std::filesystem::path(config.model_path).filename().string();
 

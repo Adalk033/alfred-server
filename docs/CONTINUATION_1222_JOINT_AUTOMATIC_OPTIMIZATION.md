@@ -320,3 +320,29 @@ Low Memory global sigue PARTIAL. La variación de colocación con mismos42 layer
 motiva revisar la identidad de ejecución del Registry: comparar buffers/patrones
 y no solo escalares effective durante promoción y uso. No se presupone el
 resultado de esa revisión ni se transfieren estas mediciones a otro binario.
+
+## Registry: observación19 y candidato20 aún sin validar
+
+La observación [f24109b](architecture/evidence/registry-execution-gap119-1223.json)
+conserva la brecha real: candidato con5 frías+held-out válido, escalares iguales,
+pero buffers/patrones distintos en recarga base, presión y recuperación mientras
+selection_source sigue measured_calibration. Ya difiere la base: no se establece
+la presión como causa única. El raw r2 sigue FAIL porque el banco exigía igualdad
+base/recuperación al cerrar; tres observaciones completas y calidad PASS prueban
+la brecha de procedencia. Primer intento KeyError del contenedor de configuración
+preservado por separado. No hay inferencia fallida atribuida al modelo.
+
+Código candidato1.0.20 añade contrato estático v1 y measurement_schema7: efectivos,
+buffers con nombres/dominios, patrones ordenados, split y presupuesto checkpoints.
+Fingerprint igual en5 medidas y held-out; registros antiguos preservados sin
+convertirlos en nuevas mediciones. Planner revalida/reproduce el candidato exacto
+con no_alloc y reservas vigentes. Si no sirve, restaura solo dimensiones opt-in,
+una vez, antes de asignar pesos. Respaldo privado no pisa la caché del registro
+seleccionado. Getters/buffers reales se comprueban de nuevo; mismatch posterior
+retira recomendación medida y conserva valores efectivos, sin segunda carga.
+
+Execution API1 es adicional a Selection API1/Calibration API3. OpenAPI y contrato
+conjunto actualizados. Unidad C++ pura calibration_policy compilada con MSVC y
+PASS; esto no equivale a CTest ni validación del motor. CPU/CUDA, reproducción
+corregida, calidad, payloads e instaladores20 siguen PENDING. No instalar.
+Las medidas19 anteriores solo certifican sus binarios1879fc2/897ab549.

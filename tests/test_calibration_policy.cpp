@@ -1,4 +1,5 @@
 #include "alfred/calibration_policy.h"
+#include "alfred/calibration_execution.h"
 #include <iostream>
 #include <cstdlib>
 using namespace alfred;
@@ -68,5 +69,42 @@ int main() {
     check(calibration_policy::select(json::array(),"balanced","auto",false).is_null(),"no evidence has no fabricated choice");
     check(!calibration_policy::conservative_resources({{"cache_type_k","q8_0"}},{"cache_type_k"}),"conservative automatic KV requires F16");
     check(calibration_policy::conservative_resources({{"cache_type_k","q8_0"}},{"n_ubatch"}),"conservative objective preserves explicit quantization");
+    json execution = {{"allocation_verified",true},{"checkpoint_budget_bytes",0},
+        {"effective",{{"n_ctx",8192},{"n_gpu_layers",42},{"n_batch",512},{"n_ubatch",256},
+          {"n_threads",8},{"n_threads_batch",8},{"cache_type_k","f16"},{"cache_type_v","f16"},
+          {"flash_attn",-1},{"offload_kqv",true},{"op_offload",true},{"use_mmap",true},{"use_mlock",false},
+          {"parallel_slots",1},{"mtp_draft_tokens",0}}},
+        {"allocated_memory",json::array({{{"kind","device"},{"name","CUDA0"},{"model_bytes",8889418624ULL},{"context_bytes",275873792},{"compute_bytes",284115328}},
+          {{"kind","host"},{"name","Host"},{"model_bytes",14009585664ULL},{"context_bytes",0},{"compute_bytes",11726112}}})},
+        {"tensor_split",json::array({1.0,0.0})},{"tensor_placement_overrides",json::array({{{"pattern","blk.31.experts"},{"buffer","CPU"}}})},
+        {"flash_attention_active",nullptr}};
+    auto changed=execution;
+    changed["allocated_memory"][0]["free_bytes"]=123;
+    std::reverse(changed["allocated_memory"].begin(),changed["allocated_memory"].end());
+    check(calibration_execution::same(execution,changed),"Ignore free snapshots and memory row order");
+    changed=execution;changed["allocated_memory"][0]["model_bytes"]=8485782400ULL;
+    check(!calibration_execution::same(execution,changed),"Same42 layers do not certify a different allocation");
+    changed=execution;changed["tensor_placement_overrides"][0]["pattern"]="blk.30.experts";
+    check(!calibration_execution::same(execution,changed),"Expert patterns are execution identity");
+    changed=execution;changed["tensor_split"][0]=0.5;
+    check(!calibration_execution::same(execution,changed),"Tensor split inputs are execution identity");
+    changed=execution;changed["allocation_verified"]=false;
+    check(!calibration_execution::same(changed,changed),"Two unverified plans never establish actual equality");
+    auto estimate=execution;
+    estimate["allocation_verified"]=false;estimate["status"]="estimated_fit";
+    estimate["estimated_memory"]=estimate["allocated_memory"];estimate.erase("allocated_memory");
+    estimate["parallel_slots"]=1;estimate["mtp_draft_tokens_requested"]=0;
+    estimate["effective"].erase("parallel_slots");estimate["effective"].erase("mtp_draft_tokens");
+    check(calibration_execution::contract(estimate,true)==calibration_execution::contract(execution),"No-alloc graph can match the static contract, without becoming allocation verified");
+    estimate["calibration_evidence"]={{"expected_execution",calibration_execution::contract(execution)},{"selection_state","selected"}};
+    calibration_execution::annotate(estimate);
+    check(estimate["calibration_evidence"]["execution_verification"]["matches_measurement"].is_null() &&
+          estimate["calibration_evidence"]["execution_verification"]["state"]=="estimated_match" &&
+          estimate["flash_attention_active"].is_null(),"Estimated match does not promote actual execution or FA");
+    changed=execution;changed["tensor_placement_overrides"][0]["pattern"]="different";
+    changed["calibration_evidence"]=estimate["calibration_evidence"];
+    calibration_execution::annotate(changed);
+    check(changed["calibration_evidence"]["execution_verification"]["matches_measurement"]==false &&
+          changed["calibration_evidence"]["selection_state"]=="applied_unverified","Actual mismatch withdraws verified execution claim");
     std::cout << "calibration policy PASS\n";
 }

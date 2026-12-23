@@ -25,7 +25,8 @@ def measured_execution_matches(record, plan):
     if measured.get('allocation_verified') is not True or plan.get('allocation_verified') is not True:
         return False
     return (measured['effective']==plan['effective'] and footprint(measured)==footprint(plan) and
-            measured.get('tensor_placement_overrides',[])==plan.get('tensor_placement_overrides',[]))
+            measured.get('tensor_placement_overrides',[])==plan.get('tensor_placement_overrides',[]) and
+            measured.get('tensor_split')==plan.get('tensor_split'))
 
 
 def main():

@@ -152,3 +152,31 @@ are exploratory until promotion criteria pass. Inkling's offload96 experiment
 is not a global default.
 MTP, DFlash2 and 8/24-hour stability remain `DEFERRED_BY_USER`; existing harnesses
 and final-consolidation criteria remain applicable.
+# Candidate1.0.20: execution identity and measured placement replay
+
+Implementation is awaiting CPU/CUDA and real integration validation. Registry
+measurement schema7 fingerprints the complete static execution across all five
+samples and held-out: effective inputs/getters, named memory domains, ordered
+tensor overrides, tensor split inputs and checkpoint budget. Free memory,
+timings, tokens and private prefix state are excluded. Older rows remain stored
+but are not promoted as schema7 evidence; binary identity remains independent.
+
+Selection carries this expected contract to the planner. When a fresh plan
+differs, one bounded replay resolves named buffer types in the current process
+and remeasures the exact measured placement with no_alloc and current RAM/VRAM
+reserves. It never shrinks an explicit context, overrides a fixed GPU constraint,
+or replaces a larger selected automatic context merely to recover old scores.
+Unavailable/infeasible measured execution restores configured values only for
+opted-in fields, with one bounded numeric fallback before any weights allocate.
+The rejected plan is retained; fallback cannot overwrite the selected record's
+persistent placement namespace. No calibration runs in ordinary conversation.
+
+`calibration_execution_api=1` adds `execution_verification` and `selection_state`
+under `calibration_evidence`. An estimated match has actual `matches_measurement`
+null. After allocation, getters and named buffers are compared again. A remaining
+actual mismatch withdraws measured recommendations (`calibration_candidate_unverified`)
+without a second weight allocation. This is static execution compatibility, not
+new request quality, speed, physical residency or active Flash Attention proof.
+`calibration_fallback_resources` explains configured fallbacks without disguising
+them as selected measured inputs. Manual preferences and defaults are not saved
+or rewritten by revalidation, replay or fallback. Checkpoints remain default0/cap256MiB.

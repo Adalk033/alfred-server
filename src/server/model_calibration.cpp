@@ -1,5 +1,6 @@
 #include "alfred/model_manager.h"
 #include "alfred/calibration_policy.h"
+#include "alfred/calibration_execution.h"
 #include "alfred/inference_metrics.h"
 #include "alfred/server_security.h"
 #include "alfred/usage_accounting.h"
@@ -63,7 +64,7 @@ json ModelManager::calibration_for_manifest(const json& manifest) const {
         const auto identity = calibration_identity(manifest);
         const auto context = manifest.at("resources").value("n_ctx", inference_.defaults.n_ctx);
         for (const auto &candidate : registry.at("records")) {
-            if (candidate.at("identity") != identity || (candidate.value("measurement_schema", 0) != 3 && candidate.value("measurement_schema", 0) != 4 && candidate.value("measurement_schema", 0) != 5 && candidate.value("measurement_schema", 0) != 6) ||
+            if (candidate.at("identity") != identity || candidate.value("measurement_schema", 0) != 7 ||
                 candidate.value("verified_repetitions", 0) < 5 ||
                 candidate.value("quality", "") != "exact_match" ||
                 candidate.at("allocated_context").get<int>() > inference_.defaults.context_limit) continue;
@@ -72,6 +73,15 @@ json ModelManager::calibration_for_manifest(const json& manifest) const {
             if (task != workload || candidate.value("validation_status", "") != "held_out_pass" ||
                 candidate.value("fixture_version", "") != calibration_policy::fixture_version(workload, budget)) continue;
             if (candidate.value("generation_budget", 96) != budget) continue;
+            const auto execution = calibration_execution::contract(candidate.at("allocation"));
+            if (!execution.is_object() || candidate.value("execution_contract",json(nullptr)) != execution) continue;
+            const auto execution_fingerprint = sha256_text(execution.dump());
+            if (candidate.value("validation_execution_fingerprint",json(nullptr)) != execution_fingerprint ||
+                candidate.value("validation_repetitions",0) != 1 || !candidate.at("samples").is_array() ||
+                candidate.at("samples").size() != candidate.value("verified_repetitions",0)) continue;
+            if (std::any_of(candidate.at("samples").begin(), candidate.at("samples").end(), [&](const auto& sample) {
+                return !sample.is_object() || sample.value("execution_fingerprint",json(nullptr)) != execution_fingerprint;
+            })) continue;
             const auto inputs = candidate.value("resource_inputs", candidate.at("allocation").at("effective"));
             bool compatible = true;
             for (const auto& field : calibration_policy::resource_fields) {
@@ -371,17 +381,20 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                 throw RequestError("Calibration output, termination or metrics failed verification",
                                    "model", "calibration_quality_failed", 422);
             if (held_out) {
-                if (allocation.at("effective") != r.resource_metrics.at("effective"))
+                if (!calibration_execution::same(allocation, r.resource_metrics))
                     throw RequestError("Validation resources changed", {}, "calibration_stale", 409);
                 run["validation_status"] = "held_out_pass";
                 run["validation_completed"] = 1;
+                run["validation_execution_fingerprint"] = sha256_text(calibration_execution::contract(r.resource_metrics).dump());
                 store_.put_document("calibration-runs", id, run);
                 continue;
             }
             if (n != 0) {
-                if (!allocation.is_null() && allocation.at("effective") != r.resource_metrics.at("effective"))
+                if (!allocation.is_null() && !calibration_execution::same(allocation, r.resource_metrics))
                     throw RequestError("Effective resources changed during calibration", {}, "calibration_stale", 409);
                 allocation = r.resource_metrics;
+                if (!calibration_execution::contract(allocation).is_object())
+                    throw RequestError("Complete execution identity unavailable", {}, "calibration_stale", 409);
                 for (const auto& field : calibration_policy::resource_fields)
                     resource_inputs[field] = configuration.at(field).at("configured");
                 rates.push_back(sample_decode);
@@ -389,6 +402,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                 ttfts.push_back(r.first_token_time_ms);
                 latencies.push_back(sample_latency);
                 samples.push_back({{"request_id", request_id}, {"metrics", inference_timings(r)},
+                    {"execution_fingerprint",sha256_text(calibration_execution::contract(r.resource_metrics).dump())},
                     {"input_tokens", r.tokens_prompt}, {"output_tokens", r.tokens_generated},
                     {"speculative_metrics", r.resource_metrics.value("speculative_metrics", json(nullptr))},
                     {"latency_ms", sample_latency}, {"quality", "exact_match"},
@@ -422,7 +436,9 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                        {"latency_ms_median", latencies[2]}, {"latency_ms_max", latencies.back()},
                        {"speculative_decoding_mode", allocation.value("speculative_mode_effective", "disabled")},
                        {"draft_tokens", allocation.at("effective").value("mtp_draft_tokens", 0)}};
-        record["measurement_schema"] = 6;
+        record["measurement_schema"] = 7;
+        record["execution_contract"] = calibration_execution::contract(allocation);
+        record["validation_execution_fingerprint"] = run.at("validation_execution_fingerprint");
         record["workload"] = workload;
         record["fixture_version"] = calibration_policy::fixture_version(workload, budget);
         record["validation_fixture"] = "held_out_" + record["fixture_version"].get<std::string>();
@@ -464,9 +480,8 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                 old.value("generation_budget", 96) == budget &&
                 old.value("fixture_version", "") == record.at("fixture_version").get<std::string>() &&
                 old.at("identity") == identity && old.at("allocated_context") == record.at("allocated_context") &&
-                old.value("placement", json(nullptr)) == placement &&
                 old.value("resource_inputs", json::object()) == resource_inputs &&
-                old.at("allocation").at("effective") == allocation.at("effective") &&
+                calibration_execution::same(old.at("allocation"), allocation) &&
                 old.value("speculative_decoding_mode", "disabled") == record.at("speculative_decoding_mode").get<std::string>() &&
                 old.value("draft_tokens", 0) == record.at("draft_tokens").get<int>();
         });

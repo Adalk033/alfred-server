@@ -1,3 +1,47 @@
+## 23 diciembre14:25 · Registry20 implementado, falta build real
+
+No trabajo vivo. Última reproducción87973 terminó y se recogió. Código Native20
+todavía NO compilado como servidor. Sí unidad C++ calibration_policy pura compilada
+MSVC en out/execution120-header-r1 PASS. No confundir con CTest/CPU/CUDA nuevos.
+
+f24109b conserva fuente exacta del banco y observaciones Native19: Registry1record
+5frías+held válido, base/presión/recuperación todos mismos escalares42layers pero
+distintos buffers/patrones del medido; source sigue measured_calibration y calidad
+de las3 solicitudes PASS. Raw out/auto119-registry-pressure-repro-r2.json sigue
+FAIL por cierre demasiado estricto(base/recovery debían coincidir); evidencia
+derivada registry-execution-gap119-1223.json REPRODUCED. No causa única de presión,
+ya cambia recarga base. Primerbanco out/...repro.json KeyError leyendo wrapper
+/configuration, corregido. Ambos liberaron reserva en finally. No Wallpaper pausado.
+
+Cambios nativos actuales: include/alfred/calibration_execution.h contrato v1
+efectivos/footprint estático/patrones/split/checkpointbudget; ModelManager pasa
+contrato esperado y fingerprint a cacheidentity. Calibrador schema7 compara todo
+entre5 muestras y held, cada una con fingerprint, conserva legacy sin promoción.
+Engine exporta split, revalida/reproduce placement medido con no_alloc si contexto
+seleccionado coincide; no reduce contexto mayor ni ignora GPU manual. Si falla,
+un único respaldo numérico solo de automatic_parameters antes de asignar pesos,
+sin sobrescribir namespace persistente medido. Postalloc vuelve a comparar y
+retira la etiqueta medida si difiere. ModelProfiles lee evidencia del plan actual,
+explica fallback y conserva configurados/efectivos correctos. APIExecution1 nueva,
+Selection1/Calibration3 intactas. CMake/README candidato1.0.20; OpenAPI actualizado.
+
+SIGUIENTE: revisar/cerrar diff, commit funcional y clon aislado nuevo
+out/registry120-source. Llama root/out/dependencies/llama_cpp-v1.2.0 limpio pin7b923e60...
+Resto deps exactas del cache19: out/aclfix1220-cpu/_deps/{httplib,json,spdlog,sqlitecpp}-src.
+Sembrar SOLO overrides fuente/TLS de cache19 en builds NUEVOS dentro del clon;
+no copiar ni alterar los builds/caches19. Generar CPU/CUDA via installer.ps1 sin
+argumentos en wrappers internos aislados (defaults PowerShell para variante CPU),
+validar OpenMP/traceOFF, CTest Release17/17 y payloads. Nunca instalar/push.
+
+Bancos futuros registry_pressure_contract --expect safe negocia Execution1 y
+contrasta verificación runtime con Python independiente. Default1candidato/512MiB;
+opciones3candidatos/u64fallback/objetivoprefill y --pressure-mib1024 --require-fallback
+exigen candidato distinto y respaldo numérico observado. Batches/ctx/F16/hilos
+siguen fijos; solo microbatch opt-in puede pasar candidato→fallback. Debe verse
+al menos una selección realmente medida para evitar pasar deshabilitando Registry.
+Repetir calidad/funcional/clientes y revisión de manifests sobre nuevos hashes;
+mediciones19 quedan históricas, sin transferirlas. Todas18 fases PARTIAL.
+
 ## 23 diciembre · Presión física completada; revisar Registry
 
 Sesión56209 terminada exit0 y recogida. Tres cohortes PASS,21 respuestas:
