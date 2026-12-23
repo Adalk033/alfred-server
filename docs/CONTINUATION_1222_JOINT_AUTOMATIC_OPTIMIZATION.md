@@ -1,145 +1,168 @@
-# Continuación22dic · selección conjunta y objetivos · PARTIAL
+# Continuación22dic · selección conjunta y CPU por fases · PARTIAL
 
-Continúa el plan original de18 fases. La evidencia18/13 y el control causal
-OpenMP permanecen en [la continuación anterior](CONTINUATION_1221_OPENMP_PHASES_AND_MUSE.md).
-No se importan sus experimentos al Registry de otro ejecutable.
+Continúa el plan original de18 fases. Los criterios, resultados negativos y
+OpenMP causal se conservan en [la continuación21](CONTINUATION_1221_OPENMP_PHASES_AND_MUSE.md).
+No importar mediciones entre binarios. Estos candidatos no cierran la iteración.
 
-## Fuente y alcance implementado
+## Identidades y estados
 
-Server1.0.19, fuente funcional1879fc2b826ee94b1899a6cc99ad92684dfca9f5f4c61aced1328c377b29175e.
-Pin llama.cpp7b923e60af99239b876f33c192b736623ab573cf. Desktop1.0.14,
-fuente aba78235ba25ed07c4b3e6aacb9e19408e690ed802b0b2d2620c3f330d6d4925.
+| Alcance | Estado | Identidad |
+|---|---|---|
+| Server1.0.19 funcional / paquetes CPU y CUDA | VALIDATED_SCOPED | fuente1879fc2b826ee94b1899a6cc99ad92684dfca9f5f4c61aced1328c377b29175e |
+| Desktop1.0.14 / paquete final | VALIDATED_SCOPED; visual BLOCKED | fuenteaba78235ba25ed07c4b3e6aacb9e19408e690ed802b0b2d2620c3f330d6d4925 |
+| Instrumentación CPU diagnóstica | VALIDATED_SCOPED; sin empaquetar | fuente limpia767df7250b1ebc02d67433efe6859c17ceee6147cff6742a6b0f66ef6e6918da |
+| Selección de todas las dimensiones y18 fases | PARTIAL | no confundir candidatos medidos con óptimo global |
+
+Pin llama.cpp7b923e60af99239b876f33c192b736623ab573cf, sin cambiarlo.
+CPU funcional SHA bf7ac574a190f4383d5ccbf891a1c16656ab3ab110c9aec35759701cda3d27fe;
+CUDA funcional897ab549d6c57d72fd55f71a2e930bc8f75639cd959228396d6dde6d9c3f7f09.
+Diagnóstico f0de6e6feb51052cdbd4e3a74ca5769d92d50ef2582efdaf6470faaee5abe396.
+Los HEAD documentales posteriores no son la fuente compilada de esos paquetes.
+[Manifiestos, instaladores y pruebas](architecture/evidence/release119-delivery.json).
+
+## Implementación funcional
 
 IMPLEMENTED: siete objetivos opt-in entre calibraciones compatibles: equilibrado,
-máximo contexto, latencia, decode, prefill, menor memoria GPU/RAM como desempate
-y calidad conservadora. Conservadora exige F16 solo en los campos KV automáticos;
-KV explícita sigue siendo una restricción. Elegir objetivo no dispara calibración.
-Se conservan las seis dimensiones medidas y el fitter nativo para contexto/GPU;
-esto no cierra selección de todas las dimensiones, FA efectiva ni Low Memory.
+máximo contexto asignado medido, latencia, decode, prefill, menor memoria y calidad
+conservadora. Esta última exige F16 solo para KV automática; KV explícita se
+conserva. Elegir objetivo o conversar normalmente no dispara calibración.
 
-El desempate equilibrado fija el intervalo5% respecto del candidato más rápido
-compatible. El algoritmo anterior comparaba pares sucesivos y podía encadenar
-latencias cada vez mayores. Se comprueban todas las permutaciones del contraejemplo.
-Cambiar objetivo reutiliza mediciones compatibles, sin invalidarlas por una
-preferencia que no cambia la inferencia. Contexto positivo y recursos Manual
-siguen siendo restricciones. Registros sin held-out o fixture actual no se usan.
+El desempate equilibrado fija el intervalo5% respecto del candidato compatible
+más rápido. Evita encadenar pares de latencias cada vez mayores; se comprueban
+permutaciones del contraejemplo. Cambiar objetivo no cambia identidad de ejecución.
+Registros sin held-out o fixture vigente no se seleccionan, aun de schema antiguo.
 
-La búsqueda administrativa propone como máximo ocho combinaciones acopladas,
-usa arquitectura GGUF y nunca nombre de archivo, mantiene campos fijos y prueba
-preview privado/no_alloc antes de calibrar. Descarta inviables y equivalentes.
-Cada registro requiere warmup, cinco muestras frías y held-out. El cliente rechaza
-evidencia incompleta antes de activar; un fallo de calidad de referencia detiene
-la búsqueda. Solo una activación explícita/CAS modifica opt-ins y objetivo.
+La búsqueda administrativa propone como máximo ocho combinaciones acopladas;
+prioriza arquitectura GGUF, no nombre de archivo. Preview privado/no_alloc,
+CAS y deduplicación evitan asignar o medir candidatos inviables/equivalentes.
+Cada registro necesita warmup, cinco muestras frías de prefijo y held-out.
+El cliente rechaza evidencia incompleta antes de activar. Un fallo de calidad de
+referencia detiene la búsqueda. La activación explícita es la única que guarda.
 
-Desktop negocia Selection API1, edita el objetivo en el borrador ligado a modelo/
-conexión y permite Auto en campos heredados, manteniendo todos los campos Manual.
-El control se oculta en servidores que no lo anuncian. Reset de objetivo hereda
-equilibrado; preview y edición no guardan preferencias por sí solos.
+El cliente hereda el objetivo guardado al omitir --objective (0832f28, nueve
+unitarias PASS). Calidad conservadora puede partir de fallback cuantizado para
+campos opt-in sin alterar KV Manual. Los bancos GPU anteriores conservan su
+hash de cliente original; no se relabelan con esta revisión posterior.
 
-## Validación nueva
+Desktop negocia Selection API1, edita un borrador ligado a modelo/conexión y
+permite Auto en campos heredados conservando todos los campos Manual. Preview
+no guarda; Apply guarda sin calibrar. El control se oculta en servidores antiguos.
+Reset hereda equilibrado. Nueve contratos C# reales contra CPU19 PASS.
 
-CPU/CUDA CTest17/17; Desktop nueve contratos C# contra CPU19 PASS.
-Payload CPU y CUDA/Muse, inferencia y reinicio, VCOMP app-local PASS.
-Rollback CPU18→19→18 con misma base/clave temporales PASS; no incluyó persistir
-primero la preferencia nueva de objetivo. Tres instaladores verificados, sin instalar.
-[Identidades y alcance de entrega](architecture/evidence/release119-delivery.json).
+Las seis dimensiones medidas siguen siendo batch, microbatch, KV K/V e hilos
+normal/batch. Contexto y ubicación GPU mantienen el fitter nativo; FA y op_offload
+siguen siendo restricciones. No se completa la selección de todas las dimensiones.
+Contexto asignado no equivale a calidad validada a ventana completa.
 
-La configuración CUDA fallida quedó aislada: helper anterior inicializa dos veces
-el entorno VS en el mismo proceso; primer configure PASS y segundo FAILED.
-El helper corregido reutiliza únicamente el entorno de la misma instalación VS,
-anfitrión/objetivo x64. Dos configure consecutivos CPU y CUDA PASS, recuperando
-OpenMP ON, trace OFF y tests ON desde caché obsoleta. Son pruebas configure-only;
-los binarios entregados siguen siendo fuente1879fc2, no este HEAD documental.
-[Evidencia del control VS](architecture/evidence/build-vs-reentry-1222.json).
-Correcciones y banco real registrados en ba8bcfd. El cliente también hereda
-el objetivo guardado cuando se omite --objective (0832f28, nueve unitarias PASS);
-los bancos GPU previos conservan el hash de su cliente original.
+## Mediciones conjuntas nuevas
 
-Selección conjunta real: Inkling cinco candidatos y Muse cuatro, cada uno warmup,
-cinco muestras frías y un held-out independiente, calidad exacta. Quince contratos
-por modelo PASS: preview privado, CAS, objetivos, aplicación, Manual, conversación
-sin calibración, persistencia y aplicación tras reinicio. No se importó Registry18.
-[Resultados y recursos efectivos](architecture/evidence/joint-optimization-1222.json).
+Inkling cinco candidatos y Muse cuatro: cada uno warmup, cinco muestras frías y
+un held-out, calidad exacta. Quince contratos reales por modelo PASS: preview
+privado, CAS, aplicación, Manual, objetivos, conversación sin calibración y reinicio.
+No se importaron registros18 ni se modificaron preferencias habituales.
 
-![Prefill y decode por candidato medido](architecture/evidence/joint-optimization-1222.png)
+La reconciliación posterior comprueba configuración efectiva, buffers de pesos/
+KV/cómputo y overrides de ubicación: coinciden al aplicar y tras reiniciar en ambas
+cohortes. Es comprobación offline de observaciones reales, no solicitudes nuevas.
+Rechaza controles negativos con GPU layers cambiadas o asignación no verificada.
+El banco incorpora estas comprobaciones para futuras ejecuciones.
+[Registros, rangos y límites](architecture/evidence/joint-optimization-1222.json).
 
-u=microbatch; h=hilos/hilos de batch. Barras verticales min–max de cinco
-repeticiones, no intervalos de confianza. Paneles con escalas y tareas propias;
-no comparar entre modelos como una clasificación de rendimiento universal.
+![Medianas y dispersión de los candidatos](architecture/evidence/joint-optimization-1222.png)
 
-Inkling: prefill855,87→1491,57t/s, +74,27% dentro de esta cohorte; objetivo prefill
-elige u256/12/8 y menor memoria u64/12/8. Entrada2243 tokens; las longitudes de
-salida difieren, por lo que HTTP no aísla velocidad de recursos. No comparar ese
-porcentaje con la cohorte18 de entrada4096.
+u=microbatch; h=hilos/hilos de batch. Barras min–max de cinco repeticiones,
+no intervalos de confianza. Paneles con escalas y tareas propias; no constituyen
+una clasificación universal entre modelos.
 
-Muse: prefill246,64→727,28t/s con u256/8/8; decode10,35→8,71t/s y HTTP7777→8059ms.
-Auto también mueve aproximadamente143MiB adicionales de pesos a RAM al crecer
-el buffer de cómputo. Objetivo prefill selecciona ese intercambio; menor memoria
-elige u64/8/8. No se anuncia u256 como mejora universal ni como cambio causal
-exclusivo de microbatch. Contexto8192, F16, batch512, presupuesto512 constantes.
+Inkling: prefill855,87→1491,57t/s (+74,27% en esta cohorte). Prefill elige
+u256/12/8; menor memoria u64/12/8. Entrada2243 tokens; salidas diferentes:
+HTTP no aísla exclusivamente velocidad de recursos. No comparar con la cohorte18
+que utilizó entrada4096 ni afirmar estabilidad estadística de diferencias pequeñas.
 
-Plan Cache persistente revalidado después de reiniciar: Inkling481,36ms y Muse
-424,56ms de planificación; observaciones individuales, no comparación causal
-ni una optimización nueva del algoritmo de caché.
+Muse: prefill246,64→727,28t/s, pero decode10,35→8,71t/s y HTTP7777→8059ms.
+u256/8/8 desplaza aproximadamente143MiB adicionales de pesos a RAM al crecer el
+buffer de cómputo. Prefill selecciona ese intercambio; menor memoria u64/8/8.
+No es mejora universal ni comparación causal exclusiva de microbatch. Contexto8192,
+F16, batch512, presupuesto512 constantes. El objetivo permite expresar ese coste.
 
-## Contextos y trabajo en curso
+Plan Cache persistente revalidado tras reinicio: Inkling481,36ms y Muse424,56ms.
+Son observaciones individuales, sin optimización nueva ni A/B causal de caché.
 
-Wrapper out/run_auto119_contexts.ps1 continúa Muse98304/131072 con ocupaciones
-50/75/90/95, una sonda held-out por ocupación. No promueve Registry ni clasifica
-rendimiento. Qwen32768 no llegó a inferir por expansión PowerShell de un array
-unitario de --fill; conservar log negativo. Reintento preparado en
-out/run_auto119_contexts_qwen_retry.ps1 con string[] explícito, ejecutar después
-de Muse, nunca en paralelo. Encadenado por out/run_auto119_followup.ps1;
-primero espera estado terminal y restaurado. Después ejecuta rollback CPU con
-objetivo persistido y re-upgrade, y manifiesto Desktop tras la sesión visual.
-Ambos wrappers restauran SU pausa de Wallpaper Engine
-solo al mismo PID/fecha; verificar restore_required=false antes de terminar.
+## Build, entrega y rollback
 
-## Instrumentación CPU en preparación
+CPU/CUDA funcionales CTest17/17; payloads, inferencia y reinicio PASS, VCOMP local.
+Tres instaladores verificados sin ejecutarlos. Desktop post-UI595 archivos PASS.
+El flujo del usuario permanece exclusivamente installer.ps1 sin parámetros.
 
-Contadores Windows por fase en checkout diagnóstico767df72, no paquetes19.
-Analizador schema3 y14 unitarias PASS; compilación/captura real PENDING en
-sesión43922, tras finalizar followup6620. No confundir tiempo de CPU acumulado
-con tiempo fuera de CUDA o GPU; [contrato y límites](architecture/INFERENCE_PHASE_TRACING.md).
+Helper VS: antes, primer configure PASS y segundo FAILED en el mismo PowerShell.
+La corrección ba8bcfd reutiliza solo el entorno de la misma instalación VS y
+arquitectura x64. CPU/CUDA dos configuraciones consecutivas PASS desde caché
+OpenMP OFF/trace ON/tests OFF/flags inválidos. Son configure-only; los paquetes
+funcionales siguen siendo1879fc2. [Control VS](architecture/evidence/build-vs-reentry-1222.json).
 
-## Bloqueos y pendientes verificables
+Rollback CPU18→19→18→19 con low_memory guardado PASS.18 conserva registros y
+preferencias pero rechaza mediciones stale, y genera JSON exacto.19 recupera
+objetivo y calibración compatible. Misma clave/base temporales, sin restaurar
+credenciales. Job interrumpido recuperado PASS. Contrato/evidencia7852270.
 
-QA visual Desktop14 BLOCKED: selección de ventana Sky, inventario nuevo y un
-reintento; alternativa documentada CUA devuelve el mismo error de propietario,
-aunque ambas rutas informadas coinciden. Cero capturas e inputs, sesión temporal
-cerrada. [Evidencia](architecture/evidence/visual-desktop114-1222.json).
-Se aplicó la recuperación de [computer-use SKILL.md](C:/Users/adal_/.codex/plugins/cache/openai-bundled/computer-use/26.1218.42203/skills/computer-use/SKILL.md)
-y su guía de recuperación: “Refresh the app/window selection and retry once;
-report the exact error if recovery fails.” No se eludió la comprobación de propietario.
-Los contratos C# no sustituyen interacción visual.
+## Nsight y CPU observada
 
-Hermes: diagnóstico acotado de su log cuenta niveles y códigos permitidos sin
-copiar contenido privado; invalid_request_error26 no establece causa ni valida
-CLI/gateway. Interoperabilidad completa, Unsloth como cliente, Low Memory físico,
-prefix/checkpoints adaptativos y selección de todas las dimensiones siguen PARTIAL.
-LiteRT real BLOCKED por ausencia de modelo compatible local; no nuevo backend.
-Las18 fases conservan los criterios del histórico. MTP/DFlash2/especulación y8/24h
-siguen DEFERRED_BY_USER. Sin descargas de modelos ni instalación automática.
+Instrumentación Windows diagnóstica añade cuatro payloads numéricos de nombres
+fijos: usuario/kernel del proceso y del hilo lanzador. No incluyen texto privado.
+Build limpio767df72, CUDA17/17 y captura real con elevated=false PASS. Cuatro
+contadores observados en carga/prefill/decode, JSON exacto y stop. Analizador
+schema3 pasa14 unitarias; las trazas antiguas sin marcas siguen unknown.
 
-## Recuperación22:13 tras interrupción
+Decode: pared2184,878ms; CPU proceso16953,125ms sumada entre hilos; hilo
+lanzador2062,500ms. El proceso incluye el hilo lanzador; no sumar esas columnas
+ni sumarlas con GPU. Kernel mode es CPU del OS, no kernels CUDA. Resolución OS
+no equivale a precisión100ns. No se deduce CPU ocupada de gaps fuera de CUDA.
 
-Las tres sesiones anteriores terminaron sin cerrar su secuencia; se marcan
-INTERRUPTED en out. No hay procesos propios vivos. Wallpaper original26744 ya
-terminó; la nueva instancia9244 no se toca. Las referencias a sesiones activas
-más arriba describen el estado anterior, no trabajo actualmente vivo.
+Prefill registra49124 cudaMemcpyAsync; decode5263 sincronizaciones,3836 copias
+y881 lanzamientos de grafo. CPU queda observada, pero funciones, stacks y causa
+por operación siguen PARTIAL. No cambiar permisos del driver. Los tiempos
+instrumentados no son benchmarks comparables ni una ganancia frente a otra traza.
+[Contrato](architecture/INFERENCE_PHASE_TRACING.md) · [medidas](architecture/evidence/inference-cpu-accounting-1222.json).
+El binario diagnóstico no se empaqueta; installer.ps1 mantiene trace OFF.
 
-Muse98304: held-out frío con49152,73728 y88473 tokens PASS, JSON exacto y stop.
-95% sin resultado queda INTERRUPTED_NOT_EVALUATED. No se promovió Registry.
-[Evidencia conservada](architecture/evidence/muse-context119-1222.json).
-Reanudar solo95% con salida nueva y configuración registrada; un ajuste Auto
-nuevo puede cambiar colocación, por lo que no fusionar tiempos automáticamente.
+## Contextos: recuperación y ejecución vigente22:23
 
-Rollback adicional18→19→18→19 con low_memory guardado PASS:18 no promueve los
-registros stale y genera JSON exacto;19 vuelve a seleccionar el registro
-compatible y conserva el objetivo. Recuperación del job interrumpido PASS.
-Manifiesto Desktop post-UI PASS,595 archivos. Evidencia añadida a entrega119.
+Sesiones96815/6620/43922 terminaron por interrupción. Estados out INTERRUPTED.
+Wallpaper original26744 terminó; su nueva instancia9244 no se tocó en recuperación.
 
-Compilación diagnóstica reiniciada en checkout767df72 y directorio nuevo
-cmake-build-cpuaccount-cuda-r2, sesión35341. Luego CTest y captura real obligatoria
-de cuatro contadores CPU por fase. Sigue pendiente hasta comprobar el resultado.
-No se solapa con ninguna inferencia. Los binarios de entrega siguen1879fc2.
+Muse19/98304: entradas49152,73728 y88473 PASS, JSON exacto y fin normal.95%
+original quedó sin respuesta: INTERRUPTED_NOT_EVALUATED, no FAIL ni PASS.
+Una sonda fría por ocupación, sin promoción Registry. Ubicación original27 capas.
+[Evidencia preservada](architecture/evidence/muse-context119-1222.json).
+
+Primer wrapper de reanudar se detuvo antes de inferir por LASTEXITCODE de exe GUI.
+Su posible pausa se restauró mediante Start-Process -Wait -PassThru, exit0.
+Wrapper nuevo guarda intención antes de pausar y verifica PID/fecha/código de salida.
+
+Ahora solo sesión10418: out/resume_auto119_muse98304_95_r2.ps1; resultado
+out/auto119-resume-muse98304-95-r2.json.95% con entrada93388, F16, b512/u64,
+hilos8/8, low, presupuesto512. GGUF e47 verificado. Auto eligió31 capas, frente
+a27 previamente: cohorte independiente, sin fusionar latencias. Comprobar resultado
+y restore_required=false antes de terminar; no hay otros bancos encadenados.
+Siguen Qwen32/64/96/128K y Muse131072 con ocupaciones altas progresivas.
+
+## Bloqueos y pendientes
+
+QA visual Desktop14 BLOCKED: Sky con selección nueva y un reintento; alternativa
+CUA devuelve igual error de propietario aunque ambas rutas informadas coincidan.
+Cero capturas/inputs, sesión temporal cerrada. [Evidencia](architecture/evidence/visual-desktop114-1222.json).
+La guía de [computer-use SKILL.md](C:/Users/adal_/.codex/plugins/cache/openai-bundled/computer-use/26.1218.42203/skills/computer-use/SKILL.md)
+indica: “Refresh the app/window selection and retry once; report the exact error if
+recovery fails.” No se eludió esa comprobación. Contratos C# no certifican visual.
+
+Hermes: log leído de forma acotada sin contenido privado;26 códigos
+invalid_request_error no establecen causa ni validan CLI/gateway.
+Interoperabilidad completa, cliente Unsloth, Low Memory físico, checkpoints
+adaptativos, selección multidimensional, Model Manager y seguridad/segundo host
+siguen PARTIAL. Hallazgos compatibles Unsloth939 se convierten en búsqueda medida;
+no código AGPL, heurísticas globales, keep-alive ni política global del driver.
+
+LiteRT conserva auditoría/API compile-only; prueba real BLOCKED sin modelo local
+compatible. No descargar pesos ni habilitar backend de producción. MTP/DFlash2,
+especulación y estabilidad8/24h DEFERRED_BY_USER. Checkpoints default0/cap256MiB;
+op_offload y reservas conservados. No instalar, push ni modificar perfiles habituales.

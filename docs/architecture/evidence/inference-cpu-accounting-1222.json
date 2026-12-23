@@ -1,0 +1,1087 @@
+{
+  "status": "VALIDATED_SCOPED",
+  "source_commit": "767df7250b1ebc02d67433efe6859c17ceee6147cff6742a6b0f66ef6e6918da",
+  "source_clean": true,
+  "binary_sha256": "f0de6e6feb51052cdbd4e3a74ca5769d92d50ef2582efdaf6470faaee5abe396",
+  "input_first_shard_sha256": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+  "harness_sha256": "79d732a6203a4eea9b37be39ecab9b290e52efc68aec0cda1293eaf1356f9a69",
+  "windows_elevated": false,
+  "cpu_accounting_complete": true,
+  "ctest": {
+    "passed": 17,
+    "total": 17
+  },
+  "runtime_identity": {
+    "version": "1.0.19",
+    "source_revision": "767df7250b1ebc02d67433efe6859c17ceee6147cff6742a6b0f66ef6e6918da",
+    "binary_sha256": "f0de6e6feb51052cdbd4e3a74ca5769d92d50ef2582efdaf6470faaee5abe396",
+    "llama_commit": "7b923e60a",
+    "backend": "cuda"
+  },
+  "effective": {
+    "cache_type_k": "f16",
+    "cache_type_v": "f16",
+    "flash_attn": -1,
+    "mtp_draft_tokens": 0,
+    "n_batch": 512,
+    "n_ctx": 4096,
+    "n_gpu_layers": 12,
+    "n_threads": 8,
+    "n_threads_batch": 8,
+    "n_ubatch": 64,
+    "offload_kqv": true,
+    "op_offload": true,
+    "parallel_slots": 1,
+    "use_mlock": false,
+    "use_mmap": true
+  },
+  "quality": {
+    "status": "PASS",
+    "criterion": "Visible output is a JSON object exactly equal to expected fixture values; finish_reason=stop",
+    "exact_values": true,
+    "json_parse_error": null,
+    "visible_content": true,
+    "finish_reason": "stop",
+    "expected": {
+      "begin": "ORION-7146",
+      "middle": "VEGA-2083",
+      "end": "LYRA-9651"
+    }
+  },
+  "protocol": "PASS",
+  "timings": {
+    "cached_n": 0,
+    "first_token_ms": 7685.2659,
+    "first_visible_ms": 7695.0987,
+    "predicted_ms": 2184.8594,
+    "predicted_n": 36,
+    "predicted_per_second": 16.477032801286896,
+    "prefix_attempted_n": 0,
+    "prefix_cache_scope_changed": true,
+    "prefix_cache_status": "empty_state",
+    "prefix_candidate_n": 0,
+    "prompt_eval_work_n": 483,
+    "prompt_evaluation_complete": true,
+    "prompt_ms": 7678.3325,
+    "prompt_n": 483,
+    "prompt_n_method": "successful_llama_decode_batches_last_attempt",
+    "prompt_per_second": 62.90428292861763,
+    "reasoning_tokens": null,
+    "tokenize_ms": 0.7036,
+    "visible_tokens": null
+  },
+  "analysis": {
+    "schema": 3,
+    "attribution": "same-thread CUDA runtime launch correlation within fixed NVTX range",
+    "phases": [
+      {
+        "phase": "alfred.model_load",
+        "cpu_range_ns": 2431768888,
+        "host_cpu_accounting": {
+          "status": "observed",
+          "counters_ns": {
+            "process_user_ns": 968750000,
+            "process_kernel_mode_ns": 1187500000,
+            "launch_thread_user_ns": 953125000,
+            "launch_thread_kernel_mode_ns": 1171875000
+          },
+          "rejected_metrics": []
+        },
+        "timeline_coverage": {
+          "host_cuda_api_union_ns": 871606548,
+          "host_synchronization_api_union_ns": 32339988,
+          "host_range_outside_cuda_api_ns": 1560162340,
+          "attributed_kernel_gpu_union_ns": 0,
+          "attributed_copy_gpu_union_ns": 794614375,
+          "attributed_kernel_or_copy_gpu_union_ns": 794614375
+        },
+        "graphs": {
+          "instances": 0,
+          "gpu_duration_sum_ns": 0
+        },
+        "flash_attention_kernel_observed": null,
+        "cuda_api": {
+          "cuGetProcAddress_v2": {
+            "calls": 1,
+            "host_duration_ns": 5273
+          },
+          "cudaMemGetInfo_v3020": {
+            "calls": 14,
+            "host_duration_ns": 137568
+          },
+          "cudaMallocHost_v3020": {
+            "calls": 3,
+            "host_duration_ns": 1497091
+          },
+          "cudaStreamCreateWithFlags_v5000": {
+            "calls": 2,
+            "host_duration_ns": 21399
+          },
+          "cudaStreamSynchronize_v3020": {
+            "calls": 252,
+            "host_duration_ns": 32339988
+          },
+          "cudaFreeHost_v3020": {
+            "calls": 1,
+            "host_duration_ns": 236879
+          },
+          "cudaStreamDestroy_v5050": {
+            "calls": 1,
+            "host_duration_ns": 5423
+          },
+          "cudaMalloc_v3020": {
+            "calls": 5,
+            "host_duration_ns": 4203979
+          },
+          "cudaMemsetAsync_v3020": {
+            "calls": 24,
+            "host_duration_ns": 2437738
+          },
+          "cudaMemcpyAsync_v3020": {
+            "calls": 223,
+            "host_duration_ns": 830721210
+          }
+        },
+        "kernels": {},
+        "copies": {
+          "1": {
+            "events": 223,
+            "gpu_duration_sum_ns": 794614375,
+            "bytes": 3382393088
+          }
+        }
+      },
+      {
+        "phase": "alfred.prefill",
+        "cpu_range_ns": 7678328254,
+        "host_cpu_accounting": {
+          "status": "observed",
+          "counters_ns": {
+            "process_user_ns": 31656250000,
+            "process_kernel_mode_ns": 22875000000,
+            "launch_thread_user_ns": 3718750000,
+            "launch_thread_kernel_mode_ns": 2093750000
+          },
+          "rejected_metrics": []
+        },
+        "timeline_coverage": {
+          "host_cuda_api_union_ns": 6692511680,
+          "host_synchronization_api_union_ns": 459520967,
+          "host_range_outside_cuda_api_ns": 985816574,
+          "attributed_kernel_gpu_union_ns": 274478139,
+          "attributed_copy_gpu_union_ns": 1894933373,
+          "attributed_kernel_or_copy_gpu_union_ns": 2169329912
+        },
+        "graphs": {
+          "instances": 0,
+          "gpu_duration_sum_ns": 0
+        },
+        "flash_attention_kernel_observed": true,
+        "cuda_api": {
+          "cuMemAddressReserve": {
+            "calls": 1,
+            "host_duration_ns": 300833
+          },
+          "cuMemCreate": {
+            "calls": 3,
+            "host_duration_ns": 337884
+          },
+          "cuMemMap": {
+            "calls": 3,
+            "host_duration_ns": 11837
+          },
+          "cuMemRelease": {
+            "calls": 3,
+            "host_duration_ns": 861
+          },
+          "cuMemSetAccess": {
+            "calls": 3,
+            "host_duration_ns": 44140
+          },
+          "cuLibraryLoadData": {
+            "calls": 31,
+            "host_duration_ns": 122529021
+          },
+          "cuLibraryGetKernel": {
+            "calls": 40,
+            "host_duration_ns": 33673191
+          },
+          "cuKernelGetName": {
+            "calls": 8805,
+            "host_duration_ns": 2784544
+          },
+          "cuGetProcAddress": {
+            "calls": 2,
+            "host_duration_ns": 3741
+          },
+          "cuInit": {
+            "calls": 2,
+            "host_duration_ns": 4047
+          },
+          "cuStreamGetGreenCtx": {
+            "calls": 635,
+            "host_duration_ns": 198449
+          },
+          "cuKernelSetAttribute": {
+            "calls": 317,
+            "host_duration_ns": 2245203
+          },
+          "cuLaunchKernelEx": {
+            "calls": 317,
+            "host_duration_ns": 4271942
+          },
+          "cudaMemsetAsync_v3020": {
+            "calls": 253,
+            "host_duration_ns": 3054232
+          },
+          "cudaStreamSynchronize_v3020": {
+            "calls": 16060,
+            "host_duration_ns": 459395602
+          },
+          "cudaMemcpyAsync_v3020": {
+            "calls": 49124,
+            "host_duration_ns": 5669428018
+          },
+          "cudaLaunchKernelExC_v11060": {
+            "calls": 6789,
+            "host_duration_ns": 61605549
+          },
+          "cudaLaunchKernel_v7000": {
+            "calls": 8805,
+            "host_duration_ns": 94051599
+          },
+          "cudaFree_v3020": {
+            "calls": 1,
+            "host_duration_ns": 3633
+          },
+          "cudaGetDriverEntryPointByVersion_v12050": {
+            "calls": 3,
+            "host_duration_ns": 3262
+          },
+          "cudaMalloc_v3020": {
+            "calls": 4,
+            "host_duration_ns": 462653
+          },
+          "cudaEventCreateWithFlags_v3020": {
+            "calls": 19,
+            "host_duration_ns": 198030
+          },
+          "cudaEventRecord_v3020": {
+            "calls": 56,
+            "host_duration_ns": 601759
+          },
+          "cudaEventSynchronize_v3020": {
+            "calls": 56,
+            "host_duration_ns": 125365
+          },
+          "cudaMemcpy2DAsync_v3020": {
+            "calls": 84,
+            "host_duration_ns": 1275162
+          },
+          "cudaStreamBeginCapture_v10000": {
+            "calls": 1103,
+            "host_duration_ns": 2689541
+          },
+          "cudaStreamEndCapture_v10000": {
+            "calls": 1103,
+            "host_duration_ns": 1174195
+          },
+          "cudaGraphInstantiate_v12000": {
+            "calls": 693,
+            "host_duration_ns": 108506699
+          },
+          "cudaGraphGetNodes_v10000": {
+            "calls": 2206,
+            "host_duration_ns": 1258228
+          },
+          "cudaGraphNodeGetType_v10000": {
+            "calls": 5436,
+            "host_duration_ns": 1582326
+          },
+          "cudaGraphKernelNodeGetAttribute_v11000": {
+            "calls": 5328,
+            "host_duration_ns": 1878273
+          },
+          "cudaGraphDestroy_v10000": {
+            "calls": 1103,
+            "host_duration_ns": 4154483
+          },
+          "cudaGraphLaunch_v10000": {
+            "calls": 3524,
+            "host_duration_ns": 94715876
+          },
+          "cudaGraphExecUpdate_v10020": {
+            "calls": 420,
+            "host_duration_ns": 18721540
+          },
+          "cudaGraphExecDestroy_v10000": {
+            "calls": 10,
+            "host_duration_ns": 1219962
+          }
+        },
+        "kernels": {
+          "void k_bin_bcast<&op_repeat, float, float, float, >(const T2 *, const T3 *, T4 *, unsigned int, unsigned int, unsigned int, uint3, uint3, uint3, uint3, uint3, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, T5...)": {
+            "instances": 16,
+            "gpu_duration_sum_ns": 55968
+          },
+          "void rms_norm_f32<float, (int)512, (int)1, (bool)1, (bool)0, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long long, long long, uint3, uint3, uint3, uint3, const T8 *, long long, long long, long long, uint3, uint3, uint3, uint3, float, rms_norm_convert_dst<T9>)": {
+            "instances": 504,
+            "gpu_duration_sum_ns": 1579312
+          },
+          "void k_bin_bcast<&op_mul, float, float, float, const float *>(const T2 *, const T3 *, T4 *, unsigned int, unsigned int, unsigned int, uint3, uint3, uint3, uint3, uint3, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, T5...)": {
+            "instances": 1664,
+            "gpu_duration_sum_ns": 3798348
+          },
+          "void quantize_mmq_q8_1<float, (mmq_q8_1_ds_layout)0, (bool)0>(const T1 *, const int *, void *, long long, long long, long long, long long, long long, int, int, int)": {
+            "instances": 2678,
+            "gpu_duration_sum_ns": 3904684
+          },
+          "void mul_mat_q<(ggml_type)8, (int)64, (bool)1, (ggml_prec)30, (bool)0, (bool)0, (mmq_iter_order)0>(const char *, const char *, const int *, const int *, const ggml_cuda_mm_id_tile_spec *, void *, float *, const float *, ggml_glu_op, float, const float *, const float *, uint3, int, int, int, int, int, uint3, uint3, int, int, int, uint3, uint3, int, int, int, uint3, uint3, ggml_type)": {
+            "instances": 872,
+            "gpu_duration_sum_ns": 6802630
+          },
+          "void mul_mat_q_stream_k_fixup<(ggml_type)8, (int)64, (bool)1, (ggml_prec)30, (ggml_type)0>(const int *, const ggml_cuda_mm_id_tile_spec *, ggml_cuda_float_type<T5>::type *, float *, uint3, int, int, int, uint3, int, uint3, int, uint3, uint3)": {
+            "instances": 872,
+            "gpu_duration_sum_ns": 7224390
+          },
+          "void scale_f32<float>(const T1 *, T1 *, float, float, unsigned int, uint3, uint3, uint3, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 668,
+            "gpu_duration_sum_ns": 472888
+          },
+          "void unary_op_kernel_strided<&op_silu, float>(const T2 *, T2 *, int, long long, long long, long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long)": {
+            "instances": 632,
+            "gpu_duration_sum_ns": 666811
+          },
+          "void quantize_mmq_q8_1<float, (mmq_q8_1_ds_layout)1, (bool)0>(const T1 *, const int *, void *, long long, long long, long long, long long, long long, int, int, int)": {
+            "instances": 872,
+            "gpu_duration_sum_ns": 828751
+          },
+          "void mul_mat_q<(ggml_type)12, (int)64, (bool)0, (ggml_prec)30, (bool)0, (bool)0, (mmq_iter_order)0>(const char *, const char *, const int *, const int *, const ggml_cuda_mm_id_tile_spec *, void *, float *, const float *, ggml_glu_op, float, const float *, const float *, uint3, int, int, int, int, int, uint3, uint3, int, int, int, uint3, uint3, int, int, int, uint3, uint3, ggml_type)": {
+            "instances": 761,
+            "gpu_duration_sum_ns": 16992506
+          },
+          "void mul_mat_q_stream_k_fixup<(ggml_type)12, (int)64, (bool)0, (ggml_prec)30, (ggml_type)0>(const int *, const ggml_cuda_mm_id_tile_spec *, ggml_cuda_float_type<T5>::type *, float *, uint3, int, int, int, uint3, int, uint3, int, uint3, uint3)": {
+            "instances": 553,
+            "gpu_duration_sum_ns": 307711
+          },
+          "void dsv4_hc_pre<(bool)1, (bool)0, float>(const T3 *, const T3 *, T3 *, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, float, const float *, const float *, float, float)": {
+            "instances": 633,
+            "gpu_duration_sum_ns": 1581929
+          },
+          "void concat_non_cont_flat<unsigned int, (int)0>(const char *, const char *, char *, long long, long long, long long, long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned int, uint3, uint3, uint3, unsigned long long, unsigned long long, unsigned long long, unsigned long long)": {
+            "instances": 248,
+            "gpu_duration_sum_ns": 1586314
+          },
+          "void ssm_conv_long_token<float, (bool)1, (unsigned long long)128, (unsigned long long)4, (long long)32>(const T1 *, const float *, const float *, int, int, int, int, T1 *, int, int, int, long long)": {
+            "instances": 240,
+            "gpu_duration_sum_ns": 1000832
+          },
+          "void rms_norm_f32<float, (int)32, (int)1, (bool)1, (bool)0, (bool)0, (bool)1, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long long, long long, uint3, uint3, uint3, uint3, const T8 *, long long, long long, long long, uint3, uint3, uint3, uint3, float, rms_norm_convert_dst<T9>)": {
+            "instances": 464,
+            "gpu_duration_sum_ns": 555833
+          },
+          "void k_bin_bcast<&op_add, float, float, float, const float *>(const T2 *, const T3 *, T4 *, unsigned int, unsigned int, unsigned int, uint3, uint3, uint3, uint3, uint3, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, T5...)": {
+            "instances": 637,
+            "gpu_duration_sum_ns": 899284
+          },
+          "void unary_op_kernel<&op_softplus, float>(const T2 *, T2 *, int)": {
+            "instances": 233,
+            "gpu_duration_sum_ns": 211068
+          },
+          "void unary_op_kernel_strided<&op_sigmoid, float>(const T2 *, T2 *, int, long long, long long, long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long)": {
+            "instances": 473,
+            "gpu_duration_sum_ns": 1144885
+          },
+          "void ggml_cuda_gated_delta_net_mma::gdn_single<float, (int)16, (int)128, (int)1>(ggml_cuda_gdn_mma_args<T1>)": {
+            "instances": 210,
+            "gpu_duration_sum_ns": 7819416
+          },
+          "void rms_norm_f32<float, (int)32, (int)1, (bool)1, (bool)0, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long long, long long, uint3, uint3, uint3, uint3, const T8 *, long long, long long, long long, uint3, uint3, uint3, uint3, float, rms_norm_convert_dst<T9>)": {
+            "instances": 240,
+            "gpu_duration_sum_ns": 540124
+          },
+          "void mul_mat_q<(ggml_type)14, (int)64, (bool)0, (ggml_prec)30, (bool)0, (bool)0, (mmq_iter_order)0>(const char *, const char *, const int *, const int *, const ggml_cuda_mm_id_tile_spec *, void *, float *, const float *, ggml_glu_op, float, const float *, const float *, uint3, int, int, int, int, int, uint3, uint3, int, int, int, uint3, uint3, int, int, int, uint3, uint3, ggml_type)": {
+            "instances": 490,
+            "gpu_duration_sum_ns": 11076904
+          },
+          "void mul_mat_q_stream_k_fixup<(ggml_type)14, (int)64, (bool)0, (ggml_prec)30, (ggml_type)0>(const int *, const ggml_cuda_mm_id_tile_spec *, ggml_cuda_float_type<T5>::type *, float *, uint3, int, int, int, uint3, int, uint3, int, uint3, uint3)": {
+            "instances": 490,
+            "gpu_duration_sum_ns": 2510430
+          },
+          "void dsv4_hc_post<(bool)0, (bool)1, float>(const T3 *, const T3 *, const T3 *, const T3 *, T3 *, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, float, float)": {
+            "instances": 625,
+            "gpu_duration_sum_ns": 5060798
+          },
+          "nvjet_sm120_sss_tf32_mma_64x24x64_4_16x24x64_tmaAB_alignCD4_splitK_TNNN": {
+            "instances": 273,
+            "gpu_duration_sum_ns": 1677866
+          },
+          "void cublasLt::splitKreduce_kernel<(int)32, (int)16, int, float, float, float, float, (bool)0, float, float, float, (bool)1, (bool)0, (bool)0, (bool)0>(cublasLt::cublasSplitKParams<T6>, const T4 *, const T10 *, T9 *, T5 *, const T6 *, const T6 *, const T11 *, const T4 *, T11 *, void *, long long, T6 *, int *, T6 *, T6 *, const T6 *, const T6 *, const T6 *, const T6 *, const T6 *)": {
+            "instances": 472,
+            "gpu_duration_sum_ns": 520728
+          },
+          "void topk_moe_cuda<(int)256, (bool)0>(const float *, float *, int *, float *, int, int, float, float, topk_moe_config)": {
+            "instances": 313,
+            "gpu_duration_sum_ns": 906199
+          },
+          "void mm_ids_helper<(int)8, (ggml_type)0>(const int *, int *, int *, ggml_cuda_mm_id_tile_spec *, int, int, int, uint3, int, int, bool, int, ggml_cuda_float_type<T2>::type *, int, int, long long, long long)": {
+            "instances": 936,
+            "gpu_duration_sum_ns": 1788326
+          },
+          "void quantize_mmq_q8_1<float, (mmq_q8_1_ds_layout)0, (bool)1>(const T1 *, const int *, void *, long long, long long, long long, long long, long long, int, int, int)": {
+            "instances": 624,
+            "gpu_duration_sum_ns": 1163604
+          },
+          "void mul_mat_q<(ggml_type)16, (int)8, (bool)0, (ggml_prec)30, (bool)0, (bool)0, (mmq_iter_order)0>(const char *, const char *, const int *, const int *, const ggml_cuda_mm_id_tile_spec *, void *, float *, const float *, ggml_glu_op, float, const float *, const float *, uint3, int, int, int, int, int, uint3, uint3, int, int, int, uint3, uint3, int, int, int, uint3, uint3, ggml_type)": {
+            "instances": 384,
+            "gpu_duration_sum_ns": 49835292
+          },
+          "void unary_gated_op_kernel<&op_silu, float>(const T2 *, const T2 *, T2 *, long long, long long, long long, long long)": {
+            "instances": 624,
+            "gpu_duration_sum_ns": 1101939
+          },
+          "void mul_mat_q<(ggml_type)17, (int)8, (bool)0, (ggml_prec)30, (bool)0, (bool)0, (mmq_iter_order)0>(const char *, const char *, const int *, const int *, const ggml_cuda_mm_id_tile_spec *, void *, float *, const float *, ggml_glu_op, float, const float *, const float *, uint3, int, int, int, int, int, uint3, uint3, int, int, int, uint3, uint3, int, int, int, uint3, uint3, ggml_type)": {
+            "instances": 320,
+            "gpu_duration_sum_ns": 64654007
+          },
+          "void moe_weighted_reduction<float>(const T1 *, const float *, const float *, T1 *, long long, int)": {
+            "instances": 313,
+            "gpu_duration_sum_ns": 935446
+          },
+          "void convert_unary_cont_vec4<float, __nv_bfloat16>(const void *, T2 *, long long)": {
+            "instances": 176,
+            "gpu_duration_sum_ns": 145491
+          },
+          "nvjet_sm120_tss_mma_128x32x64_4_32x16x64_tmaAB_alignCD4_bz_TNNN": {
+            "instances": 7,
+            "gpu_duration_sum_ns": 107997
+          },
+          "nvjet_sm120_tss_mma_176x64x64_3_176x8x64_tmaAB_alignCD4_bz_TNNN": {
+            "instances": 8,
+            "gpu_duration_sum_ns": 399417
+          },
+          "void mul_mat_q<(ggml_type)8, (int)64, (bool)0, (ggml_prec)30, (bool)0, (bool)0, (mmq_iter_order)0>(const char *, const char *, const int *, const int *, const ggml_cuda_mm_id_tile_spec *, void *, float *, const float *, ggml_glu_op, float, const float *, const float *, uint3, int, int, int, int, int, uint3, uint3, int, int, int, uint3, uint3, int, int, int, uint3, uint3, ggml_type)": {
+            "instances": 819,
+            "gpu_duration_sum_ns": 3890375
+          },
+          "void mul_mat_q_stream_k_fixup<(ggml_type)8, (int)64, (bool)0, (ggml_prec)30, (ggml_type)0>(const int *, const ggml_cuda_mm_id_tile_spec *, ggml_cuda_float_type<T5>::type *, float *, uint3, int, int, int, uint3, int, uint3, int, uint3, uint3)": {
+            "instances": 819,
+            "gpu_duration_sum_ns": 3848454
+          },
+          "void mul_mat_vec_f<float, float, (int)1, (int)256, (bool)0, (bool)0, float, float>(const T1 *, const T7 *, const int *, ggml_cuda_mm_fusion_args_device, T8 *, int, uint3, int, int, int, uint3, int, int, int, uint3, int, int, int, int)": {
+            "instances": 314,
+            "gpu_duration_sum_ns": 457269
+          },
+          "void unary_op_kernel<&op_sigmoid, float>(const T2 *, T2 *, int)": {
+            "instances": 322,
+            "gpu_duration_sum_ns": 214940
+          },
+          "void reduce_rows_f32<(bool)0>(const float *, float *, int)": {
+            "instances": 8,
+            "gpu_duration_sum_ns": 15263
+          },
+          "void unary_op_kernel<&op_sgn, float>(const T2 *, T2 *, int)": {
+            "instances": 8,
+            "gpu_duration_sum_ns": 5728
+          },
+          "void unary_op_kernel<&op_abs, float>(const T2 *, T2 *, int)": {
+            "instances": 8,
+            "gpu_duration_sum_ns": 4224
+          },
+          "void op_clamp_kernel<float>(const T1 *, T1 *, T1, T1, unsigned int, uint3, uint3, uint3, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 8,
+            "gpu_duration_sum_ns": 4575
+          },
+          "void unary_op_kernel<&op_sqrt, float>(const T2 *, T2 *, int)": {
+            "instances": 8,
+            "gpu_duration_sum_ns": 5375
+          },
+          "void conv2d_dw_kernel<__half, whcn_layout>(const float *, const T1 *, float *, int, int, int, int, int, int, int, int, int, int, int, int, int, int)": {
+            "instances": 8,
+            "gpu_duration_sum_ns": 99840
+          },
+          "void cpy_scalar_transpose<float>(const char *, char *, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long)": {
+            "instances": 8,
+            "gpu_duration_sum_ns": 21984
+          },
+          "void unary_op_kernel<&op_silu, float>(const T2 *, T2 *, int)": {
+            "instances": 10,
+            "gpu_duration_sum_ns": 24864
+          },
+          "nvjet_sm120_tss_mma_32x64x64_8_32x16x64_tmaAB_alignCD4_splitK_TNNN": {
+            "instances": 70,
+            "gpu_duration_sum_ns": 248312
+          },
+          "void fill_kernel<float>(T1 *, long long, T1)": {
+            "instances": 174,
+            "gpu_duration_sum_ns": 86686
+          },
+          "void concat_cont<unsigned int, (int)0>(const T1 *, const T1 *, T1 *, long long, long long, long long, long long, long long, long long, long long, unsigned long long, unsigned long long, unsigned long long)": {
+            "instances": 80,
+            "gpu_duration_sum_ns": 90941
+          },
+          "void rms_norm_f32<float, (int)128, (int)1, (bool)1, (bool)0, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long long, long long, uint3, uint3, uint3, uint3, const T8 *, long long, long long, long long, uint3, uint3, uint3, uint3, float, rms_norm_convert_dst<T9>)": {
+            "instances": 112,
+            "gpu_duration_sum_ns": 177884
+          },
+          "void rope_multi<(bool)1, (bool)0, float, float>(const T3 *, T4 *, int, int, int, int, int, int, int, int, int, int, int, const int *, float, float, float, rope_corr_dims, float, const float *, mrope_sections, bool, const long long *, int, bool)": {
+            "instances": 192,
+            "gpu_duration_sum_ns": 403292
+          },
+          "pad_f32(const float *, unsigned long long, unsigned long long, unsigned long long, unsigned long long, float *, int, int, int, int, int, int, int, int, int, int, int, int, bool)": {
+            "instances": 80,
+            "gpu_duration_sum_ns": 250943
+          },
+          "nvjet_sm120_tss_mma_128x32x64_4_64x16x64_tmaAB_alignCD4_splitK_TNNN": {
+            "instances": 70,
+            "gpu_duration_sum_ns": 378582
+          },
+          "void k_get_rows_float<__half, float>(const T1 *, const int *, T2 *, long long, long long, uint3, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long)": {
+            "instances": 104,
+            "gpu_duration_sum_ns": 150240
+          },
+          "void lightning_indexer_kernel_tile<(int)8, (int)64, (long long)128, (long long)4, (ggml_type)0>(const float *, const char *, const float *, const __half *, float *, long long, long long, long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, long long)": {
+            "instances": 80,
+            "gpu_duration_sum_ns": 422361
+          },
+          "void k_argsort_f32_i32<(ggml_sort_order)1>(const float *, int *, int, int)": {
+            "instances": 80,
+            "gpu_duration_sum_ns": 548476
+          },
+          "void top_k_rows_grouped_kernel<__half, (int)512>(const int *, const float *, const int *, const int *, T1 *, unsigned int *, long long, long long, long long, long long, int, int, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long)": {
+            "instances": 68,
+            "gpu_duration_sum_ns": 430170
+          },
+          "void top_k_rows_grouped_kernel<int, (int)512>(const int *, const float *, const int *, const int *, T1 *, unsigned int *, long long, long long, long long, long long, int, int, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long)": {
+            "instances": 80,
+            "gpu_duration_sum_ns": 474774
+          },
+          "void flash_attn_mask_to_KV_max<(int)8>(const __half2 *, int *, int, long long, uint3, long long)": {
+            "instances": 80,
+            "gpu_duration_sum_ns": 728053
+          },
+          "void flash_attn_ext_f16<(int)256, (int)256, (int)8, (int)8, (bool)0, (bool)0, (bool)0, (ggml_type)1, (ggml_type)1>(const float2 *, const char *, const char *, const __half *, const float *, const int *, const int *, float *, float2 *, float, float, float, float, unsigned int, float, int, uint3, int, int, int, int, int, int, int, int, int, int, int, long long, int, int, long long, int, int, int, int, long long, long long, fattn_bias_indexed)": {
+            "instances": 80,
+            "gpu_duration_sum_ns": 4463909
+          },
+          "void flash_attn_stream_k_fixup_uniform<(int)256, (int)8, (int)8>(float *, const float2 *, int, int, int, int, int, int, uint3, uint3, uint3)": {
+            "instances": 70,
+            "gpu_duration_sum_ns": 383771
+          },
+          "void cpy_scalar<&cpy_1_scalar<float, float>>(const char *, char *, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long)": {
+            "instances": 136,
+            "gpu_duration_sum_ns": 587544
+          },
+          "void unary_gated_op_kernel<&op_sigmoid, float>(const T2 *, const T2 *, T2 *, long long, long long, long long, long long)": {
+            "instances": 81,
+            "gpu_duration_sum_ns": 228699
+          },
+          "void mul_mat_q<(ggml_type)22, (int)8, (bool)0, (ggml_prec)30, (bool)0, (bool)0, (mmq_iter_order)0>(const char *, const char *, const int *, const int *, const ggml_cuda_mm_id_tile_spec *, void *, float *, const float *, ggml_glu_op, float, const float *, const float *, uint3, int, int, int, int, int, uint3, uint3, int, int, int, uint3, uint3, int, int, int, uint3, uint3, ggml_type)": {
+            "instances": 176,
+            "gpu_duration_sum_ns": 36658594
+          },
+          "void rms_norm_f32<float, (int)512, (int)1, (bool)1, (bool)1, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long long, long long, uint3, uint3, uint3, uint3, const T8 *, long long, long long, long long, uint3, uint3, uint3, uint3, float, rms_norm_convert_dst<T9>)": {
+            "instances": 154,
+            "gpu_duration_sum_ns": 534044
+          },
+          "void k_get_rows_float<float, float>(const T1 *, const int *, T2 *, long long, long long, uint3, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long)": {
+            "instances": 10,
+            "gpu_duration_sum_ns": 11168
+          },
+          "void k_get_rows_float_vec<float>(const T1 *, const int *, T1 *, long long, long long, uint3, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long)": {
+            "instances": 7,
+            "gpu_duration_sum_ns": 18112
+          },
+          "void rms_norm_f32<float, (int)32, (int)1, (bool)1, (bool)1, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long long, long long, uint3, uint3, uint3, uint3, const T8 *, long long, long long, long long, uint3, uint3, uint3, uint3, float, rms_norm_convert_dst<T9>)": {
+            "instances": 78,
+            "gpu_duration_sum_ns": 171261
+          },
+          "void k_set_rows<float, long long, __half>(const T1 *, const T2 *, T3 *, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, uint3, uint3, uint3, uint3, uint3)": {
+            "instances": 72,
+            "gpu_duration_sum_ns": 74559
+          },
+          "void rms_norm_mul_rope<(int)64, (bool)0, float, float, (bool)1>(const T3 *, T4 *, int, int, int, long long, long long, long long, long long, long long, long long, float, const float *, long long, long long, long long, uint3, uint3, uint3, uint3, int, const int *, float, float, float, rope_corr_dims, float, const float *, mrope_sections, const long long *, int, bool, bool, bool)": {
+            "instances": 48,
+            "gpu_duration_sum_ns": 134399
+          },
+          "void rms_norm_mul_rope<(int)64, (bool)0, float, __half, (bool)1>(const T3 *, T4 *, int, int, int, long long, long long, long long, long long, long long, long long, float, const float *, long long, long long, long long, uint3, uint3, uint3, uint3, int, const int *, float, float, float, rope_corr_dims, float, const float *, mrope_sections, const long long *, int, bool, bool, bool)": {
+            "instances": 24,
+            "gpu_duration_sum_ns": 54880
+          },
+          "void mul_mat_q<(ggml_type)18, (int)8, (bool)0, (ggml_prec)30, (bool)0, (bool)0, (mmq_iter_order)0>(const char *, const char *, const int *, const int *, const ggml_cuda_mm_id_tile_spec *, void *, float *, const float *, ggml_glu_op, float, const float *, const float *, uint3, int, int, int, int, int, uint3, uint3, int, int, int, uint3, uint3, int, int, int, uint3, uint3, ggml_type)": {
+            "instances": 56,
+            "gpu_duration_sum_ns": 13516780
+          },
+          "void mul_mat_q<(ggml_type)12, (int)40, (bool)0, (ggml_prec)30, (bool)0, (bool)0, (mmq_iter_order)0>(const char *, const char *, const int *, const int *, const ggml_cuda_mm_id_tile_spec *, void *, float *, const float *, ggml_glu_op, float, const float *, const float *, uint3, int, int, int, int, int, uint3, uint3, int, int, int, uint3, uint3, int, int, int, uint3, uint3, ggml_type)": {
+            "instances": 109,
+            "gpu_duration_sum_ns": 1833030
+          },
+          "void mul_mat_q_stream_k_fixup<(ggml_type)12, (int)40, (bool)0, (ggml_prec)30, (ggml_type)0>(const int *, const ggml_cuda_mm_id_tile_spec *, ggml_cuda_float_type<T5>::type *, float *, uint3, int, int, int, uint3, int, uint3, int, uint3, uint3)": {
+            "instances": 79,
+            "gpu_duration_sum_ns": 49952
+          },
+          "void gated_delta_net_cuda<float, (int)128, (bool)0, (bool)0, (bool)0, (int)4, (bool)0>(const T1 *, const T1 *, const T1 *, const float *, const float *, const float *, float *, float *, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, uint3, uint3, float, long long, int, gdn_replay_args)": {
+            "instances": 23,
+            "gpu_duration_sum_ns": 763865
+          },
+          "void mul_mat_q<(ggml_type)14, (int)40, (bool)0, (ggml_prec)30, (bool)0, (bool)0, (mmq_iter_order)0>(const char *, const char *, const int *, const int *, const ggml_cuda_mm_id_tile_spec *, void *, float *, const float *, ggml_glu_op, float, const float *, const float *, uint3, int, int, int, int, int, uint3, uint3, int, int, int, uint3, uint3, int, int, int, uint3, uint3, ggml_type)": {
+            "instances": 70,
+            "gpu_duration_sum_ns": 1410671
+          },
+          "void mul_mat_q_stream_k_fixup<(ggml_type)14, (int)40, (bool)0, (ggml_prec)30, (ggml_type)0>(const int *, const ggml_cuda_mm_id_tile_spec *, ggml_cuda_float_type<T5>::type *, float *, uint3, int, int, int, uint3, int, uint3, int, uint3, uint3)": {
+            "instances": 70,
+            "gpu_duration_sum_ns": 222682
+          },
+          "nvjet_sm120_sss_tf32_mma_64x16x64_4_32x8x64_tmaAB_alignCD4_splitK_TNNN": {
+            "instances": 39,
+            "gpu_duration_sum_ns": 214814
+          },
+          "nvjet_sm120_tss_mma_128x16x64_5_64x8x64_tmaAB_alignCD4_bz_TNNN": {
+            "instances": 1,
+            "gpu_duration_sum_ns": 13824
+          },
+          "void mul_mat_q<(ggml_type)8, (int)40, (bool)0, (ggml_prec)30, (bool)0, (bool)0, (mmq_iter_order)0>(const char *, const char *, const int *, const int *, const ggml_cuda_mm_id_tile_spec *, void *, float *, const float *, ggml_glu_op, float, const float *, const float *, uint3, int, int, int, int, int, uint3, uint3, int, int, int, uint3, uint3, int, int, int, uint3, uint3, ggml_type)": {
+            "instances": 117,
+            "gpu_duration_sum_ns": 462331
+          },
+          "void mul_mat_q_stream_k_fixup<(ggml_type)8, (int)40, (bool)0, (ggml_prec)30, (ggml_type)0>(const int *, const ggml_cuda_mm_id_tile_spec *, ggml_cuda_float_type<T5>::type *, float *, uint3, int, int, int, uint3, int, uint3, int, uint3, uint3)": {
+            "instances": 117,
+            "gpu_duration_sum_ns": 416728
+          },
+          "nvjet_sm120_tss_mma_64x16x128_4_32x8x128_tmaAB_alignCD4_splitK_TNNN": {
+            "instances": 10,
+            "gpu_duration_sum_ns": 30432
+          },
+          "nvjet_sm120_tss_mma_128x16x64_5_32x16x64_tmaAB_alignCD4_splitK_TNNN": {
+            "instances": 10,
+            "gpu_duration_sum_ns": 57440
+          },
+          "void flash_attn_stream_k_fixup_general<(int)256, (int)8, (int)8>(float *, const float2 *, int, int, int, int, uint3, uint3, uint3, uint3)": {
+            "instances": 10,
+            "gpu_duration_sum_ns": 212639
+          },
+          "void gated_delta_net_cuda<float, (int)128, (bool)0, (bool)0, (bool)0, (int)4, (bool)1>(const T1 *, const T1 *, const T1 *, const float *, const float *, const float *, float *, float *, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, uint3, uint3, float, long long, int, gdn_replay_args)": {
+            "instances": 7,
+            "gpu_duration_sum_ns": 323995
+          },
+          "void quantize_q8_1<float>(const T1 *, void *, long long, long long, long long, long long, long long, unsigned int, uint3)": {
+            "instances": 9,
+            "gpu_duration_sum_ns": 6848
+          },
+          "void mul_mat_vec_q<(ggml_type)8, (int)1, (bool)0, (bool)0, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 2,
+            "gpu_duration_sum_ns": 10592
+          },
+          "void mul_mat_vec_q<(ggml_type)12, (int)1, (bool)0, (bool)1, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 1,
+            "gpu_duration_sum_ns": 6975
+          },
+          "void mul_mat_vec_q<(ggml_type)22, (int)1, (bool)1, (bool)1, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 1,
+            "gpu_duration_sum_ns": 26079
+          },
+          "void mul_mat_vec_q<(ggml_type)18, (int)1, (bool)0, (bool)0, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 1,
+            "gpu_duration_sum_ns": 35807
+          },
+          "void mul_mat_vec_q<(ggml_type)8, (int)1, (bool)1, (bool)0, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 1,
+            "gpu_duration_sum_ns": 5279
+          },
+          "void mul_mat_vec_q<(ggml_type)8, (int)1, (bool)0, (bool)1, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 2,
+            "gpu_duration_sum_ns": 8800
+          },
+          "void dsv4_hc_post<(bool)0, (bool)0, float>(const T3 *, const T3 *, const T3 *, const T3 *, T3 *, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, float, float)": {
+            "instances": 1,
+            "gpu_duration_sum_ns": 896
+          },
+          "void mul_mat_vec_q<(ggml_type)13, (int)1, (bool)0, (bool)0, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 1,
+            "gpu_duration_sum_ns": 573656
+          }
+        },
+        "copies": {
+          "8": {
+            "events": 141,
+            "gpu_duration_sum_ns": 201246,
+            "bytes": 17884160
+          },
+          "1": {
+            "events": 48324,
+            "gpu_duration_sum_ns": 1869442412,
+            "bytes": 29627984932
+          },
+          "2": {
+            "events": 785,
+            "gpu_duration_sum_ns": 25289715,
+            "bytes": 819027168
+          }
+        }
+      },
+      {
+        "phase": "alfred.decode",
+        "cpu_range_ns": 2184878323,
+        "host_cpu_accounting": {
+          "status": "observed",
+          "counters_ns": {
+            "process_user_ns": 14437500000,
+            "process_kernel_mode_ns": 2515625000,
+            "launch_thread_user_ns": 1890625000,
+            "launch_thread_kernel_mode_ns": 171875000
+          },
+          "rejected_metrics": []
+        },
+        "timeline_coverage": {
+          "host_cuda_api_union_ns": 275985744,
+          "host_synchronization_api_union_ns": 141100421,
+          "host_range_outside_cuda_api_ns": 1908892579,
+          "attributed_kernel_gpu_union_ns": 87170786,
+          "attributed_copy_gpu_union_ns": 5561619,
+          "attributed_kernel_or_copy_gpu_union_ns": 92732405
+        },
+        "graphs": {
+          "instances": 0,
+          "gpu_duration_sum_ns": 0
+        },
+        "flash_attention_kernel_observed": true,
+        "cuda_api": {
+          "cuKernelGetName": {
+            "calls": 170,
+            "host_duration_ns": 38232
+          },
+          "cuLibraryGetKernel": {
+            "calls": 1,
+            "host_duration_ns": 1574
+          },
+          "cudaStreamSynchronize_v3020": {
+            "calls": 5263,
+            "host_duration_ns": 141100421
+          },
+          "cudaMemcpyAsync_v3020": {
+            "calls": 3836,
+            "host_duration_ns": 61777943
+          },
+          "cudaLaunchKernelExC_v11060": {
+            "calls": 2749,
+            "host_duration_ns": 18158302
+          },
+          "cudaLaunchKernel_v7000": {
+            "calls": 170,
+            "host_duration_ns": 1183194
+          },
+          "cudaMemsetAsync_v3020": {
+            "calls": 15,
+            "host_duration_ns": 231354
+          },
+          "cudaStreamBeginCapture_v10000": {
+            "calls": 52,
+            "host_duration_ns": 146808
+          },
+          "cudaStreamEndCapture_v10000": {
+            "calls": 52,
+            "host_duration_ns": 102079
+          },
+          "cudaGraphInstantiate_v12000": {
+            "calls": 26,
+            "host_duration_ns": 10403286
+          },
+          "cudaGraphGetNodes_v10000": {
+            "calls": 104,
+            "host_duration_ns": 76397
+          },
+          "cudaGraphNodeGetType_v10000": {
+            "calls": 1200,
+            "host_duration_ns": 324548
+          },
+          "cudaGraphKernelNodeGetAttribute_v11000": {
+            "calls": 1186,
+            "host_duration_ns": 325864
+          },
+          "cudaGraphDestroy_v10000": {
+            "calls": 52,
+            "host_duration_ns": 536185
+          },
+          "cudaGraphLaunch_v10000": {
+            "calls": 881,
+            "host_duration_ns": 37794755
+          },
+          "cudaGraphExecUpdate_v10020": {
+            "calls": 26,
+            "host_duration_ns": 3784802
+          }
+        },
+        "kernels": {
+          "void k_bin_bcast<&op_mul, float, float, float, const float *>(const T2 *, const T3 *, T4 *, unsigned int, unsigned int, unsigned int, uint3, uint3, uint3, uint3, uint3, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, T5...)": {
+            "instances": 1188,
+            "gpu_duration_sum_ns": 1038612
+          },
+          "void unary_gated_op_kernel<&op_sigmoid, float>(const T2 *, const T2 *, T2 *, long long, long long, long long, long long)": {
+            "instances": 1224,
+            "gpu_duration_sum_ns": 1298223
+          },
+          "void rms_norm_f32<float, (int)512, (int)1, (bool)1, (bool)1, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long long, long long, uint3, uint3, uint3, uint3, const T8 *, long long, long long, long long, uint3, uint3, uint3, uint3, float, rms_norm_convert_dst<T9>)": {
+            "instances": 756,
+            "gpu_duration_sum_ns": 1628458
+          },
+          "void quantize_q8_1<float>(const T1 *, void *, long long, long long, long long, long long, long long, unsigned int, uint3)": {
+            "instances": 4176,
+            "gpu_duration_sum_ns": 5631244
+          },
+          "void mul_mat_vec_q<(ggml_type)8, (int)1, (bool)0, (bool)0, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 1008,
+            "gpu_duration_sum_ns": 5928143
+          },
+          "void scale_f32<float>(const T1 *, T1 *, float, float, unsigned int, uint3, uint3, uint3, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 1080,
+            "gpu_duration_sum_ns": 858029
+          },
+          "void unary_op_kernel<&op_silu, float>(const T2 *, T2 *, int)": {
+            "instances": 756,
+            "gpu_duration_sum_ns": 550741
+          },
+          "void mul_mat_vec_q<(ggml_type)12, (int)1, (bool)0, (bool)1, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 720,
+            "gpu_duration_sum_ns": 5325871
+          },
+          "void dsv4_hc_pre<(bool)1, (bool)0, float>(const T3 *, const T3 *, T3 *, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, float, const float *, const float *, float, float)": {
+            "instances": 720,
+            "gpu_duration_sum_ns": 677230
+          },
+          "void mul_mat_vec_q<(ggml_type)12, (int)1, (bool)0, (bool)0, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 252,
+            "gpu_duration_sum_ns": 7148045
+          },
+          "void ssm_conv_state_f32<(unsigned long long)128, (unsigned long long)4>(ggml_cuda_ssm_conv_state, const float *, int, float *, int, int, long long)": {
+            "instances": 252,
+            "gpu_duration_sum_ns": 479643
+          },
+          "void gated_delta_net_cuda<float, (int)128, (bool)0, (bool)0, (bool)0, (int)4, (bool)1>(const T1 *, const T1 *, const T1 *, const float *, const float *, const float *, float *, float *, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, uint3, uint3, float, long long, int, gdn_replay_args)": {
+            "instances": 252,
+            "gpu_duration_sum_ns": 1420462
+          },
+          "void rms_norm_f32<float, (int)32, (int)1, (bool)1, (bool)1, (bool)0, (bool)0, float, void>(const T1 *, T1 *, int, int, int, long long, long long, long long, float, const float *, long long, long long, long long, uint3, uint3, uint3, uint3, const T8 *, long long, long long, long long, uint3, uint3, uint3, uint3, float, rms_norm_convert_dst<T9>)": {
+            "instances": 360,
+            "gpu_duration_sum_ns": 480410
+          },
+          "void mul_mat_vec_q<(ggml_type)14, (int)1, (bool)0, (bool)0, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 684,
+            "gpu_duration_sum_ns": 8336581
+          },
+          "void unary_op_kernel<&op_sigmoid, float>(const T2 *, T2 *, int)": {
+            "instances": 540,
+            "gpu_duration_sum_ns": 415772
+          },
+          "void dsv4_hc_post<(bool)0, (bool)0, float>(const T3 *, const T3 *, const T3 *, const T3 *, T3 *, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, float, float)": {
+            "instances": 180,
+            "gpu_duration_sum_ns": 246653
+          },
+          "void mul_mat_vec_f<float, float, (int)1, (int)256, (bool)0, (bool)0, float, float>(const T1 *, const T7 *, const int *, ggml_cuda_mm_fusion_args_device, T8 *, int, uint3, int, int, int, uint3, int, int, int, uint3, int, int, int, int)": {
+            "instances": 720,
+            "gpu_duration_sum_ns": 2258747
+          },
+          "void topk_moe_cuda<(int)256, (bool)0>(const float *, float *, int *, float *, int, int, float, float, topk_moe_config)": {
+            "instances": 360,
+            "gpu_duration_sum_ns": 882427
+          },
+          "void mul_mat_vec_q<(ggml_type)17, (int)1, (bool)1, (bool)1, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 72,
+            "gpu_duration_sum_ns": 1554095
+          },
+          "void mul_mat_vec_q<(ggml_type)22, (int)1, (bool)0, (bool)1, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 72,
+            "gpu_duration_sum_ns": 1624903
+          },
+          "void moe_weighted_reduction<float>(const T1 *, const float *, const float *, T1 *, long long, int)": {
+            "instances": 360,
+            "gpu_duration_sum_ns": 407261
+          },
+          "void mul_mat_vec_q<(ggml_type)8, (int)1, (bool)1, (bool)0, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 360,
+            "gpu_duration_sum_ns": 1935258
+          },
+          "void mul_mat_vec_q<(ggml_type)8, (int)1, (bool)0, (bool)1, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 396,
+            "gpu_duration_sum_ns": 1362162
+          },
+          "void k_bin_bcast<&op_add, float, float, float, const float *>(const T2 *, const T3 *, T4 *, unsigned int, unsigned int, unsigned int, uint3, uint3, uint3, uint3, uint3, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, T5...)": {
+            "instances": 792,
+            "gpu_duration_sum_ns": 795673
+          },
+          "void dsv4_hc_post<(bool)0, (bool)1, float>(const T3 *, const T3 *, const T3 *, const T3 *, T3 *, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, float, float)": {
+            "instances": 540,
+            "gpu_duration_sum_ns": 666681
+          },
+          "void mul_mat_vec_f<__nv_bfloat16, float, (int)1, (int)256, (bool)0, (bool)0, float, float>(const T1 *, const T7 *, const int *, ggml_cuda_mm_fusion_args_device, T8 *, int, uint3, int, int, int, uint3, int, int, int, uint3, int, int, int, int)": {
+            "instances": 216,
+            "gpu_duration_sum_ns": 734710
+          },
+          "void fill_kernel<float>(T1 *, long long, T1)": {
+            "instances": 216,
+            "gpu_duration_sum_ns": 84349
+          },
+          "void concat_cont<unsigned int, (int)0>(const T1 *, const T1 *, T1 *, long long, long long, long long, long long, long long, long long, long long, unsigned long long, unsigned long long, unsigned long long)": {
+            "instances": 108,
+            "gpu_duration_sum_ns": 113405
+          },
+          "void k_set_rows<float, long long, __half>(const T1 *, const T2 *, T3 *, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, uint3, uint3, uint3, uint3, uint3)": {
+            "instances": 324,
+            "gpu_duration_sum_ns": 358707
+          },
+          "void k_get_rows_float<__half, float>(const T1 *, const int *, T2 *, long long, long long, uint3, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long)": {
+            "instances": 216,
+            "gpu_duration_sum_ns": 373501
+          },
+          "void rope_multi<(bool)1, (bool)0, float, float>(const T3 *, T4 *, int, int, int, int, int, int, int, int, int, int, int, const int *, float, float, float, rope_corr_dims, float, const float *, mrope_sections, bool, const long long *, int, bool)": {
+            "instances": 108,
+            "gpu_duration_sum_ns": 241116
+          },
+          "void rms_norm_mul_rope<(int)256, (bool)0, float, float, (bool)1>(const T3 *, T4 *, int, int, int, long long, long long, long long, long long, long long, long long, float, const float *, long long, long long, long long, uint3, uint3, uint3, uint3, int, const int *, float, float, float, rope_corr_dims, float, const float *, mrope_sections, const long long *, int, bool, bool, bool)": {
+            "instances": 108,
+            "gpu_duration_sum_ns": 232831
+          },
+          "void rms_norm_mul_rope<(int)256, (bool)0, float, __half, (bool)1>(const T3 *, T4 *, int, int, int, long long, long long, long long, long long, long long, long long, float, const float *, long long, long long, long long, uint3, uint3, uint3, uint3, int, const int *, float, float, float, rope_corr_dims, float, const float *, mrope_sections, const long long *, int, bool, bool, bool)": {
+            "instances": 108,
+            "gpu_duration_sum_ns": 211966
+          },
+          "pad_f32(const float *, unsigned long long, unsigned long long, unsigned long long, unsigned long long, float *, int, int, int, int, int, int, int, int, int, int, int, int, bool)": {
+            "instances": 108,
+            "gpu_duration_sum_ns": 89408
+          },
+          "void rms_norm_mul_rope<(int)64, (bool)0, float, float, (bool)1>(const T3 *, T4 *, int, int, int, long long, long long, long long, long long, long long, long long, float, const float *, long long, long long, long long, uint3, uint3, uint3, uint3, int, const int *, float, float, float, rope_corr_dims, float, const float *, mrope_sections, const long long *, int, bool, bool, bool)": {
+            "instances": 108,
+            "gpu_duration_sum_ns": 207741
+          },
+          "void lightning_indexer_kernel_vec<(int)8, (int)64, (long long)128, (long long)4, (ggml_type)0>(const float *, const char *, const float *, const __half *, float *, long long, long long, long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, long long)": {
+            "instances": 108,
+            "gpu_duration_sum_ns": 363355
+          },
+          "void cub::_V_300500_SM_1200::detail::topk::DeviceTopKHistogramKernel<cub::_V_300500_SM_1200::detail::topk::policy_selector_from_types<float>, const float *, cuda::__4::discard_iterator, cuda::__4::counting_iterator<int, long long, (int)0, (int)0, (int)0>, int *, unsigned int, unsigned int, float, cub::_V_300500_SM_1200::detail::topk::extract_bin_op_t<float, (cub::_V_300500_SM_1200::detail::topk::select)1, (int)11, cub::_V_300500_SM_1200::detail::identity_decomposer_t, (bool)1>>(T2, T3, T4, T5, cub::_V_300500_SM_1200::detail::topk::Counter<cuda::std::__4::iterator_traits<T2, void>::value_type, T6, T7> *, T6 *, T6, T7, T6, T9, int, bool)": {
+            "instances": 108,
+            "gpu_duration_sum_ns": 240478
+          },
+          "void cub::_V_300500_SM_1200::detail::topk::DeviceTopKKernel<cub::_V_300500_SM_1200::detail::topk::policy_selector_from_types<float>, const float *, cuda::__4::discard_iterator, cuda::__4::counting_iterator<int, long long, (int)0, (int)0, (int)0>, int *, unsigned int, unsigned int, float, cub::_V_300500_SM_1200::detail::topk::extract_bin_op_t<float, (cub::_V_300500_SM_1200::detail::topk::select)1, (int)11, cub::_V_300500_SM_1200::detail::identity_decomposer_t, (bool)1>, cub::_V_300500_SM_1200::detail::topk::identify_candidates_op_t<float, (cub::_V_300500_SM_1200::detail::topk::select)1, (int)11, cub::_V_300500_SM_1200::detail::identity_decomposer_t, (bool)1>>(T2, T3, T4, T5, T8 *, T6 *, T8 *, T6 *, cub::_V_300500_SM_1200::detail::topk::Counter<cuda::std::__4::iterator_traits<T2, void>::value_type, T6, T7> *, T6 *, T6, T7, T6, T9, T10, int, bool)": {
+            "instances": 216,
+            "gpu_duration_sum_ns": 396252
+          },
+          "void cub::_V_300500_SM_1200::detail::topk::DeviceTopKLastFilterKernel<cub::_V_300500_SM_1200::detail::topk::policy_selector_from_types<float>, const float *, cuda::__4::discard_iterator, cuda::__4::counting_iterator<int, long long, (int)0, (int)0, (int)0>, int *, unsigned int, unsigned int, float, cub::_V_300500_SM_1200::detail::topk::identify_candidates_op_t<float, (cub::_V_300500_SM_1200::detail::topk::select)1, (int)11, cub::_V_300500_SM_1200::detail::identity_decomposer_t, (bool)1>>(T2, T3, T4, T5, T8 *, T6 *, cub::_V_300500_SM_1200::detail::topk::Counter<cuda::std::__4::iterator_traits<T2, void>::value_type, T6, T7> *, T6, T7, T6, T9, int)": {
+            "instances": 108,
+            "gpu_duration_sum_ns": 60384
+          },
+          "void top_k_rows_kernel<__half>(const int *, const float *, const int *, const int *, T1 *, long long, long long, long long, int, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long)": {
+            "instances": 108,
+            "gpu_duration_sum_ns": 360026
+          },
+          "void top_k_rows_kernel<int>(const int *, const float *, const int *, const int *, T1 *, long long, long long, long long, int, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long)": {
+            "instances": 108,
+            "gpu_duration_sum_ns": 563994
+          },
+          "void flash_attn_mask_to_KV_max<(int)1>(const __half2 *, int *, int, long long, uint3, long long)": {
+            "instances": 108,
+            "gpu_duration_sum_ns": 544409
+          },
+          "void flash_attn_ext_f16<(int)256, (int)256, (int)1, (int)8, (bool)0, (bool)0, (bool)0, (ggml_type)1, (ggml_type)1>(const float2 *, const char *, const char *, const __half *, const float *, const int *, const int *, float *, float2 *, float, float, float, float, unsigned int, float, int, uint3, int, int, int, int, int, int, int, int, int, int, int, long long, int, int, long long, int, int, int, int, long long, long long, fattn_bias_indexed)": {
+            "instances": 108,
+            "gpu_duration_sum_ns": 1009294
+          },
+          "void flash_attn_stream_k_fixup_uniform<(int)256, (int)1, (int)8>(float *, const float2 *, int, int, int, int, int, int, uint3, uint3, uint3)": {
+            "instances": 108,
+            "gpu_duration_sum_ns": 174752
+          },
+          "void cpy_scalar<&cpy_1_scalar<float, float>>(const char *, char *, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long, long long)": {
+            "instances": 108,
+            "gpu_duration_sum_ns": 155488
+          },
+          "void mul_mat_vec_q<(ggml_type)22, (int)1, (bool)1, (bool)1, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 288,
+            "gpu_duration_sum_ns": 7814919
+          },
+          "void mul_mat_vec_q<(ggml_type)18, (int)1, (bool)0, (bool)0, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 288,
+            "gpu_duration_sum_ns": 10229428
+          },
+          "void k_get_rows_float<float, float>(const T1 *, const int *, T2 *, long long, long long, uint3, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long)": {
+            "instances": 108,
+            "gpu_duration_sum_ns": 164698
+          },
+          "void mul_mat_vec_q<(ggml_type)13, (int)1, (bool)0, (bool)0, (bool)0>(const void *, const void *, const int *, ggml_cuda_mm_fusion_args_device, void *, ggml_type, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, uint3, unsigned int, unsigned int, unsigned int, unsigned int)": {
+            "instances": 36,
+            "gpu_duration_sum_ns": 19977242
+          },
+          "memcpy32_post": {
+            "instances": 12,
+            "gpu_duration_sum_ns": 5568
+          }
+        },
+        "copies": {
+          "1": {
+            "events": 2952,
+            "gpu_duration_sum_ns": 4160483,
+            "bytes": 28851584
+          },
+          "8": {
+            "events": 132,
+            "gpu_duration_sum_ns": 64831,
+            "bytes": 344064
+          },
+          "2": {
+            "events": 864,
+            "gpu_duration_sum_ns": 1336305,
+            "bytes": 49324032
+          }
+        }
+      }
+    ],
+    "unattributed": {},
+    "limitations": [
+      "GPU activities are attributed by launch correlation even when execution crosses a CPU phase boundary.",
+      "GPU duration sums can overlap and are not wall-clock latency or PCIe bandwidth.",
+      "Host API coverage is clipped to its NVTX range. Time outside APIs is not CPU busy or CPU-exclusive time.",
+      "CPU counters, when present, are Windows cumulative accounting deltas sampled inside the phase; their resolution is OS-dependent.",
+      "Process CPU time includes all process threads and can exceed phase wall time; launch-thread time omits OpenMP workers.",
+      "Kernel-mode CPU accounting is host OS time, not CUDA kernel execution. Counters do not attribute functions or exclude concurrent process work.",
+      "CPU counter windows differ slightly from NVTX boundaries due to measurement calls; do not sum them with GPU or API durations.",
+      "Synchronization API duration includes host/driver execution and waiting; it is not pure GPU wait time.",
+      "GPU interval unions include correlated work beyond the host range and are not device utilization or decode percentages.",
+      "Graph ranges and their node activities overlap: never add graph duration to kernel/copy duration.",
+      "Graph-level capture omits internal kernels/copies; use node capture for their breakdown.",
+      "Uncorrelated work, other worker threads and unsupported graph correlations remain unattributed.",
+      "Flash Attention observation is true only for a correlated executed CUDA kernel; absence remains unknown.",
+      "Profiling overhead prevents using this artifact as an uninstrumented performance benchmark."
+    ],
+    "trace_sqlite_sha256": "0a59eec45a8c46c33df5a65b3c1fc686173df5c2aff7bb11535e73caa4390e24",
+    "analyzer_sha256": "35cadbadaebd6d5d85d566f947f5ca62e849964f31e3f05e15aba7c441b52070"
+  },
+  "limitations": [
+    "Instrumented synthetic trace, not an uninstrumented performance benchmark.",
+    "Different binary and run conditions from the previous trace; do not claim a speedup.",
+    "Process accounting sums all threads, includes the launch thread and may exceed phase wall time.",
+    "CPU kernel-mode time is not CUDA kernel time. No function stacks or exact CPU-exclusive attribution.",
+    "Windows accounting resolution is OS-dependent; the 100ns storage unit is not an accuracy guarantee.",
+    "Diagnostic binary is not included in the production installers; those retain source1879fc2."
+  ],
+  "model_identity": {
+    "sha256": "c25afa8cdfb8d2f6efd8165a889bc5f9999699bb204f6c287cd139c79dfbaa2a",
+    "hash_kind": "ordered_shard_hashes_sha256",
+    "total_size_bytes": 23396782368,
+    "files": [
+      {
+        "filename": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+        "sha256": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+        "size_bytes": 11876524128
+      },
+      {
+        "filename": "Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf",
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+        "size_bytes": 11520258240
+      }
+    ],
+    "metadata": {
+      "architecture": "qwen4exp",
+      "quantization": "IQ2_XXS - 2.0625 bpw",
+      "template_sha256": "50383841da44f207c2963a785171af043576cd160e905140878537cf72dd4e78",
+      "native_context_length": 1048576
+    }
+  },
+  "model_identity_provenance": "Read-only models document from the same isolated capture database after process exit; original report preserved."
+}

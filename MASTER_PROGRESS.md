@@ -1,3 +1,15 @@
+## 22 diciembre22:19 · Contabilidad CPU real y rollback de objetivo
+
+Diagnóstico767df72: build CUDA limpio y17/17, captura Nsight sin elevación,
+cuatro contadores CPU por fase observados y JSON exacto. Decode: pared2184,878ms,
+CPU proceso16953,125ms sumada entre hilos, hilo lanzador2062,500ms. No sumar
+esas magnitudes ni inferir funciones o porcentajes exclusivos. [Evidencia](docs/architecture/evidence/inference-cpu-accounting-1222.json).
+Rollback con low_memory guardado18→19→18→19 PASS; fallback stale sin promoción,
+JSON correcto, objetivo/calibración recuperados e interrupción de job resuelta.
+Desktop14 manifiesto post-UI PASS. Muse98304 PASS a49152/73728/88473 tokens;
+95% interrumpido se reanuda como cohorte independiente por cambio Auto27→31 capas.
+La iteración y18 fases siguen PARTIAL. Binarios de entrega permanecen1879fc2.
+
 ## 22 diciembre2026 · Selección automática19/14 · PARTIAL
 
 [Continuación vigente](docs/CONTINUATION_1222_JOINT_AUTOMATIC_OPTIMIZATION.md).

@@ -40,6 +40,12 @@ def main():
     try:
         loaded=e.start(4096)
         report.update(runtime=e.api('/api/v1/system/status'),plan=e.plan,hardware=loaded['hardware'])
+        manifest=e.api(e.route)
+        report['model_identity']={k:manifest[k] for k in ('sha256','hash_kind','total_size_bytes')}
+        report['model_identity']['files']=[{k:part[k] for k in ('filename','sha256','size_bytes')}
+                                          for part in manifest['files']]
+        report['model_identity']['metadata']={k:manifest['metadata'].get(k) for k in
+            ('architecture','quantization','template_sha256','native_context_length')}
         prompt,expected,count,recipe=build_counted_fixture(e.count,4096,.125,512,'retrieval')
         result=e.generate(prompt,expected,count,e.key('synthetic phase trace')['key'])
         report.update(fixture=recipe,quality=result['quality'],protocol=result['protocol_status'],

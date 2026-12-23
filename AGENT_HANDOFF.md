@@ -1,3 +1,25 @@
+## 22 diciembre22:23 · CPU diagnóstico validado; Muse95 en curso
+
+CPU trace767df72 limpio, binariof0de6e6f…, CUDA17/17 CTest y captura real PASS,
+elevated=false; cuatro contadores por fase observados. Evidencia versionada
+inference-cpu-accounting-1222.json. No confundir con paquetes19/1879fc2.
+La sesión35341 ya terminó y se recogió; no hay builds vivos.
+
+AHORA solo sesión10418: out/resume_auto119_muse98304_95_r2.ps1,
+estado out/auto119-resume-muse98304-suite-r2.json, resultado
+out/auto119-resume-muse98304-95-r2.json. Una sonda held-out95%, contexto98304,
+b512/u64, hilos8/8, F16, low, presupuesto512, timeout1200. GGUF e47 verificado.
+Auto eligió31 capas GPU frente a27 en las tres sondas anteriores: COHORTE
+INDEPENDIENTE, no mezclar latencias. PID Wallpaper9244 y birth_ticks persistidos;
+restore_required=true mientras corre. finally usa Start-Process -Wait -PassThru
+para pause/play, verifica PID/fecha y código de salida. Primer wrapper de reanudar
+falló por LASTEXITCODE no actualizado de un exe GUI; no llegó a inferir. Su posible
+pausa se restauró explícitamente (exit0); conservar ese negativo.
+
+Después de esta sonda verificar restauración, curar resultado independiente y
+retomar Qwen32/64/96/128K y Muse131072 progresivamente. Ningún otro banco está
+encadenado. No compilar ni inferir en paralelo; no repetir sondas ya completadas.
+
 ## 22 diciembre22:13 · Recuperación tras interrupción · PARTIAL
 
 Las sesiones96815/6620/43922 ya NO viven. Estados out actualizados INTERRUPTED.

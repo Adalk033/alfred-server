@@ -96,11 +96,12 @@ el overhead de la captura como limitaciones. Es información nueva extraída de
 la misma traza, sin nueva ejecución de inferencia ni cambios de permisos.
 Evidencia compacta: [fases y cobertura](evidence/inference-phases-1222.json).
 
-## Contabilidad CPU por fase · 22 diciembre · EXPERIMENTAL
+## Contabilidad CPU por fase · 22 diciembre · VALIDATED_SCOPED diagnóstico
 
-Fuente diagnóstica congelada767df72; compilación/captura nativa aún pendientes,
-encadenadas después de los bancos de contexto. El analizador schema3 pasa14
-contratos; las cifras anteriores conservan sus binarios y schema2 originales.
+Fuente diagnóstica congelada767df72; build CUDA nuevo y17/17 CTest PASS.
+Captura real Windows sin elevación PASS, cuatro contadores observados en cada
+fase y JSON exacto. El analizador schema3 pasa14 contratos. Las cifras anteriores
+conservan sus binarios y schema2 originales; no se comparan como ganancia.
 
 [NVIDIA](https://docs.nvidia.com/nsight-systems/InstallationGuide/) documenta
 que sampling CPU y context switches Windows requieren elevación. Las trazas
@@ -130,7 +131,35 @@ convertirlos en porcentaje de uso exclusivo de decode.
 
 La captura opcional require-cpu-counters exige cuatro métricas observadas y
 CPU de usuario positiva en cada una de las tres fases, más calidad exacta del
-fixture. Registra si el proceso estaba elevado. Todavía no se certifica esa
-captura real: sesión43922 espera a que termine la secuencia6620; estado
-out/trace119-cpuaccount-suite.json. No se instala ni empaqueta este binario
+fixture. Registra si el proceso estaba elevado. La captura real posterior a la interrupción
+está en out/trace119-cpuaccount-capture-r2 y su estado terminal en
+out/trace119-cpuaccount-suite-r2.json. No se instala ni empaqueta este binario
 instrumentado; los instaladores19 siguen correspondiendo a1879fc2.
+
+### Resultado real de contabilidad CPU
+
+Binario f0de6e6feb51052cdbd4e3a74ca5769d92d50ef2582efdaf6470faaee5abe396,
+fuente limpia767df7250b1ebc02d67433efe6859c17ceee6147cff6742a6b0f66ef6e6918da.
+Windows elevated=false; CPU accounting complete=true. Qwen existente, contexto4096,
+Manual12 capas, F16, batch512/u64, hilos8/8,483 tokens de entrada y36 de salida.
+Calidad JSON exacta y stop, protocolo PASS. Tres rangos, sin actividades GPU
+sin correlacionar. FA observada solo en esa captura/configuración.
+
+| Fase | Pared NVTX (ms) | CPU proceso, suma de hilos (ms) | CPU hilo lanzador (ms) |
+|---|---:|---:|---:|
+| Carga |2431,769|2156,250|2125,000|
+| Prefill |7678,328|54531,250|5812,500|
+| Decode |2184,878|16953,125|2062,500|
+
+La columna de proceso incluye el hilo lanzador: no sumarlas. Tampoco sumarlas
+con CUDA. Los contadores almacenan unidades100ns, pero los valores observados son múltiplos de15,625ms; no se afirma
+una resolución universal ni precisión100ns.
+
+En prefill se observaron49124 cudaMemcpyAsync,5669,428ms host acumulados; en
+decode5263 cudaStreamSynchronize,141,100ms,3836 cudaMemcpyAsync y881 lanzamientos
+de grafo. Cobertura GPU de kernels/copias en decode92,732ms; no sumar duración
+de grafos ni convertirlo en porcentaje de uso. La actividad CPU queda observada;
+no se identifican funciones ni se demuestra que page faults, copias o un operador
+concreto expliquen todo el trabajo. Stacks y causalidad por operación siguen PARTIAL.
+
+[Evidencia, contadores separados y límites](evidence/inference-cpu-accounting-1222.json).
