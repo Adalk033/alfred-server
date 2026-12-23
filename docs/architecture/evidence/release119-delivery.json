@@ -71,7 +71,6 @@
     "cpu_18_19_18_same_database": "PASS"
   },
   "limits": [
-    "Rollback did not persist the new optimization objective preference first.",
     "Visual QA blocked by window ownership helper; no visual pass.",
     "Follow-up build helper and calibration CLI changes are not the compiled native source identity.",
     "No setup installed; no weights downloaded."
@@ -89,5 +88,56 @@
       "test_passed_lines": 17,
       "test_failed_lines": 0
     }
+  },
+  "rollback_with_persisted_objective": {
+    "old_binary_sha256": "2bee51eb5df8894aeeddafb5dc0059485344c9cbaaa5e33e95fa3abbc8e80948",
+    "new_binary_sha256": "bf7ac574a190f4383d5ccbf891a1c16656ab3ab110c9aec35759701cda3d27fe",
+    "backend": "cpu",
+    "harness_sha256": "f8cb68a304e0757779297713efbcf922d66cd9c060ea3190cace5488c7e81194",
+    "scope": "one temporary store and key; habitual profile unchanged",
+    "new_identity": {
+      "version": "1.0.19",
+      "source_revision": "1879fc2b826ee94b1899a6cc99ad92684dfca9f5f4c61aced1328c377b29175e",
+      "binary_sha256": "bf7ac574a190f4383d5ccbf891a1c16656ab3ab110c9aec35759701cda3d27fe"
+    },
+    "old_record_preserved": true,
+    "legacy_preferences_preserved": true,
+    "old_record_fingerprint": "7cdcb1b5756b2f3dcbe60d24adc2cdf6588ac24b42d2ca3092c11b7d782feb85",
+    "old_record_not_promoted": true,
+    "persisted_new_objective": "low_memory",
+    "rollback_identity": {
+      "version": "1.0.18",
+      "source_revision": "414882fb091882991eabffee4de9dd308e807db4c8c71dc426d82d59bc89476e",
+      "binary_sha256": "2bee51eb5df8894aeeddafb5dc0059485344c9cbaaa5e33e95fa3abbc8e80948"
+    },
+    "rollback_unknown_preference_fallback": "stale_no_promotion",
+    "interrupted_job_recovered_by_old_binary": true,
+    "rollback_old_calibration_selected": false,
+    "rollback_generation": "PASS",
+    "same_key_and_database": true,
+    "credentials_database_restored": false,
+    "reupgrade_objective_and_calibration_preserved": true,
+    "status": "PASS"
+  },
+  "desktop_post_visual_manifest": {
+    "scope": "offline payload/manifest verification; setups never executed",
+    "packages": [
+      {
+        "status": "PASS",
+        "product": "Alfred Desktop",
+        "version": "1.0.14",
+        "source_commit": "aba78235ba25ed07c4b3e6aacb9e19408e690ed802b0b2d2620c3f330d6d4925",
+        "files": 595,
+        "manifest_sha256": "b35b7287a2660385e903f3c2792fe882f30f031a585e58f492bdbfa37ed560b2",
+        "setup": "H:\\Projects\\Alfreds\\alfred-desktop\\out\\installers\\20261222-143059-9071e0\\Alfred-Desktop-v1.0.14-win-x64-setup.exe",
+        "setup_sha256": "8bf1bbe80724854a5cf3a93fb5e2042b2d5ffcdc0e4eb95847279335784b55e7",
+        "metadata": {
+          "framework": "net11.0-windows10.0.19041.0",
+          "embedded_server": false,
+          "self_contained": true
+        }
+      }
+    ],
+    "status": "PASS"
   }
 }

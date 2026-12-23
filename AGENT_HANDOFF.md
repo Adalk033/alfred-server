@@ -1,3 +1,29 @@
+## 22 diciembre22:13 · Recuperación tras interrupción · PARTIAL
+
+Las sesiones96815/6620/43922 ya NO viven. Estados out actualizados INTERRUPTED.
+Wallpaper Engine original26744 terminó; la nueva instancia9244 no se tocó.
+Muse19/98304 preserva held-out frío exacto a49152,73728 y88473 tokens.
+95% quedó RUNNING sin respuesta al interrumpirse: no clasificar FAIL ni PASS.
+Evidencia reconciliada docs/architecture/evidence/muse-context119-1222.json.
+
+Rollback nuevo con low_memory persistido PASS:18 conserva registros pero quedan
+stale, genera JSON correcto; re-upgrade19 recupera objetivo y registro compatible.
+Interrupción de job recuperada PASS. out/auto119-rollback-objective-cpu.json.
+Desktop14 post-UI manifiesto PASS (595 archivos). Tests correspondientes aún
+sin commit al iniciar esta recuperación; registrar después de revisar.
+
+Ahora SOLO sesión35341: out/run_trace119_cpuaccount_r2.ps1. Checkout767df72,
+build NUEVO cmake-build-cpuaccount-cuda-r2; configura/compila, luego17 CTest y
+captura Nsight require-cpu-counters con Qwen existente. Estado
+out/trace119-cpuaccount-suite-r2.json. No compilar/inferir en paralelo.
+Después retomar Muse98304 solo95% en salida nueva, comparar colocación con la
+cohorte previa; no repetir50/75/90. Siguen Muse131072 y Qwen32/64/96/128K.
+No existen trabajos de contexto vivos ni encadenados tras esta recuperación.
+No instalar, descargar ni tocar perfiles habituales. Antes de cerrar verificar
+pausas propias de Wallpaper y procesos hijos; no tocar instancias ajenas.
+
+## Histórico anterior a la interrupción (las sesiones ya no están activas)
+
 ## 22 diciembre2026 · Nueva iteración19/14 en ejecución · PARTIAL
 
 Prevalece docs/CONTINUATION_1222_JOINT_AUTOMATIC_OPTIMIZATION.md.

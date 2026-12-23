@@ -15,6 +15,19 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from calibrate_resources import search
 
 
+def measured_execution_matches(record, plan):
+    """Timing evidence applies only to the observed execution and placement."""
+    def footprint(value):
+        return sorted((row.get('kind'),row.get('name'),row.get('model_bytes'),
+                       row.get('context_bytes'),row.get('compute_bytes'))
+                      for row in value['allocated_memory'])
+    measured=record['allocation']
+    if measured.get('allocation_verified') is not True or plan.get('allocation_verified') is not True:
+        return False
+    return (measured['effective']==plan['effective'] and footprint(measured)==footprint(plan) and
+            measured.get('tensor_placement_overrides',[])==plan.get('tensor_placement_overrides',[]))
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--server',type=Path,required=True)
@@ -84,6 +97,7 @@ def main():
             check('load applies measured joint fields',applied['allocation_verified'] and applied['allocated_context_length']==8192 and
                 all(applied['calibration_evidence']['selected_resources'][k]==selected['record']['resource_inputs'][k] and
                     applied['configuration'][k]['selection_source']=='measured_calibration' for k in fields))
+            check('applied execution and placement match measured allocation',measured_execution_matches(selected['record'],applied))
             prompt,expected=fixture(24)
             observation=s.generate(prompt,expected,s.count(prompt))
             report['post_selection_quality']=dict(quality=observation['quality'],protocol=observation['protocol_status'])
@@ -106,6 +120,7 @@ def main():
                   after['record']['resource_inputs']==selected['record']['resource_inputs'])
             api(s.route+'/load',{});after_restart=api(s.route+'/plan');report['restarted_plan']=after_restart
             check('restarted load preserves measured selection',after_restart['calibration_evidence']['selected_resources']==before_restart['calibration_evidence']['selected_resources'])
+            check('restarted execution and placement match measured allocation',measured_execution_matches(after['record'],after_restart))
             report['planning']=dict(before_restart_ms=before_restart['planning_time_ms'],after_restart_ms=after_restart['planning_time_ms'],
                 before=before_restart.get('placement_cache'),after=after_restart.get('placement_cache'))
             api(s.route+'/unload',{})

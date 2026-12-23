@@ -953,5 +953,23 @@
     "legend": "u=n_ubatch; h=n_threads/n_threads_batch",
     "scope": "Medians of separate workloads; axes independent, no microbatch-only causal attribution.",
     "vertical_bars": "Decode minimum/maximum across the five measured cold-prefix samples; not confidence intervals."
+  },
+  "execution_reconciliation": {
+    "scope": "Offline reconciliation of actual captured allocations; no new inference or additional cold samples",
+    "contract_sha256": "7065389afda022d7e8318c213c87d5fff5387c77f85e01daf30e71e1e292f230",
+    "models": {
+      "inkling": {
+        "applied": true,
+        "restarted": true
+      },
+      "muse": {
+        "applied": true,
+        "restarted": true
+      }
+    },
+    "negative_controls": [
+      "Changed GPU layer count rejected",
+      "Unverified estimated allocation rejected"
+    ]
   }
 }

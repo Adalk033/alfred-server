@@ -120,3 +120,26 @@ prefix/checkpoints adaptativos y selección de todas las dimensiones siguen PART
 LiteRT real BLOCKED por ausencia de modelo compatible local; no nuevo backend.
 Las18 fases conservan los criterios del histórico. MTP/DFlash2/especulación y8/24h
 siguen DEFERRED_BY_USER. Sin descargas de modelos ni instalación automática.
+
+## Recuperación22:13 tras interrupción
+
+Las tres sesiones anteriores terminaron sin cerrar su secuencia; se marcan
+INTERRUPTED en out. No hay procesos propios vivos. Wallpaper original26744 ya
+terminó; la nueva instancia9244 no se toca. Las referencias a sesiones activas
+más arriba describen el estado anterior, no trabajo actualmente vivo.
+
+Muse98304: held-out frío con49152,73728 y88473 tokens PASS, JSON exacto y stop.
+95% sin resultado queda INTERRUPTED_NOT_EVALUATED. No se promovió Registry.
+[Evidencia conservada](architecture/evidence/muse-context119-1222.json).
+Reanudar solo95% con salida nueva y configuración registrada; un ajuste Auto
+nuevo puede cambiar colocación, por lo que no fusionar tiempos automáticamente.
+
+Rollback adicional18→19→18→19 con low_memory guardado PASS:18 no promueve los
+registros stale y genera JSON exacto;19 vuelve a seleccionar el registro
+compatible y conserva el objetivo. Recuperación del job interrumpido PASS.
+Manifiesto Desktop post-UI PASS,595 archivos. Evidencia añadida a entrega119.
+
+Compilación diagnóstica reiniciada en checkout767df72 y directorio nuevo
+cmake-build-cpuaccount-cuda-r2, sesión35341. Luego CTest y captura real obligatoria
+de cuatro contadores CPU por fase. Sigue pendiente hasta comprobar el resultado.
+No se solapa con ninguna inferencia. Los binarios de entrega siguen1879fc2.
