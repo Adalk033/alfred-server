@@ -210,3 +210,15 @@ memoria libre ni tiempos como identidad estática. Contrato de regresión:
 `python -m unittest discover -s tests -p test_measured_execution_identity.py -v`.
 Esto verifica el observador, no sustituye una ejecución real del banco ni
 certifica memoria residente WDDM, Flash Attention activa o calidad general.
+
+`calibration_workloads_contract.py` permite seleccionar `--workloads` y `--budget`
+para probar una tarea sin repetir todas las anteriores. Negocia Execution API1,
+verifica esquema7 coherente entre trabajo/registro y selección aplicada exacta.
+Para tool_roundtrip exige argumentos semánticos, continuación exacta, presupuesto
+total y tools_executed=false en las cinco muestras y held-out. Ninguna herramienta
+externa se ejecuta. Un rechazo semántico se conserva, sin promover el registro;
+reinicio se comprueba con una tarea aceptada explícita, sin borrar los rechazos.
+
+`test_litert_adapter_contract.py` prueba únicamente el prototipo aislado de
+negociación/mailbox de experiments; sus11 casos usan observaciones simuladas,
+sin biblioteca o modelo LiteRT. No certifica inferencia ni backend disponible.

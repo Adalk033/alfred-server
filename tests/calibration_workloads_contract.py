@@ -37,6 +37,8 @@ with tempfile.TemporaryDirectory(prefix='alfred-calibration-workloads-') as root
   s.start(8192,plan_only=True)
   identity=s.api('/api/v1/system/status')
   report['runtime_identity']={k:identity.get(k) for k in ('version','source_revision','binary_sha256','calibration_execution_api')}
+  model_manifest=s.api(s.route)
+  report['model_identity']={k:model_manifest.get(k) for k in ('sha256','hash_kind')}
   expected_schema=7 if identity.get('calibration_execution_api')==1 else 6
   patch(dict(load_profile=args.profile,n_ctx=8192,calibration_budget=args.budget))
   route=s.route+'/calibration'
@@ -60,6 +62,11 @@ with tempfile.TemporaryDirectory(prefix='alfred-calibration-workloads-') as root
    assert r['validation_status']=='held_out_pass' and r['validated_max_context_length'] is None
    assert all(v['cached_prompt_tokens']==0 and v['quality']=='exact_match' for v in r['samples'])
    assert r['prefill_tps_median']>0 and r['ttft_ms_median']>=0
+   if workload=='tool_roundtrip':
+    held=s.api(route)['last_run']['quality_checks']['tool_roundtrip']
+    for evidence in [sample['tool_roundtrip'] for sample in r['samples']]+[held]:
+     assert evidence['arguments_semantic'] and evidence['continuation_protocol'] and evidence['continuation_exact_match']
+     assert evidence['tools_executed'] is False and evidence['total_output_budget']==args.budget
   assert report['records'] and len(s.api(route)['records'])==len(report['records'])
   s.api(s.route+'/unload',{})
   for task in args.workloads:
@@ -81,6 +88,10 @@ with tempfile.TemporaryDirectory(prefix='alfred-calibration-workloads-') as root
     assert plan['calibration_evidence']['execution_verification']['matches_measurement'] is True
    s.api(s.route+'/unload',{})
   # Restart must preserve all tasks and their selection, but no KV state.
+  restart_task=next(reversed(report['records']))
+  patch(dict(calibration_workload=restart_task))
+  assert s.api(route)['state']=='valid'
+  report['restart_workload']=restart_task
   s.stop();s.log=(s.state/'server.log').open('a',encoding='utf8')
   s.process=subprocess.Popen([str(args.server),'serve','--data-dir',str(s.state)],env=s.env,
     stdout=s.log,stderr=s.log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))

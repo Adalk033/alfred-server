@@ -9,12 +9,19 @@ Reservas/monitores cerrados. No transferir estas medidas al siguiente binario.
 Hallazgo job.schema6/record.schema7 corregido en fuente fc3b27611abb3df37008b6c32bdacc2242fa0d10cc893a34557aa627f3d379e4.
 Trabajo vivo sesión25788: out/run_registry120r2_installers.ps1, CPU luego CUDA,
 checkout/builds NUEVOS out/registry120r2-source. Logs/estados out/registry120r2-*
-build*. No inferencias mientras compila. Después: Registry512/1024, Muse4esfuerzos,
+build*. CPU fc3b276 terminó17/17 y paquete203957-c9768d. CUDA en curso.
+Pipeline SERIAL esperando ambos: sesión15703, out/run_registry120r2_validation.ps1,
+estado out/registry120r2-validation-r2-state.json. No arrancar otro banco mientras
+corra. Wrapper inicial66168 se detuvo antes de pruebas (stages vacío): corregido
+Write-Host para no mezclar mensajes con retorno booleano; estado original retenido.
+No inferencias mientras compila. Después: Registry512/1024, Muse4esfuerzos,
 payloads/DLL/reinicio, clientes, rollback y tool_roundtrip. Usar instalador sin args.
 
 QA visual también cua_repl falla mismo owner idéntico tras refresco+reintento;
 0capturas/inputs. Fixture out/registry120-visual114-cua.json running=false,
 sesión41864 recogida. No procesos QA vivos/pausas Wallpaper.18fases PARTIAL.
+8b11f18 añade prototipo LiteRT aislado,11 contratos SIMULADOS PASS; no carga
+biblioteca/pesos ni añade backend producción. Evidencia litert-adapter-contract-1227.
 
 ## Histórico · 23 diciembre14:25 · Registry20 implementado, falta build real
 
