@@ -24,7 +24,8 @@ def main():
  p.add_argument('--candidates',type=int,choices=[1,3],default=1)
  p.add_argument('--require-fallback',action='store_true',help='Require a distinct calibrated microbatch and observed numeric fallback under pressure')
  a=p.parse_args()
- if a.output.exists():p.error('New output required')
+ telemetry_path=a.output.with_suffix('.gpu.csv')
+ if a.output.exists() or telemetry_path.exists():p.error('New output and telemetry required')
  a.server=a.server.resolve(strict=True);a.gguf=a.gguf.resolve(strict=True);a.cudart=a.cudart.resolve(strict=True)
  import re
  match=re.fullmatch(r'(.*)-00001-of-(\d{5})\.gguf',a.gguf.name,re.I)
@@ -38,13 +39,21 @@ def main():
  report=dict(status='RUNNING',expected=a.expect,binary_sha256=sha256(a.server),weight_files=files,
   harness_sha256=sha256(Path(__file__)),transport_sha256=sha256(Path(__file__).with_name('advanced_inference_validation.py')),
   allocator_sha256=sha256(Path(__file__).with_name('physical_vram_pressure_contract.py')),
+  execution_observer_sha256=sha256(Path(__file__).with_name('joint_optimization_contract.py')),
+  cudart_sha256=sha256(a.cudart),
   usual_profiles_modified=False,pressure_mib=a.pressure_mib,cases=[])
  def save():atomic_write_evidence(a.output,report)
- save()
+ save();monitor=None;telemetry=None
  try:
   with ExitStack() as cleanup:
    root=Path(cleanup.enter_context(tempfile.TemporaryDirectory(prefix='alfred-registry-pressure-')))
    holder=OwnedCudaAllocation(a.cudart);cleanup.callback(holder.close)
+   report['driver_before']=holder.snapshot()
+   telemetry=telemetry_path.open('x',encoding='utf-8')
+   monitor=subprocess.Popen(['nvidia-smi','--query-gpu=timestamp,temperature.gpu,clocks.current.sm,clocks.current.memory,utilization.gpu,memory.used,power.draw',
+    '--format=csv','-lms','200'],stdout=telemetry,stderr=subprocess.DEVNULL,creationflags=subprocess.CREATE_NO_WINDOW)
+   report['telemetry_scope']='Device-global experiment samples, not exclusively prefill/decode; no clocks locked'
+   save()
    settings=SimpleNamespace(server=a.server,gguf=a.gguf,backend='cuda',profile='auto',gpu_layers=-1,batch=512,ubatch=64 if a.candidates>1 else 256,
     threads=8,threads_batch=8,flash_attn=-1,cache_k='f16',cache_v='f16',context_limit=131072,timeout=240,max_tokens=512,thinking='on',reasoning_effort='low')
    s=Experiment(settings,root/'server','registry-pressure');cleanup.callback(s.stop)
@@ -106,10 +115,18 @@ def main():
    finally:
     try:api(s.route+'/unload',{})
     except Exception:pass
-    holder.release();report['reservation_released_finally']=True;save()
+    holder.release();report['reservation_released_finally']=True;report['driver_after_release']=holder.snapshot();save()
  except BaseException as error:
   report.update(status='INTERRUPTED' if isinstance(error,KeyboardInterrupt) else 'FAIL',error_type=type(error).__name__)
   save();raise
+ finally:
+  if monitor is not None:
+   if monitor.poll() is None:monitor.terminate()
+   monitor.wait(timeout=10)
+   report['own_monitor_stopped']=True
+  if telemetry is not None:
+   telemetry.close();report['telemetry_sha256']=sha256(telemetry_path)
+  save()
  save();print(report['status'],flush=True)
 
 
