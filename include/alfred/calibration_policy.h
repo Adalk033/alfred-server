@@ -5,6 +5,7 @@
 #include <tuple>
 
 namespace alfred::calibration_policy {
+inline constexpr int measurement_schema = 7;
 inline unsigned thread_limit() { return std::max(1u, std::thread::hardware_concurrency()); }
 inline const std::vector<std::string> resource_fields = {"n_batch", "n_ubatch", "cache_type_k", "cache_type_v", "n_threads", "n_threads_batch"};
 inline const std::vector<std::string> optimization_objectives = {"balanced", "max_context", "low_latency",

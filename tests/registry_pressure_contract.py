@@ -72,6 +72,8 @@ def main():
      activate=True,save=lambda value:(report.update(search=value),save()),objective='prompt_throughput' if a.candidates>1 else 'low_memory')
     selected=api(s.route+'/calibration')
     assert selected['state']=='valid' and selected['record']['verified_repetitions']==5 and selected['record']['validation_status']=='held_out_pass'
+    report['last_run_schema']=selected['last_run']['measurement_schema']
+    assert report['last_run_schema']==selected['record']['measurement_schema'],'Job and final record disagree about measurement schema'
     record=selected['record'];report['measured_record']=record;save()
     if a.require_fallback:assert record['resource_inputs']['n_ubatch']!=settings.ubatch,'Distinct calibrated inputs required for numeric fallback validation'
     api(s.route+'/unload',{})

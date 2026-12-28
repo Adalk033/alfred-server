@@ -64,7 +64,7 @@ json ModelManager::calibration_for_manifest(const json& manifest) const {
         const auto identity = calibration_identity(manifest);
         const auto context = manifest.at("resources").value("n_ctx", inference_.defaults.n_ctx);
         for (const auto &candidate : registry.at("records")) {
-            if (candidate.at("identity") != identity || candidate.value("measurement_schema", 0) != 7 ||
+            if (candidate.at("identity") != identity || candidate.value("measurement_schema", 0) != calibration_policy::measurement_schema ||
                 candidate.value("verified_repetitions", 0) < 5 ||
                 candidate.value("quality", "") != "exact_match" ||
                 candidate.at("allocated_context").get<int>() > inference_.defaults.context_limit) continue;
@@ -154,7 +154,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
     std::unique_ptr<LocalInferenceService::CalibrationLease> reservation;
     json run = {{"state", "calibrating"}, {"admin_id", id}, {"completed", 0},
                 {"warmups", 1}, {"repetitions", 5}, {"workload", workload},
-                {"measurement_schema", 6}, {"generation_budget", budget}, {"started_at", ServerStore::now()},
+                {"measurement_schema", calibration_policy::measurement_schema}, {"generation_budget", budget}, {"started_at", ServerStore::now()},
                 {"timeout_seconds", timeout_seconds}, {"job_id", "caljob_" + secure_random_hex(16)}, {"isolation", "ephemeral_resources"}, {"candidate", candidate}};
     {
         std::lock_guard lock(mutex_);
@@ -436,7 +436,7 @@ json ModelManager::calibrate(const std::string &id, const Principal &user, const
                        {"latency_ms_median", latencies[2]}, {"latency_ms_max", latencies.back()},
                        {"speculative_decoding_mode", allocation.value("speculative_mode_effective", "disabled")},
                        {"draft_tokens", allocation.at("effective").value("mtp_draft_tokens", 0)}};
-        record["measurement_schema"] = 7;
+        record["measurement_schema"] = calibration_policy::measurement_schema;
         record["execution_contract"] = calibration_execution::contract(allocation);
         record["validation_execution_fingerprint"] = run.at("validation_execution_fingerprint");
         record["workload"] = workload;
