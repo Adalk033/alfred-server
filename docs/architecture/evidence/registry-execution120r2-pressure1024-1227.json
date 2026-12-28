@@ -1,0 +1,379 @@
+{
+  "status": "VALIDATED_SCOPED",
+  "raw_file": "registry120r2-pressure1024.json",
+  "raw_sha256": "2eb41b3943ffb1b3ec2109caa1c3abbd9fdbb561ad1c830c0e5ac3c06ec11254",
+  "curator_sha256": "bff27d1eb4dde52cea2416561d53ae84add62194b308ef22757a401a8942a853",
+  "job_measurement_schema": 7,
+  "job_schema_consistency_required": true,
+  "binary_sha256": "63063c2b304cd510b3f104d50e392f01f1095d6998cf76ab421efddf39eddf22",
+  "runtime": {
+    "version": "1.0.20",
+    "source_revision": "fc3b27611abb3df37008b6c32bdacc2242fa0d10cc893a34557aa627f3d379e4",
+    "binary_sha256": "63063c2b304cd510b3f104d50e392f01f1095d6998cf76ab421efddf39eddf22",
+    "llama_commit": "7b923e60a",
+    "calibration_execution_api": 1
+  },
+  "harness_sha256": "3815feca2bfe9ace56ae56310e96448b8b431d9aca91d9ac51bf34da320f859d",
+  "observer_sha256": "5d7ec9fd3055aa65aeea0c68fbb7fd01467dfc221ee9296822ceb2f80b89455c",
+  "weights": [
+    {
+      "file": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+      "sha256": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b"
+    },
+    {
+      "file": "Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf",
+      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    }
+  ],
+  "pressure_bytes": 1073741824,
+  "observed_driver_delta_bytes": 1073741824,
+  "candidates": [
+    {
+      "status": "verified",
+      "resources": {
+        "n_batch": 512,
+        "n_ubatch": 64,
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "n_threads": 8,
+        "n_threads_batch": 8
+      },
+      "cold_samples": 5,
+      "held_out": "PASS",
+      "metrics": {
+        "prefill_tps_median": 535.018179631487,
+        "decode_tps_median": 64.26740224928118,
+        "latency_ms_median": 5475.5147
+      },
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 8192,
+        "n_gpu_layers": 42,
+        "n_threads": 8,
+        "n_threads_batch": 8,
+        "n_ubatch": 64,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "logical_buffers": {
+        "host": {
+          "model_bytes": 13734858752,
+          "context_bytes": 0,
+          "compute_bytes": 3024672
+        },
+        "device": {
+          "model_bytes": 9164145536,
+          "context_bytes": 275873792,
+          "compute_bytes": 115031168
+        }
+      }
+    },
+    {
+      "status": "verified",
+      "resources": {
+        "n_batch": 512,
+        "n_ubatch": 128,
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "n_threads": 8,
+        "n_threads_batch": 8
+      },
+      "cold_samples": 5,
+      "held_out": "PASS",
+      "metrics": {
+        "prefill_tps_median": 740.8970923809063,
+        "decode_tps_median": 63.10307658093763,
+        "latency_ms_median": 4121.6389
+      },
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 8192,
+        "n_gpu_layers": 42,
+        "n_threads": 8,
+        "n_threads_batch": 8,
+        "n_ubatch": 128,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "logical_buffers": {
+        "host": {
+          "model_bytes": 13922488320,
+          "context_bytes": 0,
+          "compute_bytes": 5925152
+        },
+        "device": {
+          "model_bytes": 8976515968,
+          "context_bytes": 275873792,
+          "compute_bytes": 142119808
+        }
+      }
+    },
+    {
+      "status": "verified",
+      "resources": {
+        "n_batch": 512,
+        "n_ubatch": 256,
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "n_threads": 8,
+        "n_threads_batch": 8
+      },
+      "cold_samples": 5,
+      "held_out": "PASS",
+      "metrics": {
+        "prefill_tps_median": 1138.3301939896508,
+        "decode_tps_median": 63.74984714525287,
+        "latency_ms_median": 2857.7056
+      },
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 8192,
+        "n_gpu_layers": 42,
+        "n_threads": 8,
+        "n_threads_batch": 8,
+        "n_ubatch": 256,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "logical_buffers": {
+        "host": {
+          "model_bytes": 13922488320,
+          "context_bytes": 0,
+          "compute_bytes": 11726112
+        },
+        "device": {
+          "model_bytes": 8976515968,
+          "context_bytes": 275873792,
+          "compute_bytes": 284115328
+        }
+      }
+    }
+  ],
+  "measurement_schema": 7,
+  "cold_samples": 5,
+  "held_out": "PASS",
+  "measured_execution_fingerprint": "81bc4b4d529023cba98e01013adfe0641c39dd996ce22ebfb448df8b209a371b",
+  "measured_metrics": {
+    "decode_tps_median": 63.74984714525287,
+    "prefill_tps_median": 1138.3301939896508,
+    "latency_ms_median": 2857.7056,
+    "ttft_ms_median": 2366.6337
+  },
+  "measured_inputs": {
+    "cache_type_k": "f16",
+    "cache_type_v": "f16",
+    "n_batch": 512,
+    "n_threads": 8,
+    "n_threads_batch": 8,
+    "n_ubatch": 256
+  },
+  "cases": [
+    {
+      "state": "baseline",
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 8192,
+        "n_gpu_layers": 42,
+        "n_threads": 8,
+        "n_threads_batch": 8,
+        "n_ubatch": 256,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "measured_execution_matches": true,
+      "selection_source": "measured_calibration",
+      "placement_replayed": false,
+      "placement_cache": {
+        "hit": false,
+        "source": "persistent",
+        "reason": "invalid_or_incompatible_metadata",
+        "persistent": true,
+        "persistence_status": "saved_candidate"
+      },
+      "planning_metrics": {
+        "total_ms": 6949.3322,
+        "fit_calls": 2,
+        "measure_calls": 2,
+        "fit_ms": 6167.0579,
+        "measure_ms": 704.2221
+      },
+      "placement_document_sha256": "4e34f32768d6483f7ef019ea6f2506b369deac340a5729d4623de1a7cca6f209",
+      "persistent_fallback_document_preserved": null,
+      "rejection_reason": null,
+      "logical_buffers": {
+        "device": {
+          "model_bytes": 8976515968,
+          "context_bytes": 275873792,
+          "compute_bytes": 284115328
+        },
+        "host": {
+          "model_bytes": 13922488320,
+          "context_bytes": 0,
+          "compute_bytes": 11726112
+        }
+      },
+      "quality": "PASS",
+      "protocol": "PASS"
+    },
+    {
+      "state": "pressure",
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 8192,
+        "n_gpu_layers": 42,
+        "n_threads": 8,
+        "n_threads_batch": 8,
+        "n_ubatch": 64,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "measured_execution_matches": false,
+      "selection_source": "configured_fallback",
+      "placement_replayed": false,
+      "placement_cache": {
+        "hit": false,
+        "source": "none",
+        "reason": "no_candidate",
+        "persistent": false,
+        "persistence_status": "unavailable"
+      },
+      "planning_metrics": {
+        "total_ms": 13767.5015,
+        "fit_calls": 4,
+        "measure_calls": 6,
+        "fit_ms": 11631.4146,
+        "measure_ms": 2027.6049
+      },
+      "placement_document_sha256": "4e34f32768d6483f7ef019ea6f2506b369deac340a5729d4623de1a7cca6f209",
+      "persistent_fallback_document_preserved": true,
+      "rejection_reason": "measured_placement_rejected_by_current_graph_or_memory",
+      "logical_buffers": {
+        "device": {
+          "model_bytes": 8084251520,
+          "context_bytes": 275873792,
+          "compute_bytes": 115031168
+        },
+        "host": {
+          "model_bytes": 14814752768,
+          "context_bytes": 0,
+          "compute_bytes": 3024672
+        }
+      },
+      "quality": "PASS",
+      "protocol": "PASS"
+    },
+    {
+      "state": "recovery",
+      "effective": {
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": -1,
+        "mtp_draft_tokens": 0,
+        "n_batch": 512,
+        "n_ctx": 8192,
+        "n_gpu_layers": 42,
+        "n_threads": 8,
+        "n_threads_batch": 8,
+        "n_ubatch": 256,
+        "offload_kqv": true,
+        "op_offload": true,
+        "parallel_slots": 1,
+        "use_mlock": false,
+        "use_mmap": true
+      },
+      "measured_execution_matches": true,
+      "selection_source": "measured_calibration",
+      "placement_replayed": false,
+      "placement_cache": {
+        "hit": true,
+        "source": "memory",
+        "reason": "revalidated",
+        "persistent": true,
+        "persistence_status": "available"
+      },
+      "planning_metrics": {
+        "total_ms": 410.8429,
+        "fit_calls": 0,
+        "measure_calls": 1,
+        "fit_ms": 0.0,
+        "measure_ms": 352.1868
+      },
+      "placement_document_sha256": "4e34f32768d6483f7ef019ea6f2506b369deac340a5729d4623de1a7cca6f209",
+      "persistent_fallback_document_preserved": null,
+      "rejection_reason": null,
+      "logical_buffers": {
+        "device": {
+          "model_bytes": 8976515968,
+          "context_bytes": 275873792,
+          "compute_bytes": 284115328
+        },
+        "host": {
+          "model_bytes": 13922488320,
+          "context_bytes": 0,
+          "compute_bytes": 11726112
+        }
+      },
+      "quality": "PASS",
+      "protocol": "PASS"
+    }
+  ],
+  "distinct_numeric_fallback_verified": true,
+  "reservation_released": true,
+  "own_monitor_stopped": true,
+  "telemetry_samples": 1257,
+  "telemetry_sha256": "3360ba5c9c712c56ad59706e84241eac6ccc676d29466b1b0bafa3a7b4bbf730",
+  "global_telemetry_ranges": {
+    "temperature.gpu": {
+      "min": 42.57,
+      "max": 59.69
+    },
+    "clocks.current.sm": {
+      "min": 277.0,
+      "max": 2730.0
+    },
+    "clocks.current.memory": {
+      "min": 14001.0,
+      "max": 14001.0
+    }
+  },
+  "limits": [
+    "Static buffers are logical allocation, not continuous WDDM residency or resident host RAM.",
+    "Global telemetry is not decode-exclusive; clocks and external load were not fixed.",
+    "Directed bounded quality checks do not certify every task, long context, active Flash Attention or a global optimum."
+  ]
+}

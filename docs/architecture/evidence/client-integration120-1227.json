@@ -1,0 +1,168 @@
+{
+  "status": "VALIDATED_SCOPED_WITH_RETAINED_NEGATIVES",
+  "source_revision": "fc3b27611abb3df37008b6c32bdacc2242fa0d10cc893a34557aa627f3d379e4",
+  "binary_sha256": "63063c2b304cd510b3f104d50e392f01f1095d6998cf76ab421efddf39eddf22",
+  "opencode": {
+    "status": "PASS",
+    "format": "V1",
+    "raw": {
+      "file": "registry120r2-opencode-exact-temp0-r2.json",
+      "sha256": "147d1f1d2a68f562fa98aa10a598e5dbd959c66ba9710ddc8866120c4fb82a7c"
+    },
+    "client_sha256": "9a735720499bfaed8fc62db6f45123aebff929f33af885038068e8068da51cf5",
+    "generator_sha256": "bd6d9f9c2f361c56bef34c6f780fd290775597bb1f703b9c45a1c19fd75fa0da",
+    "fixture": "public_READY_exact_v2",
+    "runs": [
+      {
+        "variant": "high",
+        "exit_code": 0,
+        "seconds": 6.764999999999418,
+        "requests": 1,
+        "unsupported_providers_config": false,
+        "ready_seen": true,
+        "error_events": 0,
+        "visible_parts": 1,
+        "visible_characters": 5,
+        "visible_class": "exact"
+      },
+      {
+        "variant": "low",
+        "exit_code": 0,
+        "seconds": 3.235000000000582,
+        "requests": 1,
+        "unsupported_providers_config": false,
+        "ready_seen": true,
+        "error_events": 0,
+        "visible_parts": 1,
+        "visible_characters": 5,
+        "visible_class": "exact"
+      },
+      {
+        "variant": "medium",
+        "exit_code": 0,
+        "seconds": 3.264999999999418,
+        "requests": 1,
+        "unsupported_providers_config": false,
+        "ready_seen": true,
+        "error_events": 0,
+        "visible_parts": 1,
+        "visible_characters": 5,
+        "visible_class": "exact"
+      }
+    ],
+    "wire_controls": [
+      {
+        "control": "cap",
+        "fixture": "static response; no model inference",
+        "advertised": true,
+        "requested_agent_temperature": 0,
+        "observed_temperatures": [
+          0
+        ],
+        "raw": {
+          "file": "registry120r2-opencode-temp-cap-static.json",
+          "sha256": "7a594361b069c948fa35bbafca7fc9b734ba1ba0f95fa377ec8bbdd7aa0999f5"
+        }
+      },
+      {
+        "control": "omitted",
+        "fixture": "static response; no model inference",
+        "advertised": null,
+        "requested_agent_temperature": 0,
+        "observed_temperatures": [
+          null
+        ],
+        "raw": {
+          "file": "registry120r2-opencode-temp-omitted-static.json",
+          "sha256": "13151e64d8cb85ab63a557eb6274d8fcfee9d78fcbbbbf5134e7184e2646e7e9"
+        }
+      }
+    ],
+    "limits": [
+      "Exact-v2 fixture and explicit temporary agent temperature0 differ from legacy cohort.",
+      "Legacy low visible mismatch remains unresolved; do not label it fixed solely by these new passes.",
+      "xhigh remains disabled in V1; no macOS, V2 or arbitrary tool-workflow validation."
+    ]
+  },
+  "hermes": {
+    "status": "PASS",
+    "raw": {
+      "file": "registry120r2-hermes-cli-r3.json",
+      "sha256": "2d74eb7a6daf351328028e87b1946ea1ab8262be7a6da04f723da1a59b7a3eda"
+    },
+    "source_revision": "3158e0779add50282a6fa69e16e4eb2a26a9a623",
+    "source_tracked_clean": true,
+    "agent_source_sha256": "1009174433e4c962171df436ee2ea6620904e77a76040d143a2b47731ffc42c6",
+    "allocated_context": 32768,
+    "gateway_ready_seconds": 39.01499999999942,
+    "turns": [
+      {
+        "exit_code": 0,
+        "result_events": 1,
+        "visible_exact": true,
+        "tools_observed": false,
+        "session_present": true,
+        "session_reused": true,
+        "error_present": false
+      },
+      {
+        "exit_code": 0,
+        "result_events": 1,
+        "visible_exact": true,
+        "tools_observed": false,
+        "session_present": true,
+        "session_reused": true,
+        "error_present": false
+      }
+    ],
+    "chat_requests": [
+      {
+        "path": "/v1/chat/completions",
+        "fields": [
+          "messages",
+          "model",
+          "reasoning_effort",
+          "stream",
+          "stream_options"
+        ],
+        "tools_count": 0,
+        "reasoning_effort": "low",
+        "temperature": null,
+        "assistant_fields": [],
+        "aliases_equal": [],
+        "upstream_status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "fields": [
+          "messages",
+          "model",
+          "reasoning_effort",
+          "stream",
+          "stream_options"
+        ],
+        "tools_count": 0,
+        "reasoning_effort": "low",
+        "temperature": null,
+        "assistant_fields": [
+          [
+            "content",
+            "reasoning",
+            "reasoning_content",
+            "role"
+          ]
+        ],
+        "aliases_equal": [
+          true
+        ],
+        "upstream_status": 200
+      }
+    ],
+    "windows_elevated": false,
+    "own_gateway_stopped": true,
+    "limits": [
+      "Two installed CLI processes, session resume and own foreground gateway; no actual tools enabled.",
+      "Initial model-load503 and gateway90s timeout retained; startup cause not isolated."
+    ]
+  }
+}

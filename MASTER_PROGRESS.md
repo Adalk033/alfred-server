@@ -1,4 +1,19 @@
-## 27 diciembre · Registry20 y fallback real · PARTIAL
+## 27 diciembre · Consolidación actual Native20 · PARTIAL
+
+Fuente compilada fc3b276:CPU/CUDA17/17, paquetes/payloads/JSON/reinicio PASS.
+Registryejecución bajo512MiB/1GiB PASS, documento persistente conservado,
+5frías+held por candidata. HerramientasRegistry Auto/opt-in ypostrestart PASS.
+Muse24generaciones/4esfuerzos8192 y5 ciclosJSON/carga/descarga32768 PASS sinadmin.
+OpenCodeV1:temperaturadiscovery corregida,13unit+A/Bwire+3variantesreal PASS.
+HermesfullCLI/gateway2turnos32768 PASS,39sarranque, fuente3158e077limpia.
+DesktopHTTP9 yrollbackCPU19→20→19→20 PASS. Negativos iniciales preservados;
+503carga/timeoutHermes ylegacyvisiblemismatch no tienen causa aislada.
+LiteRT11contratossimuladosaislados PASS, no .litertlm local/inferencia real.
+QAvisualBLOCKED; nativeHTTPSno configurado enestosbuilds. NO INSTALAR/PUSH.
+Sinprocesosfixtures vivos niWallpaperpausado.18fasesPARTIAL ytabla completa,
+identidades/mediciones/pendientes en [continuidad27](docs/CONTINUATION_1227_EXECUTION_REGISTRY_VALIDATION.md).
+
+## Histórico · 27 diciembre · Registry20 y fallback real · PARTIAL
 
 6b5d6e4 CPU/CUDA17/17 y manifiestos PASS;4 registros5frías+held-out,6 respuestas
 dirigidas Qwen PASS.512MiB/1GiB: ejecución exacta base/recuperación, fallback bajo

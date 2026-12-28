@@ -1,4 +1,51 @@
-## 27 diciembre · Registry20 real y segunda fuente en compilación
+## 27 diciembre · Consolidación vigente · PARTIAL
+
+NO HAY TRABAJOS VIVOS. Todas las sesiones se recogieron; CIM confirma0 Server
+y0 procesos Hermes de fixtures. No Wallpaper pausado ni instalaciones/push.
+Leer docs/CONTINUATION_1227_EXECUTION_REGISTRY_VALIDATION.md y evidencia
+docs/architecture/evidence/release120-delivery-1227.json antes de reanudar.
+
+Native compilado fc3b27611abb3df37008b6c32bdacc2242fa0d10cc893a34557aa627f3d379e4,
+CPU/CUDA17/17, manifiestos/payloadJSON/reinicio/app-local PASS. CPU80ce16055ac79afe6ce22ccf1e5abb2764bd833719c0282278b7214c59861134;
+CUDA63063c2b304cd510b3f104d50e392f01f1095d6998cf76ab421efddf39eddf22.
+Paquetes out/registry120r2-source/out/installers/20261227-203957-c9768d CPU,
+20261227-210545-720a15 CUDA. No transferir estas mediciones al HEAD documental.
+TLS_ROOT vacío: estos candidatos solo validan HTTPloopback, NO HTTPS nativo.
+
+Registry Qwen512/1024 PASS:4calibs5frías+held,6inferencias dirigidas, esquema7
+job/record, presión1GiB256→64→256, documento persistido no cambia bajofallback.
+RAG8192/b512/F16/8-8:ub64/128/256 prefill535,02/740,90/1138,33t/s, HTTP5475,51/
+4121,64/2857,71ms; colocación cambia, no causa aislada/óptimo global.
+Muse4esfuerzos8192 PASS24generaciones y5 ciclosJSON/carga/descarga32768 PASS,
+Windows elevado=false, no calib automática. Registry tool_roundtrip Auto/ctx8192/
+microbatchopt-in PASS5+held, argumentos/continuación exactos y postrestartmatch.
+Persistencia Registry no demuestra cachehit trasreiniciar: en toolcache hubo
+invalid_or_incompatible_metadata; revisar invalidaciones/revisiones/coste.
+
+4406987 añade exportadorOpenCodeV1 temperatura desde muestreo observado (13unit
+PASS); A/B SDKestático captrue envía0/omitida noenvía; real high/low/medium0 con
+SSEDONE/READY PASS. Pythonhelper no viene enpayload Native: identidades separadas.
+Hermes3158e077... limpio: fullCLI/gateway2turnos32768 PASS, reanudación/aliases,
+gateway39s, árbol propio cerrado. Desktop14 contratosHTTP9 PASS, visual BLOCKED.
+Rollback19→20→19→20CPU PASS mismaDB/key/low_memory/trabajointerrumpido recuperado.
+LiteRTprototipoaislado11SIMULADOS PASS,0 .litertlm enAlfredmodels/0erroresinventory;
+sinbackendproducción ni inferenciaLiteRT.
+
+Conservar negativos: pipelineoriginal COMPLETE_WITH_FAILURES11PASS/3FAIL.
+tool/performance503antesinferir; toolAuto-r2calibválida perobancosinelecciónAuto;
+OpenCodelegacy lowvisiblemismatch200/exit0; Hermesprimer503carga32 ysegundo
+timeout90sgateway. SeguimientosPASS no borran causas noaisladas.
+Rawfinales: out/registry120r2-tool-registry-auto-r3.json,
+out/registry120r2-opencode-exact-temp0-r2.json, out/registry120r2-hermes-cli-r3.json,
+out/registry120r2-muse32768-reload.json. ProcesoCIMfixtureHermes0 después.
+
+SIGUIENTE: TLS dentro de installer.ps1 sinflags adicionales antes de entrega
+HTTPS; PlanCache/no-oprevision/invalidation A/B; ampliarjointcontext/FA/offload/
+LowMemory yaltaocupación delbinario final. MantenerManual/reservas/op_offload.
+No reiniciar auditoríasOpenMP/Unsloth/LiteRT. No nuevosGGUF/quant/proyectores.
+18fases PARTIAL; MTP/DFlash2/especulación/8-24h DEFERRED_BY_USER. Checkpoints0/256MiB.
+
+## Histórico · 27 diciembre · Registry20 real y segunda fuente en compilación
 
 Continuación docs/CONTINUATION_1227_EXECUTION_REGISTRY_VALIDATION.md.
 6b5d6e4 CPU/CUDA17/17, manifiestos y presión512/1024MiB PASS: base/recuperación
@@ -7,10 +54,14 @@ ejecución exacta, presión fallback identificado;1GiB demuestra256→64→256 r
 Reservas/monitores cerrados. No transferir estas medidas al siguiente binario.
 
 Hallazgo job.schema6/record.schema7 corregido en fuente fc3b27611abb3df37008b6c32bdacc2242fa0d10cc893a34557aa627f3d379e4.
-Trabajo vivo sesión25788: out/run_registry120r2_installers.ps1, CPU luego CUDA,
-checkout/builds NUEVOS out/registry120r2-source. Logs/estados out/registry120r2-*
-build*. CPU fc3b276 terminó17/17 y paquete203957-c9768d. CUDA en curso.
-Pipeline SERIAL esperando ambos: sesión15703, out/run_registry120r2_validation.ps1,
+Builds fc3b276 TERMINADOS CPU/CUDA17/17, sesión25788 recogida. Checkout/builds
+NUEVOS out/registry120r2-source. CPU paquete203957-c9768d, CUDA210545-720a15.
+CPU SHA80ce16055ac79afe6ce22ccf1e5abb2764bd833719c0282278b7214c59861134;
+CUDA SHA63063c2b304cd510b3f104d50e392f01f1095d6998cf76ab421efddf39eddf22.
+Manifiestos y payloadsCPU/MuseCUDA con reinicio/JSON/app-local PASS.
+Presión512 fc3 PASS, job/record.schema7 y documento persistente conservado
+bajo fallback (hash exacto); recuperación medida. Evidencia120r2-pressure512.
+Pipeline SERIAL vivo: sesión15703, out/run_registry120r2_validation.ps1,
 estado out/registry120r2-validation-r2-state.json. No arrancar otro banco mientras
 corra. Wrapper inicial66168 se detuvo antes de pruebas (stages vacío): corregido
 Write-Host para no mezclar mensajes con retorno booleano; estado original retenido.

@@ -5,10 +5,15 @@ five cold samples and held-out validation. Compatible measured placements are
 replayed through a private no_alloc graph and current RAM/VRAM admission gates.
 Unusable measured executions retain configured numeric fallbacks; only explicitly
 automatic fields may change. Actual allocations are verified separately from
-estimates. The first candidate20 passes CPU/CUDA CTest17/17 and real Qwen
-execution/recovery checks under owned512MiB/1GiB VRAM pressure. A follow-up corrects
-the calibration job schema to match final records; its rebuild and independent
-validation are tracked in the [current continuation](docs/CONTINUATION_1227_EXECUTION_REGISTRY_VALIDATION.md).
+estimates. Compiled source fc3b276 passes CPU/CUDA CTest17/17, packaged JSON and
+restart, real Qwen512MiB/1GiB pressure with unchanged measured-placement persistence,
+and Muse text/reasoning/tool/Schema checks. Five reload/JSON cycles at32768 and
+bounded real OpenCode/Hermes client checks pass, with earlier failures retained.
+The V1 OpenCode exporter now exposes observed temperature support so explicit
+agent settings reach the API. Its helper is separate from the compiled source.
+These isolated installers validate loopback HTTP; native HTTPS was not configured.
+All18 phases remain partial. Identities, measurements, limits and next work are
+in the [current continuation](docs/CONTINUATION_1227_EXECUTION_REGISTRY_VALIDATION.md).
 Candidate19 measurements below retain their original executable identities.
 
 ## 1.0.19 candidate evidence

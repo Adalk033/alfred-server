@@ -1,0 +1,193 @@
+{
+  "status": "PARTIAL",
+  "validated_scopes": "CPU/CUDA contracts, payload/restart, execution-aware Registry, Muse text, bounded clients and CPU rollback",
+  "source_revision": "fc3b27611abb3df37008b6c32bdacc2242fa0d10cc893a34557aa627f3d379e4",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "binary_sha256": {
+    "cpu": "80ce16055ac79afe6ce22ccf1e5abb2764bd833719c0282278b7214c59861134",
+    "cuda": "63063c2b304cd510b3f104d50e392f01f1095d6998cf76ab421efddf39eddf22"
+  },
+  "ctest": {
+    "cpu": {
+      "passed": 17,
+      "total": 17
+    },
+    "cuda": {
+      "passed": 17,
+      "total": 17
+    }
+  },
+  "packages": [
+    {
+      "status": "PASS",
+      "product": "Alfred Server",
+      "version": "1.0.20",
+      "source_commit": "fc3b27611abb3df37008b6c32bdacc2242fa0d10cc893a34557aa627f3d379e4",
+      "files": 41,
+      "manifest_sha256": "e11743ce79d7580e94b1758789420941f18f74480e9629b34792afbcf76a7557",
+      "setup": "H:\\Projects\\Alfreds\\alfred-server\\out\\registry120r2-source\\out\\installers\\20261227-203957-c9768d\\Alfred-Server-v1.0.20-win-x64-cpu-setup.exe",
+      "setup_sha256": "066864cb3f29573ebb3e905b4b8cf9353bf7d58d74052a7da56fa63f493a8453",
+      "metadata": {
+        "weights_included": false,
+        "packager_sha256": "8b5cc036d1cc0e2cf955810de6d8a7047a6bd54e2709c95ff043d0333cc2c6ad",
+        "backend": "cpu",
+        "cuda_architecture": "75;86;89;120"
+      }
+    },
+    {
+      "status": "PASS",
+      "product": "Alfred Server",
+      "version": "1.0.20",
+      "source_commit": "fc3b27611abb3df37008b6c32bdacc2242fa0d10cc893a34557aa627f3d379e4",
+      "files": 46,
+      "manifest_sha256": "e9f190903adb528d29589cd2031800c5d4c6a7673eec2422fa8e62aac01d51c5",
+      "setup": "H:\\Projects\\Alfreds\\alfred-server\\out\\registry120r2-source\\out\\installers\\20261227-210545-720a15\\Alfred-Server-v1.0.20-win-x64-cuda-sm120a-setup.exe",
+      "setup_sha256": "220eb1c9c10e86c11dd3e54528e518a9cfe0f2dadf097ad8fd8d967a60d82844",
+      "metadata": {
+        "weights_included": false,
+        "packager_sha256": "8b5cc036d1cc0e2cf955810de6d8a7047a6bd54e2709c95ff043d0333cc2c6ad",
+        "backend": "cuda",
+        "cuda_architecture": "120a"
+      }
+    }
+  ],
+  "payloads": {
+    "cpu": {
+      "status": "PASS",
+      "cases": [
+        {
+          "stage": "initial",
+          "protocol": "PASS",
+          "quality": "PASS"
+        },
+        {
+          "stage": "restart",
+          "protocol": "PASS",
+          "quality": "PASS"
+        }
+      ],
+      "loaded_app_local_runtimes": {
+        "vcomp140.dll": "294397f642d824a97de354aa625f993a97f34d729eca1bde56d5a897ae574888"
+      }
+    },
+    "cuda": {
+      "status": "PASS",
+      "cases": [
+        {
+          "stage": "initial",
+          "protocol": "PASS",
+          "quality": "PASS"
+        },
+        {
+          "stage": "restart",
+          "protocol": "PASS",
+          "quality": "PASS"
+        }
+      ],
+      "loaded_app_local_runtimes": {
+        "cublas64_13.dll": "db5a1d5a0ed0ef126e005fc7449d3584353aaeb8739a18d716fe74be1254a3da",
+        "vcomp140.dll": "294397f642d824a97de354aa625f993a97f34d729eca1bde56d5a897ae574888",
+        "cublaslt64_13.dll": "ca478e1ea932f883ef4fc284f8f33d910079df4e77f9a2ec38d9b4387795f96f"
+      }
+    }
+  },
+  "pressure_evidence": [
+    "registry-execution120r2-pressure512-1227.json",
+    "registry-execution120r2-pressure1024-1227.json"
+  ],
+  "muse_evidence": "muse-functional120-1227.json",
+  "tool_evidence": "registry-tool-roundtrip120-1227.json",
+  "clients_evidence": "client-integration120-1227.json",
+  "desktop": {
+    "status": "VALIDATED_SERVICE_ONLY",
+    "raw": {
+      "file": "registry120r2-desktop-hybrid.json",
+      "sha256": "2cb08316e1c5c679778cd037749ab4504c2b2df0eb1c4ac3e1add6c2fd1ef7ff"
+    },
+    "cases": 9,
+    "visual": "BLOCKED"
+  },
+  "rollback": {
+    "raw": {
+      "file": "registry120r2-rollback-cpu.json",
+      "sha256": "7ad3065e2565485134994b1f1c80f070b74e20ea980b185c2a8228329e1b074d"
+    },
+    "status": "PASS",
+    "sequence": "19\u219220\u219219\u219220 CPU; one temporary database/key",
+    "preference": "low_memory",
+    "recognized_objective": "old_verified_record_reused",
+    "interrupted_job_recovered": true,
+    "reupgrade_preserved": true
+  },
+  "initial_pipeline": {
+    "raw": {
+      "file": "registry120r2-validation-r2-state.json",
+      "sha256": "2bd724ba561b728c7c723626a86a0ab6cb2f07c689810b10ac1fbcbd0c204bef"
+    },
+    "status": "COMPLETE_WITH_FAILURES",
+    "passed": 11,
+    "failed": 3
+  },
+  "retained_negatives": [
+    {
+      "raw": {
+        "file": "registry120r2-tool-registry.json",
+        "sha256": "20ec66e434c6c2eaeb2e9a16f28c216fbb949902ade617cb1c47df84d6c253ac"
+      },
+      "status": "FAIL",
+      "scope": "performance profile full-GPU load503; no quality samples"
+    },
+    {
+      "raw": {
+        "file": "registry120r2-tool-registry-auto-r2.json",
+        "sha256": "cb18aaab0fe30a73742f383c0ef7a8a68ea919f52f4ed5a00a436809ab322a39"
+      },
+      "status": "FAIL",
+      "scope": "bank expected measured selection with all resource fields fixed; calibration accepted but bank failed"
+    },
+    {
+      "raw": {
+        "file": "registry120r2-opencode.json",
+        "sha256": "8d8a286430ec9ade1e3bcba8496ed9e36beb9ecaae3bf532b0ceef3dd1d1e191"
+      },
+      "status": "FAIL",
+      "scope": "legacy low visible-response mismatch after upstream200; cause unresolved"
+    },
+    {
+      "raw": {
+        "file": "registry120r2-hermes-cli.json",
+        "sha256": "77ad240099388aad5c46573baa888b41f383c6752817df812fee93a6a12178aa"
+      },
+      "status": "FAIL",
+      "scope": "initial32768 load503 before any client request; cause unresolved"
+    },
+    {
+      "raw": {
+        "file": "registry120r2-hermes-cli-r2.json",
+        "sha256": "9c9993bd2ecf6f88868fe3ca0c9e3edf251d509a4af93624dda8b48df33a0eac"
+      },
+      "status": "FAIL",
+      "scope": "gateway listener deadline90s; no model calls"
+    }
+  ],
+  "native_tls_configured": false,
+  "crypto_provider": "Windows BCrypt",
+  "setups_executed": false,
+  "usual_profiles_modified": false,
+  "production_litert_backend": false,
+  "all18_phases": "PARTIAL",
+  "deferred_by_user": [
+    "MTP",
+    "DFlash2",
+    "speculation",
+    "8h stability",
+    "24h stability"
+  ],
+  "limits": [
+    "These isolated packages validate loopback HTTP; native HTTPS is not configured in their build.",
+    "Visual QA blocked by window-state helper; service checks are not visual validation.",
+    "Candidate tradeoffs include Auto placement changes; do not attribute every difference solely to microbatch.",
+    "No full-window high-occupancy certification for this executable, global optimum or continuous physical residency proof.",
+    "LiteRT adapter tests are simulated only; no compatible local.litertlm in the scanned Alfred model directory."
+  ]
+}
