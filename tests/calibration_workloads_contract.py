@@ -102,6 +102,12 @@ with tempfile.TemporaryDirectory(prefix='alfred-calibration-workloads-') as root
     if time.monotonic()>until:raise TimeoutError('Restart')
     time.sleep(.1)
   assert len(persisted['records'])==len(report['records']) and persisted['state']=='valid'
+  if expected_schema==7:
+   s.api(s.route+'/load',{})
+   restarted=s.api(s.route+'/plan')
+   report['restart_plan']=restarted
+   assert restarted['allocation_verified'] and restarted['calibration_evidence']['execution_verification']['matches_measurement'] is True
+   s.api(s.route+'/unload',{})
   report['restart']='PASS'
   patch(dict(n_threads=3))
   assert s.api(route)['state']=='stale'

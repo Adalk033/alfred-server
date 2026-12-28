@@ -42,6 +42,7 @@ def summarize(path, require_distinct_fallback=False, require_job_schema=False):
         cases.append(dict(state=case['state'], effective=plan['effective'], measured_execution_matches=matches,
             selection_source=source, placement_replayed=plan['calibration_evidence'].get('placement_replayed', False),
             placement_cache={key: plan.get('placement_cache', {}).get(key) for key in ('hit', 'source', 'reason', 'persistent', 'persistence_status')},
+            planning_metrics={key: plan.get('planning_metrics', {}).get(key) for key in ('total_ms', 'fit_calls', 'measure_calls', 'fit_ms', 'measure_ms')},
             rejection_reason=plan['calibration_evidence'].get('rejection_reason'), logical_buffers=footprint,
             quality='PASS', protocol='PASS'))
     assert any(case['measured_execution_matches'] and case['selection_source'] == 'measured_calibration' for case in cases)
