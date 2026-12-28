@@ -1,4 +1,22 @@
-## 23 diciembre14:25 · Registry20 implementado, falta build real
+## 27 diciembre · Registry20 real y segunda fuente en compilación
+
+Continuación docs/CONTINUATION_1227_EXECUTION_REGISTRY_VALIDATION.md.
+6b5d6e4 CPU/CUDA17/17, manifiestos y presión512/1024MiB PASS: base/recuperación
+ejecución exacta, presión fallback identificado;1GiB demuestra256→64→256 real.
+4registros5frías+held-out,6 respuestas dirigidas PASS. Muse low SSE PASS6b5.
+Reservas/monitores cerrados. No transferir estas medidas al siguiente binario.
+
+Hallazgo job.schema6/record.schema7 corregido en fuente fc3b27611abb3df37008b6c32bdacc2242fa0d10cc893a34557aa627f3d379e4.
+Trabajo vivo sesión25788: out/run_registry120r2_installers.ps1, CPU luego CUDA,
+checkout/builds NUEVOS out/registry120r2-source. Logs/estados out/registry120r2-*
+build*. No inferencias mientras compila. Después: Registry512/1024, Muse4esfuerzos,
+payloads/DLL/reinicio, clientes, rollback y tool_roundtrip. Usar instalador sin args.
+
+QA visual también cua_repl falla mismo owner idéntico tras refresco+reintento;
+0capturas/inputs. Fixture out/registry120-visual114-cua.json running=false,
+sesión41864 recogida. No procesos QA vivos/pausas Wallpaper.18fases PARTIAL.
+
+## Histórico · 23 diciembre14:25 · Registry20 implementado, falta build real
 
 No trabajo vivo. Última reproducción87973 terminó y se recogió. Código Native20
 todavía NO compilado como servidor. Sí unidad C++ calibration_policy pura compilada

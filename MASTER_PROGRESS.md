@@ -1,4 +1,14 @@
-## 23 diciembre · Muse131072 y Qwen19 · PARTIAL
+## 27 diciembre · Registry20 y fallback real · PARTIAL
+
+6b5d6e4 CPU/CUDA17/17 y manifiestos PASS;4 registros5frías+held-out,6 respuestas
+dirigidas Qwen PASS.512MiB/1GiB: ejecución exacta base/recuperación, fallback bajo
+presión;1GiB prueba256→64→256 real a8192/F16/b512/8/8. Muse low SSE PASS6b5.
+Job.schema6/record.schema7 corregido en fc3b276, builds nuevos en curso: no transferir
+medidas. [Continuidad27](docs/CONTINUATION_1227_EXECUTION_REGISTRY_VALIDATION.md).
+QA visual BLOCKED también cua_repl; fixture cerrado,0capturas/inputs.18fases
+PARTIAL con criterios/negativos conservados. Sin pausas Wallpaper propias.
+
+## Histórico · 23 diciembre · Muse131072 y Qwen19 · PARTIAL
 
 Presión física Qwen: banco0716d47 valida base/512MiB propios/recuperación,
 21 respuestas exactas, contexto8192/F16 fijo. Auto mueve384,9375MiB de pesos

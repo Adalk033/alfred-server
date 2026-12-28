@@ -1,0 +1,29 @@
+{
+  "status": "BLOCKED",
+  "application": "Desktop1.0.14",
+  "automation": "cua_repl supported Windows App API",
+  "fixture_sha256": "9b37738385d9941569af6df8a8e86698805c0c15c2d160d351cb203ac4a4cc89",
+  "isolated_profile": true,
+  "original_profile_used": false,
+  "server_binary_sha256": "95d012cb6757c76afdd3445e7cf0c62217a306e8fd895e3eec0e022a7808f6e9",
+  "source_revision": "6b5d6e469648750eae75617accc1e85fa11bd5b734c64ab2439ffd8a62369309",
+  "desktop_source_revision": "aba78235ba25ed07c4b3e6aacb9e19408e690ed802b0b2d2620c3f330d6d4925",
+  "window_id": 328982,
+  "bind_attempts": 2,
+  "refreshed_selection_before_retry": true,
+  "screenshots": 0,
+  "inputs": 0,
+  "error": "window id 328982 no longer belongs to C:\\Users\\adal_\\AppData\\Local\\Programs\\Alfred Desktop\\Alfred.Desktop.exe; current owner is C:\\Users\\adal_\\AppData\\Local\\Programs\\Alfred Desktop\\Alfred.Desktop.exe",
+  "running": false,
+  "lifecycle_cases": [
+    {
+      "case": "closing-desktop-leaves-server-alive",
+      "status": "PASS"
+    }
+  ],
+  "window_absent_after_cleanup": true,
+  "limits": [
+    "No visual behavior was validated.",
+    "Window binding failed through both Sky and supported cua_repl; no custom bypass used."
+  ]
+}

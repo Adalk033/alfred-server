@@ -1,0 +1,20 @@
+{
+  "status": "EXPERIMENTAL",
+  "scope": "isolated simulated adapter contracts only",
+  "implementation": "experiments/litert_lm_contract.py",
+  "implementation_sha256": "143237097603eb002d7c7a61963e78f0a35e94159e2a17355c8f5346fa56135d",
+  "tests": "tests/test_litert_adapter_contract.py",
+  "test_sha256": "811bf7a123a685ba481a9ef3db48f9659b3f11def23459ff3038c656db760ad8",
+  "command": "python -m unittest discover -s tests -p test_litert_adapter_contract.py -v",
+  "tests_passed": 11,
+  "tests_failed": 0,
+  "simulated_observations": true,
+  "real_runtime_loaded": false,
+  "model_loaded": false,
+  "production_backend_added": false,
+  "weights_downloaded": false,
+  "real_inference": "BLOCKED_COMPATIBLE_LOCAL_MODEL_MISSING",
+  "limits": [
+    "No native library, real callback, C ABI linking, GPU acceleration, performance or model capabilities validated."
+  ]
+}

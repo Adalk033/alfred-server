@@ -1,5 +1,8 @@
 # Continuación22dic · selección conjunta y CPU por fases · PARTIAL
 
+Continuación de ejecución vigente: [27 diciembre, Registry y recuperación real](CONTINUATION_1227_EXECUTION_REGISTRY_VALIDATION.md).
+Identidades y medidas22/23 conservadas debajo; no certifican los binarios20 nuevos.
+
 Continúa el plan original de18 fases. Los criterios, resultados negativos y
 OpenMP causal se conservan en [la continuación21](CONTINUATION_1221_OPENMP_PHASES_AND_MUSE.md).
 No importar mediciones entre binarios. Estos candidatos no cierran la iteración.

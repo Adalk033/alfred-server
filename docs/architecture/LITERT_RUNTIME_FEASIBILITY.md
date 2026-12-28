@@ -101,3 +101,28 @@ semántica de cancelación de llama.cpp a LiteRT. No demuestran soporte de tools
 JSON Schema, KV cuantizada, colocación híbrida ni niveles de razonamiento.
 La prueba real continúa pendiente por el modelo local; no requiere que el usuario
 descargue pesos mientras siga vigente su restricción.
+
+## Prototipo aislado de contratos · 27 diciembre
+
+`experiments/litert_lm_contract.py` convierte parte de esas obligaciones en código
+ejecutable independiente, sin importar/cargar LiteRT ni abrir modelos. No se
+incluye en el motor, sus dependencias ni el instalador. Estado **EXPERIMENTAL**.
+Negocia formato separado de GGUF, ABI1.2/símbolos mínimos, backend explícito y
+evidencia exacta por modelo/runtime/hardware/controlador. Cabeceras o símbolos
+solos no demuestran disponibilidad. Datos de clientes no son observaciones de
+validación; solo el futuro adaptador confiable podrá producirlas. Conflictos con
+evidencia negativa no promueven capacidades; tools/Schema/streaming/esfuerzos
+sin prueba quedan unknown. Especulación distinta de Off se rechaza.
+
+Mailbox acotado por chunks y bytes, sin espera por espacio: saturación pide
+cancelación e invalida la sesión. Conserva el contexto del callback hasta el
+evento final; no permite reutilizar sesión cancelada ni aceptar chunks tardíos.
+Sus mutexes son breves; no se afirma implementación lock-free ni callback nativo
+probado. El adaptador C real, serialización de handles, errores por hilo y ciclo
+de vida del motor siguen pendientes.
+
+`tests/test_litert_adapter_contract.py`:11 contratos simulados PASS. Incluyen
+identidades distintas, prueba integral ausente, conflictos, cola llena, límites
+finitos y cancelación. **No constituyen inferencia, streaming ni negociación con
+una biblioteca LiteRT real.** La prueba real sigue BLOCKED por modelo compatible
+local; no se descargó nada ni se anunció capacidad de producción.

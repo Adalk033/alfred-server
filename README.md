@@ -5,8 +5,11 @@ five cold samples and held-out validation. Compatible measured placements are
 replayed through a private no_alloc graph and current RAM/VRAM admission gates.
 Unusable measured executions retain configured numeric fallbacks; only explicitly
 automatic fields may change. Actual allocations are verified separately from
-estimates. Candidate20 validation is pending; candidate19 measurements below keep
-their original executable identities.
+estimates. The first candidate20 passes CPU/CUDA CTest17/17 and real Qwen
+execution/recovery checks under owned512MiB/1GiB VRAM pressure. A follow-up corrects
+the calibration job schema to match final records; its rebuild and independent
+validation are tracked in the [current continuation](docs/CONTINUATION_1227_EXECUTION_REGISTRY_VALIDATION.md).
+Candidate19 measurements below retain their original executable identities.
 
 ## 1.0.19 candidate evidence
 
