@@ -19,6 +19,8 @@ def main():
  report=dict(status='RUNNING',scope='Installed full CLI and own foreground sessions-only gateway; synthetic two-turn text fixture',
   harness_sha256=sha256(Path(__file__)),agent_source_sha256=sha256(a.source/'run_agent.py'),
   binary_sha256=sha256(a.server),model_sha256=sha256(a.gguf),usual_profile_modified=False,requests=[],turns=[])
+ report['agent_source_revision']=subprocess.check_output(['git','-C',str(a.source),'rev-parse','HEAD'],text=True).strip()
+ report['agent_source_tracked_clean']=not bool(subprocess.check_output(['git','-C',str(a.source),'status','--porcelain','--untracked-files=no'],text=True).strip())
  if os.name=='nt':
   import ctypes
   report['windows_elevated']=bool(ctypes.windll.shell32.IsUserAnAdmin())
@@ -47,7 +49,17 @@ def main():
    settings=SimpleNamespace(server=a.server.resolve(strict=True),gguf=a.gguf.resolve(strict=True),backend='cuda',profile='auto',gpu_layers=-1,batch=512,ubatch=256,threads=0,threads_batch=0,flash_attn=-1,cache_k='f16',cache_v='f16',context_limit=32768,timeout=240,max_tokens=512,thinking='on',reasoning_effort='low')
    experiment=Experiment(settings,root/'server','hermes-cli-public-fixture')
    cleanup.callback(experiment.stop)
-   experiment.start(32768)
+   try:
+    experiment.start(32768)
+   except Exception:
+    # Before inference no generated reasoning exists. Preserve only bounded
+    # resource/load diagnostics from this owned fixture before cleanup.
+    import re
+    experiment.log.flush()
+    lines=(experiment.state/'server.log').read_text(errors='replace').splitlines()
+    report['last_advisory_plan']=getattr(experiment,'plan',None)
+    report['resource_diagnostic']=[experiment.redact(line)[:600] for line in lines if re.search('failed|error|allocat|buffer size|memory|offload|n_ctx',line,re.I)][-65:]
+    raise
    key=experiment.api('/api/v1/keys',dict(name='Hermes CLI temporary fixture',scopes=['inference:execute'],allowed_models=[experiment.model_id],concurrency=1,rpm=20),expected=201)['key'];experiment.secrets.append(key)
    report.update(runtime_identity=experiment.api('/api/v1/system/status'),plan=experiment.plan)
    class Handler(BaseHTTPRequestHandler):
@@ -55,7 +67,7 @@ def main():
     def do_POST(self):
      body=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
      assistants=[m for m in body.get('messages',[]) if m.get('role')=='assistant']
-     row=dict(path=self.path,fields=sorted(body),tools_count=len(body.get('tools',[])),reasoning_effort=body.get('reasoning_effort'),
+     row=dict(path=self.path,fields=sorted(body),tools_count=len(body.get('tools',[])),reasoning_effort=body.get('reasoning_effort'),temperature=body.get('temperature'),
       assistant_fields=[sorted(m) for m in assistants],aliases_equal=[m.get('reasoning')==m.get('reasoning_content') for m in assistants if 'reasoning' in m and 'reasoning_content' in m])
      report['requests'].append(row)
      if body.get('tools'):
@@ -94,20 +106,26 @@ socket.socket.connect=guarded;socket.socket.connect_ex=guarded_ex;socket.socketp
 # Hermes may re-exec argv[0] during gateway startup. Keep this real launcher
 # path so the restarted interpreter retains both the guard and normal CLI args.
 sys.argv[0]=__file__
+if 'gateway' in sys.argv[1:] and 'run' in sys.argv[1:]:
+ import faulthandler
+ # A bounded startup hang trace contains frames only, never locals, prompts,
+ # model reasoning, credentials, tensors or KV data.
+ faulthandler.dump_traceback_later(45,repeat=False)
 runpy.run_module('hermes_cli.main',run_name='__main__')
 ''',encoding='utf-8')
    env.update(ALFRED_PROBE_SOURCE=str(a.source.resolve()),ALFRED_PROBE_PORTS=f'{proxy.server_port},{gateway_port}')
-   command=[str(a.python.resolve()),'-I','-B',str(launcher)]
+   command=[str(a.python.resolve()),'-I','-B','-u',str(launcher)]
    with (root/'gateway.log').open('w',encoding='utf-8') as log:
     gateway=subprocess.Popen([*command,'gateway','run','--sessions-only','--listen',f'127.0.0.1:{gateway_port}','--external-supervisor','--quiet'],cwd=root,env=env,stdout=log,stderr=log,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
     try:
-     deadline=time.monotonic()+90
+     gateway_started=time.monotonic();deadline=gateway_started+90
      while time.monotonic()<deadline:
       if gateway.poll() is not None:raise RuntimeError('Foreground gateway exited before listener readiness')
       try:
        with socket.create_connection(('127.0.0.1',gateway_port),timeout=0.2):break
       except OSError:time.sleep(0.2)
      else:raise TimeoutError('Foreground gateway listener deadline')
+     report['gateway_ready_seconds']=time.monotonic()-gateway_started
      session=None
      for turn in range(2):
       args=['--cli','chat','--format','stream-json','--oneshot','-q','Return exactly READY as the complete visible answer. No punctuation, quotes, markdown or other words.']
@@ -152,6 +170,8 @@ runpy.run_module('hermes_cli.main',run_name='__main__')
      import re
      report['gateway_exception_types']=re.findall(r'^([A-Za-z_][A-Za-z_0-9.]*(?:Error|Exception))(?::|$)',(root/'gateway.log').read_text(errors='replace'),re.M)
      diagnostic=(root/'gateway.log').read_text(errors='replace')
+     if not any(row['path']=='/v1/chat/completions' for row in report['requests']):
+      report['gateway_pre_inference_diagnostic']=[experiment.redact(line)[:600] for line in diagnostic.splitlines()[-50:]]
      report['gateway_exception_frames']=[dict(module=Path(file).name,line=int(line),function=function) for file,line,function in re.findall(r'File "([^"]+)", line (\d+), in ([A-Za-z_<>.]+)',diagnostic)][-12:]
      if not report['requests']:
       errors=re.findall(r'^[A-Za-z_][A-Za-z_0-9.]*(?:Error|Exception):[^\n]*',diagnostic,re.M)

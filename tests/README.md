@@ -222,3 +222,17 @@ reinicio se comprueba con una tarea aceptada explícita, sin borrar los rechazos
 `test_litert_adapter_contract.py` prueba únicamente el prototipo aislado de
 negociación/mailbox de experiments; sus11 casos usan observaciones simuladas,
 sin biblioteca o modelo LiteRT. No certifica inferencia ni backend disponible.
+
+`native_reload_contract.py` realiza3 o5 cargas/JSON/descargas acotadas en un
+perfil temporal. La ejecución Muse usa reasoning low, F16, b512/u256 y contexto
+32768 fijo; exige liberación observada de VRAM, preferencias intactas y Registry
+vacío después de conversaciones normales. Es estabilidad corta dirigida, sin
+promoción Registry, alta ocupación ni certificación8/24h.
+
+`opencode_transport_contract.py` distingue respuesta estática de inferencia real.
+`--temperature` configura solo el agente temporal; `--temperature-cap omitted`
+es un control negativo deliberado de transporte. El modo generado conserva
+capacidades reales, comprueba temperatura/esfuerzo y el terminal SSE DONE. La
+respuesta visible completa concatena todos sus eventos de texto, sin guardar
+razonamiento. `--exact-ready` identifica un fixture nuevo inequívoco: no mezclar
+sus resultados con la solicitud legacy "Reply READY." y muestreo omitido.

@@ -2,6 +2,7 @@
 import argparse
 import copy
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -50,6 +51,17 @@ def model_overlay(row, format='v2'):
         model.update(variants=variants, compatibility=dict(reasoningField='reasoning_content',
                                                            requireReasoning=False))
     if format == 'v1':
+        # V1 only forwards agent temperature when this model capability is
+        # enabled. Publish support from a current runtime sampling observation;
+        # do not force a user temperature or infer it from an unloaded template.
+        sample_temperature = (caps.get('sampling_defaults') or {}).get('temp')
+        if type(sample_temperature) in (str, int, float):
+            try:
+                observed_temperature = float(sample_temperature)
+                if math.isfinite(observed_temperature) and 0 <= observed_temperature <= 2:
+                    model['temperature'] = True
+            except ValueError:
+                pass
         mapped={name:{'disabled':True} for name in NATIVE_VARIANTS-{'off','on'}}
         for variant in variants:
             body=variant['body']

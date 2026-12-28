@@ -1,4 +1,4 @@
-"""Optional installed-client wire probe. Loopback fixture only; this is NOT inference."""
+"""Installed-client wire probe: static loopback by default, explicit real GGUF opt-in."""
 import argparse,json,os,re,subprocess,tempfile,threading,time
 import urllib.request,urllib.error
 from contextlib import ExitStack
@@ -15,12 +15,18 @@ p.add_argument('--automatic-title',action='store_true',help='Include the actual 
 p.add_argument('--server',type=Path,help='Opt in to isolated real CUDA inference; no other GPU workload may run')
 p.add_argument('--gguf',type=Path,help='Model for the real Server; controls come from actual runtime discovery')
 p.add_argument('--variants',nargs='+',choices=['none','minimal','low','medium','high','max','xhigh','on','off'],help='Explicit capability subset to probe; unsupported values remain failures')
+p.add_argument('--temperature',type=float,help='Explicit isolated build-agent temperature; assert the installed client transports it')
+p.add_argument('--temperature-cap',choices=['generated','omitted'],default='generated',help='Omitted is a deliberate negative wire control, never production configuration')
+p.add_argument('--exact-ready',action='store_true',help='Use an unambiguous public complete-answer fixture')
 a=p.parse_args()
 if a.output.exists():p.error('New output required')
+if a.temperature is not None and not 0<=a.temperature<=2:p.error('Temperature must be finite and0..2')
 if bool(a.server)!=bool(a.gguf) or a.server and not (a.generated and a.canonical):p.error('Real inference requires --server, --gguf, --generated and --canonical')
 experiment=None
 report=dict(fixture='loopback static response; no inference',usual_profile_modified=False,shape=a.shape,requests=[],runs=[],
- status='RUNNING',harness_sha256=sha256(Path(__file__)),client_sha256=sha256(a.client))
+ status='RUNNING',harness_sha256=sha256(Path(__file__)),client_sha256=sha256(a.client),
+ visible_fixture='public_READY_exact_v2' if a.exact_ready else 'public_Reply_READY_legacy',
+ configured_agent_temperature=a.temperature,temperature_cap_control=a.temperature_cap)
 class Handler(BaseHTTPRequestHandler):
  def log_message(self,*unused):pass
  def do_GET(self):
@@ -44,16 +50,17 @@ class Handler(BaseHTTPRequestHandler):
     self.send_response(response.code);self.send_header('Content-Type',response.headers.get('Content-Type','application/json'));self.end_headers()
     tail=b''
     while block:=response.read1(8192):
-     self.wfile.write(block);self.wfile.flush()
      tail=(tail+block)[-128:]
-     if body.get('stream') and b'data: [DONE]' in tail:break
+     if body.get('stream') and b'data: [DONE]' in tail:row['stream_done_observed']=True
+     self.wfile.write(block);self.wfile.flush()
+     if row.get('stream_done_observed'):break
    return
   if body.get('stream'):
    self.send_response(200);self.send_header('Content-Type','text/event-stream');self.end_headers()
    for delta,finish in [({'role':'assistant','content':'READY'},None),({},'stop')]:
     chunk=dict(id='chatcmpl-public-fixture',object='chat.completion.chunk',created=0,model='public-fixture',choices=[dict(index=0,delta=delta,finish_reason=finish)])
     self.wfile.write(('data: '+json.dumps(chunk)+'\n\n').encode())
-   self.wfile.write(b'data: [DONE]\n\n');self.wfile.flush()
+   row['stream_done_observed']=True;self.wfile.write(b'data: [DONE]\n\n');self.wfile.flush()
   else:
    data=json.dumps(dict(id='chatcmpl-public-fixture',object='chat.completion',created=0,model='public-fixture',choices=[dict(index=0,message=dict(role='assistant',content='READY'),finish_reason='stop')],usage=dict(prompt_tokens=1,completion_tokens=1,total_tokens=2))).encode()
    self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
@@ -64,7 +71,7 @@ try:
   root=Path(root);env={k:v for k,v in os.environ.items() if not k.endswith('API_KEY') and not k.endswith('AUTH_TOKEN') and not k.startswith('OPENCODE_')}
   for key,name in [('XDG_CONFIG_HOME','config'),('XDG_DATA_HOME','data'),('XDG_CACHE_HOME','cache'),('XDG_STATE_HOME','state')]:
    folder=root/name;folder.mkdir();env[key]=str(folder)
-  env.update(OPENCODE_DISABLE_MODELS_FETCH='true',OPENCODE_DISABLE_DEFAULT_PLUGINS='true',OPENCODE_DISABLE_FREE_MODELS='true',ALFRED_WIRE_KEY='public-fixture-only')
+  env.update(OPENCODE_DISABLE_MODELS_FETCH='true',OPENCODE_DISABLE_DEFAULT_PLUGINS='true',OPENCODE_DISABLE_FREE_MODELS='true',OPENCODE_DISABLE_AUTOUPDATE='true',ALFRED_WIRE_KEY='public-fixture-only')
   native_row=None
   if a.server:
    from types import SimpleNamespace
@@ -91,7 +98,8 @@ try:
    import sys
    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
    from opencode_models import model_overlay
-   common=model_overlay(native_row or dict(id='public-fixture',context_length=8192,max_output_tokens=256,alfred=dict(context=dict(recommended_output=256),capabilities=dict(reasoning='effort',tool_calls=True,controls=dict(enable_thinking=dict(supported=True),reasoning_effort=dict(supported=True,values=['low','medium','high','xhigh']))))),'v1')
+   common=model_overlay(native_row or dict(id='public-fixture',context_length=8192,max_output_tokens=256,alfred=dict(context=dict(recommended_output=256),capabilities=dict(reasoning='effort',tool_calls=True,sampling_defaults=dict(temp='1.0'),controls=dict(enable_thinking=dict(supported=True),reasoning_effort=dict(supported=True,values=['low','medium','high','xhigh']))))),'v1')
+   report['generator_sha256']=sha256(Path(__file__).resolve().parents[1]/'scripts/opencode_models.py')
    if a.toggle_only:
     common=model_overlay(dict(context_length=8192,max_output_tokens=256,alfred=dict(context=dict(recommended_output=256),capabilities=dict(reasoning='toggle',tool_calls=True,controls=dict(enable_thinking=dict(supported=True),reasoning_effort=dict(supported=False))))),'v1')
    config['provider']['fixture']['models']['public-fixture']=common
@@ -99,6 +107,9 @@ try:
   if native_row:
    config['provider']['fixture']['models']={experiment.model_id:common}
    config['model']=config['small_model']='fixture/'+experiment.model_id
+  if a.temperature_cap=='omitted':common.pop('temperature',None)
+  report['advertised_temperature_cap']=common.get('temperature')
+  if a.temperature is not None:config['agent']={'build':{'temperature':a.temperature}}
   path=root/'client.json';path.write_text(json.dumps(config));env['OPENCODE_CONFIG']=str(path)
   for variant in (list(common['variants']) if a.shape=='v1' else ['high']):
    if a.generated and (common['variants'][variant].get('disabled') or a.variants and variant not in a.variants):continue
@@ -108,7 +119,8 @@ try:
     # An explicit title isolates this wire test from the client's separate
     # title-generation request and its independent low-effort policy.
     if a.canonical and not a.automatic_title:command+=['--title','Public transport fixture']
-    run=subprocess.run([*command,'Reply READY.'],cwd=root,env=env,capture_output=True,text=True,timeout=300 if a.server else 40)
+    prompt='Return exactly READY as the complete visible answer. No punctuation, quotes, markdown or other words.' if a.exact_ready else 'Reply READY.'
+    run=subprocess.run([*command,prompt],cwd=root,env=env,capture_output=True,text=True,timeout=300 if a.server else 40)
     diagnostic=run.stdout+run.stderr
     # Validate the completed visible assistant event, never an echoed prompt or
     # an incidental diagnostic containing the expected word. Do not persist text.
@@ -117,13 +129,21 @@ try:
      try:event=json.loads(line)
      except ValueError:continue
      if isinstance(event,dict):events.append(event)
-    visible_match=any(event.get('type')=='text' and isinstance(event.get('part'),dict) and (event['part'].get('text') or '').strip()=='READY' for event in events)
+    visible_parts=[event['part'].get('text') or '' for event in events if event.get('type')=='text' and isinstance(event.get('part'),dict)]
+    visible=''.join(visible_parts).strip()
+    visible_match=visible=='READY'
+    visible_class='exact' if visible_match else 'case_only' if visible.upper()=='READY' else 'format_only' if visible.strip(' .!\"\'`*_').upper()=='READY' else 'other'
     errors=sum(event.get('type')=='error' for event in events)
-    report['runs'].append(dict(variant=variant,exit_code=run.returncode,seconds=time.monotonic()-start,requests=len(report['requests'])-before,unsupported_providers_config=bool(re.search('providers.*(?:unsupported|unrecognized)|(?:unsupported|unrecognized).*providers',diagnostic,re.I)),ready_seen=visible_match,error_events=errors))
+    report['runs'].append(dict(variant=variant,exit_code=run.returncode,seconds=time.monotonic()-start,requests=len(report['requests'])-before,unsupported_providers_config=bool(re.search('providers.*(?:unsupported|unrecognized)|(?:unsupported|unrecognized).*providers',diagnostic,re.I)),ready_seen=visible_match,error_events=errors,
+     visible_parts=len(visible_parts),visible_characters=len(visible),visible_class=visible_class))
     if a.canonical:
      sent=report['requests'][before:]
      expected=('enable_thinking',variant=='on') if variant in ['on','off'] else ('reasoning_effort',variant)
      assert run.returncode==0 and any(r.get(expected[0])==expected[1] for r in sent),'Selected variant was not sent'
+     if a.temperature is not None:
+      expected_temperature=None if a.temperature_cap=='omitted' else a.temperature
+      assert all(r.get('temperature')==expected_temperature for r in sent),'Installed client temperature transport differs from advertised capability'
+     assert all(r.get('stream_done_observed') is True for r in sent if r.get('stream')),'Incomplete upstream SSE'
      assert visible_match and not errors,'Client did not receive the exact completed visible response'
      assert all(r.get('reasoning_effort') in [None,variant] for r in sent),'Client invented another effort'
    except subprocess.TimeoutExpired:

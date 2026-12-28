@@ -17,6 +17,8 @@ p.add_argument('--profile',choices=['auto','performance'],default='performance')
 p.add_argument('--workloads',nargs='+',choices=['short_chat','document_retrieval','code','structured_output','long_chat','long_document_retrieval','code_analysis','reasoning','tool_roundtrip'],
                default=['short_chat','document_retrieval','code','structured_output'])
 p.add_argument('--budget',type=int,choices=[96,192,256,512],default=96)
+p.add_argument('--selection-context',choices=['automatic','fixed'],default='automatic',help='Keep8192 to validate an exact measured execution, or probe automatic context selection')
+p.add_argument('--automatic-parameters',nargs='+',choices=['n_batch','n_ubatch','n_threads','n_threads_batch','cache_type_k','cache_type_v'])
 args=p.parse_args()
 if args.output.exists():p.error('Use a new output')
 args.server,args.gguf=args.server.resolve(strict=True),args.gguf.resolve(strict=True)
@@ -34,13 +36,17 @@ with tempfile.TemporaryDirectory(prefix='alfred-calibration-workloads-') as root
    {'Authorization':'Bearer '+s.admin,'Content-Type':'application/json'},method='PATCH')
   with urllib.request.urlopen(req,timeout=240) as r:json.load(r)
  try:
-  s.start(8192,plan_only=True)
+  report['initial_plan']=s.start(8192,plan_only=True)
   identity=s.api('/api/v1/system/status')
   report['runtime_identity']={k:identity.get(k) for k in ('version','source_revision','binary_sha256','calibration_execution_api')}
   model_manifest=s.api(s.route)
   report['model_identity']={k:model_manifest.get(k) for k in ('sha256','hash_kind')}
   expected_schema=7 if identity.get('calibration_execution_api')==1 else 6
   patch(dict(load_profile=args.profile,n_ctx=8192,calibration_budget=args.budget))
+  if args.automatic_parameters:
+   patch(dict(automatic_parameters=args.automatic_parameters))
+   report['automatic_parameters']=args.automatic_parameters
+  report['resources_before']=s.api('/api/v1/system/resources')
   route=s.route+'/calibration'
   reader=s.key('no calibration permission')['key']
   s.api(route+'/run',dict(workload='code'),key=reader,expected=403)
@@ -70,7 +76,8 @@ with tempfile.TemporaryDirectory(prefix='alfred-calibration-workloads-') as root
   assert report['records'] and len(s.api(route)['records'])==len(report['records'])
   s.api(s.route+'/unload',{})
   for task in args.workloads:
-   patch(dict(calibration_workload=task,n_ctx=0))
+   selection_context=8192 if args.selection_context=='fixed' else 0
+   patch(dict(calibration_workload=task,n_ctx=selection_context))
    selected=s.api(route)
    if task in report['rejected_workloads']:
     assert selected['state']!='valid'
@@ -82,7 +89,7 @@ with tempfile.TemporaryDirectory(prefix='alfred-calibration-workloads-') as root
    plan=s.api(s.route+'/plan')
    report['selections'][task]['plan']={k:v for k,v in plan.items() if k!='configuration'};save()
    assert (plan['allocated_context_length']==8192 if args.profile=='performance' else plan['allocated_context_length']>=8192)
-   assert plan['requested_context_length']==0
+   assert plan['requested_context_length']==selection_context
    assert plan['calibration_evidence']['workload']==task
    if expected_schema==7:
     assert plan['calibration_evidence']['execution_verification']['matches_measurement'] is True
@@ -119,5 +126,10 @@ with tempfile.TemporaryDirectory(prefix='alfred-calibration-workloads-') as root
   try:report['failed_run']=s.api(s.route+'/calibration')['last_run']
   except Exception:pass
   raise
- finally:save();s.stop()
+ finally:
+  s.log.flush()
+  import re
+  lines=(s.state/'server.log').read_text(errors='replace').splitlines()
+  report['resource_diagnostic']=[s.redact(line)[:600] for line in lines if re.search('failed|error|allocat|buffer size|free.*memory|memory.*free|offload|n_ctx|n_gpu_layers',line,re.I)][-65:]
+  save();s.stop()
 print(report.get('status','FAIL'))

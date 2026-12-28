@@ -10,6 +10,18 @@ def catalog():
    'enable_thinking':{'supported':True},'reasoning_effort':{'supported':True,'values':['none','minimal','low','medium','high','xhigh','max']}}}}}]}
 
 class Overlay(unittest.TestCase):
+ def test_v1_temperature_requires_current_sampling_observation(self):
+  row=catalog()
+  self.assertNotIn('temperature',overlay(row,'alfred','v1')['provider']['alfred']['models']['local/public-fixture'])
+  row['data'][0]['alfred']['capabilities']['sampling_defaults']={'temp':'1.000000'}
+  model=overlay(row,'alfred','v1')['provider']['alfred']['models']['local/public-fixture']
+  self.assertIs(model['temperature'],True)
+  self.assertNotIn('options',model) # Capability does not impose a numeric preference.
+ def test_invalid_sampling_defaults_do_not_invent_temperature_support(self):
+  for value in (None,True,'nan','infinity','invalid',-1,3):
+   with self.subTest(value=value):
+    row=catalog();row['data'][0]['alfred']['capabilities']['sampling_defaults']={'temp':value}
+    self.assertNotIn('temperature',overlay(row,'alfred','v1')['provider']['alfred']['models']['local/public-fixture'])
  def test_fresh_template_variants_survive_unloaded_native_snapshot(self):
   row=catalog();meta=row['data'][0]['alfred'];native=copy.deepcopy(meta['capabilities']['controls'])
   meta['capabilities']=None
