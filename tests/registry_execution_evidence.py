@@ -65,6 +65,18 @@ def summarize(path, require_distinct_fallback=False, require_job_schema=False):
         name = next(key for key in samples[0] if key.split(' [')[0] == column)
         values = [float(re.search(r'\d+(?:\.\d+)?', row[name])[0]) for row in samples]
         ranges[column] = dict(min=min(values), max=max(values))
+    candidates = []
+    for candidate in raw['search']['candidates']:
+        summary = dict(status=candidate['status'], resources=candidate['resources'])
+        if candidate['status'] == 'verified':
+            measured = candidate['record']
+            assert measured['verified_repetitions'] >= 5 and measured['validation_status'] == 'held_out_pass'
+            summary.update(cold_samples=measured['verified_repetitions'], held_out='PASS',
+                metrics={key: measured[key] for key in ('prefill_tps_median', 'decode_tps_median', 'latency_ms_median')},
+                effective=measured['allocation']['effective'],
+                logical_buffers={kind: {field: sum(row[field] for row in measured['allocation']['allocated_memory'] if row['kind']==kind)
+                    for field in ('model_bytes','context_bytes','compute_bytes')} for kind in ('host','device')})
+        candidates.append(summary)
     identity_keys = ('version', 'source_revision', 'binary_sha256', 'llama_commit', 'calibration_execution_api')
     return dict(status='VALIDATED_SCOPED', raw_file=path.name, raw_sha256=sha256(path),
         curator_sha256=sha256(Path(__file__)), job_measurement_schema=raw.get('last_run_schema'),
@@ -72,6 +84,7 @@ def summarize(path, require_distinct_fallback=False, require_job_schema=False):
         binary_sha256=raw['binary_sha256'], runtime={key: raw['runtime_identity'].get(key) for key in identity_keys},
         harness_sha256=raw['harness_sha256'], observer_sha256=raw['execution_observer_sha256'],
         weights=raw['weight_files'], pressure_bytes=reservation['bytes'], observed_driver_delta_bytes=delta,
+        candidates=candidates,
         measurement_schema=record['measurement_schema'], cold_samples=record['verified_repetitions'], held_out='PASS',
         measured_execution_fingerprint=fingerprint,
         measured_metrics={key: record[key] for key in ('decode_tps_median', 'prefill_tps_median', 'latency_ms_median', 'ttft_ms_median')},

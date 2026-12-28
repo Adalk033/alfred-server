@@ -16,5 +16,14 @@
   "real_inference": "BLOCKED_COMPATIBLE_LOCAL_MODEL_MISSING",
   "limits": [
     "No native library, real callback, C ABI linking, GPU acceleration, performance or model capabilities validated."
-  ]
+  ],
+  "local_format_inventory": {
+    "timestamp_utc": "2026-12-28T02:54:22.6163895Z",
+    "scope": "AlfredServer local model directory only",
+    "compatible_format_files": 0,
+    "enumeration_errors": 0,
+    "model_downloaded": false,
+    "inference_attempted": false
+  },
+  "local_format_inventory_sha256": "e16e873a338ef9c528db5b973794483ecf48faee446b4d4ffd9ff4d01b97d333"
 }
