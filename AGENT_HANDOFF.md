@@ -20,6 +20,10 @@ payloads/DLL/reinicio, clientes, rollback y tool_roundtrip. Usar instalador sin 
 QA visual también cua_repl falla mismo owner idéntico tras refresco+reintento;
 0capturas/inputs. Fixture out/registry120-visual114-cua.json running=false,
 sesión41864 recogida. No procesos QA vivos/pausas Wallpaper.18fases PARTIAL.
+Variante adicional DOCUMENTADA get_window({id}) sí enlaza ventana525586;
+get_window_state falla mismo owner idéntico tras refresco+reintento.0 capturas/
+inputs. Fixture out/registry120-visual114-idonly.json cerrado,44915 recogida,
+list_windows después confirma0 ventanas Alfred. No reintentar idéntica ruta.
 8b11f18 añade prototipo LiteRT aislado,11 contratos SIMULADOS PASS; no carga
 biblioteca/pesos ni añade backend producción. Evidencia litert-adapter-contract-1227.
 

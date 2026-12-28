@@ -35,6 +35,9 @@ def summarize(path, require_distinct_fallback=False, require_job_schema=False):
         assert case['measured_execution_matches'] is matches
         assert plan['calibration_evidence']['execution_verification']['matches_measurement'] is matches
         assert source != 'measured_calibration' or matches
+        if require_job_schema and source=='configured_fallback':
+            assert case['persistent_document_preserved'] is True
+            assert case['placement_document_sha256']==raw['cases'][0]['placement_document_sha256']
         assert case['quality']['status'] == case['protocol'] == 'PASS'
         assert plan['allocation_verified'] and plan['effective']['n_ctx'] == 8192
         footprint = {kind: {field: sum(row[field] for row in plan['allocated_memory'] if row['kind'] == kind)
@@ -43,6 +46,8 @@ def summarize(path, require_distinct_fallback=False, require_job_schema=False):
             selection_source=source, placement_replayed=plan['calibration_evidence'].get('placement_replayed', False),
             placement_cache={key: plan.get('placement_cache', {}).get(key) for key in ('hit', 'source', 'reason', 'persistent', 'persistence_status')},
             planning_metrics={key: plan.get('planning_metrics', {}).get(key) for key in ('total_ms', 'fit_calls', 'measure_calls', 'fit_ms', 'measure_ms')},
+            placement_document_sha256=case.get('placement_document_sha256'),
+            persistent_fallback_document_preserved=case.get('persistent_document_preserved'),
             rejection_reason=plan['calibration_evidence'].get('rejection_reason'), logical_buffers=footprint,
             quality='PASS', protocol='PASS'))
     assert any(case['measured_execution_matches'] and case['selection_source'] == 'measured_calibration' for case in cases)

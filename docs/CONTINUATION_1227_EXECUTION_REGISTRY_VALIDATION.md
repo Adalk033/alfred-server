@@ -80,6 +80,13 @@ y guidance: “Refresh the app/window selection and retry once; report the exact
 error if recovery fails.” Es un fallo de enlace de ventana, sin solicitud de
 permisos ni cambio de seguridad global; no se usa un helper propio para eludirlo.
 
+Se probó después la variante documentada Sky get_window({id}), sin app opcional.
+La selección de la ventana525586 **sí funciona**. get_window_state vuelve a
+rechazar propietario con rutas idénticas, incluso tras refrescar/reseleccionar.
+Esto localiza el bloqueo restante en observación/validación, no en la selección
+por ID.0 capturas/inputs; sesión cerrada y ninguna ventana Alfred residual.
+[Evidencia ID-only](architecture/evidence/visual-desktop114-idonly-1227.json).
+
 ## Pendientes verificables
 
 - Finalizar CPU/CUDA fc3b276: CTest, manifiestos, DLL app-local, inferencia/reinicio.

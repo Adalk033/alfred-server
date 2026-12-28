@@ -20,7 +20,7 @@ p.add_argument('--old-schema',type=int,default=4)
 p.add_argument('--new-schema',type=int,default=5)
 p.add_argument('--interrupt-before-rollback',action='store_true')
 p.add_argument('--persist-objective',choices=['balanced','max_context','low_latency','generation_throughput','prompt_throughput','low_memory','conservative_quality'],
-               help='Persist a new selector preference before rolling back; old runtime must fall back safely')
+               help='Persist a selector preference; negotiate whether rollback can reuse its verified old record or must reject it safely')
 a=p.parse_args()
 if a.output.exists():p.error('Use a new output')
 a.old,a.new,a.gguf=[x.resolve(strict=True) for x in (a.old,a.new,a.gguf)]
@@ -81,19 +81,23 @@ with tempfile.TemporaryDirectory(prefix='alfred-calibration-upgrade-') as root:
   status=restart(a.old)
   report['rollback_identity']={k:status.get(k) for k in ('version','source_revision','binary_sha256')}
   state=s.api(s.route+'/calibration')
-  if a.persist_objective:
-   # The previous runtime does not erase this unknown preference from its
+  selector_supported=status.get('calibration_selection_api',0)>=1
+  report['rollback_selector_api']=status.get('calibration_selection_api')
+  if a.persist_objective and not selector_supported:
+   # A runtime without Selection API does not erase this unknown preference from its
    # identity. Rejecting old measurements is safe; silently promoting is not.
    assert state['state']=='stale' and state['record'] is None
    assert old in state['records'] and new in state['records']
    report['rollback_unknown_preference_fallback']='stale_no_promotion'
   else:
    assert state['state']=='valid' and state['record']==old
+   if a.persist_objective:
+    report['rollback_recognized_objective']='old_verified_record_reused'
   assert len(state['records'])==2 and s.api(s.route)['resources']==preferences
   if a.interrupt_before_rollback:
    assert state['last_run']['state']=='failed' and state['last_run']['reason']=='interrupted_restart'
    report['interrupted_job_recovered_by_old_binary']=True
-  report['rollback_old_calibration_selected']=not bool(a.persist_objective)
+  report['rollback_old_calibration_selected']=state['record']==old
   result=s.api('/v1/chat/completions',dict(model=s.model_id,seed=42,temperature=0,max_completion_tokens=256,
    messages=[dict(role='user',content='Return only this JSON object: {"identifier":"ALFA121"}')],
    response_format=dict(type='json_schema',json_schema=dict(name='public_rollback',strict=True,

@@ -1,0 +1,29 @@
+{
+  "status": "BLOCKED",
+  "application": "Desktop1.0.14",
+  "api": "Sky window2 documented get_window({id})",
+  "fixture_sha256": "18d3fc409b7be9545b176d6c13a874c76f2017f7a7fcf00d425c14c37c3f2f85",
+  "source_revision": "6b5d6e469648750eae75617accc1e85fa11bd5b734c64ab2439ffd8a62369309",
+  "window_id": 525586,
+  "unique_window_observed": true,
+  "id_only_binding": "PASS",
+  "state_capture_attempts": 2,
+  "selection_refreshed_before_retry": true,
+  "state_capture": "BLOCKED",
+  "screenshots": 0,
+  "inputs": 0,
+  "error": "window id 525586 no longer belongs to C:\\Users\\adal_\\AppData\\Local\\Programs\\Alfred Desktop\\Alfred.Desktop.exe; current owner is C:\\Users\\adal_\\AppData\\Local\\Programs\\Alfred Desktop\\Alfred.Desktop.exe",
+  "original_profile_used": false,
+  "running": false,
+  "window_absent_after_cleanup": true,
+  "lifecycle_cases": [
+    {
+      "case": "closing-desktop-leaves-server-alive",
+      "status": "PASS"
+    }
+  ],
+  "limits": [
+    "Selection by ID succeeds; observation still fails ownership validation. No visual QA passed.",
+    "No helper modification, fabricated Window reference, security change or permission bypass."
+  ]
+}

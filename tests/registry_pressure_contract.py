@@ -3,8 +3,8 @@
 Calibrates up to three bounded candidates in a temporary profile; never promotes a
 usual model, downloads weights, executes tools or persists reasoning/KV state.
 """
-import argparse,json,subprocess,sys,tempfile,urllib.request
-from contextlib import ExitStack
+import argparse,hashlib,json,sqlite3,subprocess,sys,tempfile,urllib.request
+from contextlib import ExitStack,closing
 from pathlib import Path
 from types import SimpleNamespace
 from advanced_inference_validation import Experiment,fixture,sha256,atomic_write_evidence
@@ -62,6 +62,15 @@ def main():
     request=urllib.request.Request(s.base+path,None if body is None else json.dumps(body).encode(),
      {'Authorization':'Bearer '+s.admin,'Content-Type':'application/json'},method=method)
     with urllib.request.urlopen(request,timeout=timeout) as response:return json.load(response)
+   def placement_document_hash():
+    # Read only this fixture's public placement document, never keys, private
+    # state or a whole database snapshot. Nothing is modified or copied to disk.
+    uri=(s.state/'server.db').resolve(strict=True).as_uri()+'?mode=ro'
+    with closing(sqlite3.connect(uri,uri=True)) as db:
+     row=db.execute('SELECT value FROM documents WHERE kind=? AND id=?',
+      ('placement-candidates-v2',s.route.rsplit('/',1)[-1])).fetchone()
+    assert row and json.loads(row[0])['schema_version']==2,'Measured placement document missing'
+    return hashlib.sha256(row[0].encode()).hexdigest()
    try:
     s.start(8192,plan_only=True)
     report['runtime_identity']=api('/api/v1/system/status')
@@ -92,8 +101,12 @@ def main():
      matches=measured_execution_matches(record,plan)
      row=dict(state=state,registry_state=registry['state'],measured_execution_matches=matches,
       scalar_effective_matches=record['allocation']['effective']==plan['effective'],configuration=trace,plan=plan,
-      measured_claim_with_drift=not matches and trace['selection_source']=='measured_calibration')
+      measured_claim_with_drift=not matches and trace['selection_source']=='measured_calibration',
+      placement_document_sha256=placement_document_hash())
      report['cases'].append(row);save()
+     if trace['selection_source']=='configured_fallback':
+      row['persistent_document_preserved']=row['placement_document_sha256']==report['cases'][0]['placement_document_sha256']
+      save();assert row['persistent_document_preserved'],'Fallback overwrote measured placement persistence'
      if a.expect=='safe':assert plan['calibration_evidence']['execution_verification']['matches_measurement'] is matches,'Runtime execution verification disagrees with independent observation'
      s.context=8192;s.native_options={}
      controls=api('/v1/models/'+s.model_id)['alfred']['capabilities']['controls']
